@@ -1,31 +1,31 @@
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal } from 'xterm';
 import 'xterm/css/xterm.css';
-import { LinuxEmulatorManager, Stats } from './emulator-manager';
+import { LinuxEmulatorManager, type Stats } from './emulator-manager';
 
 const ControlPanel: React.FC<{
     onStart: () => void;
     onStop: () => void;
 }> = ({ onStart, onStop }) => (
-    <div className="control-panel">
-        <button onClick={onStart} className="btn btn-primary">Start</button>
-        <button onClick={onStop} className="btn btn-danger">Stop</button>
+    <div className="flex gap-2.5 mb-5">
+        <button onClick={onStart} className="px-5 py-2.5 rounded font-mono text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 mr-2">Start</button>
+        <button onClick={onStop} className="px-5 py-2.5 rounded font-mono text-sm font-bold bg-red-500 text-white hover:bg-red-600">Stop</button>
     </div>
 );
 
 const StatsPanel: React.FC<{ stats: Stats | null }> = ({ stats }) => (
-    <div className="stats-panel">
-        <h3>Emulator Stats</h3>
-        <div className="stat-item">
-            <span>Running:</span>
+    <div className="flex flex-col gap-2">
+        <h3 className="font-bold text-lg mb-2">Emulator Stats</h3>
+        <div className="mb-1">
+            <span className="text-gray-400">Running: </span>
             <span>{stats?.running_time || '0s'}</span>
         </div>
-        <div className="stat-item">
-            <span>Speed:</span>
+        <div className="mb-1">
+            <span className="text-gray-400">Speed: </span>
             <span>{stats?.speed || '0.0'} mIPS</span>
         </div>
-        <div className="stat-item">
-            <span>Avg Speed:</span>
+        <div className="mb-1">
+            <span className="text-gray-400">Avg Speed: </span>
             <span>{stats?.avg_speed || '0.0'} mIPS</span>
         </div>
     </div>
@@ -61,7 +61,7 @@ const TerminalComponent: React.FC<{
         };
 
         term.onData(handleData);
-        
+
         const event = portNumber === 0 ? 'serial0_output' : 'serial1_output';
         manager.on(event as any, handleOutput);
 
@@ -72,56 +72,60 @@ const TerminalComponent: React.FC<{
     }, [manager, portNumber]);
 
     return (
-        <div className="terminal-container">
-            <h3>{title}</h3>
-            <div id={id} ref={containerRef} className="terminal-box"></div>
+        <div className="flex-1 flex flex-col min-h-0 mb-4">
+            <h3 className="mb-2.5 text-base text-white">{title}</h3>
+            <div id={id} ref={containerRef} className="flex-1 bg-black border border-neutral-800 rounded p-2.5 overflow-hidden min-h-[300px]"></div>
         </div>
     );
 };
 
 export const App: React.FC = () => {
-    const managerRef = useRef<LinuxEmulatorManager | null>(null);
+    const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
     const [stats, setStats] = useState<Stats | null>(null);
 
     useEffect(() => {
-        const manager = new LinuxEmulatorManager('/worker.js');
-        managerRef.current = manager;
+        const managerInstance = new LinuxEmulatorManager('/worker.js');
+        setManager(managerInstance);
 
-        manager.on('stats', (data: Stats) => {
+        managerInstance.on('stats', (data: Stats) => {
             setStats(data);
         });
 
         return () => {
-            manager.terminate();
+            managerInstance.terminate();
         };
     }, []);
 
     const handleStart = () => {
-        managerRef.current?.start();
+        manager?.start();
     };
 
     const handleStop = () => {
-        managerRef.current?.stop();
+        manager?.stop();
     };
 
     return (
-        <div className="app-container">
-            <div className="left-panel">
+        <div className="flex flex-col md:flex-row h-screen gap-5 p-5">
+            <div className="flex-1 flex flex-col gap-5 min-w-0">
                 <ControlPanel onStart={handleStart} onStop={handleStop} />
-                <TerminalComponent
-                    id="terminal0"
-                    title="Serial 0 (ttyS0)"
-                    manager={managerRef.current!}
-                    portNumber={0}
-                />
-                <TerminalComponent
-                    id="terminal1"
-                    title="Serial 1 (ttyS1)"
-                    manager={managerRef.current!}
-                    portNumber={1}
-                />
+                {manager && (
+                    <>
+                        <TerminalComponent
+                            id="terminal0"
+                            title="Serial 0 (ttyS0)"
+                            manager={manager}
+                            portNumber={0}
+                        />
+                        <TerminalComponent
+                            id="terminal1"
+                            title="Serial 1 (ttyS1)"
+                            manager={manager}
+                            portNumber={1}
+                        />
+                    </>
+                )}
             </div>
-            <div className="right-panel">
+            <div className="w-full md:w-[320px] p-5 bg-black border border-neutral-800 rounded overflow-y-auto">
                 <StatsPanel stats={stats} />
             </div>
         </div>
