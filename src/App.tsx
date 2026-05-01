@@ -3,29 +3,31 @@ import { Terminal } from 'xterm';
 import 'xterm/css/xterm.css';
 import { LinuxEmulatorManager, type Stats } from './emulator-manager';
 
+type ThemeMode = 'light' | 'dark';
+
 const ControlPanel: React.FC<{
     onStart: () => void;
     onStop: () => void;
 }> = ({ onStart, onStop }) => (
-    <div className="flex gap-2.5 mb-5">
-        <button onClick={onStart} className="px-5 py-2.5 rounded font-mono text-sm font-bold bg-blue-500 text-white hover:bg-blue-600 mr-2">Start</button>
-        <button onClick={onStop} className="px-5 py-2.5 rounded font-mono text-sm font-bold bg-red-500 text-white hover:bg-red-600">Stop</button>
+    <div className="flex gap-3">
+        <button onClick={onStart} className="btn btn-primary">Start</button>
+        <button onClick={onStop} className="btn btn-error">Stop</button>
     </div>
 );
 
 const StatsPanel: React.FC<{ stats: Stats | null }> = ({ stats }) => (
     <div className="flex flex-col gap-2">
-        <h3 className="font-bold text-lg mb-2">Emulator Stats</h3>
-        <div className="mb-1">
-            <span className="text-gray-400">Running: </span>
+        <h3 className="text-lg font-bold mb-2">Emulator Stats</h3>
+        <div>
+            <span className="text-base-content/70">Running: </span>
             <span>{stats?.running_time || '0s'}</span>
         </div>
-        <div className="mb-1">
-            <span className="text-gray-400">Speed: </span>
+        <div>
+            <span className="text-base-content/70">Speed: </span>
             <span>{stats?.speed || '0.0'} mIPS</span>
         </div>
-        <div className="mb-1">
-            <span className="text-gray-400">Avg Speed: </span>
+        <div>
+            <span className="text-base-content/70">Avg Speed: </span>
             <span>{stats?.avg_speed || '0.0'} mIPS</span>
         </div>
     </div>
@@ -73,8 +75,12 @@ const TerminalComponent: React.FC<{
 
     return (
         <div className="flex-1 flex flex-col min-h-0 mb-4">
-            <h3 className="mb-2.5 text-base text-white">{title}</h3>
-            <div id={id} ref={containerRef} className="flex-1 bg-black border border-neutral-800 rounded p-2.5 overflow-hidden min-h-[300px]"></div>
+            <h3 className="mb-2 text-base font-semibold">{title}</h3>
+            <div
+                id={id}
+                ref={containerRef}
+                className="flex-1 rounded-lg p-2.5 overflow-hidden min-h-[300px] bg-neutral text-neutral-content border border-base-300"
+            />
         </div>
     );
 };
@@ -82,6 +88,20 @@ const TerminalComponent: React.FC<{
 export const App: React.FC = () => {
     const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
     const [stats, setStats] = useState<Stats | null>(null);
+    const [theme, setTheme] = useState<ThemeMode>('light');
+
+    useEffect(() => {
+        const savedTheme = localStorage.getItem('theme') as ThemeMode | null;
+        const systemTheme: ThemeMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
+        const initialTheme = savedTheme ?? systemTheme;
+        setTheme(initialTheme);
+        document.documentElement.setAttribute('data-theme', initialTheme);
+    }, []);
+
+    useEffect(() => {
+        document.documentElement.setAttribute('data-theme', theme);
+        localStorage.setItem('theme', theme);
+    }, [theme]);
 
     useEffect(() => {
         const managerInstance = new LinuxEmulatorManager('/worker.js');
@@ -104,29 +124,42 @@ export const App: React.FC = () => {
         manager?.stop();
     };
 
+    const toggleTheme = () => {
+        setTheme((current) => (current === 'light' ? 'dark' : 'light'));
+    };
+
     return (
-        <div className="flex flex-col md:flex-row h-screen gap-5 p-5">
-            <div className="flex-1 flex flex-col gap-5 min-w-0">
-                <ControlPanel onStart={handleStart} onStop={handleStop} />
-                {manager && (
-                    <>
-                        <TerminalComponent
-                            id="terminal0"
-                            title="Serial 0 (ttyS0)"
-                            manager={manager}
-                            portNumber={0}
-                        />
-                        <TerminalComponent
-                            id="terminal1"
-                            title="Serial 1 (ttyS1)"
-                            manager={manager}
-                            portNumber={1}
-                        />
-                    </>
-                )}
+        <div className="min-h-screen bg-base-100 text-base-content">
+            <div className="flex items-center justify-between px-5 py-4 border-b border-base-300">
+                <h1 className="text-xl font-bold">Web Linux React</h1>
+                <button onClick={toggleTheme} className="btn btn-outline">
+                    {theme === 'dark' ? 'Switch to Light' : 'Switch to Dark'}
+                </button>
             </div>
-            <div className="w-full md:w-[320px] p-5 bg-black border border-neutral-800 rounded overflow-y-auto">
-                <StatsPanel stats={stats} />
+
+            <div className="flex flex-col md:flex-row h-[calc(100vh-73px)] gap-5 p-5">
+                <div className="flex-1 flex flex-col gap-5 min-w-0">
+                    <ControlPanel onStart={handleStart} onStop={handleStop} />
+                    {manager && (
+                        <>
+                            <TerminalComponent
+                                id="terminal0"
+                                title="Serial 0 (ttyS0)"
+                                manager={manager}
+                                portNumber={0}
+                            />
+                            <TerminalComponent
+                                id="terminal1"
+                                title="Serial 1 (ttyS1)"
+                                manager={manager}
+                                portNumber={1}
+                            />
+                        </>
+                    )}
+                </div>
+                <div className="w-full md:w-[320px] p-5 rounded-lg overflow-y-auto bg-base-200 border border-base-300">
+                    <StatsPanel stats={stats} />
+                </div>
             </div>
         </div>
     );
