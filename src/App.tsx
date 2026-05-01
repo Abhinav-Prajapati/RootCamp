@@ -8,10 +8,14 @@ type ThemeMode = 'light' | 'dark';
 const ControlPanel: React.FC<{
     onStart: () => void;
     onStop: () => void;
-}> = ({ onStart, onStop }) => (
+    onSaveState: () => void;
+    onLoadStateClick: () => void;
+}> = ({ onStart, onStop, onSaveState, onLoadStateClick }) => (
     <div className="flex gap-3">
         <button onClick={onStart} className="btn btn-primary">Start</button>
         <button onClick={onStop} className="btn btn-error">Stop</button>
+        <button onClick={onSaveState} className="btn btn-outline">Save State</button>
+        <button onClick={onLoadStateClick} className="btn btn-outline">Load State</button>
     </div>
 );
 
@@ -90,6 +94,9 @@ export const App: React.FC = () => {
     const [stats, setStats] = useState<Stats | null>(null);
     const [theme, setTheme] = useState<ThemeMode>('light');
 
+    // Ref for the hidden file input
+    const fileInputRef = useRef<HTMLInputElement>(null);
+
     useEffect(() => {
         const savedTheme = localStorage.getItem('theme') as ThemeMode | null;
         const systemTheme: ThemeMode = window.matchMedia('(prefers-color-scheme: dark)').matches ? 'dark' : 'light';
@@ -111,10 +118,51 @@ export const App: React.FC = () => {
             setStats(data);
         });
 
+        // Listen for the saved state payload from the worker
+        managerInstance.on('state_saved', (data: Uint8Array) => {
+            // Create a blob from the binary data and trigger a download
+            const blob = new Blob([data], { type: 'application/octet-stream' });
+            const a = document.createElement('a');
+            a.download = 'v86state.bin';
+            a.href = window.URL.createObjectURL(blob);
+            a.click();
+            window.URL.revokeObjectURL(a.href);
+        });
+
+        managerInstance.on('error', (msg: string) => {
+            alert(msg);
+        });
+
         return () => {
             managerInstance.terminate();
         };
     }, []);
+
+    // --- State Handlers ---
+    const handleSaveState = () => {
+        manager?.saveState();
+    };
+
+    const handleLoadStateClick = () => {
+        fileInputRef.current?.click();
+    };
+
+    const handleFileChange = async (event: React.ChangeEvent<HTMLInputElement>) => {
+        const file = event.target.files?.[0];
+        if (!file) return;
+
+        try {
+            // Read the file as an ArrayBuffer and send it to the manager
+            const buffer = await file.arrayBuffer();
+            manager?.loadState(buffer);
+        } catch (err) {
+            console.error("Error reading file:", err);
+            alert("Could not read the state file.");
+        } finally {
+            // Reset the input so the same file can be loaded again if needed
+            event.target.value = '';
+        }
+    };
 
     const handleStart = () => {
         manager?.start();
@@ -137,9 +185,23 @@ export const App: React.FC = () => {
                 </button>
             </div>
 
+            {/* Hidden file input for loading state */}
+            <input
+                type="file"
+                ref={fileInputRef}
+                className="hidden"
+                accept=".bin"
+                onChange={handleFileChange}
+            />
+
             <div className="flex flex-col md:flex-row h-[calc(100vh-73px)] gap-5 p-5">
                 <div className="flex-1 flex flex-col gap-5 min-w-0">
-                    <ControlPanel onStart={handleStart} onStop={handleStop} />
+                    <ControlPanel
+                        onStart={handleStart}
+                        onStop={handleStop}
+                        onSaveState={handleSaveState}
+                        onLoadStateClick={handleLoadStateClick}
+                    />
                     {manager && (
                         <>
                             <TerminalComponent

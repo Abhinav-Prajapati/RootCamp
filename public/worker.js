@@ -103,5 +103,37 @@ self.onmessage = function (e) {
         }
       }
       break;
+    case "save_state":
+      if (emulator) {
+        emulator.save_state().then(async (state) => {
+          // Send the Uint8Array state back to the main thread
+          self.postMessage({ type: "state_saved", payload: state });
+        }).catch(err => {
+          console.error("Failed to save state:", err);
+        });
+      }
+      break;
+
+    case "load_state":
+      if (emulator) {
+        const was_running = emulator.is_running();
+
+        if (was_running) {
+          emulator.stop();
+        }
+
+        emulator.restore_state(payload).then(() => {
+          if (was_running) {
+            emulator.run();
+          }
+        }).catch(err => {
+          console.error("Failed to restore state:", err);
+          self.postMessage({
+            type: "error",
+            payload: "Failed to restore state. Make sure configurations match."
+          });
+        });
+      }
+      break;
   }
 };

@@ -1,4 +1,4 @@
-export type EmulatorEvent = 'serial0_output' | 'serial1_output' | 'stats';
+export type EmulatorEvent = 'serial0_output' | 'serial1_output' | 'stats' | 'state_saved' | 'error';
 
 export interface Stats {
   running_time: number;
@@ -47,6 +47,15 @@ export class LinuxEmulatorManager {
 
   stop() {
     this.worker.postMessage({ type: 'stop' });
+  }
+
+  saveState() {
+    this.worker.postMessage({ type: 'save_state' });
+  }
+
+  loadState(buffer: ArrayBuffer) {
+    // Send the ArrayBuffer to the worker to be restored
+    this.worker.postMessage({ type: 'load_state', payload: buffer });
   }
 
   sendSerial0(data: string) {
