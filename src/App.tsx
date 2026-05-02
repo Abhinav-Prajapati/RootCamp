@@ -1,13 +1,15 @@
 import React from 'react';
 import { BrowserRouter, Navigate, Route, Routes } from 'react-router-dom';
-import ComingSoon from './pages/ComingSoon';
+import RootCampLanding from './pages/RootCampLanding';
 import TerminalPage from './pages/TerminalPage';
+import ModulesPage from './pages/ModulesPage';
 
 const App: React.FC = () => (
   <BrowserRouter>
     <Routes>
-      <Route path="/" element={<ComingSoon />} />
+      <Route path="/" element={<RootCampLanding />} />
       <Route path="/terminal" element={<TerminalPage />} />
+      <Route path="/modules" element={<ModulesPage />} />
       <Route path="*" element={<Navigate to="/" replace />} />
     </Routes>
   </BrowserRouter>

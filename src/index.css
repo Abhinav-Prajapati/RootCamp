@@ -1,2 +1,63 @@
 @import "tailwindcss";
-@import "../node_modules/daisyui/daisyui.css";
+
+@theme {
+  --color-background: var(--background);
+  --color-foreground: var(--foreground);
+  --color-primary: var(--primary);
+  --color-primary-foreground: var(--primary-foreground);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  /* Add your custom color for the elegant central light */
+  --color-brand-blue-glow: #3b82f6;
+  --color-brand-blue-light: #1d4ed8;
+
+  --radius-lg: var(--radius);
+  --radius-md: calc(var(--radius) - 2px);
+  --radius-sm: calc(var(--radius) - 4px);
+
+  /* Define standard variables in @theme and rely on the :root variables defined below */
+  --background-layer-one: var(--card-base);
+}
+
+:root {
+  --background: #030712;
+  --foreground: #ffffff;
+
+  --primary: #1d4ed8;
+  --primary-foreground: #ffffff;
+
+  --border: rgba(59, 130, 246, 0.2);
+  --ring: #3b82f6;
+  --radius: 0.5rem;
+
+  /* Translucent base for the cards */
+  --card-base: rgba(10, 15, 28, 0.7);
+
+  /* Define standard variables in :root for consistent theme use */
+}
+
+body {
+  background-color: var(--background);
+  color: var(--foreground);
+}
+
+/* 
+  Custom utility for the layered textures.
+  Tailwind v4 handles background layering beautifully in CSS.
+*/
+.bg-layered-textures {
+  /* 
+    Layer 1: Central radial blue glow 
+    Layer 2: Subtle tiling grain noise texture
+    Layer 3: Base translucent dark color
+  */
+  background-image:
+    radial-gradient(circle at center, var(--color-brand-blue-glow)/0.08 0%, transparent 70%),
+    url('/src/assets/grain-noise.png'),
+    /* Ensure this path is correct for your asset */
+    linear-gradient(var(--background-layer-one), var(--background-layer-one));
+
+  background-blend-mode: normal, overlay, normal;
+  background-size: cover, auto, auto;
+}
