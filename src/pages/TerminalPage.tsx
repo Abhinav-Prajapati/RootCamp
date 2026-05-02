@@ -81,7 +81,7 @@ const TerminalComponent: React.FC<{
       <div
         id={id}
         ref={containerRef}
-        className="flex-1 rounded-lg p-2.5 overflow-hidden min-h-[300px] bg-neutral text-neutral-content border border-base-300"
+        className="flex-1 rounded-lg p-2.5 overflow-hidden min-h-75 bg-neutral text-neutral-content border border-base-300"
       />
     </div>
   );

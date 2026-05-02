@@ -8,7 +8,6 @@
   --color-border: var(--border);
   --color-ring: var(--ring);
 
-  /* Add your custom color for the elegant central light */
   --color-brand-blue-glow: #3b82f6;
   --color-brand-blue-light: #1d4ed8;
 
@@ -16,7 +15,6 @@
   --radius-md: calc(var(--radius) - 2px);
   --radius-sm: calc(var(--radius) - 4px);
 
-  /* Define standard variables in @theme and rely on the :root variables defined below */
   --background-layer-one: var(--card-base);
 }
 
@@ -31,10 +29,7 @@
   --ring: #3b82f6;
   --radius: 0.5rem;
 
-  /* Translucent base for the cards */
   --card-base: rgba(10, 15, 28, 0.7);
-
-  /* Define standard variables in :root for consistent theme use */
 }
 
 body {
