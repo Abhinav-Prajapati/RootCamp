@@ -159,6 +159,8 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
   const containerRef = useRef<HTMLDivElement>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
+  const wakeupPending = useRef(false);
+  const termRef = useRef<Terminal | null>(null);
 
   useEffect(() => {
     if (!containerRef.current || !manager) return;
@@ -226,12 +228,20 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
     };
   }, [manager]);
 
+
   // Handle Emulator Stats (MIPS)
   useEffect(() => {
     if (!manager) return;
 
     const handleStats = (data: Stats) => {
       setStats(data);
+
+      // If we are waiting to wake the terminal, and the VM CPU has started
+      // reporting speed (> 0), we know with 100% certainty it is ready for input.
+      if (wakeupPending.current && Number(data.speed) > 0) {
+        manager.sendSerial0('\r');
+        wakeupPending.current = false; // Disarm the trigger so it only fires once
+      }
     };
 
     manager.on('stats', handleStats);
@@ -244,6 +254,13 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
   const handleStart = () => {
     manager?.start();
     setIsRunning(true);
+
+    if (termRef.current) {
+      termRef.current.clear();
+      termRef.current.writeln('\x1b[32m[System]\x1b[0m Resuming system state...');
+    }
+    // Arm the trigger. The stats listener will handle the rest.
+    wakeupPending.current = true;
   };
 
   const handleStop = () => {
