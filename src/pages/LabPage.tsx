@@ -194,7 +194,7 @@ export const LabPage: React.FC = () => {
       // dont fix data type, it can be either ArrayBuffer or Uint8Array depending on how the worker sends it
       // Fixing it will f*kup save data 
       // look for better approch later
-      const blob = new Blob([data], { type: 'application/octet-stream' });
+      const blob = new Blob([data as BlobPart], { type: 'application/octet-stream' });
       const a = document.createElement('a');
       // Use a fixed filename for simplicity, or you could generate one based on timestamp or other criteria
       a.download = 'v86state.bin';
