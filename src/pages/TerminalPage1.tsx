@@ -162,13 +162,27 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
   useEffect(() => {
     if (!containerRef.current || !manager) return;
 
+
     const term = new Terminal({
-      convertEol: true,
       theme: {
         background: 'transparent',
-        foreground: '#d1d5db',
-        cursor: '#3b82f6'
-      }
+        foreground: '#a3a3a3',
+        cursor: '#3b82f6',
+        cursorAccent: '#ffffff',
+        selectionBackground: 'rgba(59, 130, 246, 0.3)',
+        // You can also override the 16 ANSI colors if your VM does output them
+        black: '#000000',
+        red: '#ef4444',
+        green: '#22c55e',
+        yellow: '#eab308',
+        blue: '#3b82f6',
+        magenta: '#d946ef',
+        cyan: '#06b6d4',
+        white: '#ffffff',
+      },
+      fontFamily: '"Fira Code", monospace',
+      fontSize: 14,
+      cursorBlink: true,
     });
 
     term.open(containerRef.current);
