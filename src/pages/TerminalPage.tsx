@@ -1,6 +1,7 @@
 // src/pages/TerminalPage.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal } from 'xterm';
+import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
 import { LinuxEmulatorManager, type Stats } from '../emulator-manager';
 
@@ -84,7 +85,7 @@ const Task1Content = () => (
 
 const TerminalSidebar = () => {
   return (
-    <div className="w-[420px] bg-[#0a0f1c] border-r border-blue-500/20 flex flex-col h-full z-10 relative">
+    <div className="w-105 bg-[#0a0f1c] border-r border-blue-500/20 flex flex-col h-full z-10 relative">
       {/* Top Nav */}
       <div className="h-14 border-b border-blue-500/10 flex items-center px-4 gap-2 shrink-0">
         <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white hover:bg-blue-500/10">
@@ -162,15 +163,14 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
   useEffect(() => {
     if (!containerRef.current || !manager) return;
 
-
     const term = new Terminal({
+      convertEol: true,
       theme: {
         background: 'transparent',
         foreground: '#a3a3a3',
         cursor: '#3b82f6',
         cursorAccent: '#ffffff',
         selectionBackground: 'rgba(59, 130, 246, 0.3)',
-        // You can also override the 16 ANSI colors if your VM does output them
         black: '#000000',
         red: '#ef4444',
         green: '#22c55e',
@@ -185,8 +185,28 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
       cursorBlink: true,
     });
 
+    const fitAddon = new FitAddon();
+    term.loadAddon(fitAddon);
+
     term.open(containerRef.current);
+
+    fitAddon.fit();
     term.writeln('\x1b[34m[System]\x1b[0m Ready to connect. Click "Start" to boot the VM...');
+
+    const resizeObserver = new ResizeObserver(() => {
+      // Small timeout to prevent resize loop errors
+      setTimeout(() => {
+        if (containerRef.current?.clientHeight && containerRef.current?.clientWidth) {
+          try {
+            fitAddon.fit();
+          } catch (e) {
+            // Ignore errors if component is unmounting
+          }
+        }
+      }, 10);
+    });
+
+    resizeObserver.observe(containerRef.current);
 
     const handleData = (data: string) => {
       manager.sendSerial0(data);
@@ -200,6 +220,7 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
     manager.on('serial0_output', handleOutput);
 
     return () => {
+      resizeObserver.disconnect();
       manager.off('serial0_output', handleOutput);
       term.dispose();
     };
@@ -234,7 +255,7 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
   return (
     <div className="flex-1 bg-[#030712] p-4 md:p-6 flex flex-col relative overflow-hidden">
       {/* Background ambient glow */}
-      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
+      <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-105 h-105 bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Terminal Container */}
       <div className="flex-1 border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden relative z-10">
@@ -284,6 +305,7 @@ const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
         </div>
 
         {/* Terminal Body (xterm mounts here) */}
+        {/* ensure parent has flex-1 and overflow-hidden so ResizeObserver can measure bounds properly */}
         <div className="flex-1 p-4 overflow-hidden bg-transparent">
           <div ref={containerRef} className="w-full h-full" />
         </div>
