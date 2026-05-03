@@ -62,6 +62,7 @@ self.onmessage = function (e) {
         memory_size: 128 * 1024 * 1024,
         bios: { url: "vendor/seabios.bin" },
         hda: { url: "alpine_stripped.img" },
+        initial_state: { url: "v86state.bin" },
         autostart: true,
         disable_jit: false,
         uart1: true

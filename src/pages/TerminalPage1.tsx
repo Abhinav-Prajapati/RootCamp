@@ -1,7 +1,12 @@
 // src/pages/TerminalPage.tsx
+import React, { useEffect, useRef, useState } from 'react';
+import { Terminal } from 'xterm';
+import 'xterm/css/xterm.css';
+import { LinuxEmulatorManager, type Stats } from '../emulator-manager';
+
 import {
-  User, RefreshCw, Circle, CheckCircle2,
-  TerminalSquare, Lightbulb, Flag, Play
+  User, Circle, CheckCircle2,
+  TerminalSquare, Lightbulb, Flag, Play, Square, Activity
 } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Badge } from "@/components/ui/badge";
@@ -25,34 +30,13 @@ const roomData = {
     { label: "50 XP", color: "text-amber-400 bg-amber-500/10 border-amber-500/20" }
   ],
   tasks: [
-    {
-      id: "task-1",
-      title: "Task 1",
-      subtitle: "Who Are You? (`whoami`)",
-      isCompleted: false,
-    },
-    {
-      id: "task-2",
-      title: "Task 2",
-      subtitle: "What's Here? (`ls`)",
-      isCompleted: false,
-    },
-    {
-      id: "task-3",
-      title: "Task 3",
-      subtitle: "Read the File (`cat`)",
-      isCompleted: false,
-    },
-    {
-      id: "task-4",
-      title: "Task 4",
-      subtitle: "Mission Complete",
-      isCompleted: false,
-    }
+    { id: "task-1", title: "Task 1", subtitle: "Who Are You? (`whoami`)", isCompleted: false },
+    { id: "task-2", title: "Task 2", subtitle: "What's Here? (`ls`)", isCompleted: false },
+    { id: "task-3", title: "Task 3", subtitle: "Read the File (`cat`)", isCompleted: false },
+    { id: "task-4", title: "Task 4", subtitle: "Mission Complete", isCompleted: false }
   ]
 };
 
-// COMPONENT: Task Flag Input Form
 const TaskFlagForm = () => {
   return (
     <div className="mt-6 bg-[#030712] border border-blue-500/20 rounded-lg p-4 shadow-inner">
@@ -83,34 +67,24 @@ const TaskFlagForm = () => {
   );
 };
 
-// COMPONENT: Task Instructions Content
 const Task1Content = () => (
   <div className="text-sm text-gray-400 leading-relaxed space-y-4 pt-2">
-    <p>
-      Before anything else, confirm your identity on this machine.
-    </p>
-    <p>
-      On any system you access, knowing <em className="text-gray-300">who you're running as</em> is the first thing you verify. If you're root, you have full control.
-    </p>
+    <p>Before anything else, confirm your identity on this machine.</p>
+    <p>On any system you access, knowing <em className="text-gray-300">who you're running as</em> is the first thing you verify. If you're root, you have full control.</p>
     <div className="flex items-center gap-2">
       <span className="font-semibold text-gray-300">Do it:</span>
       <code className="bg-blue-500/10 text-blue-400 px-2 py-0.5 rounded border border-blue-500/20 font-mono text-xs">
         whoami
       </code>
     </div>
-    <p>
-      One word comes back. That's your answer.
-    </p>
-
+    <p>One word comes back. That's your answer.</p>
     <TaskFlagForm />
   </div>
 );
 
-// COMPONENT: Sidebar
 const TerminalSidebar = () => {
   return (
     <div className="w-[420px] bg-[#0a0f1c] border-r border-blue-500/20 flex flex-col h-full z-10 relative">
-
       {/* Top Nav */}
       <div className="h-14 border-b border-blue-500/10 flex items-center px-4 gap-2 shrink-0">
         <Button variant="ghost" size="sm" className="text-gray-400 hover:text-white hover:bg-blue-500/10">
@@ -176,49 +150,128 @@ const TerminalSidebar = () => {
   );
 };
 
-// COMPONENT: Terminal Workspace
-const TerminalWorkspace = () => {
+interface TerminalWorkspaceProps {
+  manager: LinuxEmulatorManager | null;
+}
+
+const TerminalWorkspace: React.FC<TerminalWorkspaceProps> = ({ manager }) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [stats, setStats] = useState<Stats | null>(null);
+
+  useEffect(() => {
+    if (!containerRef.current || !manager) return;
+
+    const term = new Terminal({
+      convertEol: true,
+      theme: {
+        background: 'transparent',
+        foreground: '#d1d5db',
+        cursor: '#3b82f6'
+      }
+    });
+
+    term.open(containerRef.current);
+    term.writeln('\x1b[34m[System]\x1b[0m Ready to connect. Click "Start" to boot the VM...');
+
+    const handleData = (data: string) => {
+      manager.sendSerial0(data);
+    };
+
+    const handleOutput = (char: string) => {
+      term.write(char);
+    };
+
+    term.onData(handleData);
+    manager.on('serial0_output', handleOutput);
+
+    return () => {
+      manager.off('serial0_output', handleOutput);
+      term.dispose();
+    };
+  }, [manager]);
+
+  // Handle Emulator Stats (MIPS)
+  useEffect(() => {
+    if (!manager) return;
+
+    const handleStats = (data: Stats) => {
+      setStats(data);
+    };
+
+    manager.on('stats', handleStats);
+
+    return () => {
+      manager.off('stats', handleStats);
+    };
+  }, [manager]);
+
+  const handleStart = () => {
+    manager?.start();
+    setIsRunning(true);
+  };
+
+  const handleStop = () => {
+    manager?.stop();
+    setIsRunning(false);
+    setStats(null);
+  };
+
   return (
     <div className="flex-1 bg-[#030712] p-4 md:p-6 flex flex-col relative overflow-hidden">
-
-      {/* Background ambient glow specific to the terminal area */}
+      {/* Background ambient glow */}
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[600px] h-[600px] bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
 
       {/* Terminal Container */}
       <div className="flex-1 border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden relative z-10">
 
-        {/* Terminal Header */}
+        {/* Terminal Header with Controls */}
         <div className="h-12 border-b border-blue-500/20 bg-[#0a0f1c]/80 flex items-center justify-between px-4">
           <div className="flex items-center gap-3">
-            <Play className="w-4 h-4 text-blue-500" />
+            <TerminalSquare className="w-4 h-4 text-blue-500" />
             <div>
               <div className="text-xs font-bold text-blue-500 tracking-wider">LINUX VM</div>
-              <div className="text-[10px] text-gray-500">Intro to Linux</div>
+              <div className="text-[10px] text-gray-500">ttyS0 - Serial 0</div>
             </div>
           </div>
 
           <div className="flex items-center gap-4">
-            <Button variant="ghost" size="icon" className="w-8 h-8 text-gray-400 hover:text-white hover:bg-blue-500/20">
-              <RefreshCw className="w-4 h-4" />
-            </Button>
-            <div className="flex items-center gap-2 text-xs font-medium text-blue-500 bg-blue-500/10 px-3 py-1 rounded-full border border-blue-500/20">
-              <span className="relative flex h-2 w-2">
-                <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
-              </span>
-              CONNECTED
+
+            {/* Live MIPS Counter (Only shows when running) */}
+            {isRunning && (
+              <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-400 bg-gray-900/50 px-2.5 py-1 rounded-md border border-gray-800">
+                <Activity className="w-3 h-3 text-blue-400" />
+                <span>{stats?.speed || '0.0'} mIPS</span>
+              </div>
+            )}
+
+            {/* Start / Stop Toggle */}
+            {!isRunning ? (
+              <Button onClick={handleStart} size="sm" className="h-7 text-xs bg-blue-600 hover:bg-blue-500 text-white">
+                <Play className="w-3 h-3 mr-1.5" /> Start
+              </Button>
+            ) : (
+              <Button onClick={handleStop} size="sm" variant="default" className="h-7 text-xs">
+                <Square className="w-3 h-3 mr-1.5" /> Stop
+              </Button>
+            )}
+
+            {/* Connection Status Badge */}
+            <div className={`flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full border ${isRunning ? 'text-blue-500 bg-blue-500/10 border-blue-500/20' : 'text-gray-500 bg-gray-800/50 border-gray-700/50'}`}>
+              {isRunning && (
+                <span className="relative flex h-2 w-2">
+                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
+                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                </span>
+              )}
+              {isRunning ? 'CONNECTED' : 'OFFLINE'}
             </div>
           </div>
         </div>
 
-        {/* Terminal Body */}
-        <div className="flex-1 p-4 font-mono text-sm text-gray-300 overflow-y-auto">
-          <div className="flex items-center gap-2">
-            <span className="text-blue-500">~</span>
-            <span className="text-blue-400">#</span>
-            {/* Blinking cursor */}
-            <span className="w-2.5 h-4 bg-gray-300 animate-pulse inline-block" />
-          </div>
+        {/* Terminal Body (xterm mounts here) */}
+        <div className="flex-1 p-4 overflow-hidden bg-transparent">
+          <div ref={containerRef} className="w-full h-full" />
         </div>
 
       </div>
@@ -226,12 +279,26 @@ const TerminalWorkspace = () => {
   );
 };
 
-// MAIN PAGE COMPONENT
 export default function TerminalPage() {
+  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
+
+  useEffect(() => {
+    const managerInstance = new LinuxEmulatorManager('/worker.js');
+    setManager(managerInstance);
+
+    managerInstance.on('error', (msg: string) => {
+      console.error("Emulator Error:", msg);
+    });
+
+    return () => {
+      managerInstance.terminate();
+    };
+  }, []);
+
   return (
     <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">
       <TerminalSidebar />
-      <TerminalWorkspace />
+      <TerminalWorkspace manager={manager} />
     </div>
   );
 }
