@@ -161,7 +161,7 @@ const TerminalComponent: React.FC<{
   }, [manager, portNumber, title]);
 
   return (
-    <div className="flex-1 flex flex-col min-h-[250px] border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] overflow-hidden relative z-10">
+    <div className="flex-1 flex flex-col min-h-62.5 border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] overflow-hidden relative z-10">
       <div className="h-10 border-b border-blue-500/20 bg-[#0a0f1c]/80 flex items-center px-4 gap-2 shrink-0">
         <TerminalSquare className="w-4 h-4 text-blue-500" />
         <span className="text-xs font-bold text-blue-500 tracking-wider uppercase">{title}</span>
@@ -247,10 +247,10 @@ export const LabPage: React.FC = () => {
   return (
     <div className="min-h-screen bg-[#030712] text-white font-sans relative overflow-x-hidden">
       {/* Background Ambient Glows & Grids (Matching ModulesPage) */}
-      <div className="fixed top-[-10%] left-[-10%] w-[500px] h-[500px] rounded-full bg-blue-600/15 blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] right-[-10%] w-[600px] h-[600px] rounded-full bg-blue-900/20 blur-[150px] pointer-events-none" />
-      <div className="fixed top-[40%] left-[50%] -translate-x-1/2 w-[800px] h-[300px] rounded-[100%] bg-blue-500/10 blur-[120px] pointer-events-none" />
-      <div className="fixed inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-[size:40px_40px] pointer-events-none" />
+      <div className="fixed top-[-10%] left-[-10%] w-125 h-125 rounded-full bg-blue-600/15 blur-[120px] pointer-events-none" />
+      <div className="fixed bottom-[-10%] right-[-10%] w-150 h-150 rounded-full bg-blue-900/20 blur-[150px] pointer-events-none" />
+      <div className="fixed top-[40%] left-[50%] -translate-x-1/2 w-200 h-75 rounded-[100%] bg-blue-500/10 blur-[120px] pointer-events-none" />
+      <div className="fixed inset-0 bg-[linear-gradient(to_right,#ffffff03_1px,transparent_1px),linear-gradient(to_bottom,#ffffff03_1px,transparent_1px)] bg-size-[40px_40px] pointer-events-none" />
 
       <div className="relative z-10 flex flex-col h-screen">
         <LabNavbar />
@@ -264,7 +264,7 @@ export const LabPage: React.FC = () => {
         />
 
         {/* Main Lab Content Layout */}
-        <div className="flex-1 flex flex-col md:flex-row gap-6 p-4 md:p-6 overflow-hidden max-w-[1600px] mx-auto w-full">
+        <div className="flex-1 flex flex-col md:flex-row gap-6 p-4 md:p-6 overflow-hidden max-w-400 mx-auto w-full">
 
           {/* Left Column: Controls & Terminals */}
           <div className="flex-1 flex flex-col gap-6 min-w-0">
