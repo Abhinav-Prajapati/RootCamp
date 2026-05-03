@@ -87,7 +87,7 @@ const TerminalComponent: React.FC<{
   );
 };
 
-export const Lab: React.FC = () => {
+export const LabPage: React.FC = () => {
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [stats, setStats] = useState<Stats | null>(null);
   const [theme, setTheme] = useState<ThemeMode>('light');
@@ -223,4 +223,4 @@ export const Lab: React.FC = () => {
   );
 };
 
-export default Lab;
+export default LabPage;
