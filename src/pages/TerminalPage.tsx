@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react';
 import { LinuxEmulatorManager } from '../emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
+import { useParams } from 'react-router-dom';
 
 import {
   User, Circle, CheckCircle2,
@@ -83,6 +84,7 @@ const Task1Content = () => (
 );
 
 const TerminalSidebar = () => {
+  const { slug } = useParams();
   return (
     <div className="w-105 bg-[#0a0f1c] border-r border-blue-500/20 flex flex-col h-full z-10 relative shrink-0">
       {/* Top Nav */}
@@ -94,6 +96,8 @@ const TerminalSidebar = () => {
           <User className="w-4 h-4 mr-2" /> Profile
         </Button>
       </div>
+
+      <h1>Module: {slug}</h1>
 
       <ScrollArea className="flex-1">
         <div className="p-6">

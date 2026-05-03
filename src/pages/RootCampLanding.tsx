@@ -1,5 +1,6 @@
-import { Button } from '@/components/ui/button';
+// pages/RootCampLanding.tsx
 import { ChevronRight } from 'lucide-react';
+import { Link } from 'react-router-dom';
 
 const Navbar = () => {
   return (
@@ -18,15 +19,16 @@ const Navbar = () => {
       {/* Navigation Links */}
       <div className="hidden md:flex items-center gap-10 text-sm font-medium">
         <a href="#" className="text-white relative py-1 after:content-[''] after:absolute after:-bottom-6 after:left-0 after:w-full after:h-0.5 after:bg-blue-500 after:shadow-[0_0_8px_rgba(59,130,246,0.8)]">Home</a>
-        <a href="#" className="text-gray-400 hover:text-white transition-colors py-1">Labs</a>
+        <Link to="/lab" className="text-gray-400 hover:text-white transition-colors py-1">
+          Labs
+        </Link>
         <a href="#" className="text-gray-400 hover:text-white transition-colors py-1">Community</a>
         <a href="#" className="text-gray-400 hover:text-white transition-colors py-1">About</a>
       </div>
 
-      {/* Shadcn Button using your Custom Variant */}
-      <Button variant="neonOutline">
+      <Link to="/modules" className="bg-blue-500 text-white px-4 py-2 rounded flex items-center gap-2">
         Get Started
-      </Button>
+      </Link>
     </nav>
   );
 };
@@ -49,10 +51,10 @@ const Hero = () => {
       </p>
 
       {/* Shadcn Button using your Custom Variant */}
-      <Button variant="neonPrimary" size="lg" className="px-8 py-6 text-base">
+      <Link to="/modules" className="bg-blue-500 text-white px-4 py-2 rounded flex items-center gap-2">
         Start Learning
         <ChevronRight className="w-5 h-5 ml-1" />
-      </Button>
+      </Link>
     </main>
   );
 };

@@ -1,3 +1,4 @@
+// pages/LabPage.tsx
 import React, { useEffect, useRef, useState } from 'react';
 import { Terminal as XTerminal } from 'xterm';
 import 'xterm/css/xterm.css';
