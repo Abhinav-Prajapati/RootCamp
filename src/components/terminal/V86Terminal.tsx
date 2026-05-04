@@ -113,6 +113,10 @@ export function V86Terminal({ manager, title = "LINUX VM", port = 0 }: VmTermina
     }
   };
 
+  // Derive connection state based on actual instruction processing speed
+  const isActuallyConnected = isRunning && stats && Number(stats.speed) > 0;
+  const isConnecting = isRunning && (!stats || Number(stats.speed) === 0);
+
   return (
     <div className="flex-1 bg-[#030712] p-4 md:p-6 flex flex-col relative overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-105 h-105 bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
@@ -137,23 +141,27 @@ export function V86Terminal({ manager, title = "LINUX VM", port = 0 }: VmTermina
 
             {!isRunning ? (
               <Button onClick={handleStart} size="sm" className="h-7 text-xs bg-blue-600 hover:bg-blue-500 text-white">
-                <Play className="w-3 h-3 mr-1.5" /> Start
+                <Play className="w-3 h-3 mr-1.5" /> Connect
               </Button>
             ) : (
               <Button onClick={handleStop} size="sm" variant="default" className="h-7 text-xs">
-                <Square className="w-3 h-3 mr-1.5" /> Stop
+                <Square className="w-3 h-3 mr-1.5" /> Disconnect
               </Button>
             )}
 
-            <div className={`flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full border ${isRunning ? 'text-blue-500 bg-blue-500/10 border-blue-500/20' : 'text-gray-500 bg-gray-800/50 border-gray-700/50'}`}>
-              {isRunning && (
+            {/* DYNAMIC CONNECTION PILL */}
+            {isRunning && (
+              <div className={`flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full border ${isActuallyConnected ? 'text-green-500 bg-green-500/10 border-green-500/20' : 'text-orange-500 bg-orange-500/10 border-orange-500/20'}`}>
                 <span className="relative flex h-2 w-2">
-                  <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-blue-400 opacity-75"></span>
-                  <span className="relative inline-flex rounded-full h-2 w-2 bg-blue-500"></span>
+                  {/* Only ping the animation while it is trying to connect */}
+                  {isConnecting && (
+                    <span className={`animate-ping absolute inline-flex h-full w-full rounded-full ${isConnecting ? 'bg-orange-400' : 'bg-green-400'} opacity-75`}></span>
+                  )}
+                  <span className={`relative inline-flex rounded-full h-2 w-2 ${isActuallyConnected ? 'bg-green-500' : 'bg-orange-500'}`}></span>
                 </span>
-              )}
-              {isRunning ? 'CONNECTED' : 'OFFLINE'}
-            </div>
+                {isActuallyConnected ? 'CONNECTED' : 'CONNECTING...'}
+              </div>
+            )}
           </div>
         </div>
 
