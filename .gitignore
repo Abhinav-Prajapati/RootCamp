@@ -13,7 +13,6 @@ dist-ssr
 *.local
 
 # Static assets - ignore built/third-party binaries and images
-lib/
 bin/
 bios/
 img/
