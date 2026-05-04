@@ -107,6 +107,10 @@ export function V86Terminal({ manager, title = "LINUX VM", port = 0 }: VmTermina
     manager?.stop();
     setIsRunning(false);
     setStats(null);
+    if (termRef.current) {
+      termRef.current.writeln('');
+      termRef.current.writeln('\x1b[31m[EXITED]\x1b[0m');
+    }
   };
 
   return (
