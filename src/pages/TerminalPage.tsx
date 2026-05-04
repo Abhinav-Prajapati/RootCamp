@@ -4,6 +4,8 @@ import { LinuxEmulatorManager } from '@/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
 import { useTaskGrader } from '@/hooks/useTaskGrader';
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
+import { Button } from '@/components/ui/button';
+import { Card, CardContent } from '@/components/ui/card';
 import { modulesData } from '@/lib/module-data';
 import type { ModuleData, Task } from '@/lib/types';
 import { TerminalSquare, Play, ChevronRight } from 'lucide-react';
@@ -111,37 +113,39 @@ export default function TerminalPage() {
 
               <section>
                 <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
-                <div className={`p-4 rounded-lg border ${isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}`}>
-                  <p className="mb-4">{activeTopic.task.description}</p>
+                <Card className={isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}>
+                  <CardContent className="pt-6">
+                    <p className="mb-4">{activeTopic.task.description}</p>
 
-                  <div className="flex items-center justify-between mt-6">
-                    {isPassed ? (
-                      <div className="flex items-center gap-4 w-full">
-                        <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
-                        {hasNextTopic && (
-                          <button
-                            onClick={() => setActiveTopicIndex(i => i + 1)}
-                            className="ml-auto bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition flex items-center gap-2"
-                          >
-                            Next Topic <ChevronRight className="w-4 h-4" />
-                          </button>
-                        )}
-                      </div>
-                    ) : (
-                      <button
-                        onClick={() => runTest(activeTopic.task)}
-                        className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition flex items-center gap-2"
-                      >
-                        <Play className="w-4 h-4" /> Check Solution
-                      </button>
+                    <div className="flex items-center justify-between mt-6">
+                      {isPassed ? (
+                        <div className="flex items-center gap-4 w-full">
+                          <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
+                          {hasNextTopic && (
+                            <Button
+                              onClick={() => setActiveTopicIndex(i => i + 1)}
+                              className="ml-auto bg-blue-600 hover:bg-blue-500"
+                            >
+                              Next Topic <ChevronRight className="w-4 h-4 ml-2" />
+                            </Button>
+                          )}
+                        </div>
+                      ) : (
+                        <Button
+                          onClick={() => runTest(activeTopic.task)}
+                          className="bg-blue-600 hover:bg-blue-500"
+                        >
+                          <Play className="w-4 h-4 mr-2" /> Check Solution
+                        </Button>
+                      )}
+                    </div>
+                    {isFailed && !isPassed && (
+                      <p className="text-red-400 text-xs mt-3 border-t border-red-500/20 pt-2">
+                        Tests failed. Check your terminal output and try again.
+                      </p>
                     )}
-                  </div>
-                  {isFailed && !isPassed && (
-                    <p className="text-red-400 text-xs mt-3 mt-top border-t border-red-500/20 pt-2">
-                      Tests failed. Check your terminal output and try again.
-                    </p>
-                  )}
-                </div>
+                  </CardContent>
+                </Card>
               </section>
             </div>
           </div>
