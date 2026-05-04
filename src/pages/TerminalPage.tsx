@@ -1,128 +1,157 @@
-// src/pages/TerminalPage.tsx
 import { useEffect, useState } from 'react';
-import { useParams } from 'react-router-dom';
+import { useParams, Navigate } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
 import { useTaskGrader } from '@/hooks/useTaskGrader';
-import { type Task, level1Tasks } from '@/lib/tasks';
-import { CheckCircle2, CircleDashed } from 'lucide-react';
+import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
+import { modulesData } from '@/lib/module-data';
+import type { ModuleData, Task } from '@/lib/types';
+import { TerminalSquare, Play, ChevronRight } from 'lucide-react';
 import confetti from 'canvas-confetti';
 
-interface SidebarProps {
-  tasks: Task[];
-  onVerify: (task: Task) => void;
-}
-
-const TerminalSidebar = ({ tasks, onVerify }: SidebarProps) => {
-  const { slug } = useParams();
-
-  return (
-    <div className="w-80 lg:w-96 bg-[#0a0f1c] border-r border-blue-500/20 flex flex-col h-full z-10 relative shrink-0">
-      <div className="h-12 border-b border-blue-500/10 flex items-center px-4 gap-2 shrink-0 bg-black/20">
-        <h1 className="text-sm font-bold text-blue-400 uppercase tracking-wider">
-          {slug ? slug.replace('-', ' ') : 'Mission Dashboard'}
-        </h1>
-      </div>
-
-      <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-4">
-        {tasks.map(task => (
-          <div key={task.id} className="bg-gray-900/50 border border-gray-800 rounded-lg p-4 transition-all">
-            <div className="flex items-start justify-between gap-3 mb-2">
-              <div className="flex items-center gap-2 mt-0.5">
-                {task.status === 'passed' ? (
-                  <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
-                ) : task.status === 'failed' ? (
-                  <CircleDashed className="w-4 h-4 text-red-500 shrink-0" />
-                ) : (
-                  <CircleDashed className="w-4 h-4 text-gray-500 shrink-0" />
-                )}
-                <span className={`text-sm font-semibold ${task.status === 'passed' ? 'text-gray-500 line-through' : 'text-gray-200'}`}>
-                  {task.title}
-                </span>
-              </div>
-            </div>
-
-            <p className="text-xs text-gray-400 mb-4 pl-6 leading-relaxed">
-              {task.description}
-            </p>
-
-            <div className="pl-6">
-              <button
-                onClick={() => onVerify(task)}
-                disabled={task.status === 'passed'}
-                className={`text-xs px-3 py-1.5 rounded font-medium transition-colors ${task.status === 'passed'
-                  ? 'bg-green-500/10 text-green-500 cursor-not-allowed border border-green-500/20'
-                  : 'bg-blue-600 hover:bg-blue-500 text-white'
-                  }`}
-              >
-                {task.status === 'passed' ? 'Completed' : 'Verify Task'}
-              </button>
-            </div>
-          </div>
-        ))}
-      </div>
-    </div>
-  );
-};
-
-// --- MAIN PAGE ---
 export default function TerminalPage() {
+  const { slug } = useParams<{ slug: string }>();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
-  const [tasks, setTasks] = useState<Task[]>(level1Tasks);
 
-  // 2. Update the status function to trigger confetti
-  const updateTaskStatus = (id: string, status: Task['status']) => {
-    setTasks(prevTasks => {
-      // Find the task before we update it to check its current status
-      const currentTask = prevTasks.find(t => t.id === id);
+  // Load module data based on slug
+  const [moduleData, setModuleData] = useState<ModuleData | null>(null);
+  const [activeTopicIndex, setActiveTopicIndex] = useState(0);
 
-      // If it wasn't passed before, but it is passed now -> FIRE CONFETTI!
-      if (currentTask?.status !== 'passed' && status === 'passed') {
-        // Left confetti burst
-        confetti({
-          particleCount: 120,
-          spread: 70,
-          origin: { x: 0.1, y: 0.5 },
-          angle: 45,
-          colors: ['#3b82f6', '#ef4444', '#eab308', '#d946ef']
-        });
+  useEffect(() => {
+    if (slug && modulesData[slug]) {
+      // Deep clone to avoid mutating the source constant
+      setModuleData(JSON.parse(JSON.stringify(modulesData[slug])));
+    }
+  }, [slug]);
 
-        // Right confetti burst
-        confetti({
-          particleCount: 120,
-          spread: 70,
-          origin: { x: 0.9, y: 0.5 },
-          angle: 135,
-          colors: ['#3b82f6', '#ef4444', '#eab308', '#d946ef']
-        });
+  const activeTopic = moduleData?.topics[activeTopicIndex];
+
+  // Grade task callback
+  const updateTaskStatus = (taskId: string, status: Task['status']) => {
+    setModuleData(prev => {
+      if (!prev) return prev;
+
+      const newTopics = [...prev.topics];
+      const topicIndex = newTopics.findIndex(t => t.task.id === taskId);
+
+      if (topicIndex === -1) return prev;
+
+      const currentTask = newTopics[topicIndex].task;
+
+      // Fire confetti if newly passed
+      if (currentTask.status !== 'passed' && status === 'passed') {
+        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       }
 
-      // Return the updated task list
-      return prevTasks.map(task =>
-        task.id === id ? { ...task, status } : task
-      );
+      // Update the specific task status
+      newTopics[topicIndex] = {
+        ...newTopics[topicIndex],
+        task: { ...currentTask, status }
+      };
+
+      return { ...prev, topics: newTopics };
     });
   };
 
   const { runTest } = useTaskGrader(manager, updateTaskStatus);
 
+  // Initialize Emulator
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
     setManager(managerInstance);
-
-    managerInstance.on('error', (msg: string) => {
-      console.error("Emulator Error:", msg);
-    });
-
-    return () => {
-      managerInstance.terminate();
-    };
+    return () => managerInstance.terminate();
   }, []);
+
+  if (!slug || !modulesData[slug]) {
+    return <Navigate to="/modules" replace />;
+  }
+
+  if (!moduleData || !activeTopic) return <div className="min-h-screen bg-[#030712] text-white flex items-center justify-center">Loading Mission...</div>;
+
+  const isPassed = activeTopic.task.status === 'passed';
+  const isFailed = activeTopic.task.status === 'failed';
+  const hasNextTopic = activeTopicIndex < moduleData.topics.length - 1;
 
   return (
     <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">
-      <TerminalSidebar tasks={tasks} onVerify={runTest} />
-      <V86Terminal manager={manager} title="Mission Terminal" port={0} />
+
+      {/* Pane 1: Navigation Sidebar */}
+      <ModuleSidebar
+        moduleTitle={moduleData.title}
+        topics={moduleData.topics}
+        activeTopicIndex={activeTopicIndex}
+        onSelectTopic={setActiveTopicIndex}
+      />
+
+      {/* Pane 2: Topic Content Area */}
+      <div className="flex-1 flex flex-col border-r border-blue-500/20 bg-[#0a0f1c] z-10 max-w-xl">
+        <div className="flex-1 overflow-y-auto p-8">
+
+          <div className="mb-8">
+            <h2 className="text-sm font-mono text-blue-400 mb-2">TOPIC {activeTopicIndex + 1}</h2>
+            <h1 className="text-3xl font-bold tracking-tight text-gray-100">{activeTopic.title}</h1>
+          </div>
+
+          <div className="space-y-6 text-gray-300 leading-relaxed text-sm">
+            <section>
+              <h3 className="text-lg font-semibold text-white mb-2 flex items-center gap-2">
+                <TerminalSquare className="w-4 h-4 text-blue-400" /> Explanation
+              </h3>
+              <p>{activeTopic.explanation}</p>
+            </section>
+
+            <section className="bg-blue-900/10 border border-blue-500/20 rounded-lg p-4">
+              <h3 className="text-xs font-bold text-blue-400 uppercase tracking-wider mb-2">Example</h3>
+              <pre className="font-mono text-xs text-gray-300 whitespace-pre-wrap">{activeTopic.example}</pre>
+            </section>
+
+            <hr className="border-gray-800" />
+
+            <section>
+              <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
+              <div className={`p-4 rounded-lg border ${isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}`}>
+                <p className="mb-4">{activeTopic.task.description}</p>
+
+                <div className="flex items-center justify-between mt-6">
+                  {isPassed ? (
+                    <div className="flex items-center gap-4 w-full">
+                      <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
+                      {hasNextTopic && (
+                        <button
+                          onClick={() => setActiveTopicIndex(i => i + 1)}
+                          className="ml-auto bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition flex items-center gap-2"
+                        >
+                          Next Topic <ChevronRight className="w-4 h-4" />
+                        </button>
+                      )}
+                    </div>
+                  ) : (
+                    <button
+                      onClick={() => runTest(activeTopic.task)}
+                      className="bg-blue-600 hover:bg-blue-500 text-white px-4 py-2 rounded text-sm font-medium transition flex items-center gap-2"
+                    >
+                      <Play className="w-4 h-4" /> Check Solution
+                    </button>
+                  )}
+                </div>
+                {isFailed && !isPassed && (
+                  <p className="text-red-400 text-xs mt-3 mt-top border-t border-red-500/20 pt-2">
+                    Tests failed. Check your terminal output and try again.
+                  </p>
+                )}
+              </div>
+            </section>
+          </div>
+        </div>
+      </div>
+
+      {/* Pane 3: Terminal Area */}
+      <div className="flex-1 relative bg-black">
+        {/* Subtle background glow */}
+        <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-blue-900/10 via-black to-black pointer-events-none" />
+        <V86Terminal manager={manager} title="Mission Terminal" port={0} />
+      </div>
+
     </div>
   );
 }
