@@ -98,9 +98,9 @@ export default function CourseEditorPage() {
                   <div className="flex justify-between items-start">
                     <CardTitle className="text-xl text-gray-100">{mod.title}</CardTitle>
                     {mod.is_published ? (
-                      <Globe className="w-4 h-4 text-green-500 shrink-0" title="Published" />
+                      <span title="Published"><Globe className="w-4 h-4 text-green-500 shrink-0" /></span>
                     ) : (
-                      <Lock className="w-4 h-4 text-gray-600 shrink-0" title="Draft" />
+                      <span title="Draft"><Lock className="w-4 h-4 text-gray-600 shrink-0" /></span>
                     )}
                   </div>
                   <p className="text-xs font-mono text-blue-400">{mod.slug}</p>
