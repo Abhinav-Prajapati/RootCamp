@@ -386,7 +386,7 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
 
                   {previewModes[topic.id] ? (
                     /* PREVIEW MODE */
-                    <div className="bg-[#050811] border border-gray-800 rounded-md p-6 min-h-64 overflow-y-auto">
+                    <div className="bg-[#050811] border border-gray-800 rounded-md p-6 min-h-64 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
                       <div className="text-gray-300 space-y-3">
                         <MarkdownRenderer content={topic.content || '*No content yet...*'} />
                       </div>

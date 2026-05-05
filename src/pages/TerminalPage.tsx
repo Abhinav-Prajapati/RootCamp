@@ -91,7 +91,7 @@ export default function TerminalPage() {
 
         {/* Pane 2: Topic Content Area (Fills remaining space in left half) */}
         <div className="flex-1 flex flex-col">
-          <div className="flex-1 overflow-y-auto p-8">
+          <div className="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
             <div className="mb-8">
               <h2 className="text-sm font-mono text-blue-400 mb-2">TOPIC {activeTopicIndex + 1}</h2>
               <h1 className="text-3xl font-bold tracking-tight text-gray-100">{activeTopic.title}</h1>
