@@ -10,10 +10,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { User, LogOut, ChevronDown, Shield } from 'lucide-react';
+import { User, LogOut, ChevronDown, Shield, Settings } from 'lucide-react';
 
 export function ProfileMenu() {
-  const { user } = useAuth();
+  const { user, role } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -54,6 +54,17 @@ export function ProfileMenu() {
           {user.email}
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-blue-500/20" />
+        
+        {role === 'admin' && (
+          <DropdownMenuItem
+            onClick={() => navigate('/admin-dashboard')}
+            className="cursor-pointer hover:bg-blue-500/10 hover:text-blue-400 transition-colors rounded-md mt-1"
+          >
+            <Settings className="w-4 h-4 mr-2" />
+            Course Editor
+          </DropdownMenuItem>
+        )}
+
         <DropdownMenuItem
           onClick={handleLogout}
           className="cursor-pointer hover:bg-red-500/10 hover:text-red-400 transition-colors rounded-md mt-1"

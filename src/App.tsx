@@ -1,8 +1,7 @@
 import React from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
-// Import your AdminRoute here if you implemented it from the previous steps
-// import { AdminRoute } from './components/auth/AdminRoute'; 
+import { AdminRoute } from './components/auth/AdminRoute'; 
 
 import RootCampLanding from './pages/RootCampLanding';
 import TerminalPage from './pages/TerminalPage';
@@ -33,8 +32,12 @@ const router = createBrowserRouter([
     element: <TerminalPage />,
   },
   {
-    path: "/admin",
-    element: <AdminPage />,
+    path: "/admin-dashboard",
+    element: (
+      <AdminRoute>
+        <AdminPage />
+      </AdminRoute>
+    ),
   },
   {
     path: "*",
