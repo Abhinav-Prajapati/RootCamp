@@ -26,9 +26,12 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       <div className="flex-1 overflow-y-auto p-4 flex flex-col gap-2">
         {topics.map((topic, index) => {
           const isActive = index === activeTopicIndex;
-          const isPassed = topic.task.status === 'passed';
+          const currentTask = (topic.tasks?.[0] as any) || {};
+          const prevTask = index > 0 ? (topics[index - 1].tasks?.[0] as any) || {} : {};
+          
+          const isPassed = currentTask.status === 'passed';
           // Determine if previous topics are passed to unlock this one
-          const isLocked = index > 0 && topics[index - 1].task.status !== 'passed';
+          const isLocked = index > 0 && prevTask.status !== 'passed';
 
           return (
             <button

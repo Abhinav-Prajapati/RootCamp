@@ -6,54 +6,137 @@ import { useTaskGrader } from '@/hooks/useTaskGrader';
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { modulesData } from '@/lib/module-data';
-import type { ModuleData, Task } from '@/lib/types';
-import { Play, ChevronRight } from 'lucide-react';
+import { supabase } from '@/lib/supabase';
+import { useAuth } from '@/hooks/useAuth';
+import type { ModuleData, Task, Topic } from '@/lib/types';
+import { Play, ChevronRight, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 
+// We need a local type for the task that includes the UI 'status'
+type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
+type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
+type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
+
 export default function TerminalPage() {
   const { slug } = useParams<{ slug: string }>();
+  const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
 
   // Load module data based on slug
-  const [moduleData, setModuleData] = useState<ModuleData | null>(null);
+  const [moduleData, setModuleData] = useState<UIModuleData | null>(null);
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
+  const [loading, setLoading] = useState(true);
+  const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    if (slug && modulesData[slug]) {
-      // Deep clone to avoid mutating the source constant
-      setModuleData(JSON.parse(JSON.stringify(modulesData[slug])));
-    }
-  }, [slug]);
+    const fetchModuleData = async () => {
+      if (!slug) return;
+      setLoading(true);
+      setError(null);
+      
+      try {
+        // 1. Fetch Module
+        const { data: modData, error: moduleError } = await supabase
+          .from('modules')
+          .select('*')
+          .eq('slug', slug)
+          .single();
+          
+        if (moduleError || !modData) {
+          throw new Error("Module not found");
+        }
+        
+        // 2. Fetch Topics & Tasks
+        const { data: topicsData, error: topicsError } = await supabase
+          .from('topics')
+          .select('*, tasks(*)')
+          .eq('module_id', modData.id)
+          .order('order_index', { ascending: true });
+          
+        if (topicsError) throw topicsError;
+        
+        // 3. Fetch User Progress
+        let userProgress: Record<string, 'passed' | 'failed'> = {};
+        if (user) {
+          const { data: progressData } = await supabase
+            .from('user_progress')
+            .select('task_id, status')
+            .eq('user_id', user.id);
+            
+          if (progressData) {
+            progressData.forEach(p => {
+              userProgress[p.task_id] = p.status as 'passed' | 'failed';
+            });
+          }
+        }
+        
+        // 4. Assemble UI Data
+        const assembledModule: UIModuleData = {
+          ...modData,
+          topics: (topicsData || []).map((topic: any) => ({
+            ...topic,
+            tasks: (topic.tasks || []).map((task: any) => ({
+              ...task,
+              status: userProgress[task.id] || 'pending'
+            }))
+          }))
+        };
+        
+        setModuleData(assembledModule);
+      } catch (err: any) {
+        console.error("Error loading module:", err);
+        setError(err.message);
+      } finally {
+        setLoading(false);
+      }
+    };
+
+    fetchModuleData();
+  }, [slug, user]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
+  const activeTask = activeTopic?.tasks?.[0]; // Assuming 1 task per topic for the UI
 
   // Grade task callback
-  const updateTaskStatus = (taskId: string, status: Task['status']) => {
+  const updateTaskStatus = async (taskId: string, status: 'pending' | 'passed' | 'failed') => {
+    // Update UI State
     setModuleData(prev => {
       if (!prev) return prev;
 
       const newTopics = [...prev.topics];
-      const topicIndex = newTopics.findIndex(t => t.task.id === taskId);
+      const topicIndex = newTopics.findIndex(t => t.tasks.some(tsk => tsk.id === taskId));
 
       if (topicIndex === -1) return prev;
 
-      const currentTask = newTopics[topicIndex].task;
+      const taskIndex = newTopics[topicIndex].tasks.findIndex(t => t.id === taskId);
+      const currentTask = newTopics[topicIndex].tasks[taskIndex];
 
       // Fire confetti if newly passed
       if (currentTask.status !== 'passed' && status === 'passed') {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       }
 
-      // Update the specific task status
-      newTopics[topicIndex] = {
-        ...newTopics[topicIndex],
-        task: { ...currentTask, status }
-      };
-
+      // Deep clone the tasks array to mutate safely
+      const newTasks = [...newTopics[topicIndex].tasks];
+      newTasks[taskIndex] = { ...currentTask, status };
+      
+      newTopics[topicIndex] = { ...newTopics[topicIndex], tasks: newTasks };
       return { ...prev, topics: newTopics };
     });
+
+    // Save to Database
+    if (user && status !== 'pending') {
+      const { error } = await supabase
+        .from('user_progress')
+        .upsert({
+          user_id: user.id,
+          task_id: taskId,
+          status: status
+        }, { onConflict: 'user_id, task_id' });
+        
+      if (error) console.error("Failed to save progress:", error);
+    }
   };
 
   const { runTest } = useTaskGrader(manager, updateTaskStatus);
@@ -65,15 +148,22 @@ export default function TerminalPage() {
     return () => managerInstance.terminate();
   }, []);
 
-  if (!slug || !modulesData[slug]) {
+  if (error) {
     return <Navigate to="/modules" replace />;
   }
 
-  if (!moduleData || !activeTopic) return <div className="min-h-screen bg-[#030712] text-white flex items-center justify-center">Loading Mission...</div>;
+  if (loading || !moduleData || !activeTopic) {
+    return (
+      <div className="min-h-screen bg-[#030712] text-blue-400 font-mono flex flex-col items-center justify-center">
+        <Loader2 className="w-8 h-8 animate-spin mb-4" />
+        <p className="animate-pulse">Loading Mission Files...</p>
+      </div>
+    );
+  }
 
-  const isPassed = activeTopic.task.status === 'passed';
-  const isFailed = activeTopic.task.status === 'failed';
-  const hasNextTopic = activeTopicIndex < moduleData.topics.length - 1;
+  const isPassed = activeTask?.status === 'passed';
+  const isFailed = activeTask?.status === 'failed';
+  const hasNextTopic = activeTopicIndex < (moduleData.topics?.length || 0) - 1;
 
   return (
     <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">
@@ -98,52 +188,52 @@ export default function TerminalPage() {
             </div>
 
             <div className="space-y-6 text-gray-300 leading-relaxed text-sm">
-              {/* --- NEW MARKDOWN RENDERER --- */}
               <section>
                 <MarkdownRenderer content={activeTopic.content} />
               </section>
-              {/* ----------------------------- */}
 
               <hr className="border-gray-800" />
 
-              <section>
-                <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
-                <Card className={isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}>
-                  <CardContent className="pt-6">
-                    <div className="text-gray-300 mb-4">
-                      <MarkdownRenderer content={activeTopic.task.description} />
-                    </div>
+              {activeTask && (
+                <section>
+                  <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
+                  <Card className={isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}>
+                    <CardContent className="pt-6">
+                      <div className="text-gray-300 mb-4">
+                        <MarkdownRenderer content={activeTask.description} />
+                      </div>
 
-                    <div className="flex items-center justify-between mt-6">
-                      {isPassed ? (
-                        <div className="flex items-center gap-4 w-full">
-                          <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
-                          {hasNextTopic && (
-                            <Button
-                              onClick={() => setActiveTopicIndex(i => i + 1)}
-                              className="ml-auto bg-blue-600 hover:bg-blue-500"
-                            >
-                              Next Topic <ChevronRight className="w-4 h-4 ml-2" />
-                            </Button>
-                          )}
-                        </div>
-                      ) : (
-                        <Button
-                          onClick={() => runTest(activeTopic.task)}
-                          className="bg-blue-600 hover:bg-blue-500"
-                        >
-                          <Play className="w-4 h-4 mr-2" /> Check Solution
-                        </Button>
+                      <div className="flex items-center justify-between mt-6">
+                        {isPassed ? (
+                          <div className="flex items-center gap-4 w-full">
+                            <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
+                            {hasNextTopic && (
+                              <Button
+                                onClick={() => setActiveTopicIndex(i => i + 1)}
+                                className="ml-auto bg-blue-600 hover:bg-blue-500"
+                              >
+                                Next Topic <ChevronRight className="w-4 h-4 ml-2" />
+                              </Button>
+                            )}
+                          </div>
+                        ) : (
+                          <Button
+                            onClick={() => runTest(activeTask)}
+                            className="bg-blue-600 hover:bg-blue-500"
+                          >
+                            <Play className="w-4 h-4 mr-2" /> Check Solution
+                          </Button>
+                        )}
+                      </div>
+                      {isFailed && !isPassed && (
+                        <p className="text-red-400 text-xs mt-3 border-t border-red-500/20 pt-2">
+                          Tests failed. Check your terminal output and try again.
+                        </p>
                       )}
-                    </div>
-                    {isFailed && !isPassed && (
-                      <p className="text-red-400 text-xs mt-3 border-t border-red-500/20 pt-2">
-                        Tests failed. Check your terminal output and try again.
-                      </p>
-                    )}
-                  </CardContent>
-                </Card>
-              </section>
+                    </CardContent>
+                  </Card>
+                </section>
+              )}
             </div>
           </div>
         </div>

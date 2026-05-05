@@ -1,5 +1,5 @@
 // src/pages/ModulesPage.tsx
-import { type ReactNode } from 'react';
+import { type ReactNode, useEffect, useState } from 'react';
 import {
   Search, SignalMedium, Folder, Terminal,
   MonitorPlay, Ghost, FileText, Trophy,
@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link } from 'react-router-dom';
-import { modulesData } from '@/lib/module-data';
+import { supabase } from '@/lib/supabase';
 import { ProfileMenu } from '@/components/ui/ProfileMenu';
 
 // Transform modulesData to include icons
@@ -33,15 +33,8 @@ const getModuleIcon = (slug: string): ReactNode => {
   return iconMap[slug] || <Folder className="w-5 h-5 text-blue-400" />;
 };
 
-const modulesArray = Object.values(modulesData).map((mod, idx) => ({
-  ...mod,
-  id: idx + 1,
-  icon: getModuleIcon(mod.slug),
-  category: mod.category || "Linux"
-}));
-
 export type Module = {
-  id: number;
+  id: string;
   title: string;
   slug: string;
   icon: ReactNode;
@@ -97,6 +90,41 @@ const ModuleNavbar = () => {
 
 
 export default function ModulesPage() {
+  const [modulesArray, setModulesArray] = useState<Module[]>([]);
+  const [loading, setLoading] = useState(true);
+
+  useEffect(() => {
+    const fetchModules = async () => {
+      const { data, error } = await supabase
+        .from('modules')
+        .select('*')
+        .eq('is_published', true)
+        .order('created_at', { ascending: true });
+        
+      if (data) {
+        setModulesArray(data.map((mod: any) => ({
+          ...mod,
+          icon: getModuleIcon(mod.slug),
+          category: mod.category || "Linux",
+          xp: mod.xp_reward ? `+${mod.xp_reward} XP` : "+0 XP",
+          tags: mod.tags || []
+        })));
+      }
+      setLoading(false);
+    };
+    
+    fetchModules();
+  }, []);
+
+  if (loading) {
+    return (
+      <div className="min-h-screen bg-[#030712] text-blue-400 font-mono flex flex-col items-center justify-center">
+        <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin mb-4"></div>
+        <p className="animate-pulse">Loading curriculum...</p>
+      </div>
+    );
+  }
+
   return (
     <div className="min-h-screen bg-[#030712] text-white font-sans relative overflow-x-hidden">
 
