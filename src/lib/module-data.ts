@@ -1,35 +1,26 @@
-import { type ModuleData } from './types';
+import type { ModuleData } from './types';
 
 export const modulesData: Record<string, ModuleData> = {
-  "intro-to-linux": {
-    id: "mod_1",
-    slug: "intro-to-linux",
-    title: "Introduction to Linux",
-    topics: [
+  "files-and-folders": {
+    "id": "mod_1777982343144",
+    "slug": "files-and-folders",
+    "title": "Files and Folders",
+    "difficulty": "Easy",
+    "type": "GUIDED",
+    "tags": ["fs", "navigation"],
+    "category": "Linux",
+    "xp": "+50 XP",
+    "topics": [
       {
-        id: "topic_1",
-        title: "Who Am I?",
-        explanation: "In Linux, everything is attached to a user. You can find out your current user context using the `whoami` command. This is crucial for understanding your permissions.",
-        example: "$ whoami\nroot",
-        task: {
-          id: "task_whoami",
-          title: "Run whoami",
-          description: "Execute the whoami command and pipe it to a file named 'identity.txt'.",
-          verifyCommand: `grep -q "root" identity.txt > /dev/null 2>&1 && echo '@@GRADER@@{"id":"task_whoami","status":"passed"}' || echo '@@GRADER@@{"id":"task_whoami","status":"failed"}'\n`,
-          status: "pending"
-        }
-      },
-      {
-        id: "topic_2",
-        title: "User Management",
-        explanation: "System administrators frequently need to create new users. While heavy Linux distributions use `useradd`, minimal systems (like the one powering this terminal) use `adduser`. We'll use the `-D` flag to create the user without a password prompt.",
-        example: "$ adduser -D newuser",
-        task: {
-          id: "create_alice",
-          title: "Create User Alice",
-          description: "Create a new user named 'alice' without a password using the adduser command.",
-          verifyCommand: `id -u alice > /dev/null 2>&1 && echo '@@GRADER@@{"id":"create_alice","status":"passed"}' || echo '@@GRADER@@{"id":"create_alice","status":"failed"}'\n`,
-          status: "pending"
+        "id": "topic_1777982380600",
+        "title": "Navigating the Grid",
+        "content": "### The Filesystem Tree\nIn Linux, there are no drive letters (like `C:` or `D:`). Everything is organized in a single unified tree starting at the root, denoted by a single forward slash `/`. \n\nAs an operative, you need to know how to move through this tree and inspect your surroundings.\n\n### Core Navigation Commands\n\n1. **`pwd` (Print Working Directory)**\nAlways know your coordinates. Running this prints your exact current location in the system.\n```bash\n$ pwd\n/root\n```\n\n2. **`ls` (List)**\nScans the current directory and lists its contents.\n*   `ls` : Standard listing.\n*   `ls -l` : Long format (shows permissions, owners, and file sizes).\n*   `ls -a` : Shows hidden files (files starting with a dot, like `.bashrc`).\n\n3. **`cd` (Change Directory)**\nMoves you to a new location.\n*   `cd /var/log` : Move to a specific absolute path.\n*   `cd ..` : Move up one directory level.\n*   `cd ~` : Return to your home base.\n\n4. **`mkdir` and `touch`**\n*   `mkdir <name>` creates a new directory.\n*   `touch <name>` creates an empty file (or updates the timestamp of an existing one).",
+        "task": {
+          "id": "task_create_evidence",
+          "title": "Secure the Evidence",
+          "description": "Mission Objective: Create a directory named 'evidence' in your current location. Inside that directory, create an empty file named 'clue.txt'.",
+          "verifyCommand": "[ -f evidence/clue.txt ] && echo '@@GRADER@@{\\\"id\\\":\\\"task_create_evidence\\\",\\\"status\\\":\\\"passed\\\"}' || echo '@@GRADER@@{\\\"id\\\":\\\"task_create_evidence\\\",\\\"status\\\":\\\"failed\\\"}'\\n",
+          "status": "pending"
         }
       }
     ]

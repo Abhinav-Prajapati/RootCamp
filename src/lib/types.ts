@@ -18,4 +18,9 @@ export interface ModuleData {
   slug: string;
   title: string;
   topics: Topic[];
+  difficulty?: 'Easy' | 'Medium' | 'Hard';
+  type?: 'GUIDED' | 'CHALLENGE';
+  tags?: string[];
+  category?: string;
+  xp?: string;
 }

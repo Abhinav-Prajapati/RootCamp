@@ -8,6 +8,13 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
+import {
+  Select,
+  SelectContent,
+  SelectItem,
+  SelectTrigger,
+  SelectValue,
+} from "@/components/ui/select";
 import { modulesData as initialData } from '@/lib/module-data';
 import type { ModuleData, Topic, Task } from '@/lib/types';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
@@ -228,6 +235,88 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
                 onChange={(e) => setMod({ ...mod, slug: e.target.value })}
                 className="bg-gray-900 border-blue-500/20 text-white font-mono"
               />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Difficulty</label>
+              <Select value={mod.difficulty || "Easy"} onValueChange={(value) => setMod({ ...mod, difficulty: value as "Easy" | "Medium" | "Hard" })}>
+                <SelectTrigger className="bg-gray-900 border-blue-500/20 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0a0f1c] border-blue-500/20">
+                  <SelectItem value="Easy" className="text-white">Easy</SelectItem>
+                  <SelectItem value="Medium" className="text-white">Medium</SelectItem>
+                  <SelectItem value="Hard" className="text-white">Hard</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Type</label>
+              <Select value={mod.type || "GUIDED"} onValueChange={(value) => setMod({ ...mod, type: value as "GUIDED" | "CHALLENGE" })}>
+                <SelectTrigger className="bg-gray-900 border-blue-500/20 text-white">
+                  <SelectValue />
+                </SelectTrigger>
+                <SelectContent className="bg-[#0a0f1c] border-blue-500/20">
+                  <SelectItem value="GUIDED" className="text-white">Guided</SelectItem>
+                  <SelectItem value="CHALLENGE" className="text-white">Challenge</SelectItem>
+                </SelectContent>
+              </Select>
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Category</label>
+              <Input
+                value={mod.category || ""}
+                onChange={(e) => setMod({ ...mod, category: e.target.value })}
+                placeholder="e.g., Linux, Networking"
+                className="bg-gray-900 border-blue-500/20 text-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">XP Reward</label>
+              <Input
+                value={mod.xp || ""}
+                onChange={(e) => setMod({ ...mod, xp: e.target.value })}
+                placeholder="e.g., +50 XP"
+                className="bg-gray-900 border-blue-500/20 text-white"
+              />
+            </div>
+            <div>
+              <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Tags</label>
+              <div className="space-y-2">
+                <Input
+                  id="tagInput"
+                  placeholder="Enter tag and press Add..."
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') {
+                      const input = e.currentTarget;
+                      const value = input.value.trim();
+                      if (value) {
+                        setMod({
+                          ...mod,
+                          tags: [...(mod.tags || []), value]
+                        });
+                        input.value = '';
+                      }
+                    }
+                  }}
+                  className="bg-gray-900 border-blue-500/20 text-white"
+                />
+                <div className="flex flex-wrap gap-2">
+                  {(mod.tags || []).map((tag, idx) => (
+                    <div key={idx} className="bg-blue-500/20 text-blue-300 px-3 py-1 rounded text-sm flex items-center gap-2">
+                      {tag}
+                      <button
+                        onClick={() => setMod({
+                          ...mod,
+                          tags: mod.tags?.filter((_, i) => i !== idx) || []
+                        })}
+                        className="hover:text-blue-200"
+                      >
+                        ×
+                      </button>
+                    </div>
+                  ))}
+                </div>
+              </div>
             </div>
           </CardContent>
         </Card>

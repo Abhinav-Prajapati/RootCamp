@@ -1,7 +1,7 @@
 // src/pages/ModulesPage.tsx
 import { type ReactNode } from 'react';
 import {
-  Search, Lock, SignalMedium, Folder, Terminal,
+  Search, SignalMedium, Folder, Terminal,
   MonitorPlay, Ghost, FileText, Trophy,
   HelpCircle, Award, Sun, User, ChevronDown
 } from 'lucide-react';
@@ -17,6 +17,27 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link } from 'react-router-dom';
+import { modulesData } from '@/lib/module-data';
+
+// Transform modulesData to include icons
+const getModuleIcon = (slug: string): ReactNode => {
+  const iconMap: Record<string, ReactNode> = {
+    "intro-to-linux": <MonitorPlay className="w-5 h-5 text-blue-400" />,
+    "files-and-folders": <Folder className="w-5 h-5 text-blue-400" />,
+    "navigation-and-creation": <FileText className="w-5 h-5 text-blue-400" />,
+    "system-scout": <Search className="w-5 h-5 text-blue-400" />,
+    "hidden-sectors": <Ghost className="w-5 h-5 text-blue-400" />,
+    "case-47": <Terminal className="w-5 h-5 text-blue-400" />,
+  };
+  return iconMap[slug] || <Folder className="w-5 h-5 text-blue-400" />;
+};
+
+const modulesArray = Object.values(modulesData).map((mod, idx) => ({
+  ...mod,
+  id: idx + 1,
+  icon: getModuleIcon(mod.slug),
+  category: mod.category || "Linux"
+}));
 
 export type Module = {
   id: number;
@@ -25,7 +46,6 @@ export type Module = {
   icon: ReactNode;
   difficulty: "Easy" | "Medium" | "Hard";
   type: "GUIDED" | "CHALLENGE";
-  isPro: boolean;
   tags: string[];
   category: string;
   xp: string;
@@ -81,39 +101,6 @@ const ModuleNavbar = () => {
   );
 };
 
-
-const modulesData: Module[] = [
-  {
-    id: 1, title: "Intro to Linux", slug: "intro-to-linux",
-    icon: <MonitorPlay className="w-5 h-5 text-blue-400" />,
-    difficulty: "Easy", type: "GUIDED", isPro: false, tags: ["cli", "filesystem"], category: "Linux", xp: "+50 XP"
-  },
-  {
-    id: 2, title: "Files and Folders", slug: "files-and-folders",
-    icon: <Folder className="w-5 h-5 text-blue-400" />,
-    difficulty: "Easy", type: "GUIDED", isPro: true, tags: ["fs", "navigation"], category: "Linux", xp: "+50 XP"
-  },
-  {
-    id: 3, title: "Navigation and Creation", slug: "navigation-and-creation",
-    icon: <FileText className="w-5 h-5 text-blue-400" />,
-    difficulty: "Easy", type: "GUIDED", isPro: true, tags: ["terminal", "basics"], category: "Linux", xp: "+50 XP"
-  },
-  {
-    id: 4, title: "System Scout", slug: "system-scout",
-    icon: <Search className="w-5 h-5 text-blue-400" />,
-    difficulty: "Easy", type: "GUIDED", isPro: true, tags: ["cli", "metadata"], category: "Linux", xp: "+50 XP"
-  },
-  {
-    id: 5, title: "Hidden Sectors", slug: "hidden-sectors",
-    icon: <Ghost className="w-5 h-5 text-blue-400" />,
-    difficulty: "Easy", type: "GUIDED", isPro: true, tags: ["forensics", "paths"], category: "Linux", xp: "+50 XP"
-  },
-  {
-    id: 6, title: "Case 47", slug: "case-47",
-    icon: <Terminal className="w-5 h-5 text-blue-400" />,
-    difficulty: "Medium", type: "CHALLENGE", isPro: true, tags: ["terminal", "files"], category: "Linux", xp: "+100 XP"
-  }
-];
 
 export default function ModulesPage() {
   return (
@@ -172,7 +159,7 @@ export default function ModulesPage() {
 
           {/* Modules Grid */}
           <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 pb-20 mt-10">
-            {modulesData.map((mod) => (
+            {modulesArray.map((mod) => (
               <Link
                 key={mod.id}
                 to={`/module/${mod.slug}`}
@@ -207,14 +194,6 @@ export default function ModulesPage() {
                       >
                         {mod.type}
                       </Badge>
-                      {mod.isPro && (
-                        <Badge
-                          variant="secondary"
-                          className="bg-amber-500/10 text-amber-500 text-[10px] uppercase tracking-wider flex items-center gap-1"
-                        >
-                          <Lock className="w-3 h-3" /> PRO
-                        </Badge>
-                      )}
                     </div>
 
                     <div className="flex flex-wrap gap-1.5">
