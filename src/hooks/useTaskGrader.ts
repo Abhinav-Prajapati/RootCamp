@@ -1,7 +1,7 @@
 // src/hooks/useTaskGrader.ts
 import { useEffect, useRef, useCallback } from 'react';
 import { LinuxEmulatorManager } from '../emulator-manager';
-import { type Task } from '@/lib/tasks';
+import { type Task } from '@/lib/types';
 
 /**
  * The Engine: Buffers raw serial output and parses for the @@GRADER@@ signature.
@@ -90,14 +90,14 @@ export function useTaskGrader(
       return;
     }
 
-    if (!task.verifyCommand) {
-      console.error(`Task ${task.id} has no verifyCommand defined.`);
+    if (!task.verify_command) {
+      console.error(`Task ${task.id} has no verify_command defined.`);
       return;
     }
 
-    const command = task.verifyCommand.endsWith('\n')
-      ? task.verifyCommand
-      : `${task.verifyCommand}\n`;
+    const command = task.verify_command.endsWith('\n')
+      ? task.verify_command
+      : `${task.verify_command}\n`;
 
     manager.sendSerial1(command);
   }, [manager]);
