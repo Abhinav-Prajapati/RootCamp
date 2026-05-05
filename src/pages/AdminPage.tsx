@@ -1,15 +1,17 @@
-import React, { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
   Plus, Save, Trash2, ArrowLeft, Download,
-  ChevronUp, ChevronDown, Terminal, FileJson, LayoutTemplate
+  ChevronUp, ChevronDown, Terminal, FileJson, LayoutTemplate,
+  Eye, Edit2
 } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-// Assuming you have Textarea in shadcn, otherwise a standard styled textarea works
 import { Textarea } from "@/components/ui/textarea";
 import { modulesData as initialData } from '@/lib/module-data';
 import type { ModuleData, Topic, Task } from '@/lib/types';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 export default function AdminPage() {
   const [modules, setModules] = useState<Record<string, ModuleData>>(initialData);
@@ -129,13 +131,22 @@ export default function AdminPage() {
 
 function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: ModuleData, onSave: (m: ModuleData) => void, onCancel: () => void }) {
   const [mod, setMod] = useState<ModuleData>(initialModule);
+  
+  // --- NEW: Track preview state for each topic ID ---
+  const [previewModes, setPreviewModes] = useState<Record<string, boolean>>({});
+
+  const togglePreview = (topicId: string) => {
+    setPreviewModes(prev => ({
+      ...prev,
+      [topicId]: !prev[topicId]
+    }));
+  };
 
   const addTopic = () => {
     const newTopic: Topic = {
       id: `topic_${Date.now()}`,
       title: "New Topic",
-      explanation: "",
-      example: "",
+      content: "Explain the concept here...\n\n```bash\n# Code example here\n```",
       task: {
         id: `task_${Date.now()}`,
         title: "Task Title",
@@ -262,23 +273,84 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
                   </Button>
                 </div>
 
-                <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Explanation Text</label>
-                  <Textarea
-                    value={topic.explanation}
-                    onChange={(e) => updateTopic(index, 'explanation', e.target.value)}
-                    className="bg-gray-900 border-gray-800 text-gray-300 min-h-[100px]"
-                  />
-                </div>
+                {/* --- MARKDOWN EDITOR & PREVIEW SECTION --- */}
+                <div className="space-y-2">
+                  <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+                    <label className="text-xs font-bold text-blue-400 uppercase tracking-wider block">
+                      Topic Content
+                    </label>
+                    <Button
+                      variant="ghost"
+                      size="sm"
+                      onClick={() => togglePreview(topic.id)}
+                      className={`h-7 px-3 text-xs font-medium rounded-md transition-colors ${
+                        previewModes[topic.id] 
+                          ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30' 
+                          : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                      }`}
+                    >
+                      {previewModes[topic.id] ? (
+                        <><Edit2 className="w-3 h-3 mr-2" /> Return to Edit</>
+                      ) : (
+                        <><Eye className="w-3 h-3 mr-2" /> Preview Markdown</>
+                      )}
+                    </Button>
+                  </div>
 
-                <div>
-                  <label className="text-xs font-bold text-gray-400 uppercase tracking-wider mb-2 block">Code Example</label>
-                  <Textarea
-                    value={topic.example}
-                    onChange={(e) => updateTopic(index, 'example', e.target.value)}
-                    className="bg-black border-gray-800 text-green-400 font-mono text-sm"
-                  />
+                  {previewModes[topic.id] ? (
+                    /* PREVIEW MODE */
+                    <div className="bg-[#050811] border border-gray-800 rounded-md p-6 min-h-64 overflow-y-auto">
+                      <div className="text-gray-300 space-y-3">
+                        <ReactMarkdown
+                          remarkPlugins={[remarkGfm]}
+                          components={{
+                            h1: ({node, ...props}: any) => <h1 className="text-4xl font-bold text-white mt-6 mb-3" {...props} />,
+                            h2: ({node, ...props}: any) => <h2 className="text-3xl font-bold text-white mt-5 mb-2" {...props} />,
+                            h3: ({node, ...props}: any) => <h3 className="text-2xl font-bold text-white mt-4 mb-2" {...props} />,
+                            h4: ({node, ...props}: any) => <h4 className="text-xl font-bold text-white mt-3 mb-2" {...props} />,
+                            h5: ({node, ...props}: any) => <h5 className="text-lg font-bold text-white mt-2 mb-1" {...props} />,
+                            h6: ({node, ...props}: any) => <h6 className="text-base font-bold text-white mt-2 mb-1" {...props} />,
+                            p: ({node, ...props}: any) => <p className="text-gray-300 leading-relaxed mb-3" {...props} />,
+                            strong: ({node, ...props}: any) => <strong className="font-bold text-white" {...props} />,
+                            em: ({node, ...props}: any) => <em className="italic text-gray-200" {...props} />,
+                            code: ({node, inline, ...props}: any) => 
+                              inline ? 
+                                <code className="bg-gray-800 text-green-400 px-2 py-0.5 rounded text-sm font-mono" {...props} /> :
+                                <code className="text-green-400 font-mono text-sm" {...props} />,
+                            pre: ({node, ...props}: any) => (
+                              <pre className="bg-[#0a0f1c] border border-blue-500/20 rounded-lg p-4 mb-3 overflow-x-auto" {...props} />
+                            ),
+                            ul: ({node, ...props}: any) => <ul className="list-disc list-inside mb-3 space-y-1 ml-2" {...props} />,
+                            ol: ({node, ...props}: any) => <ol className="list-decimal list-inside mb-3 space-y-1 ml-2" {...props} />,
+                            li: ({node, ...props}: any) => <li className="text-gray-300" {...props} />,
+                            blockquote: ({node, ...props}: any) => (
+                              <blockquote className="border-l-4 border-blue-500 pl-4 italic text-gray-400 my-3 bg-blue-500/10 py-2 pr-4 rounded-r" {...props} />
+                            ),
+                            a: ({node, ...props}: any) => <a className="text-blue-400 hover:text-blue-300 underline" {...props} />,
+                            hr: () => <hr className="my-4 border-gray-700" />,
+                            table: ({node, ...props}: any) => <table className="border-collapse border border-gray-700 my-3" {...props} />,
+                            thead: ({node, ...props}: any) => <thead className="bg-gray-800" {...props} />,
+                            tbody: ({node, ...props}: any) => <tbody {...props} />,
+                            tr: ({node, ...props}: any) => <tr className="border border-gray-700" {...props} />,
+                            th: ({node, ...props}: any) => <th className="border border-gray-700 px-3 py-2 text-left font-bold text-white" {...props} />,
+                            td: ({node, ...props}: any) => <td className="border border-gray-700 px-3 py-2 text-gray-300" {...props} />,
+                          }}
+                        >
+                          {topic.content || '*No content yet...*'}
+                        </ReactMarkdown>
+                      </div>
+                    </div>
+                  ) : (
+                    /* EDIT MODE */
+                    <Textarea 
+                      value={topic.content} 
+                      onChange={(e) => updateTopic(index, 'content', e.target.value)} 
+                      className="bg-[#050811] border-gray-800 text-gray-300 min-h-64 font-mono text-sm leading-relaxed focus-visible:ring-blue-500/50 resize-y"
+                      placeholder="Write explanation, lists, and ```bash code snippets here..."
+                    />
+                  )}
                 </div>
+                {/* ------------------------------------------- */}
 
                 {/* Nested Task Box */}
                 <div className="p-4 rounded-lg bg-blue-900/5 border border-blue-500/20 space-y-4">
@@ -319,7 +391,7 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
                     <Textarea
                       value={topic.task.verifyCommand}
                       onChange={(e) => updateTask(index, 'verifyCommand', e.target.value)}
-                      className="bg-black border-amber-500/30 text-amber-400 font-mono text-xs min-h-[80px]"
+                      className="bg-black border-amber-500/30 text-amber-400 font-mono text-xs min-h-20"
                     />
                     <p className="text-[10px] text-gray-500 mt-2">
                       Ensure your echo statement matches: <code className="text-amber-500">@@GRADER@@&#123;"id":"{topic.task.id}","status":"passed"&#125;</code>

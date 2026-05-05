@@ -9,8 +9,7 @@ export interface Task {
 export interface Topic {
   id: string;
   title: string;
-  explanation: string;
-  example: string;
+  content: string;
   task: Task;
 }
 
