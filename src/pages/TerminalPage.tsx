@@ -110,7 +110,9 @@ export default function TerminalPage() {
                 <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
                 <Card className={isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}>
                   <CardContent className="pt-6">
-                    <p className="mb-4">{activeTopic.task.description}</p>
+                    <div className="text-gray-300 mb-4">
+                      <MarkdownRenderer content={activeTopic.task.description} />
+                    </div>
 
                     <div className="flex items-center justify-between mt-6">
                       {isPassed ? (

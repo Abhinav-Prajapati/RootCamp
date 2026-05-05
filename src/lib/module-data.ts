@@ -18,7 +18,7 @@ export const modulesData: Record<string, ModuleData> = {
         "task": {
           "id": "task_create_evidence",
           "title": "Secure the Evidence",
-          "description": "Mission Objective: Create a directory named 'evidence' in your current location. Inside that directory, create an empty file named 'clue.txt'.",
+          "description": "__Mission Objective:__ Create a directory named `evidence` in your current location. Inside that directory, create an empty file named `clue.txt`.",
           "verifyCommand": "[ -f evidence/clue.txt ] && echo '@@GRADER@@{\\\"id\\\":\\\"task_create_evidence\\\",\\\"status\\\":\\\"passed\\\"}' || echo '@@GRADER@@{\\\"id\\\":\\\"task_create_evidence\\\",\\\"status\\\":\\\"failed\\\"}'\\n",
           "status": "pending"
         }

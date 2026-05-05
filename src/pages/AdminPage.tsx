@@ -430,11 +430,48 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
 
                   <div>
                     <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task Instructions for User</label>
-                    <Textarea
-                      value={topic.task.description}
-                      onChange={(e) => updateTask(index, 'description', e.target.value)}
-                      className="bg-gray-900 border-blue-500/20 text-gray-300"
-                    />
+                    <div className="space-y-2">
+                      <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+                        <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Markdown Supported</span>
+                        <Button
+                          variant="ghost"
+                          size="sm"
+                          onClick={() => {
+                            const newModes = { ...previewModes };
+                            const previewKey = `task_desc_${index}`;
+                            newModes[previewKey] = !newModes[previewKey];
+                            setPreviewModes(newModes);
+                          }}
+                          className={`h-7 px-3 text-xs font-medium rounded-md transition-colors ${previewModes[`task_desc_${index}`]
+                            ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+                            : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                            }`}
+                        >
+                          {previewModes[`task_desc_${index}`] ? (
+                            <><Edit2 className="w-3 h-3 mr-2" /> Return to Edit</>
+                          ) : (
+                            <><Eye className="w-3 h-3 mr-2" /> Preview</>
+                          )}
+                        </Button>
+                      </div>
+
+                      {previewModes[`task_desc_${index}`] ? (
+                        /* PREVIEW MODE */
+                        <div className="bg-[#050811] border border-gray-800 rounded-md p-4 min-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
+                          <div className="text-gray-300 space-y-3">
+                            <MarkdownRenderer content={topic.task.description || '*No instructions yet...*'} />
+                          </div>
+                        </div>
+                      ) : (
+                        /* EDIT MODE */
+                        <Textarea
+                          value={topic.task.description}
+                          onChange={(e) => updateTask(index, 'description', e.target.value)}
+                          className="bg-gray-900 border-blue-500/20 text-gray-300 min-h-32"
+                          placeholder="Write task instructions with markdown support..."
+                        />
+                      )}
+                    </div>
                   </div>
 
                   <div>
