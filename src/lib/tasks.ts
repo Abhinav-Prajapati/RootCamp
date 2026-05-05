@@ -1,20 +1,25 @@
+/**
+ * Task Interface
+ * 
+ * Represents an interactive learning task within a topic.
+ * Tasks are verified through bash commands injected into the Linux emulator's serial terminal (ttyS1).
+ * 
+ * The verification process:
+ * 1. User completes the task in the terminal
+ * 2. System executes the verifyCommand
+ * 3. Command outputs JSON with a @@GRADER@@ prefix to filter kernel noise
+ * 4. Grader parses JSON to update task status
+ * 
+ * @property id - Unique identifier for the task
+ * @property title - Display title shown in the UI
+ * @property description - Instructions shown to the user
+ * @property verifyCommand - Bash command that validates task completion (outputs @@GRADER@@{...})
+ * @property status - Current task state (pending, passed, or failed)
+ */
 export interface Task {
   id: string;
   title: string;
   description: string;
-  // The bash command injected into ttyS1. 
-  // It must output JSON wrapped in a unique prefix so we can filter out kernel noise.
   verifyCommand: string;
   status: 'pending' | 'passed' | 'failed';
 }
-
-// Example definition
-export const level1Tasks: Task[] = [
-  {
-    id: "create_alice",
-    title: "Create User",
-    description: "Create a new user named 'alice'.",
-    verifyCommand: `id -u alice > /dev/null 2>&1 && echo '@@GRADER@@{"id":"create_alice","status":"passed"}' || echo '@@GRADER@@{"id":"create_alice","status":"failed"}'\n`,
-    status: 'pending',
-  }
-];
