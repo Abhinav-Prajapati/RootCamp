@@ -61,7 +61,7 @@ export function ProfileMenu() {
             className="cursor-pointer hover:bg-blue-500/10 hover:text-blue-400 transition-colors rounded-md mt-1"
           >
             <Settings className="w-4 h-4 mr-2" />
-            Course Editor
+            Admin Dashboard
           </DropdownMenuItem>
         )}
 

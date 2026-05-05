@@ -1,10 +1,10 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import {
-  Plus, Save, Trash2, ArrowLeft,
-  ChevronUp, ChevronDown, Terminal, FileJson, LayoutTemplate,
-  Eye, Edit2, Loader2, Globe, Lock
+  Save, ArrowLeft,
+  ChevronUp, ChevronDown, Terminal, FileJson,
+  Eye, Edit2, Loader2, Globe, Lock, Trash2, Plus
 } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -17,157 +17,16 @@ import {
 } from "@/components/ui/select";
 import type { ModuleData, Topic, Task } from '@/lib/types';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
+import { saveModuleFull, deleteTopic as apiDeleteTopic } from '@/lib/api';
 
-export default function AdminPage() {
-  const { user } = useAuth();
-  const [modules, setModules] = useState<ModuleData[]>([]);
-  const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
-  const [loading, setLoading] = useState(true);
-
-  const fetchModules = async () => {
-    setLoading(true);
-    const { data, error } = await supabase
-      .from('modules')
-      .select('*, topics(*, tasks(*))')
-      .order('created_at', { ascending: false });
-
-    if (data) {
-      // Sort topics inside each module
-      const sortedData = data.map((mod: any) => ({
-        ...mod,
-        topics: (mod.topics || []).sort((a: any, b: any) => a.order_index - b.order_index)
-      }));
-      setModules(sortedData);
-    }
-    if (error) console.error("Error fetching modules:", error);
-    setLoading(false);
-  };
-
-  useEffect(() => {
-    fetchModules();
-  }, []);
-
-  // --- ACTIONS ---
-
-  const handleCreateModule = async () => {
-    if (!user) return;
-    const newId = `mod_${Date.now()}`;
-    const slug = `new-module-${Date.now()}`;
-    
-    const { data, error } = await supabase
-      .from('modules')
-      .insert({
-        id: newId,
-        slug: slug,
-        title: "New Unnamed Mission",
-        difficulty: "Easy",
-        type: "GUIDED",
-        created_by: user.id
-      })
-      .select('*, topics(*, tasks(*))')
-      .single();
-
-    if (data) {
-      setModules([data, ...modules]);
-      setEditingModule(data);
-    }
-    if (error) console.error("Failed to create module:", error);
-  };
-
-  const handleDeleteModule = async (id: string, title: string) => {
-    if (confirm(`Are you sure you want to permanently delete the mission "${title}"? This cannot be undone.`)) {
-      const { error } = await supabase.from('modules').delete().eq('id', id);
-      if (!error) {
-        setModules(modules.filter(m => m.id !== id));
-      } else {
-        console.error("Failed to delete module:", error);
-        alert("Failed to delete module.");
-      }
-    }
-  };
-
-  // --- VIEWS ---
-
-  if (editingModule) {
-    return (
-      <ModuleEditor
-        module={editingModule}
-        onSave={async (updatedModule) => {
-          await fetchModules(); // Reload to get fresh IDs if new ones were added
-          setEditingModule(null);
-        }}
-        onCancel={() => setEditingModule(null)}
-      />
-    );
-  }
-
-  return (
-    <div className="min-h-screen bg-[#030712] text-white p-8 font-sans">
-      <div className="max-w-6xl mx-auto space-y-8">
-
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-blue-500/20 pb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-100 flex items-center gap-3">
-              <Terminal className="w-8 h-8 text-blue-400" />
-              Mission Control
-            </h1>
-            <p className="text-gray-400 mt-2 text-sm">Create and manage RootCamp curriculum.</p>
-          </div>
-          <div className="flex gap-4">
-            <Button onClick={handleCreateModule} className="bg-blue-600 hover:bg-blue-500 text-white">
-              <Plus className="w-4 h-4 mr-2" /> New Mission
-            </Button>
-          </div>
-        </div>
-
-        {/* Module Grid */}
-        {loading ? (
-          <div className="flex justify-center py-20 text-blue-400">
-            <Loader2 className="w-8 h-8 animate-spin" />
-          </div>
-        ) : (
-          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modules.map((mod) => (
-              <Card key={mod.id} className="bg-[#0a0f1c] border-blue-500/20 hover:border-blue-500/50 transition-colors">
-                <CardHeader>
-                  <div className="flex justify-between items-start">
-                    <CardTitle className="text-xl text-gray-100">{mod.title}</CardTitle>
-                    {mod.is_published ? (
-                      <Globe className="w-4 h-4 text-green-500 shrink-0" title="Published" />
-                    ) : (
-                      <Lock className="w-4 h-4 text-gray-600 shrink-0" title="Draft" />
-                    )}
-                  </div>
-                  <p className="text-xs font-mono text-blue-400">{mod.slug}</p>
-                </CardHeader>
-                <CardContent>
-                  <div className="text-sm text-gray-400 flex items-center gap-2">
-                    <LayoutTemplate className="w-4 h-4" /> {(mod.topics || []).length} Topics
-                  </div>
-                </CardContent>
-                <CardFooter className="flex justify-end gap-2 border-t border-blue-500/10 pt-4">
-                  <Button variant="default" size="sm" onClick={() => handleDeleteModule(mod.id, mod.title)} className="bg-red-900/20 text-red-400 hover:bg-red-900/40 hover:text-red-300">
-                    <Trash2 className="w-4 h-4" />
-                  </Button>
-                  <Button size="sm" onClick={() => setEditingModule(mod)} className="bg-blue-600 hover:bg-blue-500 text-white">
-                    Edit Mission
-                  </Button>
-                </CardFooter>
-              </Card>
-            ))}
-          </div>
-        )}
-      </div>
-    </div>
-  );
+interface ModuleEditorProps {
+  module: ModuleData;
+  onSave: (m: ModuleData) => void;
+  onCancel: () => void;
 }
 
-// --- SUB-COMPONENT: MODULE EDITOR ---
-
-function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: ModuleData, onSave: (m: ModuleData) => void, onCancel: () => void }) {
+export function ModuleEditor({ module: initialModule, onSave, onCancel }: ModuleEditorProps) {
   const [mod, setMod] = useState<ModuleData>(initialModule);
   const [saving, setSaving] = useState(false);
   const { user } = useAuth();
@@ -182,49 +41,7 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
   const handleSaveToDatabase = async () => {
     setSaving(true);
     try {
-      // 1. Upsert Module
-      const { error: modError } = await supabase.from('modules').upsert({
-        id: mod.id,
-        slug: mod.slug,
-        title: mod.title,
-        difficulty: mod.difficulty,
-        type: mod.type,
-        category: mod.category,
-        tags: mod.tags,
-        xp_reward: mod.xp_reward,
-        is_published: mod.is_published,
-        updated_by: user?.id
-      });
-      if (modError) throw modError;
-
-      // 2. Upsert Topics and Tasks
-      if (mod.topics) {
-        for (let i = 0; i < mod.topics.length; i++) {
-          const topic = mod.topics[i];
-          const { error: topicError } = await supabase.from('topics').upsert({
-            id: topic.id,
-            module_id: mod.id,
-            title: topic.title,
-            content: topic.content,
-            order_index: i, // Force sequential order
-            updated_by: user?.id
-          });
-          if (topicError) throw topicError;
-
-          if (topic.tasks && topic.tasks.length > 0) {
-            const task = topic.tasks[0]; // Assuming 1 task per topic for now
-            const { error: taskError } = await supabase.from('tasks').upsert({
-              id: task.id,
-              topic_id: topic.id,
-              title: task.title,
-              description: task.description,
-              verify_command: task.verify_command
-            });
-            if (taskError) throw taskError;
-          }
-        }
-      }
-
+      await saveModuleFull(mod, user?.id);
       onSave(mod);
     } catch (err) {
       console.error("Save failed:", err);
@@ -287,9 +104,15 @@ function ModuleEditor({ module: initialModule, onSave, onCancel }: { module: Mod
     const topicToDelete = mod.topics[index];
     
     if (confirm("Delete this topic completely? This cannot be undone.")) {
-      // Delete from DB immediately
-      if (!topicToDelete.id.startsWith('topic_')) { // Assuming local temp IDs start with 'topic_' 
-         await supabase.from('topics').delete().eq('id', topicToDelete.id);
+      // Delete from DB immediately if it exists
+      if (!topicToDelete.id.startsWith('topic_')) { 
+         try {
+           await apiDeleteTopic(topicToDelete.id);
+         } catch(e) {
+           console.error(e);
+           alert("Failed to delete topic from DB.");
+           return;
+         }
       }
       const newTopics = mod.topics.filter((_, i) => i !== index);
       setMod({ ...mod, topics: newTopics });

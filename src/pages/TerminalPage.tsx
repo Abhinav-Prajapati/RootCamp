@@ -6,12 +6,12 @@ import { useTaskGrader } from '@/hooks/useTaskGrader';
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
-import { supabase } from '@/lib/supabase';
 import { useAuth } from '@/hooks/useAuth';
 import type { ModuleData, Task, Topic } from '@/lib/types';
 import { Play, ChevronRight, Loader2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { fetchModuleBySlug, fetchUserProgress, saveUserProgress } from '@/lib/api';
 
 // We need a local type for the task that includes the UI 'status'
 type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
@@ -19,7 +19,7 @@ type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
 type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
 
 export default function TerminalPage() {
-  const { slug } = useParams<{ slug: string }>();
+  const { slug } = useParams<{ slug: string; }>();
   const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
 
@@ -30,48 +30,20 @@ export default function TerminalPage() {
   const [error, setError] = useState<string | null>(null);
 
   useEffect(() => {
-    const fetchModuleData = async () => {
+    const loadModuleData = async () => {
       if (!slug) return;
       setLoading(true);
       setError(null);
       
       try {
-        // 1. Fetch Module
-        const { data: modData, error: moduleError } = await supabase
-          .from('modules')
-          .select('*')
-          .eq('slug', slug)
-          .single();
-          
-        if (moduleError || !modData) {
-          throw new Error("Module not found");
-        }
+        const { modData, topicsData } = await fetchModuleBySlug(slug);
         
-        // 2. Fetch Topics & Tasks
-        const { data: topicsData, error: topicsError } = await supabase
-          .from('topics')
-          .select('*, tasks(*)')
-          .eq('module_id', modData.id)
-          .order('order_index', { ascending: true });
-          
-        if (topicsError) throw topicsError;
-        
-        // 3. Fetch User Progress
         let userProgress: Record<string, 'passed' | 'failed'> = {};
         if (user) {
-          const { data: progressData } = await supabase
-            .from('user_progress')
-            .select('task_id, status')
-            .eq('user_id', user.id);
-            
-          if (progressData) {
-            progressData.forEach(p => {
-              userProgress[p.task_id] = p.status as 'passed' | 'failed';
-            });
-          }
+          userProgress = await fetchUserProgress(user.id);
         }
         
-        // 4. Assemble UI Data
+        // Assemble UI Data
         const assembledModule: UIModuleData = {
           ...modData,
           topics: (topicsData || []).map((topic: any) => ({
@@ -92,7 +64,7 @@ export default function TerminalPage() {
       }
     };
 
-    fetchModuleData();
+    loadModuleData();
   }, [slug, user]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
@@ -127,15 +99,11 @@ export default function TerminalPage() {
 
     // Save to Database
     if (user && status !== 'pending') {
-      const { error } = await supabase
-        .from('user_progress')
-        .upsert({
-          user_id: user.id,
-          task_id: taskId,
-          status: status
-        }, { onConflict: 'user_id, task_id' });
-        
-      if (error) console.error("Failed to save progress:", error);
+      try {
+        await saveUserProgress(user.id, taskId, status);
+      } catch (err) {
+        console.error("Failed to save progress:", err);
+      }
     }
   };
 
@@ -174,7 +142,7 @@ export default function TerminalPage() {
         {/* Pane 1: Navigation Sidebar */}
         <ModuleSidebar
           moduleTitle={moduleData.title}
-          topics={moduleData.topics}
+          topics={moduleData.topics as any}
           activeTopicIndex={activeTopicIndex}
           onSelectTopic={setActiveTopicIndex}
         />
@@ -251,5 +219,4 @@ export default function TerminalPage() {
       </div>
     </div>
   );
-
 }

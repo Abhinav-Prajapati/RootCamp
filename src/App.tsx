@@ -7,7 +7,8 @@ import RootCampLanding from './pages/RootCampLanding';
 import TerminalPage from './pages/TerminalPage';
 import LabPage from './pages/LabPage';
 import ModulesPage from './pages/ModulesPage';
-import AdminPage from './pages/AdminPage';
+import AdminDashboard from './pages/admin/AdminDashboard';
+import CourseEditorPage from './pages/admin/CourseEditorPage';
 import AuthPage from './pages/AuthPage';
 
 const router = createBrowserRouter([
@@ -35,7 +36,15 @@ const router = createBrowserRouter([
     path: "/admin-dashboard",
     element: (
       <AdminRoute>
-        <AdminPage />
+        <AdminDashboard />
+      </AdminRoute>
+    ),
+  },
+  {
+    path: "/admin-dashboard/courses",
+    element: (
+      <AdminRoute>
+        <CourseEditorPage />
       </AdminRoute>
     ),
   },

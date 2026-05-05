@@ -17,7 +17,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import { Link } from 'react-router-dom';
-import { supabase } from '@/lib/supabase';
+import { fetchPublishedModules } from '@/lib/api';
 import { ProfileMenu } from '@/components/ui/ProfileMenu';
 
 // Transform modulesData to include icons
@@ -95,13 +95,8 @@ export default function ModulesPage() {
 
   useEffect(() => {
     const fetchModules = async () => {
-      const { data, error } = await supabase
-        .from('modules')
-        .select('*')
-        .eq('is_published', true)
-        .order('created_at', { ascending: true });
-        
-      if (data) {
+      try {
+        const data = await fetchPublishedModules();
         setModulesArray(data.map((mod: any) => ({
           ...mod,
           icon: getModuleIcon(mod.slug),
@@ -109,6 +104,8 @@ export default function ModulesPage() {
           xp: mod.xp_reward ? `+${mod.xp_reward} XP` : "+0 XP",
           tags: mod.tags || []
         })));
+      } catch (err) {
+        console.error("Failed to fetch modules", err);
       }
       setLoading(false);
     };
