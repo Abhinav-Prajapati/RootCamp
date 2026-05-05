@@ -5,6 +5,7 @@ import RootCampLanding from './pages/RootCampLanding';
 import TerminalPage from './pages/TerminalPage';
 import LabPage from './pages/LabPage';
 import ModulesPage from './pages/ModulesPage';
+import AdminPage from './pages/AdminPage';
 
 const router = createBrowserRouter([
   {
@@ -22,6 +23,10 @@ const router = createBrowserRouter([
   {
     path: "/module/:slug",
     element: <TerminalPage />,
+  },
+  {
+    path: "/admin",
+    element: <AdminPage />,
   },
   {
     path: "*",
