@@ -22,6 +22,12 @@ export class HeadlessGrader {
     }
   }
 
+  /*
+    The grader looks for lines containing the @@GRADER@@ signature. It then attempts to extract and parse the 
+    JSON payload that follows this signature. The JSON is expected to contain an "id" and a "status" field, 
+    which are passed to the onResultCallback for further processing (e.g., updating task status in the UI).
+  */
+
   private processBuffer() {
     const lines = this.buffer.split('\n');
 
@@ -30,7 +36,14 @@ export class HeadlessGrader {
     for (const line of lines) {
       if (line.includes('@@GRADER@@')) {
         try {
-          const jsonString = line.split('@@GRADER@@')[1].trim();
+          const match = line.match(/@@GRADER@@({.*})/);
+          if (!match || !match[1]) continue;
+
+          let jsonString = match[1].trim();
+
+          jsonString = jsonString.replace(/\x1b\[[0-9;]*m/g, '').replace(/\[.*?[a-zA-Z]/g, '');
+          jsonString = jsonString.replace(/\\"/g, '"');
+
           const result = JSON.parse(jsonString);
 
           if (result && result.id && result.status) {
