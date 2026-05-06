@@ -8,7 +8,13 @@
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview",
-    "pack-code": "repomix"
+    "pack-code": "repomix",
+    "supabase:start": "supabase start",
+    "supabase:stop": "supabase stop",
+    "supabase:status": "supabase status",
+    "supabase:pull": "supabase db pull",
+    "supabase:push": "supabase db push",
+    "supabase:types": "supabase gen types typescript --linked > src/database.types.ts"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^5.2.8",

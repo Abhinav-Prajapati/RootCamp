@@ -1,9 +1,5 @@
 import { supabase } from './supabase';
-import type { ModuleData, Topic, Task } from './types';
-
-// ==========================================
-// MODULES API
-// ==========================================
+import type { ModuleData } from './types';
 
 export async function fetchAllModules(): Promise<ModuleData[]> {
   const { data, error } = await supabase
@@ -31,35 +27,29 @@ export async function fetchPublishedModules() {
 }
 
 export async function fetchModuleBySlug(slug: string) {
-  // 1. Fetch Module
   const { data: modData, error: moduleError } = await supabase
     .from('modules')
     .select('*')
     .eq('slug', slug)
     .single();
-    
+
   if (moduleError || !modData) throw new Error("Module not found");
-  
-  // 2. Fetch Topics & Tasks
+
   const { data: topicsData, error: topicsError } = await supabase
     .from('topics')
     .select('*, tasks(*)')
     .eq('module_id', modData.id)
     .order('order_index', { ascending: true });
-    
+
   if (topicsError) throw topicsError;
 
   return { modData, topicsData };
 }
 
-// ==========================================
-// ADMIN MUTATIONS
-// ==========================================
-
 export async function createDraftModule(userId: string) {
   const newId = `mod_${Date.now()}`;
   const slug = `new-module-${Date.now()}`;
-  
+
   const { data, error } = await supabase
     .from('modules')
     .insert({
@@ -88,7 +78,6 @@ export async function deleteTopic(id: string) {
 }
 
 export async function saveModuleFull(mod: ModuleData, userId?: string) {
-  // 1. Upsert Module
   const { error: modError } = await supabase.from('modules').upsert({
     id: mod.id,
     slug: mod.slug,
@@ -103,7 +92,6 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
   });
   if (modError) throw modError;
 
-  // 2. Upsert Topics and Tasks
   if (mod.topics) {
     for (let i = 0; i < mod.topics.length; i++) {
       const topic = mod.topics[i];
@@ -132,18 +120,14 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
   }
 }
 
-// ==========================================
-// USER PROGRESS API
-// ==========================================
-
 export async function fetchUserProgress(userId: string) {
   const { data, error } = await supabase
     .from('user_progress')
     .select('task_id, status')
     .eq('user_id', userId);
-    
+
   if (error) throw error;
-  
+
   const userProgress: Record<string, 'passed' | 'failed'> = {};
   if (data) {
     data.forEach(p => {
@@ -161,6 +145,6 @@ export async function saveUserProgress(userId: string, taskId: string, status: '
       task_id: taskId,
       status: status
     }, { onConflict: 'user_id, task_id' });
-    
+
   if (error) throw error;
 }
