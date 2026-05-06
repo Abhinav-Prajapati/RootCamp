@@ -73,7 +73,7 @@ export default function InteractiveLabPage() {
       }
     };
     loadModuleData();
-  }, [slug, user]);
+  }, [slug, user?.id]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
   const activeTask = activeTopic?.tasks?.[0];
