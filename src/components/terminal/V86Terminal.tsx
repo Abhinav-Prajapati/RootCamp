@@ -118,7 +118,7 @@ export function V86Terminal({ manager, title = "LINUX VM", port = 0 }: VmTermina
   const isConnecting = isRunning && (!stats || Number(stats.speed) === 0);
 
   return (
-    <div className="flex-1 bg-[#030712] p-4 md:p-6 flex flex-col relative overflow-hidden">
+    <div className="flex-1 flex flex-col relative overflow-hidden">
       <div className="absolute top-1/2 left-1/2 -translate-x-1/2 -translate-y-1/2 w-105 h-105 bg-blue-600/5 blur-[120px] rounded-full pointer-events-none" />
 
       <div className="flex-1 border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] flex flex-col overflow-hidden relative z-10">

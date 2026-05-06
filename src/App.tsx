@@ -5,7 +5,7 @@ import { AdminRoute } from './components/auth/AdminRoute';
 
 import RootCampLanding from './pages/RootCampLanding';
 import TerminalPage from './pages/TerminalPage';
-import LabPage from './pages/LabPage';
+import TerminalManagerPage from './pages/admin/TerminalManagerPage';
 import ModulesPage from './pages/ModulesPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
 import CourseEditorPage from './pages/admin/CourseEditorPage';
@@ -21,8 +21,12 @@ const router = createBrowserRouter([
     element: <AuthPage />,
   },
   {
-    path: "/lab",
-    element: <LabPage />,
+    path: "/admin-dashboard/terminal",
+    element: (
+      <AdminRoute>
+        <TerminalManagerPage />
+      </AdminRoute>
+    ),
   },
   {
     path: "/modules",
