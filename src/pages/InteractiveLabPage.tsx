@@ -18,7 +18,7 @@ type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
 type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
 type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
 
-export default function TerminalPage() {
+export default function InteractiveLabPage() {
   const { slug } = useParams<{ slug: string; }>();
   const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
@@ -213,7 +213,7 @@ export default function TerminalPage() {
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-blue-900/10 via-black to-black pointer-events-none" />
 
         {/* The terminal itself taking up the flex space */}
-        <div className="flex-1 relative w-full h-full flex flex-col">
+        <div className="flex-1 relative w-full h-full flex flex-col p-6">
           <V86Terminal manager={manager} title="Mission Terminal" port={0} />
         </div>
       </div>
