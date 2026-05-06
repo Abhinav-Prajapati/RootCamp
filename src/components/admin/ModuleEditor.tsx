@@ -113,15 +113,12 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     const topicToDelete = mod.topics[index];
     
     if (confirm("Delete this topic completely? This cannot be undone.")) {
-      // Delete from DB immediately if it exists
-      if (!topicToDelete.id.startsWith('topic_')) { 
-         try {
-           await apiDeleteTopic(topicToDelete.id);
-         } catch(e) {
-           console.error(e);
-           alert("Failed to delete topic from DB.");
-           return;
-         }
+      try {
+        await apiDeleteTopic(topicToDelete.id);
+      } catch(e) {
+        console.error(e);
+        alert("Failed to delete topic from DB.");
+        return;
       }
       const newTopics = mod.topics.filter((_, i) => i !== index);
       setMod({ ...mod, topics: newTopics });
