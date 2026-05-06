@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import type { ModuleData, Task, Topic } from '@/lib/types';
-import { Play, ChevronRight, Loader2 } from 'lucide-react';
+import { Play, ChevronRight, Loader2, RotateCcw } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { fetchModuleBySlug, fetchUserProgress, saveUserProgress } from '@/lib/api';
@@ -34,15 +34,15 @@ export default function InteractiveLabPage() {
       if (!slug) return;
       setLoading(true);
       setError(null);
-      
+
       try {
         const { modData, topicsData } = await fetchModuleBySlug(slug);
-        
+
         let userProgress: Record<string, 'passed' | 'failed'> = {};
         if (user) {
           userProgress = await fetchUserProgress(user.id);
         }
-        
+
         // Assemble UI Data
         const assembledModule: UIModuleData = {
           ...modData,
@@ -54,7 +54,7 @@ export default function InteractiveLabPage() {
             }))
           }))
         };
-        
+
         setModuleData(assembledModule);
       } catch (err: any) {
         console.error("Error loading module:", err);
@@ -92,7 +92,7 @@ export default function InteractiveLabPage() {
       // Deep clone the tasks array to mutate safely
       const newTasks = [...newTopics[topicIndex].tasks];
       newTasks[taskIndex] = { ...currentTask, status };
-      
+
       newTopics[topicIndex] = { ...newTopics[topicIndex], tasks: newTasks };
       return { ...prev, topics: newTopics };
     });
@@ -174,7 +174,15 @@ export default function InteractiveLabPage() {
                       <div className="flex items-center justify-between mt-6">
                         {isPassed ? (
                           <div className="flex items-center gap-4 w-full">
-                            <span className="text-green-400 font-bold text-sm">✓ Mission Accomplished</span>
+                            <span className="text-green-400 font-bold text-sm">✓ Completed</span>
+                            <Button
+                              onClick={() => runTest(activeTask)}
+                              variant="neonOutline"
+                              size="sm"
+                              className="border-green-500/30 text-green-400 hover:bg-green-500/10"
+                            >
+                              <RotateCcw className="w-3 h-3 mr-2" /> Re-attempt
+                            </Button>
                             {hasNextTopic && (
                               <Button
                                 onClick={() => setActiveTopicIndex(i => i + 1)}
