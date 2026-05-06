@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
-import { LinuxEmulatorManager } from '@/emulator-manager';
+import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
 import { useTaskGrader } from '@/hooks/useTaskGrader';
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';

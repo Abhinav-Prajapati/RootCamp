@@ -1,6 +1,6 @@
 // src/hooks/useTaskGrader.ts
 import { useEffect, useRef, useCallback } from 'react';
-import { LinuxEmulatorManager } from '../emulator-manager';
+import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { type Task } from '@/lib/types';
 
 /**

@@ -3,7 +3,7 @@ import { useEffect, useRef, useState } from 'react';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
-import { LinuxEmulatorManager, type Stats } from '@/emulator-manager';
+import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 
 import { TerminalSquare, Play, Square, Activity } from 'lucide-react';
 import { Button } from "@/components/ui/button";

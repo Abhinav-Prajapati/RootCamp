@@ -1,5 +1,5 @@
 import React, { useEffect, useRef, useState } from 'react';
-import { LinuxEmulatorManager, type Stats } from '@/emulator-manager';
+import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
 import {
   Activity, Save, Upload, ShieldAlert
