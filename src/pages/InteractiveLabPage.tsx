@@ -28,6 +28,7 @@ export default function InteractiveLabPage() {
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [isTerminalReady, setIsTerminalReady] = useState(false);
 
   useEffect(() => {
     const loadModuleData = async () => {
@@ -111,6 +112,7 @@ export default function InteractiveLabPage() {
 
   // Task Lifecycle Management
   const prevTaskRef = useRef<UITask | null>(null);
+  const pendingSetupRef = useRef<UITask | null>(null);
 
   useEffect(() => {
     if (!manager || !activeTask) return;
@@ -124,7 +126,13 @@ export default function InteractiveLabPage() {
       }
       // Setup new task if not already passed
       if (activeTask.status !== 'passed') {
-        runSetup(activeTask);
+        if (isTerminalReady) {
+          runSetup(activeTask);
+        } else {
+          pendingSetupRef.current = activeTask;
+        }
+      } else {
+        pendingSetupRef.current = null;
       }
       prevTaskRef.current = activeTask;
     } else {
@@ -132,9 +140,35 @@ export default function InteractiveLabPage() {
       if (prevTaskRef.current?.status !== 'passed' && activeTask.status === 'passed') {
         runCleanup(activeTask);
         prevTaskRef.current = activeTask;
+        pendingSetupRef.current = null;
       }
     }
-  }, [activeTask, manager, runSetup, runCleanup]);
+  }, [activeTask, manager, runSetup, runCleanup, isTerminalReady]);
+
+  // Flush pending setup when terminal becomes ready
+  useEffect(() => {
+    if (isTerminalReady && pendingSetupRef.current) {
+      // Give the emulator an extra tiny buffer to fully restore state
+      setTimeout(() => {
+        runSetup(pendingSetupRef.current!);
+        pendingSetupRef.current = null;
+      }, 500);
+    }
+  }, [isTerminalReady, runSetup]);
+
+  // Track Terminal Readiness
+  useEffect(() => {
+    if (!manager) return;
+    const handleStats = (data: any) => {
+      if (Number(data.speed) > 0) {
+        setIsTerminalReady(true);
+      } else {
+        setIsTerminalReady(false);
+      }
+    };
+    manager.on('stats', handleStats);
+    return () => manager.off('stats', handleStats);
+  }, [manager]);
 
   // Initialize Emulator
   useEffect(() => {
