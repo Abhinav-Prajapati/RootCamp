@@ -112,7 +112,10 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
           topic_id: topic.id,
           title: task.title,
           description: task.description,
-          verify_command: task.verify_command
+          verify_command: task.verify_command,
+          setup_script: task.setup_script,
+          cleanup_script: task.cleanup_script,
+          has_setup: task.has_setup
         });
         if (taskError) throw taskError;
       }

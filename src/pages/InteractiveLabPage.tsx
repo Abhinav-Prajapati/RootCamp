@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
@@ -107,7 +107,34 @@ export default function InteractiveLabPage() {
     }
   };
 
-  const { runTest } = useTaskGrader(manager, updateTaskStatus);
+  const { runTest, runSetup, runCleanup } = useTaskGrader(manager, updateTaskStatus);
+
+  // Task Lifecycle Management
+  const prevTaskRef = useRef<UITask | null>(null);
+
+  useEffect(() => {
+    if (!manager || !activeTask) return;
+
+    const taskChanged = prevTaskRef.current?.id !== activeTask.id;
+    
+    if (taskChanged) {
+      // Clean up previous abandoned task
+      if (prevTaskRef.current && prevTaskRef.current.status !== 'passed') {
+        runCleanup(prevTaskRef.current);
+      }
+      // Setup new task if not already passed
+      if (activeTask.status !== 'passed') {
+        runSetup(activeTask);
+      }
+      prevTaskRef.current = activeTask;
+    } else {
+      // Task is the same, but maybe it just passed
+      if (prevTaskRef.current?.status !== 'passed' && activeTask.status === 'passed') {
+        runCleanup(activeTask);
+        prevTaskRef.current = activeTask;
+      }
+    }
+  }, [activeTask, manager, runSetup, runCleanup]);
 
   // Initialize Emulator
   useEffect(() => {

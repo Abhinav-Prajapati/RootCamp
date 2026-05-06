@@ -122,27 +122,36 @@ export type Database = {
       }
       tasks: {
         Row: {
+          cleanup_script: string | null
           created_at: string
           description: string | null
+          has_setup: boolean | null
           id: string
+          setup_script: string | null
           title: string
           topic_id: string
           updated_at: string
           verify_command: string | null
         }
         Insert: {
+          cleanup_script?: string | null
           created_at?: string
           description?: string | null
+          has_setup?: boolean | null
           id: string
+          setup_script?: string | null
           title: string
           topic_id: string
           updated_at?: string
           verify_command?: string | null
         }
         Update: {
+          cleanup_script?: string | null
           created_at?: string
           description?: string | null
+          has_setup?: boolean | null
           id?: string
+          setup_script?: string | null
           title?: string
           topic_id?: string
           updated_at?: string

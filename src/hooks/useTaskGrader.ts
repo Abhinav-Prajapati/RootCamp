@@ -102,5 +102,21 @@ export function useTaskGrader(
     manager.sendSerial1(command);
   }, [manager]);
 
-  return { runTest };
+  const runSetup = useCallback((task: Task) => {
+    if (!manager || !task.has_setup || !task.setup_script) return;
+    const command = task.setup_script.endsWith('\n')
+      ? task.setup_script
+      : `${task.setup_script}\n`;
+    manager.sendSerial1(command);
+  }, [manager]);
+
+  const runCleanup = useCallback((task: Task) => {
+    if (!manager || !task.cleanup_script) return;
+    const command = task.cleanup_script.endsWith('\n')
+      ? task.cleanup_script
+      : `${task.cleanup_script}\n`;
+    manager.sendSerial1(command);
+  }, [manager]);
+
+  return { runTest, runSetup, runCleanup };
 }

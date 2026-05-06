@@ -58,12 +58,21 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       title: "New Topic",
       content: "Explain the concept here...\n\n```bash\n# Code example here\n```",
       order_index: (mod.topics || []).length,
+      created_at: new Date().toISOString(),
+      updated_at: new Date().toISOString(),
+      created_by: null,
+      updated_by: null,
       tasks: [{
         id: `task_${Date.now()}`,
         topic_id: `topic_${Date.now()}`, // Temporary link until saved
         title: "Task Title",
         description: "",
-        verify_command: "echo '@@GRADER@@{\"id\":\"task_id\",\"status\":\"passed\"}'\n"
+        verify_command: "echo '@@GRADER@@{\"id\":\"task_id\",\"status\":\"passed\"}'\n",
+        setup_script: null,
+        cleanup_script: null,
+        has_setup: false,
+        created_at: new Date().toISOString(),
+        updated_at: new Date().toISOString()
       }]
     };
     setMod({ ...mod, topics: [...(mod.topics || []), newTopic] });
@@ -428,6 +437,39 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
                         Ensure your echo statement matches: <code className="text-amber-500">@@GRADER@@&#123;"id":"{task.id}","status":"passed"&#125;</code>
                       </p>
                     </div>
+
+                    <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-800">
+                      <input
+                        type="checkbox"
+                        checked={task.has_setup || false}
+                        onChange={(e) => updateTask(index, 'has_setup', e.target.checked as any)}
+                        className="rounded border-gray-800 bg-black text-blue-500 w-4 h-4 cursor-pointer"
+                      />
+                      <label className="text-xs font-bold text-gray-400 uppercase cursor-pointer" onClick={() => updateTask(index, 'has_setup', !task.has_setup as any)}>Enable Setup & Cleanup Scripts</label>
+                    </div>
+
+                    {task.has_setup && (
+                      <div className="grid grid-cols-2 gap-4 mt-4">
+                        <div>
+                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Setup Script (Bash)</label>
+                          <Textarea
+                            value={task.setup_script || ''}
+                            onChange={(e) => updateTask(index, 'setup_script', e.target.value)}
+                            className="bg-black border-blue-500/30 text-blue-400 font-mono text-xs min-h-32"
+                            placeholder="# Runs automatically before task starts\n# e.g., touch /root/testfile.txt"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Cleanup Script (Bash)</label>
+                          <Textarea
+                            value={task.cleanup_script || ''}
+                            onChange={(e) => updateTask(index, 'cleanup_script', e.target.value)}
+                            className="bg-black border-red-500/30 text-red-400 font-mono text-xs min-h-32"
+                            placeholder="# Runs when task passes or is skipped\n# e.g., rm -f /root/testfile.txt"
+                          />
+                        </div>
+                      </div>
+                    )}
                   </div>
                 )}
 
