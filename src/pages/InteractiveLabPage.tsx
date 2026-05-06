@@ -1,8 +1,8 @@
-import { useEffect, useState, useRef } from 'react';
+import { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
-import { useTaskGrader } from '@/hooks/useTaskGrader';
+import { useTaskManager } from '@/hooks/useTaskManager'; // Updated import
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -13,7 +13,6 @@ import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { fetchModuleBySlug, fetchUserProgress, saveUserProgress } from '@/lib/api';
 
-// We need a local type for the task that includes the UI 'status'
 type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
 type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
 type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
@@ -21,15 +20,21 @@ type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
 export default function InteractiveLabPage() {
   const { slug } = useParams<{ slug: string; }>();
   const { user } = useAuth();
-  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
 
-  // Load module data based on slug
+  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [moduleData, setModuleData] = useState<UIModuleData | null>(null);
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
-  const [isTerminalReady, setIsTerminalReady] = useState(false);
 
+  // Initialize Emulator
+  useEffect(() => {
+    const managerInstance = new LinuxEmulatorManager('/worker.js');
+    setManager(managerInstance);
+    return () => managerInstance.terminate();
+  }, []);
+
+  // Load module data
   useEffect(() => {
     const loadModuleData = async () => {
       if (!slug) return;
@@ -38,13 +43,9 @@ export default function InteractiveLabPage() {
 
       try {
         const { modData, topicsData } = await fetchModuleBySlug(slug);
-
         let userProgress: Record<string, 'passed' | 'failed'> = {};
-        if (user) {
-          userProgress = await fetchUserProgress(user.id);
-        }
+        if (user) userProgress = await fetchUserProgress(user.id);
 
-        // Assemble UI Data
         const assembledModule: UIModuleData = {
           ...modData,
           topics: (topicsData || []).map((topic: any) => ({
@@ -55,50 +56,39 @@ export default function InteractiveLabPage() {
             }))
           }))
         };
-
         setModuleData(assembledModule);
       } catch (err: any) {
-        console.error("Error loading module:", err);
         setError(err.message);
       } finally {
         setLoading(false);
       }
     };
-
     loadModuleData();
   }, [slug, user]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
-  const activeTask = activeTopic?.tasks?.[0]; // Assuming 1 task per topic for the UI
+  const activeTask = activeTopic?.tasks?.[0];
 
-  // Grade task callback
   const updateTaskStatus = async (taskId: string, status: 'pending' | 'passed' | 'failed') => {
-    // Update UI State
     setModuleData(prev => {
       if (!prev) return prev;
-
       const newTopics = [...prev.topics];
       const topicIndex = newTopics.findIndex(t => t.tasks.some(tsk => tsk.id === taskId));
-
       if (topicIndex === -1) return prev;
 
       const taskIndex = newTopics[topicIndex].tasks.findIndex(t => t.id === taskId);
       const currentTask = newTopics[topicIndex].tasks[taskIndex];
 
-      // Fire confetti if newly passed
       if (currentTask.status !== 'passed' && status === 'passed') {
         confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
       }
 
-      // Deep clone the tasks array to mutate safely
       const newTasks = [...newTopics[topicIndex].tasks];
       newTasks[taskIndex] = { ...currentTask, status };
-
       newTopics[topicIndex] = { ...newTopics[topicIndex], tasks: newTasks };
       return { ...prev, topics: newTopics };
     });
 
-    // Save to Database
     if (user && status !== 'pending') {
       try {
         await saveUserProgress(user.id, taskId, status);
@@ -108,78 +98,10 @@ export default function InteractiveLabPage() {
     }
   };
 
-  const { runTest, runSetup, runCleanup } = useTaskGrader(manager, updateTaskStatus);
+  // 🔥 ALL LIFECYCLE LOGIC MOVED HERE 🔥
+  const { runTest } = useTaskManager(manager, activeTask, updateTaskStatus);
 
-  // Task Lifecycle Management
-  const prevTaskRef = useRef<UITask | null>(null);
-  const pendingSetupRef = useRef<UITask | null>(null);
-
-  useEffect(() => {
-    if (!manager || !activeTask) return;
-
-    const taskChanged = prevTaskRef.current?.id !== activeTask.id;
-    
-    if (taskChanged) {
-      // Clean up previous abandoned task
-      if (prevTaskRef.current && prevTaskRef.current.status !== 'passed') {
-        runCleanup(prevTaskRef.current);
-      }
-      // Setup new task if not already passed
-      if (activeTask.status !== 'passed') {
-        if (isTerminalReady) {
-          runSetup(activeTask);
-        } else {
-          pendingSetupRef.current = activeTask;
-        }
-      } else {
-        pendingSetupRef.current = null;
-      }
-      prevTaskRef.current = activeTask;
-    } else {
-      // Task is the same, but maybe it just passed
-      if (prevTaskRef.current?.status !== 'passed' && activeTask.status === 'passed') {
-        runCleanup(activeTask);
-        prevTaskRef.current = activeTask;
-        pendingSetupRef.current = null;
-      }
-    }
-  }, [activeTask, manager, runSetup, runCleanup, isTerminalReady]);
-
-  // Flush pending setup when terminal becomes ready
-  useEffect(() => {
-    if (isTerminalReady && pendingSetupRef.current) {
-      // Give the emulator an extra tiny buffer to fully restore state
-      setTimeout(() => {
-        runSetup(pendingSetupRef.current!);
-        pendingSetupRef.current = null;
-      }, 500);
-    }
-  }, [isTerminalReady, runSetup]);
-
-  // Track Terminal Readiness
-  useEffect(() => {
-    if (!manager) return;
-    const handleStats = (data: any) => {
-      if (Number(data.speed) > 0) {
-        setIsTerminalReady(true);
-      } else {
-        setIsTerminalReady(false);
-      }
-    };
-    manager.on('stats', handleStats);
-    return () => manager.off('stats', handleStats);
-  }, [manager]);
-
-  // Initialize Emulator
-  useEffect(() => {
-    const managerInstance = new LinuxEmulatorManager('/worker.js');
-    setManager(managerInstance);
-    return () => managerInstance.terminate();
-  }, []);
-
-  if (error) {
-    return <Navigate to="/modules" replace />;
-  }
+  if (error) return <Navigate to="/modules" replace />;
 
   if (loading || !moduleData || !activeTopic) {
     return (
@@ -288,4 +210,6 @@ export default function InteractiveLabPage() {
       </div>
     </div>
   );
+
+
 }
