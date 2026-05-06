@@ -2,7 +2,6 @@ import { useEffect, useRef, useCallback, useState } from 'react';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { type Task } from '@/lib/types';
 
-// Extend Task locally so the hook knows about the UI 'status' property
 type ManagedTask = Task & { status: 'pending' | 'passed' | 'failed' };
 
 export class HeadlessGrader {
@@ -47,9 +46,6 @@ export class HeadlessGrader {
   }
 }
 
-/**
- * Unified Hook: Manages Grader, Setup, Cleanup, and Terminal Readiness automatically.
- */
 export function useTaskManager(
   manager: LinuxEmulatorManager | null,
   activeTask: ManagedTask | undefined,
@@ -60,7 +56,6 @@ export function useTaskManager(
   const prevTaskRef = useRef<ManagedTask | null>(null);
   const pendingSetupRef = useRef<ManagedTask | null>(null);
 
-  // 1. Track Terminal Readiness
   useEffect(() => {
     if (!manager) return;
     const handleStats = (data: any) => {
@@ -70,10 +65,8 @@ export function useTaskManager(
     return () => manager.off('stats', handleStats);
   }, [manager]);
 
-  // 2. Initialize Grader Listener
   useEffect(() => {
     if (!manager) return;
-
     graderRef.current = new HeadlessGrader((result) => {
       onTaskGraded(result.id, result.status);
     });
@@ -86,7 +79,6 @@ export function useTaskManager(
     return () => manager.off('serial1_output', handleOutput);
   }, [manager, onTaskGraded]);
 
-  // 3. Internal Execution Helpers
   const runSetup = useCallback((task: Task) => {
     if (!manager || !task.has_setup || !task.setup_script) return;
     const command = task.setup_script.endsWith('\n') ? task.setup_script : `${task.setup_script}\n`;
@@ -99,39 +91,31 @@ export function useTaskManager(
     manager.sendSerial1(command);
   }, [manager]);
 
-  // 4. Task Lifecycle Management (Auto Setup/Cleanup)
   useEffect(() => {
     if (!manager || !activeTask) return;
 
     const taskChanged = prevTaskRef.current?.id !== activeTask.id;
 
     if (taskChanged) {
-      // Clean up previous abandoned task
       if (prevTaskRef.current && prevTaskRef.current.status !== 'passed') {
         runCleanup(prevTaskRef.current);
       }
-      // Setup new task if not already passed
       if (activeTask.status !== 'passed') {
-        if (isTerminalReady) {
-          runSetup(activeTask);
-        } else {
-          pendingSetupRef.current = activeTask;
-        }
+        if (isTerminalReady) runSetup(activeTask);
+        else pendingSetupRef.current = activeTask;
       } else {
         pendingSetupRef.current = null;
       }
-      prevTaskRef.current = activeTask;
     } else {
-      // Task is the same, but just passed
       if (prevTaskRef.current?.status !== 'passed' && activeTask.status === 'passed') {
         runCleanup(activeTask);
-        prevTaskRef.current = activeTask;
         pendingSetupRef.current = null;
       }
     }
+
+    prevTaskRef.current = activeTask;
   }, [activeTask, manager, runSetup, runCleanup, isTerminalReady]);
 
-  // 5. Flush pending setup when terminal becomes ready
   useEffect(() => {
     if (isTerminalReady && pendingSetupRef.current) {
       const timer = setTimeout(() => {
@@ -142,16 +126,12 @@ export function useTaskManager(
     }
   }, [isTerminalReady, runSetup]);
 
-  // 6. Expose the manual trigger for the UI
   const runTest = useCallback((task: Task) => {
     if (!manager) return;
-    if (!task.verify_command) {
-      console.error(`Task ${task.id} has no verify_command defined.`);
-      return;
-    }
+    if (!task.verify_command) return;
     const command = task.verify_command.endsWith('\n') ? task.verify_command : `${task.verify_command}\n`;
     manager.sendSerial1(command);
   }, [manager]);
 
-  return { runTest, isTerminalReady };
+  return { runTest, runSetup, isTerminalReady };
 }

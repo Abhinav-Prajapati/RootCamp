@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
-import { useTaskManager } from '@/hooks/useTaskManager'; // Updated import
+import { useTaskManager } from '@/hooks/useTaskManager';
 import { ModuleSidebar } from '@/components/ui/ModuleSidebar';
 import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
@@ -26,15 +26,14 @@ export default function InteractiveLabPage() {
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
+  const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
 
-  // Initialize Emulator
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
     setManager(managerInstance);
     return () => managerInstance.terminate();
   }, []);
 
-  // Load module data
   useEffect(() => {
     const loadModuleData = async () => {
       if (!slug) return;
@@ -44,7 +43,17 @@ export default function InteractiveLabPage() {
       try {
         const { modData, topicsData } = await fetchModuleBySlug(slug);
         let userProgress: Record<string, 'passed' | 'failed'> = {};
-        if (user) userProgress = await fetchUserProgress(user.id);
+
+        if (user) {
+          userProgress = await fetchUserProgress(user.id);
+
+          // Pre-fill permanently passed tasks from DB
+          const passedSet = new Set<string>();
+          Object.entries(userProgress).forEach(([taskId, status]) => {
+            if (status === 'passed') passedSet.add(taskId);
+          });
+          setPermanentlyPassed(passedSet);
+        }
 
         const assembledModule: UIModuleData = {
           ...modData,
@@ -89,17 +98,26 @@ export default function InteractiveLabPage() {
       return { ...prev, topics: newTopics };
     });
 
-    if (user && status !== 'pending') {
+    if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
       try {
         await saveUserProgress(user.id, taskId, status);
+        if (status === 'passed') {
+          setPermanentlyPassed(prev => new Set(prev).add(taskId));
+        }
       } catch (err) {
         console.error("Failed to save progress:", err);
       }
     }
   };
 
-  // 🔥 ALL LIFECYCLE LOGIC MOVED HERE 🔥
-  const { runTest } = useTaskManager(manager, activeTask, updateTaskStatus);
+  const { runTest, runSetup } = useTaskManager(manager, activeTask, updateTaskStatus);
+
+  const handleReattempt = () => {
+    if (!activeTask) return;
+
+    updateTaskStatus(activeTask.id, 'pending');
+    runSetup(activeTask);
+  };
 
   if (error) return <Navigate to="/modules" replace />;
 
@@ -118,11 +136,7 @@ export default function InteractiveLabPage() {
 
   return (
     <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">
-
-      {/* LEFT HALF: Navigation & Topic Content (50% Width) */}
       <div className="w-1/2 flex border-r border-blue-500/20 bg-[#0a0f1c] z-10">
-
-        {/* Pane 1: Navigation Sidebar */}
         <ModuleSidebar
           moduleTitle={moduleData.title}
           topics={moduleData.topics as any}
@@ -130,7 +144,6 @@ export default function InteractiveLabPage() {
           onSelectTopic={setActiveTopicIndex}
         />
 
-        {/* Pane 2: Topic Content Area (Fills remaining space in left half) */}
         <div className="flex-1 flex flex-col">
           <div className="flex-1 overflow-y-auto p-8 scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
             <div className="mb-8">
@@ -158,14 +171,16 @@ export default function InteractiveLabPage() {
                         {isPassed ? (
                           <div className="flex items-center gap-4 w-full">
                             <span className="text-green-400 font-bold text-sm">✓ Completed</span>
+
                             <Button
-                              onClick={() => runTest(activeTask)}
+                              onClick={handleReattempt}
                               variant="neonOutline"
                               size="sm"
                               className="border-green-500/30 text-green-400 hover:bg-green-500/10"
                             >
                               <RotateCcw className="w-3 h-3 mr-2" /> Re-attempt
                             </Button>
+
                             {hasNextTopic && (
                               <Button
                                 onClick={() => setActiveTopicIndex(i => i + 1)}
@@ -198,18 +213,12 @@ export default function InteractiveLabPage() {
         </div>
       </div>
 
-      {/* RIGHT HALF: Terminal Area (50% Width) */}
       <div className="w-1/2 relative bg-black flex flex-col h-full overflow-hidden">
-        {/* Subtle background glow */}
         <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_center,var(--tw-gradient-stops))] from-blue-900/10 via-black to-black pointer-events-none" />
-
-        {/* The terminal itself taking up the flex space */}
         <div className="flex-1 relative w-full h-full flex flex-col p-6">
           <V86Terminal manager={manager} title="Mission Terminal" port={0} />
         </div>
       </div>
     </div>
   );
-
-
 }
