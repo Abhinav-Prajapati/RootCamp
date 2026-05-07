@@ -18,7 +18,24 @@ import {
 import type { ModuleData, Topic, Task } from '@/lib/types';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { useAuth } from '@/hooks/useAuth';
-import { saveModuleFull, deleteTopic as apiDeleteTopic } from '@/lib/api';
+import { saveModuleFull, deleteTopic as apiDeleteTopic, deleteTask as apiDeleteTask } from '@/lib/api';
+
+function createDefaultTask(topicId: string): Task {
+  const id = `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+  return {
+    id,
+    topic_id: topicId,
+    title: "New Task",
+    description: "",
+    verify_command: `echo '@@GRADER@@{"id":"${id}","status":"passed"}'\n`,
+    setup_script: null,
+    cleanup_script: null,
+    has_setup: false,
+    order_index: 0,
+    created_at: new Date().toISOString(),
+    updated_at: new Date().toISOString()
+  };
+}
 
 interface ModuleEditorProps {
   module: ModuleData;
@@ -62,18 +79,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       updated_at: new Date().toISOString(),
       created_by: null,
       updated_by: null,
-      tasks: [{
-        id: `task_${Date.now()}`,
-        topic_id: `topic_${Date.now()}`, // Temporary link until saved
-        title: "Task Title",
-        description: "",
-        verify_command: "echo '@@GRADER@@{\"id\":\"task_id\",\"status\":\"passed\"}'\n",
-        setup_script: null,
-        cleanup_script: null,
-        has_setup: false,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString()
-      }]
+      tasks: [createDefaultTask(`topic_${Date.now()}`)]
     };
     setMod({ ...mod, topics: [...(mod.topics || []), newTopic] });
   };
@@ -84,16 +90,49 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     setMod({ ...mod, topics: newTopics });
   };
 
-  const updateTask = (topicIndex: number, field: keyof Task, value: string) => {
+  const updateTask = (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => {
     const newTopics = [...(mod.topics || [])];
     if (!newTopics[topicIndex].tasks) return;
-    
-    newTopics[topicIndex].tasks![0] = { ...newTopics[topicIndex].tasks![0], [field]: value };
-    
-    // Ensure task ID stays synced with the grading JSON payload
+    const tasks = [...newTopics[topicIndex].tasks!];
+    tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
     if (field === 'id') {
-      newTopics[topicIndex].tasks![0].verify_command = newTopics[topicIndex].tasks![0].verify_command.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`);
+      tasks[taskIndex].verify_command = tasks[taskIndex].verify_command.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`);
     }
+    newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
+    setMod({ ...mod, topics: newTopics });
+  };
+
+  const addTaskToTopic = (topicIndex: number) => {
+    const newTopics = [...(mod.topics || [])];
+    const topic = newTopics[topicIndex];
+    const tasks = [...(topic.tasks || [])];
+    tasks.push(createDefaultTask(topic.id));
+    newTopics[topicIndex] = { ...topic, tasks };
+    setMod({ ...mod, topics: newTopics });
+  };
+
+  const removeTask = async (topicIndex: number, taskIndex: number) => {
+    const newTopics = [...(mod.topics || [])];
+    const tasks = [...(newTopics[topicIndex].tasks || [])];
+    const taskToDelete = tasks[taskIndex];
+    if (confirm('Delete this task? This cannot be undone.')) {
+      try {
+        await apiDeleteTask(taskToDelete.id);
+      } catch (e) { /* new task not in DB yet, ignore */ }
+      tasks.splice(taskIndex, 1);
+      newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
+      setMod({ ...mod, topics: newTopics });
+    }
+  };
+
+  const moveTask = (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => {
+    const newTopics = [...(mod.topics || [])];
+    const tasks = [...(newTopics[topicIndex].tasks || [])];
+    if (direction === 'up' && taskIndex === 0) return;
+    if (direction === 'down' && taskIndex === tasks.length - 1) return;
+    const swapIndex = direction === 'up' ? taskIndex - 1 : taskIndex + 1;
+    [tasks[taskIndex], tasks[swapIndex]] = [tasks[swapIndex], tasks[taskIndex]];
+    newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
     setMod({ ...mod, topics: newTopics });
   };
 
@@ -278,8 +317,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           </div>
 
           {(mod.topics || []).map((topic, index) => {
-            const task = topic.tasks?.[0]; // Assume 1 task for UI simplicity right now
-            
             return (
             <Card key={topic.id} className="bg-[#0a0f1c] border-gray-800 relative overflow-visible">
 
@@ -351,124 +388,149 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
                 </div>
                 {/* ------------------------------------------- */}
 
-                {/* Nested Task Box */}
-                {task && (
-                  <div className="p-4 rounded-lg bg-blue-900/5 border border-blue-500/20 space-y-4">
+                {/* Tasks Section */}
+                <div className="space-y-4">
+                  <div className="flex items-center justify-between">
                     <h3 className="text-sm font-bold text-blue-400 flex items-center gap-2">
-                      <Terminal className="w-4 h-4" /> Interactive Task Setting
+                      <Terminal className="w-4 h-4" /> Tasks ({(topic.tasks || []).length})
                     </h3>
-
-                    <div className="grid grid-cols-2 gap-4">
-                      <div>
-                        <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task ID (No Spaces)</label>
-                        <Input
-                          value={task.id}
-                          onChange={(e) => updateTask(index, 'id', e.target.value)}
-                          className="bg-black border-blue-500/20 text-white font-mono text-xs"
-                        />
-                      </div>
-                      <div>
-                        <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task UI Title</label>
-                        <Input
-                          value={task.title}
-                          onChange={(e) => updateTask(index, 'title', e.target.value)}
-                          className="bg-gray-900 border-blue-500/20 text-white"
-                        />
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task Instructions for User</label>
-                      <div className="space-y-2">
-                        <div className="flex items-center justify-between border-b border-gray-800 pb-2">
-                          <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Markdown Supported</span>
-                          <Button
-                            variant="ghost"
-                            size="sm"
-                            onClick={() => {
-                              const newModes = { ...previewModes };
-                              const previewKey = `task_desc_${index}`;
-                              newModes[previewKey] = !newModes[previewKey];
-                              setPreviewModes(newModes);
-                            }}
-                            className={`h-7 px-3 text-xs font-medium rounded-md transition-colors ${previewModes[`task_desc_${index}`]
-                              ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
-                              : 'text-gray-400 hover:text-white hover:bg-gray-800'
-                              }`}
-                          >
-                            {previewModes[`task_desc_${index}`] ? (
-                              <><Edit2 className="w-3 h-3 mr-2" /> Return to Edit</>
-                            ) : (
-                              <><Eye className="w-3 h-3 mr-2" /> Preview</>
-                            )}
-                          </Button>
-                        </div>
-
-                        {previewModes[`task_desc_${index}`] ? (
-                          /* PREVIEW MODE */
-                          <div className="bg-[#050811] border border-gray-800 rounded-md p-4 min-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
-                            <div className="text-gray-300 space-y-3">
-                              <MarkdownRenderer content={task.description || '*No instructions yet...*'} />
-                            </div>
-                          </div>
-                        ) : (
-                          /* EDIT MODE */
-                          <Textarea
-                            value={task.description}
-                            onChange={(e) => updateTask(index, 'description', e.target.value)}
-                            className="bg-gray-900 border-blue-500/20 text-gray-300 min-h-32"
-                            placeholder="Write task instructions with markdown support..."
-                          />
-                        )}
-                      </div>
-                    </div>
-
-                    <div>
-                      <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Verify Command (Bash Grader Injection)</label>
-                      <Textarea
-                        value={task.verify_command}
-                        onChange={(e) => updateTask(index, 'verify_command', e.target.value)}
-                        className="bg-black border-amber-500/30 text-amber-400 font-mono text-xs min-h-20"
-                      />
-                      <p className="text-[10px] text-gray-500 mt-2">
-                        Ensure your echo statement matches: <code className="text-amber-500">@@GRADER@@&#123;"id":"{task.id}","status":"passed"&#125;</code>
-                      </p>
-                    </div>
-
-                    <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-800">
-                      <input
-                        type="checkbox"
-                        checked={task.has_setup || false}
-                        onChange={(e) => updateTask(index, 'has_setup', e.target.checked as any)}
-                        className="rounded border-gray-800 bg-black text-blue-500 w-4 h-4 cursor-pointer"
-                      />
-                      <label className="text-xs font-bold text-gray-400 uppercase cursor-pointer" onClick={() => updateTask(index, 'has_setup', !task.has_setup as any)}>Enable Setup & Cleanup Scripts</label>
-                    </div>
-
-                    {task.has_setup && (
-                      <div className="grid grid-cols-2 gap-4 mt-4">
-                        <div>
-                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Setup Script (Bash)</label>
-                          <Textarea
-                            value={task.setup_script || ''}
-                            onChange={(e) => updateTask(index, 'setup_script', e.target.value)}
-                            className="bg-black border-blue-500/30 text-blue-400 font-mono text-xs min-h-32"
-                            placeholder="# Runs automatically before task starts\n# e.g., touch /root/testfile.txt"
-                          />
-                        </div>
-                        <div>
-                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Cleanup Script (Bash)</label>
-                          <Textarea
-                            value={task.cleanup_script || ''}
-                            onChange={(e) => updateTask(index, 'cleanup_script', e.target.value)}
-                            className="bg-black border-red-500/30 text-red-400 font-mono text-xs min-h-32"
-                            placeholder="# Runs when task passes or is skipped\n# e.g., rm -f /root/testfile.txt"
-                          />
-                        </div>
-                      </div>
-                    )}
+                    <Button
+                      onClick={() => addTaskToTopic(index)}
+                      variant="neonOutline"
+                      size="sm"
+                      className="border-blue-500/30 text-blue-400 bg-blue-500/5 hover:bg-blue-500/15 h-7 text-xs"
+                    >
+                      <Plus className="w-3 h-3 mr-1" /> Add Task
+                    </Button>
                   </div>
-                )}
+
+                  {(topic.tasks || []).map((task, tIdx) => (
+                    <div key={task.id} className="p-4 rounded-lg bg-blue-900/5 border border-blue-500/20 space-y-4 relative">
+                      <div className="flex items-center justify-between">
+                        <span className="text-xs font-bold text-gray-500 font-mono">TASK {tIdx + 1} of {(topic.tasks || []).length}</span>
+                        <div className="flex items-center gap-1">
+                          <Button variant="ghost" size="icon" onClick={() => moveTask(index, tIdx, 'up')} disabled={tIdx === 0} className="h-6 w-6 text-gray-500 hover:text-white disabled:opacity-30">
+                            <ChevronUp className="w-3 h-3" />
+                          </Button>
+                          <Button variant="ghost" size="icon" onClick={() => moveTask(index, tIdx, 'down')} disabled={tIdx === (topic.tasks || []).length - 1} className="h-6 w-6 text-gray-500 hover:text-white disabled:opacity-30">
+                            <ChevronDown className="w-3 h-3" />
+                          </Button>
+                          {(topic.tasks || []).length > 1 && (
+                            <Button variant="ghost" size="icon" onClick={() => removeTask(index, tIdx)} className="h-6 w-6 text-red-400 hover:text-red-300 hover:bg-red-900/20">
+                              <Trash2 className="w-3 h-3" />
+                            </Button>
+                          )}
+                        </div>
+                      </div>
+
+                      <div className="grid grid-cols-2 gap-4">
+                        <div>
+                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task ID (No Spaces)</label>
+                          <Input
+                            value={task.id}
+                            onChange={(e) => updateTask(index, tIdx, 'id', e.target.value)}
+                            className="bg-black border-blue-500/20 text-white font-mono text-xs"
+                          />
+                        </div>
+                        <div>
+                          <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task UI Title</label>
+                          <Input
+                            value={task.title}
+                            onChange={(e) => updateTask(index, tIdx, 'title', e.target.value)}
+                            className="bg-gray-900 border-blue-500/20 text-white"
+                          />
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Task Instructions for User</label>
+                        <div className="space-y-2">
+                          <div className="flex items-center justify-between border-b border-gray-800 pb-2">
+                            <span className="text-xs font-bold text-blue-400 uppercase tracking-wider">Markdown Supported</span>
+                            <Button
+                              variant="ghost"
+                              size="sm"
+                              onClick={() => {
+                                const previewKey = `task_desc_${index}_${tIdx}`;
+                                setPreviewModes(prev => ({ ...prev, [previewKey]: !prev[previewKey] }));
+                              }}
+                              className={`h-7 px-3 text-xs font-medium rounded-md transition-colors ${previewModes[`task_desc_${index}_${tIdx}`]
+                                ? 'bg-blue-500/20 text-blue-300 hover:bg-blue-500/30'
+                                : 'text-gray-400 hover:text-white hover:bg-gray-800'
+                                }`}
+                            >
+                              {previewModes[`task_desc_${index}_${tIdx}`] ? (
+                                <><Edit2 className="w-3 h-3 mr-2" /> Return to Edit</>
+                              ) : (
+                                <><Eye className="w-3 h-3 mr-2" /> Preview</>
+                              )}
+                            </Button>
+                          </div>
+
+                          {previewModes[`task_desc_${index}_${tIdx}`] ? (
+                            <div className="bg-[#050811] border border-gray-800 rounded-md p-4 min-h-32 overflow-y-auto scrollbar-thin scrollbar-thumb-blue-500/40 scrollbar-track-transparent hover:scrollbar-thumb-blue-500/60">
+                              <div className="text-gray-300 space-y-3">
+                                <MarkdownRenderer content={task.description || '*No instructions yet...*'} />
+                              </div>
+                            </div>
+                          ) : (
+                            <Textarea
+                              value={task.description}
+                              onChange={(e) => updateTask(index, tIdx, 'description', e.target.value)}
+                              className="bg-gray-900 border-blue-500/20 text-gray-300 min-h-32"
+                              placeholder="Write task instructions with markdown support..."
+                            />
+                          )}
+                        </div>
+                      </div>
+
+                      <div>
+                        <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Verify Command (Bash Grader Injection)</label>
+                        <Textarea
+                          value={task.verify_command}
+                          onChange={(e) => updateTask(index, tIdx, 'verify_command', e.target.value)}
+                          className="bg-black border-amber-500/30 text-amber-400 font-mono text-xs min-h-20"
+                        />
+                        <p className="text-[10px] text-gray-500 mt-2">
+                          Ensure your echo statement matches: <code className="text-amber-500">@@GRADER@@&#123;"id":"{task.id}","status":"passed"&#125;</code>
+                        </p>
+                      </div>
+
+                      <div className="flex items-center gap-2 mt-4 pt-4 border-t border-gray-800">
+                        <input
+                          type="checkbox"
+                          checked={task.has_setup || false}
+                          onChange={(e) => updateTask(index, tIdx, 'has_setup', e.target.checked)}
+                          className="rounded border-gray-800 bg-black text-blue-500 w-4 h-4 cursor-pointer"
+                        />
+                        <label className="text-xs font-bold text-gray-400 uppercase cursor-pointer" onClick={() => updateTask(index, tIdx, 'has_setup', !task.has_setup)}>Enable Setup & Cleanup Scripts</label>
+                      </div>
+
+                      {task.has_setup && (
+                        <div className="grid grid-cols-2 gap-4 mt-4">
+                          <div>
+                            <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Setup Script (Bash)</label>
+                            <Textarea
+                              value={task.setup_script || ''}
+                              onChange={(e) => updateTask(index, tIdx, 'setup_script', e.target.value)}
+                              className="bg-black border-blue-500/30 text-blue-400 font-mono text-xs min-h-32"
+                              placeholder="# Runs automatically before task starts"
+                            />
+                          </div>
+                          <div>
+                            <label className="text-xs font-bold text-gray-400 uppercase mb-2 block">Cleanup Script (Bash)</label>
+                            <Textarea
+                              value={task.cleanup_script || ''}
+                              onChange={(e) => updateTask(index, tIdx, 'cleanup_script', e.target.value)}
+                              className="bg-black border-red-500/30 text-red-400 font-mono text-xs min-h-32"
+                              placeholder="# Runs when task passes or is skipped"
+                            />
+                          </div>
+                        </div>
+                      )}
+                    </div>
+                  ))}
+                </div>
 
               </CardContent>
             </Card>

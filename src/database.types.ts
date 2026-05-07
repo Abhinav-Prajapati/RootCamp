@@ -127,6 +127,7 @@ export type Database = {
           description: string | null
           has_setup: boolean | null
           id: string
+          order_index: number | null
           setup_script: string | null
           title: string
           topic_id: string
@@ -139,6 +140,7 @@ export type Database = {
           description?: string | null
           has_setup?: boolean | null
           id: string
+          order_index?: number | null
           setup_script?: string | null
           title: string
           topic_id: string
@@ -151,6 +153,7 @@ export type Database = {
           description?: string | null
           has_setup?: boolean | null
           id?: string
+          order_index?: number | null
           setup_script?: string | null
           title?: string
           topic_id?: string

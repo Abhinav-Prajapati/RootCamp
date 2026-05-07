@@ -106,21 +106,29 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
       if (topicError) throw topicError;
 
       if (topic.tasks && topic.tasks.length > 0) {
-        const task = topic.tasks[0];
-        const { error: taskError } = await supabase.from('tasks').upsert({
-          id: task.id,
-          topic_id: topic.id,
-          title: task.title,
-          description: task.description,
-          verify_command: task.verify_command,
-          setup_script: task.setup_script,
-          cleanup_script: task.cleanup_script,
-          has_setup: task.has_setup
-        });
-        if (taskError) throw taskError;
+        for (let j = 0; j < topic.tasks.length; j++) {
+          const task = topic.tasks[j];
+          const { error: taskError } = await supabase.from('tasks').upsert({
+            id: task.id,
+            topic_id: topic.id,
+            title: task.title,
+            description: task.description,
+            verify_command: task.verify_command,
+            setup_script: task.setup_script,
+            cleanup_script: task.cleanup_script,
+            has_setup: task.has_setup,
+            order_index: j
+          });
+          if (taskError) throw taskError;
+        }
       }
     }
   }
+}
+
+export async function deleteTask(id: string) {
+  const { error } = await supabase.from('tasks').delete().eq('id', id);
+  if (error) throw error;
 }
 
 export async function fetchUserProgress(userId: string) {

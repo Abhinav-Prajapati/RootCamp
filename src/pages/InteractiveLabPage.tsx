@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useState, useMemo } from 'react';
 import { useParams, Navigate } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { V86Terminal } from '@/components/terminal/V86Terminal';
@@ -8,7 +8,7 @@ import { Button } from '@/components/ui/button';
 import { Card, CardContent } from '@/components/ui/card';
 import { useAuth } from '@/hooks/useAuth';
 import type { ModuleData, Task, Topic } from '@/lib/types';
-import { Play, ChevronRight, Loader2, RotateCcw } from 'lucide-react';
+import { Play, ChevronRight, Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { fetchModuleBySlug, fetchUserProgress, saveUserProgress } from '@/lib/api';
@@ -46,8 +46,6 @@ export default function InteractiveLabPage() {
 
         if (user) {
           userProgress = await fetchUserProgress(user.id);
-
-          // Pre-fill permanently passed tasks from DB
           const passedSet = new Set<string>();
           Object.entries(userProgress).forEach(([taskId, status]) => {
             if (status === 'passed') passedSet.add(taskId);
@@ -59,10 +57,12 @@ export default function InteractiveLabPage() {
           ...modData,
           topics: (topicsData || []).map((topic: any) => ({
             ...topic,
-            tasks: (topic.tasks || []).map((task: any) => ({
-              ...task,
-              status: userProgress[task.id] || 'pending'
-            }))
+            tasks: (topic.tasks || [])
+              .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+              .map((task: any) => ({
+                ...task,
+                status: userProgress[task.id] || 'pending'
+              }))
           }))
         };
         setModuleData(assembledModule);
@@ -76,7 +76,12 @@ export default function InteractiveLabPage() {
   }, [slug, user?.id]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
-  const activeTask = activeTopic?.tasks?.[0];
+
+  // Find the first incomplete task in the active topic (sequential unlock)
+  const activeTask = useMemo(() => {
+    if (!activeTopic?.tasks?.length) return undefined;
+    return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
+  }, [activeTopic]);
 
   const updateTaskStatus = async (taskId: string, status: 'pending' | 'passed' | 'failed') => {
     setModuleData(prev => {
@@ -114,7 +119,6 @@ export default function InteractiveLabPage() {
 
   const handleReattempt = () => {
     if (!activeTask) return;
-
     updateTaskStatus(activeTask.id, 'pending');
     runSetup(activeTask);
   };
@@ -130,9 +134,13 @@ export default function InteractiveLabPage() {
     );
   }
 
+  const tasks = activeTopic.tasks || [];
+  const passedCount = tasks.filter(t => t.status === 'passed').length;
+  const allTasksPassed = passedCount === tasks.length;
   const isPassed = activeTask?.status === 'passed';
   const isFailed = activeTask?.status === 'failed';
   const hasNextTopic = activeTopicIndex < (moduleData.topics?.length || 0) - 1;
+  const activeTaskIndex = tasks.findIndex(t => t.id === activeTask?.id);
 
   return (
     <div className="flex h-screen w-full bg-[#030712] text-white overflow-hidden font-sans">
@@ -158,9 +166,43 @@ export default function InteractiveLabPage() {
 
               <hr className="border-gray-800" />
 
+              {/* Task progress indicator */}
+              {tasks.length > 1 && (
+                <div className="flex items-center gap-2">
+                  {tasks.map((t, i) => (
+                    <div key={t.id} className="flex items-center gap-1">
+                      <div className={`w-6 h-6 rounded-full flex items-center justify-center text-xs font-bold border transition-all ${
+                        t.status === 'passed'
+                          ? 'bg-green-500/20 border-green-500/50 text-green-400'
+                          : t.id === activeTask?.id
+                            ? 'bg-blue-500/20 border-blue-500/50 text-blue-400'
+                            : 'bg-gray-900 border-gray-700 text-gray-600'
+                      }`}>
+                        {t.status === 'passed' ? '✓' : i + 1}
+                      </div>
+                      {i < tasks.length - 1 && (
+                        <div className={`w-6 h-0.5 ${t.status === 'passed' ? 'bg-green-500/40' : 'bg-gray-700'}`} />
+                      )}
+                    </div>
+                  ))}
+                  <span className="text-xs text-gray-500 ml-2 font-mono">{passedCount}/{tasks.length}</span>
+                </div>
+              )}
+
+              {/* Completed tasks - collapsed */}
+              {tasks.filter(t => t.status === 'passed' && t.id !== activeTask?.id).map(t => (
+                <div key={t.id} className="flex items-center gap-3 p-3 rounded-lg bg-green-500/5 border border-green-500/20">
+                  <CheckCircle2 className="w-4 h-4 text-green-500 shrink-0" />
+                  <span className="text-sm text-green-400/80 line-through">{t.title}</span>
+                </div>
+              ))}
+
+              {/* Active task card */}
               {activeTask && (
                 <section>
-                  <h3 className="text-lg font-semibold text-white mb-2">Mission Objective</h3>
+                  <h3 className="text-lg font-semibold text-white mb-2">
+                    {allTasksPassed ? 'All Tasks Completed!' : `Mission Objective${tasks.length > 1 ? ` (${activeTaskIndex + 1}/${tasks.length})` : ''}`}
+                  </h3>
                   <Card className={isPassed ? 'bg-green-500/10 border-green-500/30' : isFailed ? 'bg-red-500/10 border-red-500/30' : 'bg-gray-900 border-gray-800'}>
                     <CardContent className="pt-6">
                       <div className="text-gray-300 mb-4">
@@ -181,7 +223,8 @@ export default function InteractiveLabPage() {
                               <RotateCcw className="w-3 h-3 mr-2" /> Re-attempt
                             </Button>
 
-                            {hasNextTopic && (
+                            {/* Show "Next Topic" only when ALL tasks in topic are passed */}
+                            {allTasksPassed && hasNextTopic && (
                               <Button
                                 onClick={() => setActiveTopicIndex(i => i + 1)}
                                 className="ml-auto bg-blue-600 hover:bg-blue-500"
