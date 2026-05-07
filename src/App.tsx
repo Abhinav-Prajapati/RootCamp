@@ -8,7 +8,7 @@ import InteractiveLabPage from './pages/TerminalLessonView/page';
 import TerminalManagerPage from './pages/admin/TerminalManagerPage';
 import ModulesPage from './pages/ModulesPage';
 import AdminDashboard from './pages/admin/AdminDashboard';
-import CourseEditorPage from './pages/admin/CourseEditorPage';
+import CourseEditorPage from './pages/admin/course-editor/page';
 import AuthPage from './pages/AuthPage';
 
 const router = createBrowserRouter([

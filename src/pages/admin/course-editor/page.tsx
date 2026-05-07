@@ -5,7 +5,7 @@ import { Button } from "@/components/ui/button";
 import type { ModuleData } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchAllModules, createDraftModule, deleteModule } from '@/lib/api';
-import { ModuleEditor } from '@/components/admin/ModuleEditor';
+import { ModuleEditor } from './ModuleEditor';
 
 export default function CourseEditorPage() {
   const { user } = useAuth();
