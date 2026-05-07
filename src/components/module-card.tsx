@@ -22,12 +22,6 @@ const iconMap = {
   network: Network,
 }
 
-const difficultyColors = {
-  Easy: "text-emerald-600",
-  Medium: "text-amber-600",
-  Hard: "text-red-600",
-}
-
 const typeStyles = {
   GUIDED: "bg-foreground text-background",
   CHALLENGE: "bg-muted text-foreground border border-border",
@@ -37,7 +31,6 @@ const typeStyles = {
 export function ModuleCard({
   title,
   category,
-  difficulty,
   type,
   tags,
   xp,
@@ -51,7 +44,7 @@ export function ModuleCard({
     <div className="group relative flex flex-col rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:border-foreground/20 hover:shadow-md font-poppins">
       {/* Progress indicator */}
       {progress !== undefined && progress > 0 && (
-        <div className="absolute left-0 top-0 h-1 rounded-t-xl bg-foreground" style={{ width: `${progress}%` }} />
+        <div className="absolute left-0 top-0 h-1 rounded-t-xl bg-emerald-500" style={{ width: `${progress}%` }} />
       )}
 
       {/* Header */}
@@ -59,9 +52,6 @@ export function ModuleCard({
         <div className="flex h-11 w-11 items-center justify-center rounded-lg border border-border bg-muted">
           <Icon className="h-5 w-5 text-foreground" />
         </div>
-        <span className={cn("text-xs font-medium", difficultyColors[difficulty])}>
-          {difficulty}
-        </span>
       </div>
 
       {/* Title */}
