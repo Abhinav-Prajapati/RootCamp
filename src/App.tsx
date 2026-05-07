@@ -1,7 +1,8 @@
 import React from 'react';
 import { createBrowserRouter, RouterProvider, Navigate } from 'react-router-dom';
 import { AuthProvider } from './hooks/useAuth';
-import { AdminRoute } from './components/auth/AdminRoute'; 
+import { ThemeProvider } from './components/theme-provider';
+import { AdminRoute } from './components/auth/AdminRoute';
 
 import RootCampLanding from './pages/RootCampLanding';
 import InteractiveLabPage from './pages/TerminalLessonView/page';
@@ -60,9 +61,11 @@ const router = createBrowserRouter([
 
 const App: React.FC = () => {
   return (
-    <AuthProvider>
-      <RouterProvider router={router} />
-    </AuthProvider>
+    <ThemeProvider>
+      <AuthProvider>
+        <RouterProvider router={router} />
+      </AuthProvider>
+    </ThemeProvider>
   );
 };
 
