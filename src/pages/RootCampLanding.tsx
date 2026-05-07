@@ -7,16 +7,18 @@ import 'xterm/css/xterm.css';
 import ColorBends from '@/components/ColorBends';
 import DotField from '@/components/DotField';
 import Noise from '@/components/Noise';
+import { ShimmerButton } from "@/components/ui/shimmer-button"
 
 const Navbar = () => {
   return (
-    <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl mx-auto flex items-center justify-between px-6 py-4 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl z-50">
+    <div className="fixed top-6 left-1/2 -translate-x-1/2 w-[95%] max-w-7xl mx-auto flex items-center justify-between px-4 py-2 rounded-2xl bg-white/5 backdrop-blur-md border border-white/10 shadow-2xl z-50">
       <div className="flex items-center gap-3 cursor-pointer">
         <div className="w-8 h-8 flex items-center justify-center">
-          <svg viewBox="0 0 24 24" fill="none" className="w-8 h-8 text-blue-500">
-            <path d="M12 2L2 7V17L12 22L22 17V7L12 2Z" stroke="currentColor" strokeWidth="2" strokeLinejoin="round" />
-            <circle cx="12" cy="12" r="3" fill="currentColor" />
-          </svg>
+          <img
+            src="logo.png"
+            alt="Root Camp Logo"
+            className="w-full h-full object-contain"
+          />
         </div>
         <span className="text-xl font-bold tracking-wide text-white">RootCamp</span>
       </div>
@@ -28,9 +30,14 @@ const Navbar = () => {
         <a href="#" className="text-gray-400 hover:text-white transition-colors py-1">About</a>
       </div>
 
-      <Link to="/modules" className="bg-blue-500 hover:bg-blue-600 transition-colors text-white px-4 py-2 rounded-lg flex items-center gap-2">
-        Get Started
+      <Link to="/modules">
+        <ShimmerButton shimmerSize='2px'>
+          <span className="text-center text-sm leading-none tracking-tight whitespace-pre-wrap text-white lg:text-lg">
+            Get Started
+          </span>
+        </ShimmerButton>
       </Link>
+
     </div>
   );
 };
@@ -141,20 +148,17 @@ const Hero = () => {
             Hands-on labs, real-world challenges, and a community that grows with you.
           </p>
         </div>
-
-        <div className="w-full bg-black/85 max-w-5xl translate-y-[60px] shadow-[0_0_80px_rgba(0,0,0,0.8)] rounded-xl overflow-hidden border border-white/10  backdrop-blur-xl">
-
-          <div className="flex items-center justify-between px-4 py-3  border-b border-white/10 ">
+        <div className="w-full bg-black/85 max-w-5xl translate-y-[60px] shadow-[0_0_80px_rgba(0,0,0,0.8)] rounded-xl overflow-hidden border border-white/10 backdrop-blur-xl">
+          <div className="flex items-center justify-between px-4 py-3 border-b border-white/10 bg-white/5">
             <div className="flex gap-2">
-              <div className="w-3 h-3 rounded-full bg-red-500/80 shadow-[0_0_5px_rgba(239,68,68,0.5)]"></div>
-              <div className="w-3 h-3 rounded-full bg-yellow-500/80 shadow-[0_0_5px_rgba(234,179,8,0.5)]"></div>
-              <div className="w-3 h-3 rounded-full bg-green-500/80 shadow-[0_0_5px_rgba(34,197,94,0.5)]"></div>
+              <div className="w-3 h-3 rounded-full bg-white/80 shadow-[0_0_5px_rgba(255,255,255,0.4)]"></div>
+              <div className="w-3 h-3 rounded-full bg-white/60 shadow-[0_0_5px_rgba(255,255,255,0.3)]"></div>
+              <div className="w-3 h-3 rounded-full bg-white/40 shadow-[0_0_5px_rgba(255,255,255,0.2)]"></div>
             </div>
             <div className="text-xs text-gray-400 font-mono flex-1 text-center pr-8">
               root@rootcamp:~
             </div>
           </div>
-
           <div className="p-6 h-[600px]" ref={terminalRef}></div>
         </div>
       </main>
