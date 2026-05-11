@@ -174,7 +174,7 @@ export default function InteractiveLabPage() {
     bg: isDark ? '#0d0d0d' : '#ffffff',
     sidebarBg: isDark ? '#111111' : '#f8f8f8',
     contentBg: isDark ? '#141414' : '#fafafa',
-    termBg: isDark ? '#0a0a0a' : '#1a1a1a',
+    termBg: isDark ? '#000' : '#1a1a1a',
     border: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)',
     text: isDark ? '#e8e8e8' : '#111111',
     textMuted: isDark ? '#6b6b6b' : '#888888',
@@ -544,7 +544,8 @@ export default function InteractiveLabPage() {
         </div>
 
         {/* Raw xterm canvas — fills remaining height */}
-        <div className="flex-1 overflow-hidden p-3">
+        <div className="flex-1 overflow-hidden p-2 "
+          style={{ background: colors.termBg }}>
           <V86Terminal
             ref={terminalRef}
             manager={manager}
