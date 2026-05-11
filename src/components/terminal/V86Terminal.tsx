@@ -104,11 +104,11 @@ const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
 
       term.onData(handleData);
       const eventName = port === 0 ? 'serial0_output' : 'serial1_output';
-      manager.on(eventName as any, handleOutput);
+      manager.on(eventName, handleOutput);
 
       return () => {
         ro.disconnect();
-        manager.off(eventName as any, handleOutput);
+        manager.off(eventName, handleOutput);
         term.dispose();
       };
     }, [manager, port]);

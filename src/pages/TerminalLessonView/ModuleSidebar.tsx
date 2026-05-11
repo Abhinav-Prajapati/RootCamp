@@ -111,12 +111,12 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
               }}
               onMouseEnter={e => {
                 if (!isActive && !isLocked) {
-                  (e.currentTarget as HTMLButtonElement).style.background = colors.hoverBg;
+                  (e.currentTarget).style.background = colors.hoverBg;
                 }
               }}
               onMouseLeave={e => {
                 if (!isActive) {
-                  (e.currentTarget as HTMLButtonElement).style.background = 'transparent';
+                  (e.currentTarget).style.background = 'transparent';
                 }
               }}
             >

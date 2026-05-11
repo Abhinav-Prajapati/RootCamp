@@ -80,7 +80,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
   const updateTask = (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => {
     const newTopics = [...(mod.topics || [])];
     if (!newTopics[topicIndex].tasks) return;
-    const tasks = [...newTopics[topicIndex].tasks!];
+    const tasks = [...newTopics[topicIndex].tasks];
     tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
     if (field === 'id') {
       tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`) ?? null;

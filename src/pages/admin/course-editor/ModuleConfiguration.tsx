@@ -67,7 +67,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
         </div>
         <div>
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">Difficulty</label>
-          <Select value={mod.difficulty || "Easy"} onValueChange={(value) => setMod({ ...mod, difficulty: value as "Easy" | "Medium" | "Hard" })}>
+          <Select value={mod.difficulty || "Easy"} onValueChange={(value) => setMod({ ...mod, difficulty: value })}>
             <SelectTrigger className="bg-background border-border">
               <SelectValue />
             </SelectTrigger>
@@ -80,7 +80,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
         </div>
         <div>
           <label className="text-xs font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">Type</label>
-          <Select value={mod.type || "GUIDED"} onValueChange={(value) => setMod({ ...mod, type: value as "GUIDED" | "CHALLENGE" })}>
+          <Select value={mod.type || "GUIDED"} onValueChange={(value) => setMod({ ...mod, type: value })}>
             <SelectTrigger className="bg-background border-border">
               <SelectValue />
             </SelectTrigger>

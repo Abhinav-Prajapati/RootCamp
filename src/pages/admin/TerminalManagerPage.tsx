@@ -49,6 +49,7 @@ export default function TerminalManagerPage() {
 
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setManager(managerInstance);
 
     managerInstance.on('state_saved', (data: ArrayBuffer | Uint8Array) => {

@@ -10,25 +10,12 @@ interface ThemeContextType {
 const ThemeContext = createContext<ThemeContextType | undefined>(undefined)
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-  const [theme, setThemeState] = useState<Theme>('dark')
+  const [theme, setThemeState] = useState<Theme>(
+    () => (localStorage.getItem('theme') as Theme | null) || 'dark'
+  )
   const [mounted, setMounted] = useState(false)
 
-  // Load theme from localStorage on mount
-  useEffect(() => {
-    const savedTheme = localStorage.getItem('theme') as Theme | null
-    const initialTheme = savedTheme || 'dark'
-    setThemeState(initialTheme)
-    applyTheme(initialTheme)
-    setMounted(true)
-  }, [])
-
-  const setTheme = (newTheme: Theme) => {
-    setThemeState(newTheme)
-    localStorage.setItem('theme', newTheme)
-    applyTheme(newTheme)
-  }
-
-  const applyTheme = (themeToApply: Theme) => {
+  function applyTheme(themeToApply: Theme) {
     const root = document.documentElement
     if (themeToApply === 'dark') {
       root.classList.add('dark')
@@ -37,6 +24,21 @@ export function ThemeProvider({ children }: { children: React.ReactNode }) {
       root.classList.add('light')
       root.classList.remove('dark')
     }
+  }
+
+  useEffect(() => {
+    const savedTheme = localStorage.getItem('theme') as Theme | null
+    const initialTheme = savedTheme || 'dark'
+    applyTheme(initialTheme)
+
+    const timer = setTimeout(() => setMounted(true), 0)
+    return () => clearTimeout(timer)
+  }, [])
+
+  const setTheme = (newTheme: Theme) => {
+    setThemeState(newTheme)
+    localStorage.setItem('theme', newTheme)
+    applyTheme(newTheme)
   }
 
   if (!mounted) {

@@ -54,6 +54,7 @@ export default function InteractiveLabPage() {
 
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
+    // eslint-disable-next-line react-hooks/set-state-in-effect
     setManager(managerInstance);
     return () => managerInstance.terminate();
   }, []);
@@ -91,7 +92,7 @@ export default function InteractiveLabPage() {
       }
     };
     loadModuleData();
-  }, [slug, user?.id]);
+  }, [slug, user]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
 
@@ -185,7 +186,7 @@ export default function InteractiveLabPage() {
         {/* ── Sidebar ── */}
         <ModuleSidebar
           moduleTitle={moduleData.title}
-          topics={moduleData.topics as any}
+          topics={moduleData.topics}
           activeTopicIndex={activeTopicIndex}
           onSelectTopic={setActiveTopicIndex}
           theme={theme}

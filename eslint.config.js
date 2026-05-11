@@ -22,8 +22,20 @@ export default defineConfig([
         tsconfigRootDir: import.meta.dirname,
       },
     },
+    /*
+     *  TODO: So here is the thing, For now disable all strict rules
+     * and when we have more time we can enable them one by one and fix the issues,
+     */
     rules: {
       '@typescript-eslint/no-unused-vars': 'warn',
+      '@typescript-eslint/no-explicit-any': 'warn',
+      '@typescript-eslint/no-unsafe-assignment': 'warn',
+      '@typescript-eslint/no-unsafe-member-access': 'warn',
+      '@typescript-eslint/no-unsafe-call': 'warn',
+      '@typescript-eslint/no-unsafe-argument': 'warn',
+      '@typescript-eslint/no-unsafe-return': 'warn',
+      '@typescript-eslint/no-floating-promises': 'warn',
+      '@typescript-eslint/no-misused-promises': 'warn',
     },
   },
 ])

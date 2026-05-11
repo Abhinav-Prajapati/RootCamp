@@ -20,8 +20,11 @@ export default function CourseEditorPage() {
   const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
   const [loading, setLoading] = useState(true);
 
-  const loadModules = async () => {
-    setLoading(true);
+  const loadModules = async (isInitialMount = false) => {
+    if (!isInitialMount) {
+      setLoading(true);
+    }
+
     try {
       const data = await fetchAllModules();
       setModules(data);
@@ -33,7 +36,7 @@ export default function CourseEditorPage() {
   };
 
   useEffect(() => {
-    loadModules();
+    void loadModules(true);
   }, []);
 
   const handleCreateModule = async () => {
