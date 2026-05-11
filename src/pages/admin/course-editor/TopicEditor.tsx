@@ -31,13 +31,9 @@ export function TopicEditor({
   topic, index, totalTopics, updateTopic, deleteTopic, moveTopic,
   addTaskToTopic, updateTask, removeTask, moveTask
 }: TopicEditorProps) {
-
-  // Default to preview mode if content exists and isn't just whitespace.
-  // (You can also add a check to ignore the default boilerplate text if desired)
   const [previewMode, setPreviewMode] = useState(() => {
     const hasContent = topic.content && topic.content.trim().length > 0;
     const isDefaultBoilerplate = topic.content?.startsWith("Explain the concept here");
-
     return hasContent && !isDefaultBoilerplate;
   });
 
@@ -55,21 +51,25 @@ export function TopicEditor({
       </div>
 
       <CardContent className="p-0">
-        {/* Topic Header & Title */}
-        <div className="p-6 border-b border-border bg-muted/20">
-          <div className="flex justify-between items-start gap-4">
-            <div className="flex-1">
-              <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">Topic Title</label>
-              <Input
-                value={topic.title}
-                onChange={(e) => updateTopic(index, 'title', e.target.value)}
-                className="bg-background border-border text-foreground font-medium text-lg h-12"
-              />
-            </div>
-            <Button variant="ghost" size="icon" onClick={() => deleteTopic(index)} className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 mt-6">
-              <Trash2 className="w-4 h-4" />
-            </Button>
-          </div>
+
+        {/* Topic Header & Title - NOW SINGLE LINE */}
+        <div className="px-6 py-3 border-b border-border bg-muted/20 flex items-center gap-4">
+          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest whitespace-nowrap">
+            Topic Title
+          </label>
+          <Input
+            value={topic.title}
+            onChange={(e) => updateTopic(index, 'title', e.target.value)}
+            className="bg-background border-border text-foreground font-medium text-sm h-9 flex-1 shadow-none"
+          />
+          <Button
+            variant="ghost"
+            size="icon"
+            onClick={() => deleteTopic(index)}
+            className="text-muted-foreground hover:text-destructive hover:bg-destructive/10 shrink-0 h-8 w-8"
+          >
+            <Trash2 className="w-4 h-4" />
+          </Button>
         </div>
 
         {/* Topic Content / Markdown */}
