@@ -43,6 +43,27 @@
   font-style: normal;
 }
 
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-Regular.ttf') format('truetype');
+  font-weight: 400;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-Light.ttf') format('truetype');
+  font-weight: 300;
+  font-style: normal;
+}
+
+@font-face {
+  font-family: 'IBM Plex Mono';
+  src: url('/fonts/IBMPlexMono-SemiBold.ttf') format('truetype');
+  font-weight: 600;
+  font-style: normal;
+}
+
 @custom-variant dark (&:is(.dark *));
 
 :root {
@@ -212,6 +233,10 @@
 
 .font-poppins {
   font-family: 'Poppins', sans-serif;
+}
+
+.font-ibm-plex {
+  font-family: 'IBM Plex Mono', monospace;
 }
 
 /* Hide scrollbar for xterm.js terminal */

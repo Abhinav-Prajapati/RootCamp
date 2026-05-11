@@ -21,8 +21,8 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         em: ({ node, ...props }: any) => <em className="italic text-gray-200" {...props} />,
         code: ({ node, inline, ...props }: any) =>
           inline ?
-            <code className="bg-gray-800 text-green-400 px-2 py-0.5 rounded" {...props} /> :
-            <code className="text-green-400" {...props} />,
+            <code className="font-ibm-plex text-green-400 bg-green-500/10 border border-green-500/20 px-1 py-0.5 rounded text-[13px]" {...props} /> :
+            <code className="text-green-400 font-ibm-plex text-[13px]" {...props} />,
         pre: ({ node, ...props }: any) => (
           <pre className="bg-[#0a0f1c] border border-blue-500/20 rounded-lg p-4 mb-3 overflow-x-auto" {...props} />
         ),
