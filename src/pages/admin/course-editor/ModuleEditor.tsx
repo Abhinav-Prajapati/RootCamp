@@ -19,11 +19,12 @@ const generateTaskId = (title: string) => {
   return title.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w-]/g, '');
 };
 
-function createDefaultTask(topicId: string, taskCount: number): Task {
+function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key?: string } {
   const title = `New Task ${taskCount + 1}`;
   const id = generateTaskId(title);
 
   return {
+    _ui_key: `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     id,
     topic_id: topicId,
     title,

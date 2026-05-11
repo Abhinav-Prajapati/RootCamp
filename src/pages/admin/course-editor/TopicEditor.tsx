@@ -108,12 +108,12 @@ export function TopicEditor({
           ) : (
             (topic.tasks || []).map((task, tIdx) => (
               <TaskEditor
-                key={task.id}
+                key={(task as any)._ui_key || task.created_at || tIdx}
                 task={task}
                 topicIndex={index}
                 taskIndex={tIdx}
                 totalTasks={(topic.tasks || []).length}
-                allModuleTaskIds={allModuleTaskIds} // <-- Passed down
+                allModuleTaskIds={allModuleTaskIds}
                 updateTask={updateTask}
                 removeTask={removeTask}
                 moveTask={moveTask}
@@ -121,6 +121,7 @@ export function TopicEditor({
             ))
           )}
         </div>
+
       </div>
     </div>
   );
