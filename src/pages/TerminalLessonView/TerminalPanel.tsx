@@ -76,6 +76,12 @@ export function TerminalPanel({
       >
         {/* Left: title + port label */}
         <div className="flex items-center gap-2">
+          <span
+            className="w-2 h-2 rounded-full"
+            style={{
+              background: !isRunning ? '#f97316' : connecting ? '#eab308' : '#22c55e'
+            }}
+          />
           <span className="text-sm font-semibold" style={{ color: colors.text }}>
             Linux Terminal
           </span>
@@ -84,7 +90,7 @@ export function TerminalPanel({
           </span>
         </div>
 
-        {/* Right: mIPS + status pill + button */}
+        {/* Right: mIPS + button */}
         <div className="flex items-center gap-3">
           {/* mIPS badge */}
           {isRunning && (
@@ -101,36 +107,10 @@ export function TerminalPanel({
             </div>
           )}
 
-          {/* Connection status pill */}
-          {isRunning && (
-            <div
-              className="flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full"
-              style={{
-                background: connected ? 'rgba(34,211,160,0.08)' : 'rgba(234,179,8,0.08)',
-                color: connected ? colors.accent : '#ca8a04',
-                border: `1px solid ${connected ? 'rgba(34,211,160,0.2)' : 'rgba(234,179,8,0.2)'}`,
-              }}
-            >
-              <span className="relative flex h-1.5 w-1.5">
-                {connecting && (
-                  <span
-                    className="animate-ping absolute inline-flex h-full w-full rounded-full opacity-75"
-                    style={{ background: '#ca8a04' }}
-                  />
-                )}
-                <span
-                  className="relative inline-flex rounded-full h-1.5 w-1.5"
-                  style={{ background: connected ? colors.accent : '#ca8a04' }}
-                />
-              </span>
-              {connected ? 'Connected' : 'Connecting...'}
-            </div>
-          )}
-
-          {/* Connect/Disconnect button */}
+          {/* Start/Stop button */}
           <button
             onClick={toggleTerminal}
-            className="flex items-center gap-1.5 text-xs px-3 py-1.5 rounded transition-all hover:opacity-90"
+            className="flex items-center justify-center gap-1.5 text-xs px-3 py-1.5 rounded-full transition-all hover:opacity-90 font-medium"
             style={{
               background: isRunning
                 ? isDark
