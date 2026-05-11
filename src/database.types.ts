@@ -45,8 +45,10 @@ export type Database = {
           created_at: string
           created_by: string | null
           difficulty: string | null
+          icon: string | null
           id: string
           is_published: boolean | null
+          section: string | null
           slug: string
           tags: string[] | null
           title: string
@@ -60,8 +62,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           difficulty?: string | null
+          icon?: string | null
           id: string
           is_published?: boolean | null
+          section?: string | null
           slug: string
           tags?: string[] | null
           title: string
@@ -75,8 +79,10 @@ export type Database = {
           created_at?: string
           created_by?: string | null
           difficulty?: string | null
+          icon?: string | null
           id?: string
           is_published?: boolean | null
+          section?: string | null
           slug?: string
           tags?: string[] | null
           title?: string
