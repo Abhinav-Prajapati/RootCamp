@@ -1,7 +1,7 @@
 /**
  * @file TaskEditor.tsx
  * @description Sub-component for ModuleEditor. Handles the editing of a single task
- * within a topic, including its metadata (ID, title), instructions (Markdown with live preview),
+ * within a topic. Uses CodeMirror for professional Bash script editing with auto-complete.
  */
 
 import { useState } from 'react';
@@ -12,6 +12,12 @@ import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import type { Task } from '@/lib/types';
+
+// CodeMirror Imports
+import CodeMirror from '@uiw/react-codemirror';
+import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
+import { StreamLanguage } from '@codemirror/language';
+import { shell } from '@codemirror/legacy-modes/mode/shell';
 
 interface TaskEditorProps {
   task: Task;
@@ -24,10 +30,41 @@ interface TaskEditorProps {
 }
 
 export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask, removeTask, moveTask }: TaskEditorProps) {
-  // Automatically set to preview mode if there is existing description text
   const [previewMode, setPreviewMode] = useState(() => {
     return Boolean(task.description && task.description.trim().length > 0);
   });
+
+  // Custom Auto-Complete Logic for Bash and Grader Injection
+  const customCompletions = (context: CompletionContext) => {
+    const word = context.matchBefore(/\w*/);
+    if (!word || (word.from === word.to && !context.explicit)) return null;
+
+    return {
+      from: word.from,
+      options: [
+        {
+          label: "grader",
+          type: "keyword",
+          detail: "Inject Grader Payload",
+          apply: `echo '@@GRADER@@{"id":"${task.id}","status":"passed"}'\n`
+        },
+        { label: "echo", type: "function" },
+        { label: "grep", type: "function" },
+        { label: "awk", type: "function" },
+        { label: "sed", type: "function" },
+        { label: "cat", type: "function" },
+        { label: "chmod", type: "function" },
+        { label: "chown", type: "function" },
+        { label: "mkdir", type: "function" },
+      ]
+    };
+  };
+
+  // Reusable extension array for all 3 CodeMirror instances
+  const editorExtensions = [
+    StreamLanguage.define(shell),
+    autocompletion({ override: [customCompletions] })
+  ];
 
   return (
     <div className="p-5 rounded-xl bg-background border border-border shadow-sm">
@@ -102,18 +139,30 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
               Validation Command (Bash)
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-              <Textarea
-                value={task.verify_command}
-                onChange={(e) => updateTask(topicIndex, taskIndex, 'verify_command', e.target.value)}
-                className="bg-[#0a0a0a] border-border text-emerald-400 font-mono text-xs min-h-[100px]"
-              />
-              <p className="text-[10px] text-muted-foreground mt-2">
-                Grader injection requires: <code className="text-emerald-500 bg-emerald-500/10 px-1 py-0.5 rounded">@@GRADER@@&#123;"id":"{task.id}","status":"passed"&#125;</code>
+
+              <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+                <CodeMirror
+                  value={task.verify_command}
+                  theme="dark"
+                  extensions={editorExtensions}
+                  onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)}
+                  basicSetup={{
+                    lineNumbers: true,
+                    foldGutter: false,
+                    highlightActiveLine: true,
+                  }}
+                  style={{ fontSize: '13px', fontFamily: 'monospace' }}
+                  className="min-h-[100px]"
+                />
+              </div>
+
+              <p className="text-[10px] text-muted-foreground mt-2 flex items-center justify-between">
+                <span>Type <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded">grader</code> and press Enter to auto-complete the payload.</span>
               </p>
             </AccordionContent>
           </AccordionItem>
 
-          {/* Setup / Cleanup Tabs (Conditionally Rendered as Top/Bottom items) */}
+          {/* Setup / Cleanup Tabs */}
           {task.has_setup && (
             <>
               <AccordionItem value="setup" className="border-b border-border">
@@ -121,12 +170,21 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
                   Setup Script
                 </AccordionTrigger>
                 <AccordionContent className="px-4 pb-4">
-                  <Textarea
-                    value={task.setup_script || ''}
-                    onChange={(e) => updateTask(topicIndex, taskIndex, 'setup_script', e.target.value)}
-                    className="bg-[#0a0a0a] border-border text-muted-foreground font-mono text-xs min-h-[100px]"
-                    placeholder="# Runs before validation"
-                  />
+                  <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+                    <CodeMirror
+                      value={task.setup_script || ''}
+                      theme="dark"
+                      extensions={editorExtensions}
+                      onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)}
+                      basicSetup={{
+                        lineNumbers: true,
+                        foldGutter: false,
+                        highlightActiveLine: true,
+                      }}
+                      style={{ fontSize: '13px', fontFamily: 'monospace' }}
+                      className="min-h-[100px]"
+                    />
+                  </div>
                 </AccordionContent>
               </AccordionItem>
 
@@ -135,12 +193,21 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
                   Cleanup Script
                 </AccordionTrigger>
                 <AccordionContent className="px-4 pb-4">
-                  <Textarea
-                    value={task.cleanup_script || ''}
-                    onChange={(e) => updateTask(topicIndex, taskIndex, 'cleanup_script', e.target.value)}
-                    className="bg-[#0a0a0a] border-border text-muted-foreground font-mono text-xs min-h-[100px]"
-                    placeholder="# Runs on pass"
-                  />
+                  <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+                    <CodeMirror
+                      value={task.cleanup_script || ''}
+                      theme="dark"
+                      extensions={editorExtensions}
+                      onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)}
+                      basicSetup={{
+                        lineNumbers: true,
+                        foldGutter: false,
+                        highlightActiveLine: true,
+                      }}
+                      style={{ fontSize: '13px', fontFamily: 'monospace' }}
+                      className="min-h-[100px]"
+                    />
+                  </div>
                 </AccordionContent>
               </AccordionItem>
             </>
