@@ -66,9 +66,9 @@ export default function CourseEditorPage() {
     return (
       <ModuleEditor
         module={editingModule}
-        onSave={async () => {
+        onSave={async (updatedMod) => {
           await loadModules();
-          setEditingModule(null);
+          setEditingModule(updatedMod);
         }}
         onCancel={() => setEditingModule(null)}
       />
