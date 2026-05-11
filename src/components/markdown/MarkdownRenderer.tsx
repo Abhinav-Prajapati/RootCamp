@@ -10,19 +10,19 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        h1: ({ node, ...props }: any) => <h1 className="text-4xl font-bold text-white mt-6 mb-3" {...props} />,
-        h2: ({ node, ...props }: any) => <h2 className="text-3xl font-bold text-white mt-5 mb-2" {...props} />,
-        h3: ({ node, ...props }: any) => <h3 className="text-2xl font-bold text-white mt-4 mb-2" {...props} />,
-        h4: ({ node, ...props }: any) => <h4 className="text-xl font-bold text-white mt-3 mb-2" {...props} />,
-        h5: ({ node, ...props }: any) => <h5 className="text-lg font-bold text-white mt-2 mb-1" {...props} />,
-        h6: ({ node, ...props }: any) => <h6 className="text-base font-bold text-white mt-2 mb-1" {...props} />,
+        h1: ({ node, ...props }: any) => <h1 className="text-4xl font-semibold text-white mt-6 mb-3" {...props} />,
+        h2: ({ node, ...props }: any) => <h2 className="text-3xl font-semibold text-white mt-5 mb-2" {...props} />,
+        h3: ({ node, ...props }: any) => <h3 className="text-2xl font-semibold text-white mt-4 mb-2" {...props} />,
+        h4: ({ node, ...props }: any) => <h4 className="text-xl font-semibold text-white mt-3 mb-2" {...props} />,
+        h5: ({ node, ...props }: any) => <h5 className="text-lg font-semibold text-white mt-2 mb-1" {...props} />,
+        h6: ({ node, ...props }: any) => <h6 className="text-base font-semibold text-white mt-2 mb-1" {...props} />,
         p: ({ node, ...props }: any) => <p className="text-gray-300 leading-relaxed mb-3" {...props} />,
-        strong: ({ node, ...props }: any) => <strong className="font-bold text-white" {...props} />,
+        strong: ({ node, ...props }: any) => <strong className="font-semibold text-white" {...props} />,
         em: ({ node, ...props }: any) => <em className="italic text-gray-200" {...props} />,
         code: ({ node, inline, ...props }: any) =>
           inline ?
-            <code className="bg-gray-800 text-green-400 px-2 py-0.5 rounded text-sm font-mono" {...props} /> :
-            <code className="text-green-400 font-mono text-sm" {...props} />,
+            <code className="bg-gray-800 text-green-400 px-2 py-0.5 rounded" {...props} /> :
+            <code className="text-green-400" {...props} />,
         pre: ({ node, ...props }: any) => (
           <pre className="bg-[#0a0f1c] border border-blue-500/20 rounded-lg p-4 mb-3 overflow-x-auto" {...props} />
         ),
@@ -38,7 +38,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         thead: ({ node, ...props }: any) => <thead className="bg-gray-800" {...props} />,
         tbody: ({ node, ...props }: any) => <tbody {...props} />,
         tr: ({ node, ...props }: any) => <tr className="border border-gray-700" {...props} />,
-        th: ({ node, ...props }: any) => <th className="border border-gray-700 px-3 py-2 text-left font-bold text-white" {...props} />,
+        th: ({ node, ...props }: any) => <th className="border border-gray-700 px-3 py-2 text-left font-semibold text-white" {...props} />,
         td: ({ node, ...props }: any) => <td className="border border-gray-700 px-3 py-2 text-gray-300" {...props} />,
       }}
     >

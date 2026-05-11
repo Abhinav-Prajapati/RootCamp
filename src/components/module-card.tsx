@@ -41,7 +41,7 @@ export function ModuleCard({
   const isCompleted = progress === 100
 
   return (
-    <div className="group relative flex flex-col rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:border-foreground/20 hover:shadow-md font-poppins">
+    <div className="group relative flex flex-col rounded-xl border border-border bg-card p-5 transition-all duration-200 hover:border-foreground/20 hover:shadow-md">
       {/* Progress indicator */}
       {progress !== undefined && progress > 0 && (
         <div className="absolute left-0 top-0 h-1 rounded-t-xl bg-emerald-500" style={{ width: `${progress}%` }} />

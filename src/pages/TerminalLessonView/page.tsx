@@ -155,7 +155,7 @@ export default function InteractiveLabPage() {
   if (loading || !moduleData || !activeTopic) {
     return (
       <div
-        className="min-h-screen flex flex-col items-center justify-center font-mono text-sm"
+        className="min-h-screen flex flex-col items-center justify-center  text-sm"
         style={{ background: theme === 'dark' ? '#0d0d0d' : '#f5f5f5', color: theme === 'dark' ? '#6ee7b7' : '#16a34a' }}
       >
         <Loader2 className="w-6 h-6 animate-spin mb-3 opacity-60" />
@@ -190,7 +190,7 @@ export default function InteractiveLabPage() {
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden font-mono select-none"
+      className="flex h-screen w-full overflow-hidden  select-none"
       style={{ background: colors.bg, color: colors.text }}
     >
       {/* ══════════════ LEFT HALF ══════════════ */}
@@ -221,7 +221,7 @@ export default function InteractiveLabPage() {
           >
             <Breadcrumb>
               <BreadcrumbList
-                className="font-mono text-sm flex-nowrap"
+                className=" text-sm flex-nowrap"
                 style={{ color: colors.textMuted }}
               >
                 <BreadcrumbItem>
@@ -253,7 +253,7 @@ export default function InteractiveLabPage() {
 
                 <BreadcrumbItem>
                   <BreadcrumbPage
-                    className="truncate max-w-[160px] font-mono"
+                    className="truncate max-w-[160px] "
                     style={{ color: colors.text }}
                   >
                     {activeTopic.title}
@@ -271,7 +271,7 @@ export default function InteractiveLabPage() {
             {/* Topic header */}
             <div className="mb-7">
               <p
-                className="text-xs font-mono uppercase tracking-widest mb-2"
+                className="text-xs  uppercase tracking-widest mb-2"
                 style={{ color: colors.accent }}
               >
                 Topic {activeTopicIndex + 1}
@@ -334,7 +334,7 @@ export default function InteractiveLabPage() {
                   </div>
                 ))}
                 <span
-                  className="text-xs font-mono ml-2"
+                  className="text-xs  ml-2"
                   style={{ color: colors.textMuted }}
                 >
                   {passedCount}/{tasks.length}
@@ -398,7 +398,7 @@ export default function InteractiveLabPage() {
                   {isPassed ? (
                     <div className="flex items-center gap-3 w-full">
                       <span
-                        className="text-sm font-bold font-mono"
+                        className="text-sm font-bold "
                         style={{ color: colors.accent }}
                       >
                         ✓ Completed
@@ -440,7 +440,7 @@ export default function InteractiveLabPage() {
 
                 {isFailed && !isPassed && (
                   <p
-                    className="text-sm mt-3 pt-2 font-mono"
+                    className="text-sm mt-3 pt-2 "
                     style={{
                       color: '#f87171',
                       borderTop: `1px solid rgba(239,68,68,0.15)`
@@ -470,10 +470,10 @@ export default function InteractiveLabPage() {
         >
           {/* Left: title + port label */}
           <div className="flex items-center gap-2">
-            <span className="text-sm font-mono font-semibold" style={{ color: colors.text }}>
+            <span className="text-sm  font-semibold" style={{ color: colors.text }}>
               Mission Terminal
             </span>
-            <span className="text-xs font-mono opacity-30" style={{ color: colors.text }}>
+            <span className="text-xs  opacity-30" style={{ color: colors.text }}>
               ttyS0
             </span>
           </div>
@@ -483,7 +483,7 @@ export default function InteractiveLabPage() {
             {/* mIPS badge — only when running */}
             {isRunning && (
               <div
-                className="flex items-center gap-1.5 text-xs font-mono px-2 py-1 rounded"
+                className="flex items-center gap-1.5 text-xs  px-2 py-1 rounded"
                 style={{
                   background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)',
                   color: colors.textMuted,
@@ -501,7 +501,7 @@ export default function InteractiveLabPage() {
               const connecting = !connected;
               return (
                 <div
-                  className="flex items-center gap-1.5 text-xs font-mono px-2.5 py-1 rounded-full"
+                  className="flex items-center gap-1.5 text-xs  px-2.5 py-1 rounded-full"
                   style={{
                     background: connected ? 'rgba(34,211,160,0.08)' : 'rgba(234,179,8,0.08)',
                     color: connected ? colors.accent : '#ca8a04',
@@ -531,7 +531,7 @@ export default function InteractiveLabPage() {
                 if (isRunning) terminalRef.current?.stop();
                 else terminalRef.current?.start();
               }}
-              className="flex items-center gap-1.5 text-xs font-mono px-3 py-1.5 rounded transition-all hover:opacity-90"
+              className="flex items-center gap-1.5 text-xs  px-3 py-1.5 rounded transition-all hover:opacity-90"
               style={{
                 background: isRunning
                   ? isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)'

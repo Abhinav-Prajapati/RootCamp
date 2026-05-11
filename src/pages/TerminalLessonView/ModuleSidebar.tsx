@@ -61,7 +61,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
         style={{ borderBottom: `1px solid ${colors.border}` }}
       >
         <span
-          className="text-base font-bold tracking-tight flex items-center gap-2 font-mono"
+          className="text-base font-bold tracking-tight flex items-center gap-2 "
           style={{ color: colors.logoText }}
         >
           <LayoutGrid className="w-4 h-4 opacity-70" />
@@ -72,7 +72,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       {/* ── Module section label ── */}
       <div className="px-4 pt-4 pb-2 shrink-0">
         <p
-          className="text-xs font-mono uppercase tracking-widest"
+          className="text-xs  uppercase tracking-widest"
           style={{ color: colors.sectionLabel }}
         >
           {moduleTitle}
@@ -136,7 +136,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 
               <div className="flex flex-col overflow-hidden flex-1 min-w-0">
                 <span
-                  className="text-sm font-medium truncate leading-tight font-mono"
+                  className="text-sm font-medium truncate leading-tight "
                   style={{
                     textDecoration: allPassed && !isActive ? 'line-through' : 'none',
                     opacity: allPassed && !isActive ? 0.5 : 1,
@@ -146,7 +146,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                 </span>
                 {totalTasks > 1 && (
                   <span
-                    className="text-xs font-mono mt-0.5"
+                    className="text-xs  mt-0.5"
                     style={{
                       color: allPassed ? colors.accent : passedTasks > 0 ? '#60a5fa' : colors.textMuted,
                       opacity: 0.7,
@@ -168,7 +168,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       >
         {/* Avatar */}
         <div
-          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 font-mono"
+          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 "
           style={{
             background: isDark ? '#1e3a2f' : '#d1fae5',
             color: colors.accent,
@@ -180,13 +180,13 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
         {/* Name + XP */}
         <div className="flex flex-col min-w-0 flex-1">
           <span
-            className="text-xs font-mono truncate leading-tight"
+            className="text-xs  truncate leading-tight"
             style={{ color: colors.text }}
           >
             {displayName}
           </span>
           <span
-            className="text-[11px] font-mono"
+            className="text-[11px] "
             style={{ color: colors.textMuted }}
           >
             {/* XP placeholder — wire up if you have XP data */}

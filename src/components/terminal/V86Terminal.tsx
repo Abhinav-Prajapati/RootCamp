@@ -72,7 +72,7 @@ const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
           yellow: '#eab308', blue: '#3b82f6', magenta: '#d946ef',
           cyan: '#06b6d4', white: '#e8e8e8',
         },
-        fontFamily: '"Fira Code", "Cascadia Code", monospace',
+        fontFamily: '"JetBrains Mono", monospace',
         fontSize: 13,
         lineHeight: 1.45,
         cursorBlink: true,
