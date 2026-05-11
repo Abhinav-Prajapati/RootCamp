@@ -24,12 +24,11 @@ type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
 type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
 type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
 
-/* ─── theme helpers ─────────────────────────────────────────── */
 function getInitialTheme(): 'dark' | 'light' {
   try {
     const stored = localStorage.getItem('lab-theme');
     if (stored === 'light' || stored === 'dark') return stored;
-  } catch {}
+  } catch { }
   return 'dark';
 }
 
@@ -38,8 +37,8 @@ export default function InteractiveLabPage() {
   const { user } = useAuth();
 
   const terminalRef = useRef<V86TerminalHandle>(null);
-  const [isRunning, setIsRunning]   = useState(false);
-  const [termStats, setTermStats]   = useState<{ speed?: string } | null>(null);
+  const [isRunning, setIsRunning] = useState(false);
+  const [termStats, setTermStats] = useState<{ speed?: string } | null>(null);
 
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [moduleData, setModuleData] = useState<UIModuleData | null>(null);
@@ -49,19 +48,17 @@ export default function InteractiveLabPage() {
   const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
   const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
 
-  // Stable callbacks for the terminal — must be declared here (Rules of Hooks)
   const handleTermStats = useCallback((s: { speed?: string }) => setTermStats(s), []);
   const handleTermRunning = useCallback((r: boolean) => {
     setIsRunning(r);
     if (!r) setTermStats(null);
   }, []);
 
-  /* apply theme class to <html> so CSS vars cascade */
   useEffect(() => {
     const root = document.documentElement;
     root.classList.toggle('dark', theme === 'dark');
     root.classList.toggle('light', theme === 'light');
-    try { localStorage.setItem('lab-theme', theme); } catch {}
+    try { localStorage.setItem('lab-theme', theme); } catch { }
   }, [theme]);
 
   const toggleTheme = () => setTheme(t => (t === 'dark' ? 'light' : 'dark'));
@@ -172,7 +169,6 @@ export default function InteractiveLabPage() {
   const hasNextTopic = activeTopicIndex < (moduleData.topics?.length || 0) - 1;
   const activeTaskIndex = tasks.findIndex(t => t.id === activeTask?.id);
 
-  /* ── CSS variable shortcuts based on theme ── */
   const isDark = theme === 'dark';
   const colors = {
     bg: isDark ? '#0d0d0d' : '#ffffff',
@@ -182,7 +178,7 @@ export default function InteractiveLabPage() {
     border: isDark ? 'rgba(255,255,255,0.07)' : 'rgba(0,0,0,0.08)',
     text: isDark ? '#e8e8e8' : '#111111',
     textMuted: isDark ? '#6b6b6b' : '#888888',
-    accent: '#22d3a0',   /* teal — matches screenshot active item */
+    accent: '#22d3a0',
     accentBlue: '#3b82f6',
     cardBg: isDark ? '#1a1a1a' : '#f0f0f0',
     cardBorder: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)',
@@ -193,7 +189,6 @@ export default function InteractiveLabPage() {
       className="flex h-screen w-full overflow-hidden  select-none"
       style={{ background: colors.bg, color: colors.text }}
     >
-      {/* ══════════════ LEFT HALF ══════════════ */}
       <div
         className="w-1/2 flex h-full overflow-hidden"
         style={{ borderRight: `1px solid ${colors.border}` }}
@@ -214,7 +209,6 @@ export default function InteractiveLabPage() {
           className="flex-1 flex flex-col h-full overflow-hidden"
           style={{ background: colors.contentBg }}
         >
-          {/* Content top bar — shadcn Breadcrumb */}
           <div
             className="h-11 shrink-0 flex items-center px-5"
             style={{ borderBottom: `1px solid ${colors.border}` }}
@@ -241,7 +235,7 @@ export default function InteractiveLabPage() {
                 <BreadcrumbItem>
                   <BreadcrumbLink asChild>
                     <span
-                      className="opacity-50 truncate max-w-[140px] inline-block"
+                      className="opacity-50 truncate max-w-35 inline-block"
                       style={{ color: colors.text }}
                     >
                       {moduleData.title}
@@ -253,7 +247,7 @@ export default function InteractiveLabPage() {
 
                 <BreadcrumbItem>
                   <BreadcrumbPage
-                    className="truncate max-w-[160px] "
+                    className="truncate max-w-40 "
                     style={{ color: colors.text }}
                   >
                     {activeTopic.title}
@@ -369,13 +363,12 @@ export default function InteractiveLabPage() {
                     : isFailed
                       ? 'rgba(239,68,68,0.07)'
                       : colors.cardBg,
-                  border: `1px solid ${
-                    isPassed
-                      ? 'rgba(34,211,160,0.2)'
-                      : isFailed
-                        ? 'rgba(239,68,68,0.2)'
-                        : colors.cardBorder
-                  }`
+                  border: `1px solid ${isPassed
+                    ? 'rgba(34,211,160,0.2)'
+                    : isFailed
+                      ? 'rgba(239,68,68,0.2)'
+                      : colors.cardBorder
+                    }`
                 }}
               >
                 <h3
@@ -458,7 +451,7 @@ export default function InteractiveLabPage() {
         </div>
       </div>
 
-      {/* ══════════════ RIGHT HALF — TERMINAL ══════════════ */}
+      {/* ══════════════ TERMINAL ══════════════ */}
       <div
         className="w-1/2 flex flex-col h-full overflow-hidden"
         style={{ background: colors.termBg }}
@@ -542,7 +535,7 @@ export default function InteractiveLabPage() {
             >
               {isRunning
                 ? <><Square className="w-3 h-3" /> Disconnect</>
-                : <><Play  className="w-3 h-3" /> Connect</>
+                : <><Play className="w-3 h-3" /> Connect</>
               }
             </button>
           </div>
