@@ -1,9 +1,34 @@
 import ReactMarkdown from 'react-markdown';
 import remarkGfm from 'remark-gfm';
+import CodeMirror from '@uiw/react-codemirror';
+import { StreamLanguage } from '@codemirror/language';
+import type { Extension } from '@codemirror/state';
+
+import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { javascript } from '@codemirror/legacy-modes/mode/javascript';
+import { python } from '@codemirror/legacy-modes/mode/python';
 
 interface MarkdownRendererProps {
   content: string;
 }
+
+const getLanguageExtension = (lang: string): Extension[] => {
+  switch (lang) {
+    case 'bash':
+    case 'sh':
+    case 'shell':
+      return [StreamLanguage.define(shell)];
+    case 'js':
+    case 'javascript':
+    case 'jsx':
+      return [StreamLanguage.define(javascript)];
+    case 'python':
+    case 'py':
+      return [StreamLanguage.define(python)];
+    default:
+      return [];
+  }
+};
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
@@ -19,13 +44,44 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         p: ({ node, ...props }: any) => <p className="text-gray-300 leading-relaxed mb-3" {...props} />,
         strong: ({ node, ...props }: any) => <strong className="font-semibold text-white" {...props} />,
         em: ({ node, ...props }: any) => <em className="italic text-gray-200" {...props} />,
-        code: ({ node, inline, ...props }: any) =>
-          inline ?
-            <code className="font-ibm-plex text-green-400 bg-green-500/10 border border-green-500/20 px-1 py-0.5 rounded text-[13px]" {...props} /> :
-            <code className="text-green-400 font-ibm-plex text-[13px] bg-green-400/10 border border-green-400/20 px-1.5 py-0.5 rounded-md" {...props} />,
-        pre: ({ node, ...props }: any) => (
-          <pre className="bg-[#0a0f1c] border border-blue-500/20 rounded-lg p-4 mb-3 overflow-x-auto" {...props} />
+
+        pre: ({ children }: any) => (
+          <div className="mb-4">
+            {children}
+          </div>
         ),
+
+        code: ({ node, inline, className, children, ...props }: any) => {
+          const match = /language-(\w+)/.exec(className || '');
+          const language = match ? match[1] : '';
+
+          // If it's a block code snippet
+          if (!inline && match) {
+            return (
+              <div className="rounded-sm border overflow-hidden bg-[#0d1117]">
+                <CodeMirror
+                  value={String(children).replace(/\n$/, '')}
+                  theme="dark"
+                  extensions={getLanguageExtension(language)}
+                  editable={false}
+                  basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false }}
+                  style={{ fontSize: '13px', fontFamily: 'monospace' }}
+                />
+              </div>
+            );
+          }
+
+          return inline ? (
+            <code className="font-ibm-plex text-green-400 bg-green-500/10 border border-green-500/20 px-1 py-0.5 rounded text-[13px]" {...props}>
+              {children}
+            </code>
+          ) : (
+            <code className="text-green-400 font-ibm-plex text-[13px] bg-green-400/10 border border-green-400/20 px-1.5 py-0.5 rounded-md" {...props}>
+              {children}
+            </code>
+          );
+        },
+
         ul: ({ node, ...props }: any) => <ul className="list-disc list-inside mb-3 space-y-1 ml-2" {...props} />,
         ol: ({ node, ...props }: any) => <ol className="list-decimal list-inside mb-3 space-y-1 ml-2" {...props} />,
         li: ({ node, ...props }: any) => <li className="text-gray-300" {...props} />,
