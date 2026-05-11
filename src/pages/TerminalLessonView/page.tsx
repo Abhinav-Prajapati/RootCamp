@@ -92,7 +92,7 @@ export default function InteractiveLabPage() {
       }
     };
     loadModuleData();
-  }, [slug, user]);
+  }, [slug, user?.id]);
 
   const activeTopic = moduleData?.topics[activeTopicIndex];
 
