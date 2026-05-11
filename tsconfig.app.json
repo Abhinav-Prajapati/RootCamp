@@ -23,7 +23,6 @@
     "noUnusedParameters": true,
     "erasableSyntaxOnly": true,
     "noFallthroughCasesInSwitch": true,
-    /* ADD THESE TWO PROPERTIES BACK */
     "paths": {
       "@/*": [
         "./src/*"
@@ -32,5 +31,5 @@
   },
   "include": [
     "src"
-  ]
+  ],
 }

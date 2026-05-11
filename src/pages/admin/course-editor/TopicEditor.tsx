@@ -93,7 +93,7 @@ export function TopicEditor({
             </div>
           ) : (
             <Textarea
-              value={topic.content}
+              value={topic.content ?? ''}
               onChange={(e) => updateTopic(index, 'content', e.target.value)}
               className="bg-background border-border text-foreground min-h-[200px] font-mono text-sm resize-y"
               placeholder="Write your guide using Markdown..."

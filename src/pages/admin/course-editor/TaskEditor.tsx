@@ -122,7 +122,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
           </div>
         ) : (
           <Textarea
-            value={task.description}
+            value={task.description ?? ''}
             onChange={(e) => updateTask(topicIndex, taskIndex, 'description', e.target.value)}
             className="bg-background border-border min-h-[100px] text-sm"
           />
@@ -142,7 +142,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
 
               <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
                 <CodeMirror
-                  value={task.verify_command}
+                  value={task.verify_command ?? ''}
                   theme="dark"
                   extensions={editorExtensions}
                   onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)}

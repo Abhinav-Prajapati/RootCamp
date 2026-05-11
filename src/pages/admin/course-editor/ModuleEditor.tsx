@@ -83,7 +83,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     const tasks = [...newTopics[topicIndex].tasks!];
     tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
     if (field === 'id') {
-      tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`);
+      tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`) ?? null;
     }
     newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
     setMod({ ...mod, topics: newTopics });
