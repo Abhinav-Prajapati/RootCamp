@@ -1,11 +1,11 @@
 /**
  * @file ModuleEditor.tsx
  * @description Main wrapper for the comprehensive module editor interface.
- * Orchestrates state management and renders logical chunks (Configuration, Topics).
+ * Uses a sidebar layout for easy navigation between configuration and topics.
  */
 
 import { useState } from 'react';
-import { Save, ArrowLeft, FileJson, Loader2, Plus } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import type { ModuleData, Topic, Task } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
@@ -40,6 +40,7 @@ interface ModuleEditorProps {
 export function ModuleEditor({ module: initialModule, onSave, onCancel }: ModuleEditorProps) {
   const [mod, setMod] = useState<ModuleData>(initialModule);
   const [saving, setSaving] = useState(false);
+  const [activeTab, setActiveTab] = useState<'config' | number>('config');
   const { user } = useAuth();
 
   const handleSaveToDatabase = async () => {
@@ -68,7 +69,9 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       updated_by: null,
       tasks: [createDefaultTask(`topic_${Date.now()}`)]
     };
-    setMod({ ...mod, topics: [...(mod.topics || []), newTopic] });
+    const updatedTopics = [...(mod.topics || []), newTopic];
+    setMod({ ...mod, topics: updatedTopics });
+    setActiveTab(updatedTopics.length - 1); // Jump to the new topic
   };
 
   const updateTopic = (index: number, field: keyof Topic, value: any) => {
@@ -127,16 +130,21 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     if (!mod.topics) return;
     if (direction === 'up' && index === 0) return;
     if (direction === 'down' && index === mod.topics.length - 1) return;
+
     const newTopics = [...mod.topics];
     const swapIndex = direction === 'up' ? index - 1 : index + 1;
     [newTopics[index], newTopics[swapIndex]] = [newTopics[swapIndex], newTopics[index]];
     setMod({ ...mod, topics: newTopics });
+
+    // Follow the active tab if it was moved
+    if (activeTab === index) setActiveTab(swapIndex);
+    else if (activeTab === swapIndex) setActiveTab(index);
   };
 
   const deleteTopic = async (index: number) => {
     if (!mod.topics) return;
     const topicToDelete = mod.topics[index];
-    if (confirm("Delete this topic completely? This cannot be undone.")) {
+    if (confirm(`Delete topic "${topicToDelete.title}" completely? This cannot be undone.`)) {
       try {
         await apiDeleteTopic(topicToDelete.id);
       } catch (e) {
@@ -146,20 +154,23 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       }
       const newTopics = mod.topics.filter((_, i) => i !== index);
       setMod({ ...mod, topics: newTopics });
+
+      // Reset active tab logic safely
+      if (activeTab === index) setActiveTab('config');
+      else if (typeof activeTab === 'number' && activeTab > index) setActiveTab(activeTab - 1);
     }
   };
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pb-32 transition-colors duration-300">
-
       {/* Sticky Header */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border shadow-sm">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+        <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Button variant="ghost" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
           </Button>
           <div className="flex items-center gap-4">
-            <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-1 rounded border border-border">
+            <span className="text-xs text-muted-foreground font-mono bg-muted px-2 py-1 rounded border border-border hidden sm:block">
               ID: {mod.id}
             </span>
             <Button
@@ -174,36 +185,76 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
         </div>
       </div>
 
-      <div className="max-w-5xl mx-auto px-6 mt-8 space-y-8">
+      <div className="max-w-7xl mx-auto px-6 mt-8 flex flex-col md:flex-row gap-8">
 
-        <ModuleConfiguration mod={mod} setMod={setMod} />
+        {/* LEFT SIDEBAR NAVIGATION */}
+        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2">
+          <Button
+            variant={activeTab === 'config' ? 'secondary' : 'ghost'}
+            onClick={() => setActiveTab('config')}
+            className="justify-start font-medium"
+          >
+            <Settings className="w-4 h-4 mr-2 text-muted-foreground" />
+            Module Settings
+          </Button>
 
-        {/* Topics List Orchestration */}
-        <div className="space-y-6">
-          <div className="flex items-center justify-between pb-2">
-            <h2 className="text-xl font-semibold text-foreground flex items-center gap-2">
-              <FileJson className="w-5 h-5 text-muted-foreground" /> Syllabus
-            </h2>
-            <Button onClick={addTopic} variant="outline" size="sm" className="bg-background text-foreground hover:bg-muted">
-              <Plus className="w-4 h-4 mr-2" /> Add Topic
-            </Button>
+          <div className="my-2 border-b border-border" />
+          <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest px-3 mb-1">
+            Topics ({(mod.topics || []).length})
           </div>
 
-          {(mod.topics || []).map((topic, index) => (
-            <TopicEditor
-              key={topic.id}
-              topic={topic}
-              index={index}
-              totalTopics={(mod.topics || []).length}
-              updateTopic={updateTopic}
-              deleteTopic={deleteTopic}
-              moveTopic={moveTopic}
-              addTaskToTopic={addTaskToTopic}
-              updateTask={updateTask}
-              removeTask={removeTask}
-              moveTask={moveTask}
-            />
-          ))}
+          <div className="space-y-1">
+            {(mod.topics || []).map((topic, index) => (
+              <div key={topic.id} className="flex items-center group">
+                <Button
+                  variant={activeTab === index ? 'secondary' : 'ghost'}
+                  onClick={() => setActiveTab(index)}
+                  className={`justify-start flex-1 truncate text-left ${activeTab === index ? 'font-medium' : 'text-muted-foreground'}`}
+                >
+                  <BookOpen className="w-4 h-4 mr-2 shrink-0 opacity-70" />
+                  <span className="truncate">{topic.title || `Topic ${index + 1}`}</span>
+                </Button>
+
+                {/* Mini Reorder Controls mapped to the side */}
+                <div className="flex-col hidden group-hover:flex mr-1 shrink-0">
+                  <button onClick={() => moveTopic(index, 'up')} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
+                    <ChevronUp className="w-3 h-3" />
+                  </button>
+                  <button onClick={() => moveTopic(index, 'down')} disabled={index === (mod.topics?.length || 0) - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
+                    <ChevronDown className="w-3 h-3" />
+                  </button>
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <Button onClick={addTopic} variant="outline" className="mt-4 border-dashed bg-transparent text-muted-foreground hover:text-foreground">
+            <Plus className="w-4 h-4 mr-2" /> Add Topic
+          </Button>
+        </div>
+
+        {/* MAIN CONTENT AREA */}
+        <div className="flex-1 min-w-0">
+          {activeTab === 'config' && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <ModuleConfiguration mod={mod} setMod={setMod} />
+            </div>
+          )}
+
+          {typeof activeTab === 'number' && mod.topics && mod.topics[activeTab] && (
+            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+              <TopicEditor
+                topic={mod.topics[activeTab]}
+                index={activeTab}
+                updateTopic={updateTopic}
+                deleteTopic={deleteTopic}
+                addTaskToTopic={addTaskToTopic}
+                updateTask={updateTask}
+                removeTask={removeTask}
+                moveTask={moveTask}
+              />
+            </div>
+          )}
         </div>
       </div>
     </div>
