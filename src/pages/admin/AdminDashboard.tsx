@@ -1,27 +1,25 @@
-import { Terminal, LayoutTemplate, Users, ShieldAlert, Activity } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
+import { Terminal, Activity } from 'lucide-react';
+import { Card, CardHeader, CardTitle, CardDescription } from "@/components/ui/card";
 import { Link } from 'react-router-dom';
+import { Navbar } from "@/components/navbar";
 
 export default function AdminDashboard() {
   return (
-    <div className="min-h-screen bg-[#030712] text-white p-8 font-sans">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#030712] text-white font-sans flex flex-col">
+      <Navbar />
 
-        {/* Header */}
-        <div className="flex items-center justify-between border-b border-blue-500/20 pb-6">
-          <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-100 flex items-center gap-3">
-              <ShieldAlert className="w-8 h-8 text-red-500" />
-              Admin Hub
-            </h1>
-            <p className="text-gray-400 mt-2 text-sm">System administration and content management.</p>
-          </div>
+      <div className="p-8 max-w-6xl mx-auto space-y-8 w-full flex-1">
+        {/* Page Header */}
+        <div className="border-b border-blue-500/20 pb-6">
+          <h1 className="text-3xl font-bold tracking-tight text-gray-100">
+            Admin Hub
+          </h1>
+          <p className="text-gray-400 mt-2 text-sm">System administration and content management.</p>
         </div>
 
         {/* Dashboard Grid */}
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6">
-          
-          {/* Module Editor Card */}
+
           <Link to="/admin-dashboard/courses" className="block group">
             <Card className="bg-[#0a0f1c] border-blue-500/20 group-hover:border-blue-500/50 transition-all duration-300 h-full group-hover:-translate-y-1">
               <CardHeader>
@@ -36,7 +34,6 @@ export default function AdminDashboard() {
             </Card>
           </Link>
 
-          {/* Terminal Manager Card */}
           <Link to="/admin-dashboard/terminal" className="block group">
             <Card className="bg-[#0a0f1c] border-blue-500/20 group-hover:border-blue-500/50 transition-all duration-300 h-full group-hover:-translate-y-1">
               <CardHeader>
@@ -51,7 +48,6 @@ export default function AdminDashboard() {
             </Card>
           </Link>
 
-          {/* Placeholder: System Analytics */}
           <Card className="bg-[#0a0f1c]/50 border-gray-800 opacity-60 cursor-not-allowed h-full">
             <CardHeader>
               <div className="p-3 bg-gray-800 rounded-lg w-fit mb-4">

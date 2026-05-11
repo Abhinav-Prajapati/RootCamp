@@ -1,11 +1,12 @@
 import { useState, useEffect } from 'react';
-import { Plus, Terminal, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
+import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '@/lib/types';
 import { useAuth } from '@/hooks/useAuth';
 import { fetchAllModules, createDraftModule, deleteModule } from '@/lib/api';
 import { ModuleEditor } from './ModuleEditor';
+import { Navbar } from "@/components/navbar";
 
 export default function CourseEditorPage() {
   const { user } = useAuth();
@@ -57,7 +58,7 @@ export default function CourseEditorPage() {
       <ModuleEditor
         module={editingModule}
         onSave={async () => {
-          await loadModules(); // Reload to get fresh IDs if new ones were added
+          await loadModules();
           setEditingModule(null);
         }}
         onCancel={() => setEditingModule(null)}
@@ -66,14 +67,14 @@ export default function CourseEditorPage() {
   }
 
   return (
-    <div className="min-h-screen bg-[#030712] text-white p-8 font-sans">
-      <div className="max-w-6xl mx-auto space-y-8">
+    <div className="min-h-screen bg-[#030712] text-white font-sans flex flex-col">
+      <Navbar />
 
+      <div className="p-8 max-w-6xl mx-auto space-y-8 w-full flex-1">
         {/* Header */}
         <div className="flex items-center justify-between border-b border-blue-500/20 pb-6">
           <div>
-            <h1 className="text-3xl font-bold tracking-tight text-gray-100 flex items-center gap-3">
-              <Terminal className="w-8 h-8 text-blue-400" />
+            <h1 className="text-3xl font-bold tracking-tight text-gray-100">
               Course Editor
             </h1>
             <p className="text-gray-400 mt-2 text-sm">Create and manage RootCamp curriculum.</p>
