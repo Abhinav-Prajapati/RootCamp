@@ -22,7 +22,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         code: ({ node, inline, ...props }: any) =>
           inline ?
             <code className="font-ibm-plex text-green-400 bg-green-500/10 border border-green-500/20 px-1 py-0.5 rounded text-[13px]" {...props} /> :
-            <code className="text-green-400 font-ibm-plex text-[13px]" {...props} />,
+            <code className="text-green-400 font-ibm-plex text-[13px] bg-green-400/10 border border-green-400/20 px-1.5 py-0.5 rounded-md" {...props} />,
         pre: ({ node, ...props }: any) => (
           <pre className="bg-[#0a0f1c] border border-blue-500/20 rounded-lg p-4 mb-3 overflow-x-auto" {...props} />
         ),
