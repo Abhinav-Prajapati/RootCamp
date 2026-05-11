@@ -454,17 +454,19 @@ export default function InteractiveLabPage() {
       {/* ══════════════ TERMINAL ══════════════ */}
       <div
         className="w-1/2 flex flex-col h-full overflow-hidden"
-        style={{ background: colors.termBg }}
       >
         {/* Terminal top-bar */}
         <div
           className="h-11 shrink-0 flex items-center justify-between px-4"
-          style={{ borderBottom: `1px solid ${colors.border}` }}
+          style={{
+            borderBottom: `1px solid ${colors.border}`,
+            background: colors.contentBg
+          }}
         >
           {/* Left: title + port label */}
           <div className="flex items-center gap-2">
             <span className="text-sm  font-semibold" style={{ color: colors.text }}>
-              Mission Terminal
+              Linux Terminal
             </span>
             <span className="text-xs  opacity-30" style={{ color: colors.text }}>
               ttyS0
