@@ -76,7 +76,6 @@ const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
         fontSize: 13,
         lineHeight: 1.45,
         cursorBlink: true,
-        cursorStyle: 'bar',
       });
 
       const fitAddon = new FitAddon();
