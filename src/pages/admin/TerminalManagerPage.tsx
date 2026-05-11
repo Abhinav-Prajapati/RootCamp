@@ -1,31 +1,43 @@
+/**
+ * @file TerminalManagerPage.tsx
+ * @description Administrator interface for managing the headless Linux emulator,
+ * capturing telemetry, and managing system state snapshots.
+ */
+
 import React, { useEffect, useRef, useState, useCallback } from 'react';
 import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
 import { Activity, Save, Upload, Play, Square } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Navbar } from "@/components/navbar";
+import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 
+/**
+ * Displays active telemetry data from the Linux Emulator.
+ */
 const StatsPanel: React.FC<{ stats: Stats | null }> = ({ stats }) => (
-  <div className="bg-[#0a0f1c]/80 backdrop-blur-md border border-blue-500/20 rounded-xl p-5 flex flex-col gap-4 shadow-lg">
-    <div className="flex items-center gap-2 mb-2 border-b border-blue-500/20 pb-3">
-      <Activity className="w-5 h-5 text-blue-500" />
-      <h3 className="text-sm font-bold text-gray-200 tracking-wider uppercase">Telemetry</h3>
-    </div>
-    <div className="space-y-4 font-mono text-sm">
-      <div className="flex justify-between items-center bg-black/40 px-3 py-2 rounded border border-blue-500/10">
-        <span className="text-gray-500">Uptime</span>
-        <span className="text-blue-400">{stats?.running_time || '0s'}</span>
+  <Card className="bg-card border-border shadow-sm">
+    <CardHeader className="pb-3 border-b border-border">
+      <CardTitle className="text-sm font-semibold flex items-center gap-2 text-foreground uppercase tracking-widest">
+        <Activity className="w-4 h-4 text-emerald-500" />
+        Telemetry
+      </CardTitle>
+    </CardHeader>
+    <CardContent className="pt-4 space-y-3 font-mono text-sm">
+      <div className="flex justify-between items-center bg-muted/50 px-3 py-2 rounded border border-border">
+        <span className="text-muted-foreground text-xs uppercase">Uptime</span>
+        <span className="text-foreground">{stats?.running_time || '0s'}</span>
       </div>
-      <div className="flex justify-between items-center bg-black/40 px-3 py-2 rounded border border-blue-500/10">
-        <span className="text-gray-500">Speed</span>
-        <span className="text-emerald-400">{stats?.speed || '0.0'} mIPS</span>
+      <div className="flex justify-between items-center bg-muted/50 px-3 py-2 rounded border border-border">
+        <span className="text-muted-foreground text-xs uppercase">Speed</span>
+        <span className="text-emerald-500">{stats?.speed || '0.0'} mIPS</span>
       </div>
-      <div className="flex justify-between items-center bg-black/40 px-3 py-2 rounded border border-blue-500/10">
-        <span className="text-gray-500">Avg Speed</span>
-        <span className="text-blue-400">{stats?.avg_speed || '0.0'} mIPS</span>
+      <div className="flex justify-between items-center bg-muted/50 px-3 py-2 rounded border border-border">
+        <span className="text-muted-foreground text-xs uppercase">Avg Speed</span>
+        <span className="text-foreground">{stats?.avg_speed || '0.0'} mIPS</span>
       </div>
-    </div>
-  </div>
+    </CardContent>
+  </Card>
 );
 
 export default function TerminalManagerPage() {
@@ -87,12 +99,7 @@ export default function TerminalManagerPage() {
   const isConnecting = isRunning && !isConnected;
 
   return (
-    <div className="h-screen bg-[#030712] text-white font-sans relative overflow-hidden flex flex-col">
-      {/* Background Ambient Glows */}
-      <div className="fixed top-[-10%] left-[-10%] w-125 h-125 rounded-full bg-blue-600/15 blur-[120px] pointer-events-none" />
-      <div className="fixed bottom-[-10%] right-[-10%] w-150 h-150 rounded-full bg-blue-900/20 blur-[150px] pointer-events-none" />
-
-      {/* Global Standard Navbar */}
+    <div className="h-screen bg-background text-foreground font-sans flex flex-col transition-colors duration-300">
       <Navbar />
 
       <input
@@ -103,26 +110,24 @@ export default function TerminalManagerPage() {
         onChange={handleFileChange}
       />
 
-      {/* Main Content Layout */}
-      <div className="relative z-10 flex-1 flex flex-row gap-6 p-6 overflow-hidden w-full max-w-7xl mx-auto">
+      <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 overflow-hidden w-full max-w-7xl mx-auto">
 
-        {/* Left Column: Terminal */}
-        <div className="flex-1 flex flex-col min-w-0 border border-blue-500/30 rounded-xl bg-black/80 backdrop-blur-md shadow-[0_0_40px_rgba(0,0,0,0.5)] overflow-hidden">
-          {/* Terminal header bar */}
-          <div className="h-12 border-b border-blue-500/20 bg-[#0a0f1c]/80 flex items-center justify-between px-4 shrink-0">
+        {/* Terminal Section */}
+        <div className="flex-1 flex flex-col min-w-0 border border-border rounded-xl bg-card shadow-sm overflow-hidden">
+          <div className="h-14 border-b border-border bg-muted/30 flex items-center justify-between px-5 shrink-0">
             <div className="flex items-center gap-3">
               <div>
-                <div className="text-xs font-bold text-blue-500 tracking-wider uppercase font-mono">
-                  Root Terminal (ttyS0)
+                <div className="text-sm font-semibold text-foreground tracking-wide">
+                  Root Terminal
                 </div>
-                <div className="text-[10px] text-gray-500 font-mono">Serial 0</div>
+                <div className="text-[11px] text-muted-foreground font-mono">ttyS0 / Serial 0</div>
               </div>
             </div>
 
             <div className="flex items-center gap-4">
               {isRunning && (
-                <div className="flex items-center gap-1.5 text-[11px] font-mono text-gray-400 bg-gray-900/50 px-2.5 py-1 rounded-md border border-gray-800">
-                  <Activity className="w-3 h-3 text-blue-400" />
+                <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground bg-background px-2.5 py-1 rounded-md border border-border">
+                  <Activity className="w-3.5 h-3.5 text-emerald-500" />
                   <span>{stats?.speed || '0.0'} mIPS</span>
                 </div>
               )}
@@ -131,31 +136,31 @@ export default function TerminalManagerPage() {
                 <Button
                   onClick={() => terminalRef.current?.start()}
                   size="sm"
-                  className="h-7 text-xs bg-blue-600 hover:bg-blue-500 text-white"
+                  className="h-8 text-xs bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
                 >
-                  <Play className="w-3 h-3 mr-1.5" /> Connect
+                  <Play className="w-3.5 h-3.5 mr-1.5" /> Connect
                 </Button>
               ) : (
                 <Button
                   onClick={() => terminalRef.current?.stop()}
                   size="sm"
-                  variant="default"
-                  className="h-7 text-xs"
+                  variant="outline"
+                  className="h-8 text-xs"
                 >
-                  <Square className="w-3 h-3 mr-1.5" /> Disconnect
+                  <Square className="w-3.5 h-3.5 mr-1.5" /> Disconnect
                 </Button>
               )}
 
               {isRunning && (
-                <div className={`flex items-center gap-2 text-xs font-medium px-3 py-1 rounded-full border ${isConnected
-                  ? 'text-green-500 bg-green-500/10 border-green-500/20'
-                  : 'text-orange-500 bg-orange-500/10 border-orange-500/20'
+                <div className={`flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full border ${isConnected
+                  ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20'
+                  : 'text-amber-600 bg-amber-500/10 border-amber-500/20'
                   }`}>
                   <span className="relative flex h-2 w-2">
                     {isConnecting && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-orange-400 opacity-75" />
+                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
                     )}
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-green-500' : 'bg-orange-500'}`} />
+                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-amber-500'}`} />
                   </span>
                   {isConnected ? 'CONNECTED' : 'CONNECTING...'}
                 </div>
@@ -163,7 +168,7 @@ export default function TerminalManagerPage() {
             </div>
           </div>
 
-          <div className="flex-1 overflow-hidden p-4">
+          <div className="flex-1 overflow-hidden p-3 bg-[#0a0a0a]">
             {manager && (
               <V86Terminal
                 ref={terminalRef}
@@ -177,19 +182,33 @@ export default function TerminalManagerPage() {
           </div>
         </div>
 
-        {/* Right Column: Telemetry & Snapshots */}
-        <div className="w-75 lg:w-87.5 flex flex-col gap-6 shrink-0 overflow-y-auto">
+        {/* Controls Section */}
+        <div className="w-full lg:w-80 flex flex-col gap-6 shrink-0 overflow-y-auto pb-6">
           <StatsPanel stats={stats} />
 
-          <div className="bg-[#0a0f1c]/80 backdrop-blur-md border border-blue-500/20 p-5 rounded-xl shadow-lg flex flex-col gap-4">
-            <h3 className="text-sm font-bold text-gray-200 tracking-wider uppercase border-b border-blue-500/20 pb-3">Snapshot Control</h3>
-            <Button onClick={handleSaveState} variant="neonOutline" className="w-full justify-start border-blue-500/30 bg-[#030712] text-blue-400 hover:bg-blue-500/10 hover:text-blue-300 gap-3 h-12">
-              <Save className="w-5 h-5" /> Save Snapshot
-            </Button>
-            <Button onClick={handleLoadStateClick} variant="neonOutline" className="w-full justify-start border-blue-500/30 bg-[#030712] text-blue-400 hover:bg-blue-500/10 hover:text-blue-300 gap-3 h-12">
-              <Upload className="w-5 h-5" /> Load Snapshot
-            </Button>
-          </div>
+          <Card className="bg-card border-border shadow-sm">
+            <CardHeader className="pb-3 border-b border-border">
+              <CardTitle className="text-sm font-semibold text-foreground uppercase tracking-widest">
+                Snapshot Control
+              </CardTitle>
+            </CardHeader>
+            <CardContent className="pt-4 space-y-3">
+              <Button
+                onClick={handleSaveState}
+                variant="outline"
+                className="w-full justify-start h-10 gap-3 text-sm font-medium"
+              >
+                <Save className="w-4 h-4 text-muted-foreground" /> Save State
+              </Button>
+              <Button
+                onClick={handleLoadStateClick}
+                variant="outline"
+                className="w-full justify-start h-10 gap-3 text-sm font-medium"
+              >
+                <Upload className="w-4 h-4 text-muted-foreground" /> Load State
+              </Button>
+            </CardContent>
+          </Card>
         </div>
 
       </div>
