@@ -14,18 +14,25 @@ import { saveModuleFull, deleteTopic as apiDeleteTopic, deleteTask as apiDeleteT
 import { ModuleConfiguration } from './ModuleConfiguration';
 import { TopicEditor } from './TopicEditor';
 
-function createDefaultTask(topicId: string): Task {
-  const id = `task_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`;
+// Helper to convert Title to slug/kebab-case
+const generateTaskId = (title: string) => {
+  return title.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w-]/g, '');
+};
+
+function createDefaultTask(topicId: string, taskCount: number): Task {
+  const title = `New Task ${taskCount + 1}`;
+  const id = generateTaskId(title);
+
   return {
     id,
     topic_id: topicId,
-    title: "New Task",
+    title,
     description: "",
-    verify_command: `echo '@@GRADER@@{"id":"${id}","status":"passed"}'\n`,
+    verify_command: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${id}","status":"passed"}'\n`,
     setup_script: null,
     cleanup_script: null,
     has_setup: false,
-    order_index: 0,
+    order_index: taskCount,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   };
@@ -43,6 +50,9 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
   const [activeTab, setActiveTab] = useState<'config' | number>('config');
   const { user } = useAuth();
 
+  // Compute a list of all Task IDs in this module for duplicate detection
+  const allModuleTaskIds = (mod.topics || []).flatMap(t => (t.tasks || []).map(tsk => tsk.id));
+
   const handleSaveToDatabase = async () => {
     setSaving(true);
     try {
@@ -57,8 +67,9 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
   };
 
   const addTopic = () => {
+    const topicId = `topic_${(mod.topics || []).length + 1}_${Math.random().toString(36).slice(2, 6)}`;
     const newTopic: Topic = {
-      id: `topic_${Date.now()}`,
+      id: topicId,
       module_id: mod.id,
       title: "New Topic",
       content: "Explain the concept here...\n\n```bash\n# Code example here\n```",
@@ -67,11 +78,11 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       updated_at: new Date().toISOString(),
       created_by: null,
       updated_by: null,
-      tasks: [createDefaultTask(`topic_${Date.now()}`)]
+      tasks: [createDefaultTask(topicId, 0)]
     };
     const updatedTopics = [...(mod.topics || []), newTopic];
     setMod({ ...mod, topics: updatedTopics });
-    setActiveTab(updatedTopics.length - 1); // Jump to the new topic
+    setActiveTab(updatedTopics.length - 1);
   };
 
   const updateTopic = (index: number, field: keyof Topic, value: any) => {
@@ -84,10 +95,25 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     const newTopics = [...(mod.topics || [])];
     if (!newTopics[topicIndex].tasks) return;
     const tasks = [...newTopics[topicIndex].tasks];
-    tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
-    if (field === 'id') {
+
+    // If the user types a new title, auto-generate and update the ID as well
+    if (field === 'title') {
+      const newTitle = value;
+      const newId = generateTaskId(newTitle) || 'untitled-task';
+
+      tasks[taskIndex] = { ...tasks[taskIndex], title: newTitle, id: newId };
+      // Update verify command ID
+      tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${newId}\"`) ?? null;
+    }
+    else if (field === 'id') {
+      tasks[taskIndex] = { ...tasks[taskIndex], id: value };
+      // Update verify command ID
       tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\"id\":\"[^\"]+\"/, `\"id\":\"${value}\"`) ?? null;
     }
+    else {
+      tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
+    }
+
     newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
     setMod({ ...mod, topics: newTopics });
   };
@@ -96,7 +122,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     const newTopics = [...(mod.topics || [])];
     const topic = newTopics[topicIndex];
     const tasks = [...(topic.tasks || [])];
-    tasks.push(createDefaultTask(topic.id));
+    tasks.push(createDefaultTask(topic.id, tasks.length));
     newTopics[topicIndex] = { ...topic, tasks };
     setMod({ ...mod, topics: newTopics });
   };
@@ -108,7 +134,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     if (confirm('Delete this task? This cannot be undone.')) {
       try {
         await apiDeleteTask(taskToDelete.id);
-      } catch (e) { /* silent catch for unsaved task */ }
+      } catch (e) { /* silent catch */ }
       tasks.splice(taskIndex, 1);
       newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
       setMod({ ...mod, topics: newTopics });
@@ -136,7 +162,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     [newTopics[index], newTopics[swapIndex]] = [newTopics[swapIndex], newTopics[index]];
     setMod({ ...mod, topics: newTopics });
 
-    // Follow the active tab if it was moved
     if (activeTab === index) setActiveTab(swapIndex);
     else if (activeTab === swapIndex) setActiveTab(index);
   };
@@ -155,7 +180,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       const newTopics = mod.topics.filter((_, i) => i !== index);
       setMod({ ...mod, topics: newTopics });
 
-      // Reset active tab logic safely
       if (activeTab === index) setActiveTab('config');
       else if (typeof activeTab === 'number' && activeTab > index) setActiveTab(activeTab - 1);
     }
@@ -163,7 +187,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pb-32 transition-colors duration-300">
-      {/* Sticky Header */}
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border shadow-sm">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
           <Button variant="ghost" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
@@ -215,7 +238,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
                   <span className="truncate">{topic.title || `Topic ${index + 1}`}</span>
                 </Button>
 
-                {/* Mini Reorder Controls mapped to the side */}
                 <div className="flex-col hidden group-hover:flex mr-1 shrink-0">
                   <button onClick={() => moveTopic(index, 'up')} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
                     <ChevronUp className="w-3 h-3" />
@@ -246,6 +268,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               <TopicEditor
                 topic={mod.topics[activeTab]}
                 index={activeTab}
+                allModuleTaskIds={allModuleTaskIds}
                 updateTopic={updateTopic}
                 deleteTopic={deleteTopic}
                 addTaskToTopic={addTaskToTopic}

@@ -1,7 +1,6 @@
 /**
  * @file TopicEditor.tsx
  * @description Sub-component for ModuleEditor. Manages a single topic and its tasks.
- * Simplified UI layout without nested cards.
  */
 
 import { useState } from 'react';
@@ -16,6 +15,7 @@ import type { Topic, Task } from '@/lib/types';
 interface TopicEditorProps {
   topic: Topic;
   index: number;
+  allModuleTaskIds: string[]; // <-- Added this
   updateTopic: (index: number, field: keyof Topic, value: any) => void;
   deleteTopic: (index: number) => void;
   addTaskToTopic: (topicIndex: number) => void;
@@ -25,7 +25,7 @@ interface TopicEditorProps {
 }
 
 export function TopicEditor({
-  topic, index, updateTopic, deleteTopic,
+  topic, index, allModuleTaskIds, updateTopic, deleteTopic,
   addTaskToTopic, updateTask, removeTask, moveTask
 }: TopicEditorProps) {
   const [previewMode, setPreviewMode] = useState(() => {
@@ -36,7 +36,6 @@ export function TopicEditor({
 
   return (
     <div className="space-y-8">
-      {/* Topic Header */}
       <div className="flex items-end justify-between border-b border-border pb-6">
         <div className="flex-1 mr-6">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest block mb-2">
@@ -58,7 +57,6 @@ export function TopicEditor({
         </Button>
       </div>
 
-      {/* Topic Content / Markdown */}
       <div>
         <div className="flex items-center justify-between mb-3">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
@@ -88,7 +86,6 @@ export function TopicEditor({
         )}
       </div>
 
-      {/* Tasks Container */}
       <div className="pt-6 border-t border-border">
         <div className="flex items-center justify-between mb-6">
           <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
@@ -116,6 +113,7 @@ export function TopicEditor({
                 topicIndex={index}
                 taskIndex={tIdx}
                 totalTasks={(topic.tasks || []).length}
+                allModuleTaskIds={allModuleTaskIds} // <-- Passed down
                 updateTask={updateTask}
                 removeTask={removeTask}
                 moveTask={moveTask}

@@ -1,11 +1,10 @@
 /**
  * @file TaskEditor.tsx
- * @description Sub-component for ModuleEditor. Handles the editing of a single task
- * within a topic. Uses CodeMirror for professional Bash script editing with auto-complete.
+ * @description Sub-component for ModuleEditor. Handles the editing of a single task.
  */
 
 import { useState } from 'react';
-import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
+import { ChevronUp, ChevronDown, Trash2, AlertCircle } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -24,15 +23,19 @@ interface TaskEditorProps {
   topicIndex: number;
   taskIndex: number;
   totalTasks: number;
+  allModuleTaskIds: string[];
   updateTask: (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => void;
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
 }
 
-export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask, removeTask, moveTask }: TaskEditorProps) {
+export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleTaskIds, updateTask, removeTask, moveTask }: TaskEditorProps) {
   const [previewMode, setPreviewMode] = useState(() => {
     return Boolean(task.description && task.description.trim().length > 0);
   });
+
+  // Check if this task ID appears more than once in the module
+  const isDuplicateId = allModuleTaskIds.filter(id => id === task.id).length > 1;
 
   // Custom Auto-Complete Logic for Bash and Grader Injection
   const customCompletions = (context: CompletionContext) => {
@@ -43,10 +46,16 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
       from: word.from,
       options: [
         {
-          label: "grader",
+          label: "apply-pass",
           type: "keyword",
-          detail: "Inject Grader Payload",
-          apply: `echo '@@GRADER@@{"id":"${task.id}","status":"passed"}'\n`
+          detail: "Inject Grader Pass Payload",
+          apply: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${task.id}","status":"passed"}'\n`
+        },
+        {
+          label: "apply-fail",
+          type: "keyword",
+          detail: "Inject Grader Fail Payload",
+          apply: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${task.id}","status":"failed"}'\n`
         },
         { label: "echo", type: "function" },
         { label: "grep", type: "function" },
@@ -60,14 +69,13 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
     };
   };
 
-  // Reusable extension array for all 3 CodeMirror instances
   const editorExtensions = [
     StreamLanguage.define(shell),
     autocompletion({ override: [customCompletions] })
   ];
 
   return (
-    <div className="p-5 rounded-xl bg-background border border-border shadow-sm">
+    <div className={`p-5 rounded-xl bg-background border shadow-sm transition-colors ${isDuplicateId ? 'border-destructive/50 shadow-destructive/10' : 'border-border'}`}>
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-border">
         <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Task {taskIndex + 1}</span>
         <div className="flex items-center gap-1">
@@ -90,11 +98,16 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
           <Input
             value={task.id}
             onChange={(e) => updateTask(topicIndex, taskIndex, 'id', e.target.value)}
-            className="bg-muted/50 border-border font-mono text-xs"
+            className={`bg-muted/50 border font-mono text-xs ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}
           />
+          {isDuplicateId && (
+            <p className="text-[10px] text-destructive mt-1.5 flex items-center gap-1 font-medium">
+              <AlertCircle className="w-3 h-3" /> Warning: This ID already exists in the module!
+            </p>
+          )}
         </div>
         <div>
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">UI Label</label>
+          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">UI Label (Title)</label>
           <Input
             value={task.title}
             onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)}
@@ -129,40 +142,34 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
         )}
       </div>
 
-      {/* Script Accordion Area */}
       <div className="space-y-4">
         <Accordion type="multiple" className="w-full border border-border rounded-md bg-muted/10 overflow-hidden">
-
-          {/* Validation Command Tab */}
           <AccordionItem value="validation" className={task.has_setup ? "border-b border-border" : "border-b-0"}>
             <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold text-foreground uppercase tracking-widest hover:bg-muted/50 transition-colors">
               Validation Command (Bash)
             </AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-
               <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
                 <CodeMirror
                   value={task.verify_command ?? ''}
                   theme="dark"
                   extensions={editorExtensions}
                   onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)}
-                  basicSetup={{
-                    lineNumbers: true,
-                    foldGutter: false,
-                    highlightActiveLine: true,
-                  }}
+                  basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
                   style={{ fontSize: '13px', fontFamily: 'monospace' }}
                   className="min-h-[100px]"
                 />
               </div>
-
-              <p className="text-[10px] text-muted-foreground mt-2 flex items-center justify-between">
-                <span>Type <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded">grader</code> and press Enter to auto-complete the payload.</span>
+              <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1.5">
+                <span>Type</span>
+                <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded">apply-pass</code>
+                <span>or</span>
+                <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded">apply-fail</code>
+                <span>and press Enter to auto-complete the payload.</span>
               </p>
             </AccordionContent>
           </AccordionItem>
 
-          {/* Setup / Cleanup Tabs */}
           {task.has_setup && (
             <>
               <AccordionItem value="setup" className="border-b border-border">
@@ -176,11 +183,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
                       theme="dark"
                       extensions={editorExtensions}
                       onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)}
-                      basicSetup={{
-                        lineNumbers: true,
-                        foldGutter: false,
-                        highlightActiveLine: true,
-                      }}
+                      basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
                       style={{ fontSize: '13px', fontFamily: 'monospace' }}
                       className="min-h-[100px]"
                     />
@@ -199,11 +202,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
                       theme="dark"
                       extensions={editorExtensions}
                       onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)}
-                      basicSetup={{
-                        lineNumbers: true,
-                        foldGutter: false,
-                        highlightActiveLine: true,
-                      }}
+                      basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }}
                       style={{ fontSize: '13px', fontFamily: 'monospace' }}
                       className="min-h-[100px]"
                     />
@@ -214,7 +213,6 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, updateTask
           )}
         </Accordion>
 
-        {/* Lifecycle Toggle */}
         <div className="flex items-center gap-2 px-1">
           <input
             type="checkbox"
