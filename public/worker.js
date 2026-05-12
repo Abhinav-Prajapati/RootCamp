@@ -59,10 +59,10 @@ self.onmessage = function (e) {
 
       emulator = new V86({
         wasm_path: "vendor/v86.wasm",
-        memory_size: 128 * 1024 * 1024,
+        memory_size: 64 * 1024 * 1024,
         bios: { url: "vendor/seabios.bin" },
-        hda: { url: "alpine_stripped.img" },
-        initial_state: { url: "v86state-v0.2.bin" },
+        hda: { url: "alpine-v86.img" },
+        initial_state: { url: "god-state-0.2.bin" },
         autostart: true,
         disable_jit: false,
         uart1: true
