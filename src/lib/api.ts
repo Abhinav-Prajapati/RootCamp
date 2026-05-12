@@ -92,36 +92,62 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
   });
   if (modError) throw modError;
 
-  if (mod.topics) {
-    for (let i = 0; i < mod.topics.length; i++) {
-      const topic = mod.topics[i];
-      const { error: topicError } = await supabase.from('topics').upsert({
-        id: topic.id,
-        module_id: mod.id,
-        title: topic.title,
-        content: topic.content,
-        order_index: i,
-        updated_by: userId
-      });
-      if (topicError) throw topicError;
+  const { data: existingTopics, error: fetchError } = await supabase
+    .from('topics')
+    .select('id, tasks(id)')
+    .eq('module_id', mod.id);
 
-      if (topic.tasks && topic.tasks.length > 0) {
-        for (let j = 0; j < topic.tasks.length; j++) {
-          const task = topic.tasks[j];
-          const { error: taskError } = await supabase.from('tasks').upsert({
-            id: task.id,
-            topic_id: topic.id,
-            title: task.title,
-            description: task.description,
-            verify_command: task.verify_command,
-            setup_script: task.setup_script,
-            cleanup_script: task.cleanup_script,
-            has_setup: task.has_setup,
-            order_index: j
-          });
-          if (taskError) throw taskError;
-        }
-      }
+  if (fetchError) throw fetchError;
+
+  const existingTopicIds = existingTopics?.map(t => t.id) || [];
+  const existingTaskIds = existingTopics?.flatMap(t => t.tasks.map(tsk => tsk.id)) || [];
+
+  const incomingTopicIds = mod.topics?.map(t => t.id) || [];
+  const incomingTaskIds = mod.topics?.flatMap(t => t.tasks?.map(tsk => tsk.id) || []) || [];
+
+  const topicsToDelete = existingTopicIds.filter(id => !incomingTopicIds.includes(id));
+  const tasksToDelete = existingTaskIds.filter(id => !incomingTaskIds.includes(id));
+
+  if (tasksToDelete.length > 0) {
+    const { error: delTasksError } = await supabase.from('tasks').delete().in('id', tasksToDelete);
+    if (delTasksError) throw delTasksError;
+  }
+
+  if (topicsToDelete.length > 0) {
+    const { error: delTopicsError } = await supabase.from('topics').delete().in('id', topicsToDelete);
+    if (delTopicsError) throw delTopicsError;
+  }
+
+  if (mod.topics && mod.topics.length > 0) {
+    const topicsToUpsert = mod.topics.map((topic, index) => ({
+      id: topic.id,
+      module_id: mod.id,
+      title: topic.title,
+      content: topic.content,
+      order_index: index,
+      updated_by: userId
+    }));
+
+    const { error: topicsUpsertError } = await supabase.from('topics').upsert(topicsToUpsert);
+    if (topicsUpsertError) throw topicsUpsertError;
+
+    const tasksToUpsert = mod.topics.flatMap((topic) =>
+      (topic.tasks || []).map((task, index) => ({
+        id: task.id,
+        topic_id: topic.id,
+        title: task.title,
+        description: task.description,
+        verify_command: task.verify_command,
+        setup_script: task.setup_script,
+        cleanup_script: task.cleanup_script,
+        has_setup: task.has_setup,
+        order_index: index
+      }))
+    );
+
+    if (tasksToUpsert.length > 0) {
+      const { error: tasksUpsertError } = await supabase.from('tasks').upsert(tasksToUpsert);
+      if (tasksUpsertError) throw tasksUpsertError;
     }
   }
 }
