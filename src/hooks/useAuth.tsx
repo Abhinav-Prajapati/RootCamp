@@ -2,6 +2,7 @@ import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/database.types';
+import { jwtDecode } from 'jwt-decode';
 
 export type UserRole = Database['public']['Enums']['user_role'] | null;
 
@@ -19,13 +20,14 @@ const AuthContext = createContext<AuthContextType>({
   loading: true,
 });
 
-const parseJwt = (token: string) => {
-  try {
-    return JSON.parse(atob(token.split('.')[1]));
-  } catch (e) {
-    return null;
-  }
-};
+interface SupabaseJwt {
+  app_metadata: {
+    user_role?: UserRole;
+    [key: string]: any;
+  };
+  exp: number;
+  [key: string]: any;
+}
 
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
   const [session, setSession] = useState<Session | null>(null);
@@ -39,9 +41,21 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
       setUser(currentSession?.user || null);
 
       if (currentSession?.access_token) {
-        const decodedJwt = parseJwt(currentSession.access_token);
-        const jwtRole = decodedJwt?.app_metadata?.user_role as UserRole;
-        setRole(jwtRole || 'user');
+        try {
+          const decodedJwt = jwtDecode<SupabaseJwt>(currentSession.access_token);
+          const currentTime = Date.now() / 1000;
+
+          if (decodedJwt.exp && decodedJwt.exp > currentTime) {
+            const jwtRole = decodedJwt.app_metadata?.user_role as UserRole;
+            setRole(jwtRole || 'user');
+          } else {
+            console.warn('Auth token has expired.');
+            setRole(null);
+          }
+        } catch (error) {
+          console.error('Failed to parse JWT:', error);
+          setRole(null);
+        }
       } else {
         setRole(null);
       }
