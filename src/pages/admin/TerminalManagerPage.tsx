@@ -45,7 +45,8 @@ export default function TerminalManagerPage() {
   const [stats, setStats] = useState<Stats | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
-  const terminalRef = useRef<V86TerminalHandle>(null);
+  const terminalRef0 = useRef<V86TerminalHandle>(null);
+  const terminalRef1 = useRef<V86TerminalHandle>(null);
 
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
@@ -113,73 +114,147 @@ export default function TerminalManagerPage() {
 
       <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 overflow-hidden w-full max-w-7xl mx-auto">
 
-        {/* Terminal Section */}
-        <div className="flex-1 flex flex-col min-w-0 border border-border rounded-xl bg-card shadow-sm overflow-hidden">
-          <div className="h-14 border-b border-border bg-muted/30 flex items-center justify-between px-5 shrink-0">
-            <div className="flex items-center gap-3">
-              <div>
-                <div className="text-sm font-semibold text-foreground tracking-wide">
-                  Root Terminal
+        {/* Terminals Section - Two side by side */}
+        <div className="flex-1 flex gap-4 min-w-0 overflow-hidden">
+
+          {/* Terminal TTY 0 */}
+          <div className="flex-1 flex flex-col min-w-0 border border-border rounded-xl bg-card shadow-sm overflow-hidden">
+            <div className="h-14 border-b border-border bg-muted/30 flex items-center justify-between px-5 shrink-0">
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-foreground tracking-wide">
+                    Terminal TTY 0
+                  </div>
+                  <div className="text-[11px] text-muted-foreground font-mono">ttyS0 / Serial 0</div>
                 </div>
-                <div className="text-[11px] text-muted-foreground font-mono">ttyS0 / Serial 0</div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                {isRunning && (
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground bg-background px-2.5 py-1 rounded-md border border-border">
+                    <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>{stats?.speed || '0.0'} mIPS</span>
+                  </div>
+                )}
+
+                {!isRunning ? (
+                  <Button
+                    onClick={() => terminalRef0.current?.start()}
+                    size="sm"
+                    className="h-8 text-xs bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
+                  >
+                    <Play className="w-3.5 h-3.5 mr-1.5" /> Connect
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => terminalRef0.current?.stop()}
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs"
+                  >
+                    <Square className="w-3.5 h-3.5 mr-1.5" /> Disconnect
+                  </Button>
+                )}
+
+                {isRunning && (
+                  <div className={`flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full border ${isConnected
+                    ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20'
+                    : 'text-amber-600 bg-amber-500/10 border-amber-500/20'
+                    }`}>
+                    <span className="relative flex h-2 w-2">
+                      {isConnecting && (
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                      )}
+                      <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    </span>
+                    {isConnected ? 'CONNECTED' : 'CONNECTING...'}
+                  </div>
+                )}
               </div>
             </div>
 
-            <div className="flex items-center gap-4">
-              {isRunning && (
-                <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground bg-background px-2.5 py-1 rounded-md border border-border">
-                  <Activity className="w-3.5 h-3.5 text-emerald-500" />
-                  <span>{stats?.speed || '0.0'} mIPS</span>
-                </div>
-              )}
-
-              {!isRunning ? (
-                <Button
-                  onClick={() => terminalRef.current?.start()}
-                  size="sm"
-                  className="h-8 text-xs bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
-                >
-                  <Play className="w-3.5 h-3.5 mr-1.5" /> Connect
-                </Button>
-              ) : (
-                <Button
-                  onClick={() => terminalRef.current?.stop()}
-                  size="sm"
-                  variant="outline"
-                  className="h-8 text-xs"
-                >
-                  <Square className="w-3.5 h-3.5 mr-1.5" /> Disconnect
-                </Button>
-              )}
-
-              {isRunning && (
-                <div className={`flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full border ${isConnected
-                  ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20'
-                  : 'text-amber-600 bg-amber-500/10 border-amber-500/20'
-                  }`}>
-                  <span className="relative flex h-2 w-2">
-                    {isConnecting && (
-                      <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
-                    )}
-                    <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-amber-500'}`} />
-                  </span>
-                  {isConnected ? 'CONNECTED' : 'CONNECTING...'}
-                </div>
+            <div className="flex-1 overflow-hidden p-3 bg-[#0a0a0a]">
+              {manager && (
+                <V86Terminal
+                  ref={terminalRef0}
+                  manager={manager}
+                  port={0}
+                  onStats={handleStats}
+                  onRunningChange={handleRunningChange}
+                  className="w-full h-full"
+                />
               )}
             </div>
           </div>
 
-          <div className="flex-1 overflow-hidden p-3 bg-[#0a0a0a]">
-            {manager && (
-              <V86Terminal
-                ref={terminalRef}
-                manager={manager}
-                port={0}
-                onStats={handleStats}
-                onRunningChange={handleRunningChange}
-                className="w-full h-full"
-              />
-            )}
+          {/* Terminal TTY 1 */}
+          <div className="flex-1 flex flex-col min-w-0 border border-border rounded-xl bg-card shadow-sm overflow-hidden">
+            <div className="h-14 border-b border-border bg-muted/30 flex items-center justify-between px-5 shrink-0">
+              <div className="flex items-center gap-3">
+                <div>
+                  <div className="text-sm font-semibold text-foreground tracking-wide">
+                    Terminal TTY 1
+                  </div>
+                  <div className="text-[11px] text-muted-foreground font-mono">ttyS1 / Serial 1</div>
+                </div>
+              </div>
+
+              <div className="flex items-center gap-4">
+                {isRunning && (
+                  <div className="flex items-center gap-1.5 text-xs font-mono text-muted-foreground bg-background px-2.5 py-1 rounded-md border border-border">
+                    <Activity className="w-3.5 h-3.5 text-emerald-500" />
+                    <span>{stats?.speed || '0.0'} mIPS</span>
+                  </div>
+                )}
+
+                {!isRunning ? (
+                  <Button
+                    onClick={() => terminalRef1.current?.start()}
+                    size="sm"
+                    className="h-8 text-xs bg-emerald-600 hover:bg-emerald-500 text-white border-transparent"
+                  >
+                    <Play className="w-3.5 h-3.5 mr-1.5" /> Connect
+                  </Button>
+                ) : (
+                  <Button
+                    onClick={() => terminalRef1.current?.stop()}
+                    size="sm"
+                    variant="outline"
+                    className="h-8 text-xs"
+                  >
+                    <Square className="w-3.5 h-3.5 mr-1.5" /> Disconnect
+                  </Button>
+                )}
+
+                {isRunning && (
+                  <div className={`flex items-center gap-2 text-[11px] font-medium px-3 py-1 rounded-full border ${isConnected
+                    ? 'text-emerald-600 bg-emerald-500/10 border-emerald-500/20'
+                    : 'text-amber-600 bg-amber-500/10 border-amber-500/20'
+                    }`}>
+                    <span className="relative flex h-2 w-2">
+                      {isConnecting && (
+                        <span className="animate-ping absolute inline-flex h-full w-full rounded-full bg-amber-400 opacity-75" />
+                      )}
+                      <span className={`relative inline-flex rounded-full h-2 w-2 ${isConnected ? 'bg-emerald-500' : 'bg-amber-500'}`} />
+                    </span>
+                    {isConnected ? 'CONNECTED' : 'CONNECTING...'}
+                  </div>
+                )}
+              </div>
+            </div>
+
+            <div className="flex-1 overflow-hidden p-3 bg-[#0a0a0a]">
+              {manager && (
+                <V86Terminal
+                  ref={terminalRef1}
+                  manager={manager}
+                  port={1}
+                  onStats={handleStats}
+                  onRunningChange={handleRunningChange}
+                  className="w-full h-full"
+                />
+              )}
+            </div>
           </div>
         </div>
 

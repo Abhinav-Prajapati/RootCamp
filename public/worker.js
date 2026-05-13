@@ -62,7 +62,7 @@ self.onmessage = function (e) {
         memory_size: 64 * 1024 * 1024,
         bios: { url: "vendor/seabios.bin" },
         hda: { url: "alpine-v86.img" },
-        initial_state: { url: "god-state-0.2.bin" },
+        initial_state: { url: "state-2.bin" },
         autostart: true,
         disable_jit: false,
         uart1: true
