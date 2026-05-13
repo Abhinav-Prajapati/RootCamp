@@ -1,7 +1,7 @@
 import React, { createContext, useContext, useEffect, useState } from 'react';
 import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
-import type { Database } from '@/database.types';
+import type { Database } from '@/typ../types/database.types';
 import { jwtDecode } from 'jwt-decode';
 
 export type UserRole = Database['public']['Enums']['user_role'] | null;
