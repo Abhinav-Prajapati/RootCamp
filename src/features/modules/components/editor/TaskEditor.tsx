@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import type { Task } from '@/lib/types';
+import type { Task } from '../../types';
 
 // CodeMirror Imports
 import CodeMirror from '@uiw/react-codemirror';

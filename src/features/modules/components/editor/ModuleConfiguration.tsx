@@ -15,7 +15,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
-import type { ModuleData } from '@/lib/types';
+import type { ModuleData } from '../../types';
 
 interface ModuleConfigurationProps {
   mod: ModuleData;

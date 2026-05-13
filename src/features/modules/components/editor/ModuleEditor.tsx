@@ -7,9 +7,9 @@
 import { useState, useEffect } from 'react';
 import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import type { ModuleData, Topic, Task } from '@/lib/types';
+import type { ModuleData, Topic, Task } from '../../types';
 import { useAuth } from '@/lib/auth';
-import { saveModuleFull, deleteTopic as apiDeleteTopic, deleteTask as apiDeleteTask } from '@/lib/api';
+import { saveModuleFull, deleteTopic as apiDeleteTopic, deleteTask as apiDeleteTask } from '../../api/modules-api';
 
 import { ModuleConfiguration } from './ModuleConfiguration';
 import { TopicEditor } from './TopicEditor';

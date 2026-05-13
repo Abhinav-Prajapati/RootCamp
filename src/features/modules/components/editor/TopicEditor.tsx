@@ -10,7 +10,7 @@ import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { TaskEditor } from './TaskEditor';
-import type { Topic, Task } from '@/lib/types';
+import type { Topic, Task } from '../../types';
 
 interface TopicEditorProps {
   topic: Topic;

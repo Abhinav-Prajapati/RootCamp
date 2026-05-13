@@ -1,7 +1,7 @@
 import React from 'react';
 import { CheckCircle2, CircleDashed, Lock, Sun, Moon, LayoutGrid } from 'lucide-react';
 
-import { type Topic, type Task } from '@/lib/types';
+import { type Topic, type Task } from '../../types';
 
 type SidebarTask = Task & { status?: 'pending' | 'passed' | 'failed' };
 type SidebarTopic = Omit<Topic, 'tasks'> & { tasks?: SidebarTask[] };
