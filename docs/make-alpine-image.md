@@ -177,9 +177,7 @@ service networking start
 
 ## 1. Create the Auto-Login Script
 
-We will create a tiny script that forces the system to log in as root without asking for authentication.
-
-(Copy and paste this block):
+Create a script that automatically logs in as root without requiring a password:
 
 ```bash
 cat << 'EOF' > /sbin/autologin
@@ -190,40 +188,47 @@ EOF
 chmod +x /sbin/autologin
 ```
 
-## 2. Enable Auto-Login on the TTYs
+## 2. Enable Auto-Login on the Serial Console Ports
 
-Note: tty0 isn't a real terminal—it's just Linux's alias for "whatever monitor is currently active." We need to apply this to the actual terminals: tty1 and tty2 (for the v86 web screen), and ttyS0 (so it still works in your QEMU -nographic terminal).
+Since you're using **serial console only** (no VGA display), configure the serial ports: **ttyS0** (first serial port) and **ttyS1** (second serial port for dual-terminal interface).
 
-Run these sed commands to replace the default login prompts with our new auto-login script inside /etc/inittab:
+Run these sed commands to configure auto-login in `/etc/inittab`:
 
 ```bash
-# Enable auto-login on the v86 VGA screens
-sed -i 's/^tty1::respawn.*/tty1::respawn:\/sbin\/getty -l \/sbin\/autologin 38400 tty1/' /etc/inittab
-sed -i 's/^tty2::respawn.*/tty2::respawn:\/sbin\/getty -l \/sbin\/autologin 38400 tty2/' /etc/inittab
+# REQUIRED: Enable auto-login on Serial Port 0 (TTY 0)
+sed -i 's/^ttyS0::respawn.*/ttyS0::respawn:\/sbin\/getty -n -l \/sbin\/autologin -L ttyS0 115200 vt100/' /etc/inittab
 
-# Enable auto-login on the QEMU serial terminal (-nographic)
-sed -i 's/^ttyS0::respawn.*/ttyS0::respawn:\/sbin\/getty -l \/sbin\/autologin -L ttyS0 115200 vt100/' /etc/inittab
+# REQUIRED: Enable auto-login on Serial Port 1 (TTY 1)
+sed -i 's/^ttyS1::respawn.*/ttyS1::respawn:\/sbin\/getty -n -l \/sbin\/autologin -L ttyS1 115200 vt100/' /etc/inittab
 ```
 
-## 3. Add the Colored Shell Prompt
+If the ttyS1 line doesn't exist in `/etc/inittab`, add it manually:
 
-Alpine looks in the /etc/profile.d/ folder for scripts to run when a user logs in. We will drop a custom prompt script in there.
+```bash
+# Safety fallback: If sed doesn't find ttyS1 line, add it
+grep -q "ttyS1::respawn" /etc/inittab || echo "ttyS1::respawn:/sbin/getty -n -l /sbin/autologin -L ttyS1 115200 vt100" >> /etc/inittab
+```
 
-This will make your prompt look exactly like Ubuntu/Arch: `root@camp:~#` (with root@camp in bright green, and the directory ~ in bright blue).
+**Note:** The `-n` flag (no prompt) prevents getty from prompting for a username, allowing automatic login.
 
-(Copy and paste this block):
+## 3. Add a Colored Shell Prompt
+
+Add a colored prompt script that runs when logging in. Alpine sources scripts from `/etc/profile.d/`:
 
 ```bash
 cat << 'EOF' > /etc/profile.d/color_prompt.sh
-# Set the PS1 prompt variable with ANSI color codes
+# Set the PS1 prompt with ANSI color codes
+# Format: root@alpine:~# (with green username and blue directory)
 export PS1='\[\e[1;32m\]\u@\h\[\e[0m\]:\[\e[1;34m\]\w\[\e[0m\]# '
 EOF
 ```
 
-## 4. Apply and Test
+## 4. Restart and Test
 
-Everything is saved! Now just restart the virtual machine:
+Apply the changes by restarting the system:
 
 ```bash
 reboot
 ```
+
+After reboot, both serial consoles (ttyS0 and ttyS1) should automatically log in as root without prompting for credentials.
