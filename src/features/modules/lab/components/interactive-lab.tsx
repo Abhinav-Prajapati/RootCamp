@@ -1,7 +1,7 @@
 import { useEffect, useState, useMemo } from 'react';
 import { Navigate, Link } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
-import { useTaskManager } from '../../hooks/useTaskManager';
+import { useTaskManager } from '../hooks/useTaskManager';
 import { ModuleSidebar } from './ModuleSidebar';
 import { TerminalPanel } from './TerminalPanel';
 import { useAuth } from '@/providers/auth';

@@ -1,6 +1,6 @@
 import { useEffect, useRef, useCallback, useState } from 'react';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
-import { type Task } from '../types';
+import { type Task } from '../../types';
 
 type ManagedTask = Task & { status: 'pending' | 'passed' | 'failed' };
 
