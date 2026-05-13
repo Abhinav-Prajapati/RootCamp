@@ -69,6 +69,21 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
     };
   };
 
+  const handleTaskIdChange = (newId: string) => {
+    updateTask(topicIndex, taskIndex, 'id', newId);
+
+    // Update any existing grader payloads in verify_command with the new task ID
+    if (task.verify_command) {
+      const updatedCommand = task.verify_command.replace(
+        /"id":"[^"]*"/g,
+        `"id":"${newId}"`
+      );
+      if (updatedCommand !== task.verify_command) {
+        updateTask(topicIndex, taskIndex, 'verify_command', updatedCommand);
+      }
+    }
+  };
+
   const editorExtensions = [
     StreamLanguage.define(shell),
     autocompletion({ override: [customCompletions] })
@@ -97,7 +112,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">System ID</label>
           <Input
             value={task.id}
-            onChange={(e) => updateTask(topicIndex, taskIndex, 'id', e.target.value)}
+            onChange={(e) => handleTaskIdChange(e.target.value)}
             className={`bg-muted/50 border font-mono text-xs ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`}
           />
           {isDuplicateId && (
