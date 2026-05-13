@@ -1,4 +1,4 @@
-import type { Database } from '@/typ../types/database.types';
+import type { Database } from '@/types/database.types';
 
 export type Task = Database['public']['Tables']['tasks']['Row'];
 
