@@ -16,6 +16,7 @@ export const AdminGuard = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
+  // we surely need a better way to handle this, but for now, let's just check the role
   if (role !== 'admin') {
     return <Navigate to="/" replace />;
   }
