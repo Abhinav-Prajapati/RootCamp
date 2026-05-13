@@ -8,9 +8,9 @@ import RootCampLanding from '@/pages/RootCampLanding';
 import TerminalManagerPage from '@/pages/admin/TerminalManagerPage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
 
-import ModulesRoute from './page/module/modules-route';
-import InteractiveLabRoute from './page/module/interactive-lab-route';
-import CourseEditorRoute from './page/module/course-editor-route';
+import ModulesRoute from '@/features/modules/routes/modules-route';
+import InteractiveLabRoute from '@/features/modules/routes/interactive-lab-route';
+import CourseEditorRoute from '@/features/modules/routes/course-editor-route';
 
 export const createAppRouter = () =>
   createBrowserRouter([
