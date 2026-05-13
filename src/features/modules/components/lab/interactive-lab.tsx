@@ -4,7 +4,7 @@ import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { useTaskManager } from '../../hooks/useTaskManager';
 import { ModuleSidebar } from './ModuleSidebar';
 import { TerminalPanel } from './TerminalPanel';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/providers/auth';
 import type { ModuleData, Task, Topic } from '../../types';
 import { Play, ChevronRight, Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import {

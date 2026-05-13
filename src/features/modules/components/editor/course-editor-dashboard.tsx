@@ -3,7 +3,7 @@ import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
-import { useAuth } from '@/lib/auth';
+import { useAuth } from '@/providers/auth';
 import { fetchAllModules, createDraftModule, deleteModule } from '../../api/modules-api';
 import { ModuleEditor } from './ModuleEditor'; // Ensure local import
 

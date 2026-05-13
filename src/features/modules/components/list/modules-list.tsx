@@ -11,7 +11,7 @@ import {
 import { Link } from "react-router-dom";
 import { fetchPublishedModules } from '../../api/modules-api';
 import type { ModuleData } from '../../types';
-import { ModuleCard } from '@/components/module-card'; // Update path if you moved this
+import { ModuleCard } from './module-card';
 
 export const ModulesList = () => {
   const [searchQuery, setSearchQuery] = useState("");

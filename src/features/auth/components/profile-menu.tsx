@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { logoutUser } from '../api/auth-api';
-import { useAuth } from '@/lib/auth'; // <-- Updated import path
+import { useAuth } from '@/providers/auth'; // <-- Updated import path
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
