@@ -17,8 +17,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { fetchModuleBySlug } from '../../api/modules-api';
-import { fetchUserProgress, saveUserProgress } from '../../api/progress-api';
+import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api/queries';
 
 // Types mapping here
 type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
@@ -40,12 +39,43 @@ interface InteractiveLabProps {
 export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
-  const [moduleData, setModuleData] = useState<UIModuleData | null>(null);
+
+  const { data: moduleRawData, isLoading: moduleLoading, error: moduleError } = useModuleBySlug(slug);
+  const { data: progressData, isLoading: progressLoading } = useUserProgress(user?.id);
+  const saveProgress = useSaveUserProgress();
+
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
-  const [loading, setLoading] = useState(true);
-  const [error, setError] = useState<string | null>(null);
   const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
   const [theme, setTheme] = useState<'dark' | 'light'>(getInitialTheme);
+  const [optimisticProgress, setOptimisticProgress] = useState<Record<string, 'pending' | 'passed' | 'failed'>>({});
+
+  useEffect(() => {
+    if (progressData) {
+      const passedSet = new Set<string>();
+      Object.entries(progressData).forEach(([taskId, status]) => {
+        if (status === 'passed') passedSet.add(taskId);
+      });
+      setPermanentlyPassed(passedSet);
+    }
+  }, [progressData]);
+
+  const moduleData = useMemo<UIModuleData | null>(() => {
+    if (!moduleRawData) return null;
+    const { modData, topicsData } = moduleRawData;
+    const progress = { ...progressData, ...optimisticProgress };
+    return {
+      ...modData,
+      topics: (topicsData || []).map((topic: any) => ({
+        ...topic,
+        tasks: (topic.tasks || [])
+          .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+          .map((task: any) => ({ ...task, status: progress[task.id] || 'pending' }))
+      }))
+    };
+  }, [moduleRawData, progressData, optimisticProgress]);
+
+  const loading = moduleLoading || progressLoading;
+  const error = moduleError?.message || null;
 
   useEffect(() => {
     const root = document.documentElement;
@@ -62,40 +92,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return () => managerInstance.terminate();
   }, []);
 
-  useEffect(() => {
-    const loadModuleData = async () => {
-      setLoading(true);
-      setError(null);
-      try {
-        const { modData, topicsData } = await fetchModuleBySlug(slug);
-        let userProgress: Record<string, 'passed' | 'failed'> = {};
-        if (user) {
-          userProgress = await fetchUserProgress(user.id);
-          const passedSet = new Set<string>();
-          Object.entries(userProgress).forEach(([taskId, status]) => {
-            if (status === 'passed') passedSet.add(taskId);
-          });
-          setPermanentlyPassed(passedSet);
-        }
-        const assembledModule: UIModuleData = {
-          ...modData,
-          topics: (topicsData || []).map((topic: any) => ({
-            ...topic,
-            tasks: (topic.tasks || [])
-              .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
-              .map((task: any) => ({ ...task, status: userProgress[task.id] || 'pending' }))
-          }))
-        };
-        setModuleData(assembledModule);
-      } catch (err: any) {
-        setError(err.message);
-      } finally {
-        setLoading(false);
-      }
-    };
-    loadModuleData();
-  }, [slug, user?.id]);
-
   const activeTopic = moduleData?.topics[activeTopicIndex];
 
   const activeTask = useMemo(() => {
@@ -104,24 +100,17 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }, [activeTopic]);
 
   const updateTaskStatus = async (taskId: string, status: 'pending' | 'passed' | 'failed') => {
-    setModuleData(prev => {
-      if (!prev) return prev;
-      const newTopics = [...prev.topics];
-      const topicIndex = newTopics.findIndex(t => t.tasks.some(tsk => tsk.id === taskId));
-      if (topicIndex === -1) return prev;
-      const taskIndex = newTopics[topicIndex].tasks.findIndex(t => t.id === taskId);
-      const currentTask = newTopics[topicIndex].tasks[taskIndex];
-      if (currentTask.status !== 'passed' && status === 'passed') {
-        confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
-      }
-      const newTasks = [...newTopics[topicIndex].tasks];
-      newTasks[taskIndex] = { ...currentTask, status };
-      newTopics[topicIndex] = { ...newTopics[topicIndex], tasks: newTasks };
-      return { ...prev, topics: newTopics };
-    });
+    setOptimisticProgress(prev => ({ ...prev, [taskId]: status }));
+
+    // Check if task needs celebration
+    const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
+    if (currentTask && currentTask.status !== 'passed' && status === 'passed') {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
     if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
       try {
-        await saveUserProgress(user.id, taskId, status);
+        await saveProgress.mutateAsync({ userId: user.id, taskId, status });
         if (status === 'passed') {
           setPermanentlyPassed(prev => new Set(prev).add(taskId));
         }

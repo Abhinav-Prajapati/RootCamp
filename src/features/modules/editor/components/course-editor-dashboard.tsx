@@ -1,39 +1,24 @@
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
 import { useAuth } from '@/providers/auth';
-import { fetchAllModules, createDraftModule, deleteModule } from '../../api/modules-api';
+import { useAllModules, useCreateDraftModule, useDeleteModule } from '../../api/queries';
 import { ModuleEditor } from './ModuleEditor'; // Ensure local import
 
 export const CourseEditorDashboard = () => {
   const { user } = useAuth();
-  const [modules, setModules] = useState<ModuleData[]>([]);
   const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
-  const [loading, setLoading] = useState(true);
 
-  const loadModules = async (isInitialMount = false) => {
-    if (!isInitialMount) setLoading(true);
-    try {
-      const data = await fetchAllModules();
-      setModules(data);
-    } catch (err) {
-      console.error("Error fetching modules:", err);
-    } finally {
-      setLoading(false);
-    }
-  };
-
-  useEffect(() => {
-    void loadModules(true);
-  }, []);
+  const { data: modules = [], isLoading: loading, refetch: loadModules } = useAllModules();
+  const createDraftModule = useCreateDraftModule();
+  const deleteModule = useDeleteModule();
 
   const handleCreateModule = async () => {
     if (!user) return;
     try {
-      const data = await createDraftModule(user.id);
-      setModules([data, ...modules]);
+      const data = await createDraftModule.mutateAsync(user.id);
       setEditingModule(data);
     } catch (err) {
       console.error("Failed to create module:", err);
@@ -43,8 +28,7 @@ export const CourseEditorDashboard = () => {
   const handleDeleteModule = async (id: string, title: string) => {
     if (confirm(`Are you sure you want to permanently delete the mission "${title}"? This cannot be undone.`)) {
       try {
-        await deleteModule(id);
-        setModules(modules.filter(m => m.id !== id));
+        await deleteModule.mutateAsync(id);
       } catch (err) {
         console.error("Failed to delete module:", err);
         alert("Failed to delete module.");

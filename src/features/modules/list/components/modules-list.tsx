@@ -1,4 +1,4 @@
-import { useState, useEffect } from "react";
+import { useState } from "react";
 import { Search, ChevronDown, Zap, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -9,30 +9,15 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
-import { fetchPublishedModules } from '../../api/modules-api';
-import type { ModuleData } from '../../types';
+import { usePublishedModules } from '../../api/queries';
 import { ModuleCard } from './module-card';
 
 export const ModulesList = () => {
   const [searchQuery, setSearchQuery] = useState("");
   const [difficultyFilter, setDifficultyFilter] = useState<string>("All Difficulty");
   const [statusFilter, setStatusFilter] = useState<string>("All Status");
-  const [dbModules, setDbModules] = useState<ModuleData[]>([]);
-  const [loading, setLoading] = useState(true);
 
-  useEffect(() => {
-    async function loadModules() {
-      try {
-        const data = await fetchPublishedModules();
-        setDbModules(data);
-      } catch (err) {
-        console.error("Failed to load modules", err);
-      } finally {
-        setLoading(false);
-      }
-    }
-    loadModules();
-  }, []);
+  const { data: dbModules = [], isLoading: loading } = usePublishedModules();
 
   const allModules = dbModules.map(mod => ({
     ...mod,
