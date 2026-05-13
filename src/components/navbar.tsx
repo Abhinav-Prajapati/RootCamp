@@ -1,8 +1,8 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Terminal, ShieldAlert, LayoutTemplate, Activity } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ProfileMenu } from '@/components/ui/ProfileMenu';
-import { useAuth } from '@/hooks/useAuth';
+import { ProfileMenu } from "@/features/auth/components/profile-menu";
+import { useAuth } from "@/lib/auth";
 import { cn } from '@/lib/utils';
 
 export function Navbar() {

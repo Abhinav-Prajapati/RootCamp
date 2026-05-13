@@ -9,7 +9,7 @@ import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '@/lib/types';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from '@/lib/auth';
 import { fetchAllModules, createDraftModule, deleteModule } from '@/lib/api';
 import { ModuleEditor } from './ModuleEditor';
 import { Navbar } from "@/components/navbar";

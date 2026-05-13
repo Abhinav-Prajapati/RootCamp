@@ -1,6 +1,6 @@
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/hooks/useAuth';
 import { useNavigate } from 'react-router-dom';
+import { logoutUser } from '../api/auth-api';
+import { useAuth } from '@/lib/auth'; // <-- Updated import path
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -12,19 +12,22 @@ import {
 } from '@/components/ui/dropdown-menu';
 import { User, LogOut, ChevronDown, Shield, Settings } from 'lucide-react';
 
-export function ProfileMenu() {
+export const ProfileMenu = () => {
   const { user, role } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {
-    await supabase.auth.signOut();
+    try {
+      await logoutUser();
+    } catch (error) {
+      console.error("Failed to log out:", error);
+    }
   };
 
-  // If there's no user, show a simple button linking to the Auth page
   if (!user) {
     return (
       <Button
-        onClick={() => navigate('/auth')}
+        onClick={() => navigate('/auth/login')}
         variant="outline"
         className="h-9 border-blue-500/20 bg-blue-500/5 text-blue-400 hover:bg-blue-500/10 hover:border-blue-500/40 gap-2 px-4"
       >
@@ -34,7 +37,6 @@ export function ProfileMenu() {
     );
   }
 
-  // If user is logged in, show their profile dropdown
   return (
     <DropdownMenu>
       <DropdownMenuTrigger asChild>
@@ -75,4 +77,4 @@ export function ProfileMenu() {
       </DropdownMenuContent>
     </DropdownMenu>
   );
-}
+};

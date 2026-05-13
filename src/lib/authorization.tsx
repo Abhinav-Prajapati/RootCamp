@@ -1,9 +1,8 @@
-// src/components/auth/AdminRoute.tsx
 import React from 'react';
 import { Navigate } from 'react-router-dom';
-import { useAuth } from '@/hooks/useAuth';
+import { useAuth } from './auth';
 
-export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
+export const AdminGuard = ({ children }: { children: React.ReactNode }) => {
   const { role, loading } = useAuth();
 
   if (loading) {
