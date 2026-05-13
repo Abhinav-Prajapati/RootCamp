@@ -1,8 +1,8 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
 import { AdminRoute } from '@/features/auth';
 
-import { LoginRoute } from './page/auth/login';
-import { RegisterRoute } from './page/auth/register';
+import { LoginRoute } from '@/features/auth/routes/login';
+import { RegisterRoute } from '@/features/auth/routes/register';
 
 import RootCampLanding from '@/pages/RootCampLanding';
 import TerminalManagerPage from '@/pages/admin/TerminalManagerPage';
