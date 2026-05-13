@@ -1,5 +1,5 @@
-import { supabase } from './supabase';
-import type { ModuleData } from './types';
+import { supabase } from '@/lib/supabase';
+import type { ModuleData } from '../types';
 
 export async function fetchAllModules(): Promise<ModuleData[]> {
   const { data, error } = await supabase
@@ -77,6 +77,11 @@ export async function deleteTopic(id: string) {
   if (error) throw error;
 }
 
+export async function deleteTask(id: string) {
+  const { error } = await supabase.from('tasks').delete().eq('id', id);
+  if (error) throw error;
+}
+
 export async function saveModuleFull(mod: ModuleData, userId?: string) {
   const { error: modError } = await supabase.from('modules').upsert({
     id: mod.id,
@@ -100,7 +105,7 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
   if (fetchError) throw fetchError;
 
   const existingTopicIds = existingTopics?.map(t => t.id) || [];
-  const existingTaskIds = existingTopics?.flatMap(t => t.tasks.map(tsk => tsk.id)) || [];
+  const existingTaskIds = existingTopics?.flatMap(t => t.tasks.map((tsk: any) => tsk.id)) || [];
 
   const incomingTopicIds = mod.topics?.map(t => t.id) || [];
   const incomingTaskIds = mod.topics?.flatMap(t => t.tasks?.map(tsk => tsk.id) || []) || [];
@@ -150,38 +155,4 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
       if (tasksUpsertError) throw tasksUpsertError;
     }
   }
-}
-
-export async function deleteTask(id: string) {
-  const { error } = await supabase.from('tasks').delete().eq('id', id);
-  if (error) throw error;
-}
-
-export async function fetchUserProgress(userId: string) {
-  const { data, error } = await supabase
-    .from('user_progress')
-    .select('task_id, status')
-    .eq('user_id', userId);
-
-  if (error) throw error;
-
-  const userProgress: Record<string, 'passed' | 'failed'> = {};
-  if (data) {
-    data.forEach(p => {
-      userProgress[p.task_id] = p.status as 'passed' | 'failed';
-    });
-  }
-  return userProgress;
-}
-
-export async function saveUserProgress(userId: string, taskId: string, status: 'passed' | 'failed') {
-  const { error } = await supabase
-    .from('user_progress')
-    .upsert({
-      user_id: userId,
-      task_id: taskId,
-      status: status
-    }, { onConflict: 'user_id, task_id' });
-
-  if (error) throw error;
 }

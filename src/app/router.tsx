@@ -5,11 +5,12 @@ import { LoginRoute } from './page/auth/login';
 import { RegisterRoute } from './page/auth/register';
 
 import RootCampLanding from '@/pages/RootCampLanding';
-import InteractiveLabPage from '@/pages/TerminalLessonView/page';
 import TerminalManagerPage from '@/pages/admin/TerminalManagerPage';
-import ModulesPage from '@/pages/ModulesPage';
 import AdminDashboard from '@/pages/admin/AdminDashboard';
-import CourseEditorPage from '@/pages/admin/course-editor/page';
+
+import ModulesRoute from './page/module/modules-route';
+import InteractiveLabRoute from './page/module/interactive-lab-route';
+import CourseEditorRoute from './page/module/course-editor-route';
 
 export const createAppRouter = () =>
   createBrowserRouter([
@@ -27,11 +28,11 @@ export const createAppRouter = () =>
     },
     {
       path: "/modules",
-      element: <ModulesPage />,
+      element: <ModulesRoute />, // <-- Updated
     },
     {
       path: "/module/:slug",
-      element: <InteractiveLabPage />,
+      element: <InteractiveLabRoute />, // <-- Updated
     },
     {
       path: "/admin-dashboard",
@@ -53,7 +54,7 @@ export const createAppRouter = () =>
       path: "/admin-dashboard/courses",
       element: (
         <AdminRoute>
-          <CourseEditorPage />
+          <CourseEditorRoute /> {/* <-- Updated */}
         </AdminRoute>
       ),
     },

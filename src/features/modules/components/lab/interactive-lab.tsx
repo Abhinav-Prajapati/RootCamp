@@ -1,11 +1,11 @@
 import { useEffect, useState, useMemo } from 'react';
-import { useParams, Navigate, Link } from 'react-router-dom';
+import { Navigate, Link } from 'react-router-dom';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
-import { useTaskManager } from './hooks/useTaskManager';
+import { useTaskManager } from '../../hooks/useTaskManager';
 import { ModuleSidebar } from './ModuleSidebar';
 import { TerminalPanel } from './TerminalPanel';
 import { useAuth } from '@/lib/auth';
-import type { ModuleData, Task, Topic } from '@/lib/types';
+import type { ModuleData, Task, Topic } from '../../types';
 import { Play, ChevronRight, Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import {
   Breadcrumb,
@@ -17,8 +17,10 @@ import {
 } from '@/components/ui/breadcrumb';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { fetchModuleBySlug, fetchUserProgress, saveUserProgress } from '@/lib/api';
+import { fetchModuleBySlug } from '../../api/modules-api';
+import { fetchUserProgress, saveUserProgress } from '../../api/progress-api';
 
+// Types mapping here
 type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
 type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
 type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
@@ -31,10 +33,12 @@ function getInitialTheme(): 'dark' | 'light' {
   return 'dark';
 }
 
-export default function InteractiveLabPage() {
-  const { slug } = useParams<{ slug: string }>();
-  const { user } = useAuth();
+interface InteractiveLabProps {
+  slug: string;
+}
 
+export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
+  const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [moduleData, setModuleData] = useState<UIModuleData | null>(null);
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
@@ -54,14 +58,12 @@ export default function InteractiveLabPage() {
 
   useEffect(() => {
     const managerInstance = new LinuxEmulatorManager('/worker.js');
-    // eslint-disable-next-line react-hooks/set-state-in-effect
     setManager(managerInstance);
     return () => managerInstance.terminate();
   }, []);
 
   useEffect(() => {
     const loadModuleData = async () => {
-      if (!slug) return;
       setLoading(true);
       setError(null);
       try {
@@ -141,10 +143,7 @@ export default function InteractiveLabPage() {
 
   if (loading || !moduleData || !activeTopic) {
     return (
-      <div
-        className="min-h-screen flex flex-col items-center justify-center  text-sm"
-        style={{ background: theme === 'dark' ? '#0d0d0d' : '#f5f5f5', color: theme === 'dark' ? '#6ee7b7' : '#16a34a' }}
-      >
+      <div className="min-h-screen flex flex-col items-center justify-center text-sm" style={{ background: theme === 'dark' ? '#0d0d0d' : '#f5f5f5', color: theme === 'dark' ? '#6ee7b7' : '#16a34a' }}>
         <Loader2 className="w-6 h-6 animate-spin mb-3 opacity-60" />
         <p className="opacity-60">Loading Mission Files…</p>
       </div>
@@ -176,7 +175,7 @@ export default function InteractiveLabPage() {
 
   return (
     <div
-      className="flex h-screen w-full overflow-hidden  select-none"
+      className="flex h-screen w-full overflow-hidden select-none"
       style={{ background: colors.bg, color: colors.text }}
     >
       <div
@@ -205,7 +204,7 @@ export default function InteractiveLabPage() {
           >
             <Breadcrumb>
               <BreadcrumbList
-                className=" text-sm flex-nowrap"
+                className="text-sm flex-nowrap"
                 style={{ color: colors.textMuted }}
               >
                 <BreadcrumbItem>
@@ -237,7 +236,7 @@ export default function InteractiveLabPage() {
 
                 <BreadcrumbItem>
                   <BreadcrumbPage
-                    className="truncate max-w-40 "
+                    className="truncate max-w-40"
                     style={{ color: colors.text }}
                   >
                     {activeTopic.title}
@@ -255,7 +254,7 @@ export default function InteractiveLabPage() {
             {/* Topic header */}
             <div className="mb-7">
               <p
-                className="text-xs  uppercase tracking-widest mb-2"
+                className="text-xs uppercase tracking-widest mb-2"
                 style={{ color: colors.accent }}
               >
                 Topic {activeTopicIndex + 1}
@@ -318,7 +317,7 @@ export default function InteractiveLabPage() {
                   </div>
                 ))}
                 <span
-                  className="text-xs  ml-2"
+                  className="text-xs ml-2"
                   style={{ color: colors.textMuted }}
                 >
                   {passedCount}/{tasks.length}
@@ -381,7 +380,7 @@ export default function InteractiveLabPage() {
                   {isPassed ? (
                     <div className="flex items-center gap-3 w-full">
                       <span
-                        className="text-sm font-bold "
+                        className="text-sm font-bold"
                         style={{ color: colors.accent }}
                       >
                         ✓ Completed
@@ -423,7 +422,7 @@ export default function InteractiveLabPage() {
 
                 {isFailed && !isPassed && (
                   <p
-                    className="text-sm mt-3 pt-2 "
+                    className="text-sm mt-3 pt-2"
                     style={{
                       color: '#f87171',
                       borderTop: `1px solid rgba(239,68,68,0.15)`
@@ -456,4 +455,4 @@ export default function InteractiveLabPage() {
       />
     </div>
   );
-}
+};
