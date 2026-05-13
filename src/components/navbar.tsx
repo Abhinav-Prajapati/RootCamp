@@ -1,7 +1,7 @@
 import { Link, useLocation } from 'react-router-dom';
 import { Terminal, ShieldAlert, LayoutTemplate, Activity } from 'lucide-react';
 import { ThemeToggle } from '@/components/theme-toggle';
-import { ProfileMenu } from "@/features/auth/components/profile-menu";
+import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/lib/auth";
 import { cn } from '@/lib/utils';
 

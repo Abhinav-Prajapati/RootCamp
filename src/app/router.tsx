@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { AdminRoute } from '@/features/auth/components/AdminRoute';
+import { AdminRoute } from '@/features/auth';
 
 import { LoginRoute } from './routes/auth/login';
 import { RegisterRoute } from './routes/auth/register';
