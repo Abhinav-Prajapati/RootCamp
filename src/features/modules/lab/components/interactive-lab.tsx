@@ -6,8 +6,8 @@
  */
 
 import { Navigate, Link } from 'react-router-dom';
-import { ModuleSidebar } from './ModuleSidebar';
-import { TerminalPanel } from './TerminalPanel';
+import { ModuleSidebar } from './module-sidebar';
+import { TerminalPanel } from './terminal-panel';
 import { Play, ChevronRight, Loader2, RotateCcw, CheckCircle2 } from 'lucide-react';
 import {
   Breadcrumb, BreadcrumbList, BreadcrumbItem,
