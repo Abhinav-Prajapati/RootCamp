@@ -1,88 +1,17 @@
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
+import type { MutationConfig } from '@/lib/react-query';
 import type { ModuleData } from '../types';
+import { getModulesQueryOptions } from './get-modules';
+import { getPublishedModulesQueryOptions } from './get-published-modules';
+import { getModuleBySlugQueryOptions } from './get-module-by-slug';
 
-export async function fetchAllModules(): Promise<ModuleData[]> {
-  const { data, error } = await supabase
-    .from('modules')
-    .select('*, topics(*, tasks(*))')
-    .order('created_at', { ascending: false });
+export type SaveModuleDTO = {
+  mod: ModuleData;
+  userId?: string;
+};
 
-  if (error) throw error;
-
-  return (data || []).map((mod: any) => ({
-    ...mod,
-    topics: (mod.topics || []).sort((a: any, b: any) => a.order_index - b.order_index)
-  }));
-}
-
-export async function fetchPublishedModules() {
-  const { data, error } = await supabase
-    .from('modules')
-    .select('*')
-    .eq('is_published', true)
-    .order('created_at', { ascending: true });
-
-  if (error) throw error;
-  return data || [];
-}
-
-export async function fetchModuleBySlug(slug: string) {
-  const { data: modData, error: moduleError } = await supabase
-    .from('modules')
-    .select('*')
-    .eq('slug', slug)
-    .single();
-
-  if (moduleError || !modData) throw new Error("Module not found");
-
-  const { data: topicsData, error: topicsError } = await supabase
-    .from('topics')
-    .select('*, tasks(*)')
-    .eq('module_id', modData.id)
-    .order('order_index', { ascending: true });
-
-  if (topicsError) throw topicsError;
-
-  return { modData, topicsData };
-}
-
-export async function createDraftModule(userId: string) {
-  const newId = `mod_${Date.now()}`;
-  const slug = `new-module-${Date.now()}`;
-
-  const { data, error } = await supabase
-    .from('modules')
-    .insert({
-      id: newId,
-      slug: slug,
-      title: "New Unnamed Mission",
-      difficulty: "Easy",
-      type: "GUIDED",
-      created_by: userId
-    })
-    .select('*, topics(*, tasks(*))')
-    .single();
-
-  if (error) throw error;
-  return data;
-}
-
-export async function deleteModule(id: string) {
-  const { error } = await supabase.from('modules').delete().eq('id', id);
-  if (error) throw error;
-}
-
-export async function deleteTopic(id: string) {
-  const { error } = await supabase.from('topics').delete().eq('id', id);
-  if (error) throw error;
-}
-
-export async function deleteTask(id: string) {
-  const { error } = await supabase.from('tasks').delete().eq('id', id);
-  if (error) throw error;
-}
-
-export async function saveModuleFull(mod: ModuleData, userId?: string) {
+export const saveModuleFull = async ({ mod, userId }: SaveModuleDTO) => {
   const { error: modError } = await supabase.from('modules').upsert({
     id: mod.id,
     slug: mod.slug,
@@ -155,4 +84,29 @@ export async function saveModuleFull(mod: ModuleData, userId?: string) {
       if (tasksUpsertError) throw tasksUpsertError;
     }
   }
-}
+};
+
+type UseSaveModuleOptions = {
+  mutationConfig?: MutationConfig<typeof saveModuleFull>;
+};
+
+export const useSaveModule = ({ mutationConfig }: UseSaveModuleOptions = {}) => {
+  const queryClient = useQueryClient();
+  const { onSuccess, ...restConfig } = mutationConfig || {};
+
+  return useMutation({
+    mutationFn: saveModuleFull,
+    onSuccess: (...args) => {
+      // args array is [data, variables, context]
+      const variables = args[1];
+
+      // Keep everything in sync globally
+      queryClient.invalidateQueries({ queryKey: getModulesQueryOptions().queryKey });
+      queryClient.invalidateQueries({ queryKey: getPublishedModulesQueryOptions().queryKey });
+      queryClient.invalidateQueries({ queryKey: getModuleBySlugQueryOptions(variables.mod.slug).queryKey });
+
+      onSuccess?.(...args);
+    },
+    ...restConfig,
+  });
+};
