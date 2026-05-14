@@ -1,16 +1,16 @@
-import { createBrowserRouter, Navigate } from 'react-router-dom';
-import { AdminRoute } from '@/features/auth';
+import { createBrowserRouter, Navigate } from "react-router-dom";
+import { AdminRoute } from "@/features/auth";
 
-import { LoginRoute } from '@/features/auth/routes/login';
-import { RegisterRoute } from '@/features/auth/routes/register';
+import { LoginRoute } from "@/features/auth/routes/login";
+import { RegisterRoute } from "@/features/auth/routes/register";
 
-import RootCampLanding from '@/features/landing-page/routes/landing-route';
-import TerminalManagerPage from '@/features/admin/routes/TerminalManagerPage';
-import AdminDashboard from '@/features/admin/routes/AdminDashboard';
+import RootCampLanding from "@/features/landing-page/routes/landing-route";
+import TerminalManagerPage from "@/features/admin/routes/TerminalManagerPage";
+import AdminDashboard from "@/features/admin/routes/AdminDashboard";
 
-import ModulesRoute from '@/features/modules/routes/modules-route';
-import InteractiveLabRoute from '@/features/modules/routes/interactive-lab-route';
-import CourseEditorRoute from '@/features/modules/routes/course-editor-route';
+import ModulesRoute from "@/features/modules/routes/modules-route";
+import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
+import CourseEditorRoute from "@/features/modules/routes/course-editor-route";
 
 export const createAppRouter = () =>
   createBrowserRouter([
@@ -28,11 +28,11 @@ export const createAppRouter = () =>
     },
     {
       path: "/modules",
-      element: <ModulesRoute />, // <-- Updated
+      element: <ModulesRoute />,
     },
     {
       path: "/module/:slug",
-      element: <InteractiveLabRoute />, // <-- Updated
+      element: <InteractiveLabRoute />,
     },
     {
       path: "/admin-dashboard",
@@ -54,12 +54,12 @@ export const createAppRouter = () =>
       path: "/admin-dashboard/courses",
       element: (
         <AdminRoute>
-          <CourseEditorRoute /> {/* <-- Updated */}
+          <CourseEditorRoute />
         </AdminRoute>
       ),
     },
     {
       path: "*",
       element: <Navigate to="/" replace />,
-    }
+    },
   ]);
