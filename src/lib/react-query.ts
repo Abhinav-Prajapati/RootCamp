@@ -38,7 +38,7 @@ export type ExtractFnReturnType<FnType extends (...args: any) => any> = Awaited<
 
 // Helper type to allow overriding query options in the custom hook
 export type QueryConfig<QueryFnType extends (...args: any) => any> = Omit<
-  UseQueryOptions<ExtractFnReturnType<QueryFnType>>,
+  UseQueryOptions<ExtractFnReturnType<QueryFnType>, Error, ExtractFnReturnType<QueryFnType>, any>,
   'queryKey' | 'queryFn'
 >;
 
@@ -46,5 +46,6 @@ export type QueryConfig<QueryFnType extends (...args: any) => any> = Omit<
 export type MutationConfig<MutationFnType extends (...args: any) => any> = UseMutationOptions<
   ExtractFnReturnType<MutationFnType>,
   Error,
-  Parameters<MutationFnType>[0]
+  Parameters<MutationFnType>[0],
+  any
 >;
