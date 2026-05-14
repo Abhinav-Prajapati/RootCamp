@@ -8,7 +8,7 @@ import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronD
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
 
-import { ModuleConfiguration } from './ModuleConfiguration';
+import { ModuleConfiguration } from './module-configuration';
 import { TopicEditor } from './TopicEditor';
 import { useModuleEditor } from '../hooks/useModuleEditor';
 
