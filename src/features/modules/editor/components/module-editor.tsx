@@ -9,7 +9,7 @@ import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
 
 import { ModuleConfiguration } from './module-configuration';
-import { TopicEditor } from './TopicEditor';
+import { TopicEditor } from './topic-editor';
 import { useModuleEditor } from '../hooks/useModuleEditor';
 
 interface ModuleEditorProps {

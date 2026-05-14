@@ -9,7 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { TaskEditor } from './TaskEditor';
+import { TaskEditor } from './task-editor';
 import { useTopicEditor } from '../hooks/useTopicEditor';
 import type { Topic, Task } from '../../types';
 
