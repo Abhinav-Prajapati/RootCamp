@@ -1,21 +1,22 @@
 /**
  * @file TopicEditor.tsx
- * @description Sub-component for ModuleEditor. Manages a single topic and its tasks.
+ * @description Pure view layer for editing a single topic and its tasks.
+ * All local UI state is delegated to useTopicEditor hook.
  */
 
-import { useState } from 'react';
 import { Trash2, Edit2, Eye, Terminal, Plus } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { TaskEditor } from './TaskEditor';
+import { useTopicEditor } from '../hooks/useTopicEditor';
 import type { Topic, Task } from '../../types';
 
 interface TopicEditorProps {
   topic: Topic;
   index: number;
-  allModuleTaskIds: string[]; // <-- Added this
+  allModuleTaskIds: string[];
   updateTopic: (index: number, field: keyof Topic, value: any) => void;
   deleteTopic: (index: number) => void;
   addTaskToTopic: (topicIndex: number) => void;
@@ -28,11 +29,7 @@ export function TopicEditor({
   topic, index, allModuleTaskIds, updateTopic, deleteTopic,
   addTaskToTopic, updateTask, removeTask, moveTask
 }: TopicEditorProps) {
-  const [previewMode, setPreviewMode] = useState(() => {
-    const hasContent = topic.content && topic.content.trim().length > 0;
-    const isDefaultBoilerplate = topic.content?.startsWith("Explain the concept here");
-    return hasContent && !isDefaultBoilerplate;
-  });
+  const { previewMode, togglePreviewMode } = useTopicEditor(topic);
 
   return (
     <div className="space-y-8">
@@ -65,7 +62,7 @@ export function TopicEditor({
           <Button
             variant="ghost"
             size="sm"
-            onClick={() => setPreviewMode(!previewMode)}
+            onClick={togglePreviewMode}
             className="h-7 text-xs text-muted-foreground hover:text-foreground"
           >
             {previewMode ? <><Edit2 className="w-3 h-3 mr-1.5" /> Edit</> : <><Eye className="w-3 h-3 mr-1.5" /> Preview</>}

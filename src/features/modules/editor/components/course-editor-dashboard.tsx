@@ -1,45 +1,33 @@
-import { useState } from 'react';
+/**
+ * @file course-editor-dashboard.tsx
+ * @description Pure view layer for the course editor dashboard.
+ * All logic is delegated to useCourseEditorDashboard hook.
+ */
+
 import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import type { ModuleData } from '../../types';
-import { useAuth } from '@/providers/auth';
-import { useModules, useCreateDraftModule, useDeleteModule } from '../../api';
-import { ModuleEditor } from './ModuleEditor'; // Ensure local import
+import { ModuleEditor } from './ModuleEditor';
+import { useCourseEditorDashboard } from '../hooks/useCourseEditorDashboard';
 
 export const CourseEditorDashboard = () => {
-  const { user } = useAuth();
-  const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
-
-  const { data: modules = [], isLoading: loading } = useModules();
-  const createDraftModule = useCreateDraftModule({
-    mutationConfig: {
-      onSuccess: (data) => {
-        setEditingModule(data);
-      }
-    }
-  });
-  const deleteModule = useDeleteModule();
-
-  const handleCreateModule = () => {
-    if (!user) return;
-    createDraftModule.mutate(user.id);
-  };
-
-  const handleDeleteModule = (id: string, title: string) => {
-    if (confirm(`Are you sure you want to permanently delete the mission "${title}"? This cannot be undone.`)) {
-      deleteModule.mutate(id);
-    }
-  };
+  const {
+    editingModule,
+    modules,
+    loading,
+    handleCreateModule,
+    handleDeleteModule,
+    startEditing,
+    handleSave,
+    handleCancelEdit,
+  } = useCourseEditorDashboard();
 
   if (editingModule) {
     return (
       <ModuleEditor
         module={editingModule}
-        onSave={(updatedMod) => {
-          setEditingModule(updatedMod);
-        }}
-        onCancel={() => setEditingModule(null)}
+        onSave={handleSave}
+        onCancel={handleCancelEdit}
       />
     );
   }
@@ -90,7 +78,7 @@ export const CourseEditorDashboard = () => {
                 <Button variant="outline" size="sm" onClick={() => handleDeleteModule(mod.id, mod.title)} className="text-destructive hover:bg-destructive/10 hover:text-destructive border-transparent hover:border-destructive/20">
                   <Trash2 className="w-4 h-4" />
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => setEditingModule(mod)}>
+                <Button size="sm" variant="secondary" onClick={() => startEditing(mod)}>
                   Edit Mission
                 </Button>
               </CardFooter>

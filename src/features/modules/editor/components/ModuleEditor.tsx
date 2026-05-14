@@ -1,19 +1,16 @@
 /**
  * @file ModuleEditor.tsx
- * @description Main wrapper for the comprehensive module editor interface.
- * Uses a sidebar layout for easy navigation between configuration and topics.
+ * @description Pure view layer for the comprehensive module editor interface.
+ * All logic is delegated to useModuleEditor hook.
  */
 
-import { useState, useEffect } from 'react';
 import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import type { ModuleData, Topic, Task } from '../../types';
-import { useAuth } from '@/providers/auth';
-import { useSaveModule, useDeleteTopic, useDeleteTask } from '../../api';
+import type { ModuleData } from '../../types';
 
 import { ModuleConfiguration } from './ModuleConfiguration';
 import { TopicEditor } from './TopicEditor';
-import { useModuleEditorState } from '../hooks/useModuleEditorState';
+import { useModuleEditor } from '../hooks/useModuleEditor';
 
 interface ModuleEditorProps {
   module: ModuleData;
@@ -28,53 +25,17 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     activeTab,
     setActiveTab,
     addTopic,
+    moveTopic,
+    saving,
+    allModuleTaskIds,
+    handleSaveToDatabase,
+    removeTask,
+    deleteTopic,
     updateTopic,
     updateTask,
     addTaskToTopic,
-    removeTaskState,
     moveTask,
-    moveTopic,
-    deleteTopicState
-  } = useModuleEditorState(initialModule);
-
-  const { user } = useAuth();
-  const deleteTopicMutation = useDeleteTopic();
-  const deleteTaskMutation = useDeleteTask();
-  const saveModule = useSaveModule({
-    mutationConfig: {
-      onSuccess: () => {
-        onSave(mod);
-      }
-    }
-  });
-
-  const saving = saveModule.isPending;
-
-  const allModuleTaskIds = (mod.topics || []).flatMap(t => (t.tasks || []).map(tsk => tsk.id));
-
-  const handleSaveToDatabase = () => {
-    saveModule.mutate({ mod, userId: user?.id });
-  };
-
-  const removeTask = (topicIndex: number, taskIndex: number) => {
-    if (confirm('Delete this task? This cannot be undone.')) {
-      const taskToDelete = mod.topics?.[topicIndex]?.tasks?.[taskIndex];
-      if (taskToDelete) {
-        deleteTaskMutation.mutate(taskToDelete.id);
-      }
-      removeTaskState(topicIndex, taskIndex);
-    }
-  };
-
-  const deleteTopic = (index: number) => {
-    const topicToDelete = mod.topics?.[index];
-    if (!topicToDelete) return;
-
-    if (confirm(`Delete topic "${topicToDelete.title}" completely? This cannot be undone.`)) {
-      deleteTopicMutation.mutate(topicToDelete.id);
-      deleteTopicState(index);
-    }
-  };
+  } = useModuleEditor({ initialModule, onSave });
 
   return (
     <div className="min-h-screen bg-background text-foreground font-sans pb-32 transition-colors duration-300">
