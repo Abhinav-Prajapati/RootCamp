@@ -4,7 +4,7 @@ import { AdminRoute } from '@/features/auth';
 import { LoginRoute } from '@/features/auth/routes/login';
 import { RegisterRoute } from '@/features/auth/routes/register';
 
-import RootCampLanding from '@/pages/RootCampLanding';
+import RootCampLanding from '@/features/landing-page/routes/landing-route';
 import TerminalManagerPage from '@/features/admin/routes/TerminalManagerPage';
 import AdminDashboard from '@/features/admin/routes/AdminDashboard';
 
