@@ -7,7 +7,7 @@
 import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
 import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/components/ui/card";
 import { Button } from "@/components/ui/button";
-import { ModuleEditor } from './ModuleEditor';
+import { ModuleEditor } from './module-editor';
 import { useCourseEditorDashboard } from '../hooks/useCourseEditorDashboard';
 
 export const CourseEditorDashboard = () => {
