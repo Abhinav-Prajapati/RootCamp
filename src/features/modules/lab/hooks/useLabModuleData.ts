@@ -1,0 +1,86 @@
+/**
+ * @file useLabModuleData.ts
+ * @description Fetches module + user progress data and transforms it into the UI-ready
+ * shape with task statuses. Manages optimistic progress updates and persistence.
+ */
+
+import { useState, useEffect, useMemo } from 'react';
+import { useAuth } from '@/providers/auth';
+import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api';
+import type { ModuleData, Task, Topic } from '../../types';
+import confetti from 'canvas-confetti';
+
+// UI types enriched with task status
+export type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
+export type UITopic = Omit<Topic, 'tasks'> & { tasks: UITask[] };
+export type UIModuleData = Omit<ModuleData, 'topics'> & { topics: UITopic[] };
+
+export function useLabModuleData(slug: string) {
+  const { user } = useAuth();
+
+  const { data: moduleRawData, isLoading: moduleLoading, error: moduleError } = useModuleBySlug({ slug });
+  const { data: progressData, isLoading: progressLoading } = useUserProgress({ userId: user?.id });
+
+  const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
+  const [optimisticProgress, setOptimisticProgress] = useState<Record<string, 'pending' | 'passed' | 'failed'>>({});
+
+  const saveProgress = useSaveUserProgress({
+    mutationConfig: {
+      onSuccess: (_, variables) => {
+        if (variables.status === 'passed') {
+          setPermanentlyPassed(prev => new Set(prev).add(variables.taskId));
+        }
+      }
+    }
+  });
+
+  useEffect(() => {
+    if (progressData) {
+      const passedSet = new Set<string>();
+      Object.entries(progressData).forEach(([taskId, status]) => {
+        if (status === 'passed') passedSet.add(taskId);
+      });
+      setPermanentlyPassed(passedSet);
+    }
+  }, [progressData]);
+
+  const moduleData = useMemo<UIModuleData | null>(() => {
+    if (!moduleRawData) return null;
+    const { modData, topicsData } = moduleRawData;
+    const progress = { ...progressData, ...optimisticProgress };
+    return {
+      ...modData,
+      topics: (topicsData || []).map((topic: any) => ({
+        ...topic,
+        tasks: (topic.tasks || [])
+          .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+          .map((task: any) => ({ ...task, status: progress[task.id] || 'pending' }))
+      }))
+    };
+  }, [moduleRawData, progressData, optimisticProgress]);
+
+  const updateTaskStatus = (taskId: string, status: 'pending' | 'passed' | 'failed') => {
+    setOptimisticProgress(prev => ({ ...prev, [taskId]: status }));
+
+    // Check if task needs celebration
+    const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
+    if (currentTask && currentTask.status !== 'passed' && status === 'passed') {
+      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+    }
+
+    if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
+      saveProgress.mutate({ userId: user.id, taskId, status });
+    }
+  };
+
+  const loading = moduleLoading || progressLoading;
+  const error = moduleError?.message || null;
+
+  return {
+    user,
+    moduleData,
+    loading,
+    error,
+    updateTaskStatus,
+  };
+}
