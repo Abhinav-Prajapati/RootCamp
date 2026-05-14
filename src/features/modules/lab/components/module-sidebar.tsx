@@ -1,13 +1,7 @@
-/**
- * @file ModuleSidebar.tsx
- * @description Pure view layer for the lab sidebar.
- * All derived state is delegated to useModuleSidebar hook.
- */
-
 import React from 'react';
 import { CheckCircle2, CircleDashed, Lock, Sun, Moon, LayoutGrid } from 'lucide-react';
 import { type Topic, type Task } from '../../types';
-import { useModuleSidebar } from '../hooks/useModuleSidebar';
+import { useLabDerivedTheme } from '../store/lab-ui-store';
 
 type SidebarTask = Task & { status?: 'pending' | 'passed' | 'failed' };
 type SidebarTopic = Omit<Topic, 'tasks'> & { tasks?: SidebarTask[] };
@@ -25,12 +19,19 @@ interface ModuleSidebarProps {
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
   moduleTitle, topics, activeTopicIndex, onSelectTopic, theme, onToggleTheme, user,
 }) => {
-  const { isDark, colors, displayName, initials } = useModuleSidebar(theme, user);
+  const { isDark, colors } = useLabDerivedTheme(theme);
+  
+  const displayName = user?.user_metadata?.full_name
+    || user?.user_metadata?.name
+    || user?.email?.split('@')[0]
+    || 'Guest';
+
+  const initials = displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
 
   return (
     <div
       className="w-56 lg:w-60 flex flex-col h-full shrink-0"
-      style={{ background: colors.bg, borderRight: `1px solid ${colors.border}` }}
+      style={{ background: colors.sidebarBg, borderRight: `1px solid ${colors.border}` }}
     >
       {/* ── Logo / Brand ── */}
       <div className="h-11 flex items-center px-4 shrink-0" style={{ borderBottom: `1px solid ${colors.border}` }}>
@@ -66,12 +67,12 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
               onClick={() => onSelectTopic(index)}
               className="flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-md transition-all duration-150"
               style={{
-                background: isActive ? colors.activeBg : 'transparent',
+                background: isActive ? colors.sidebarActiveBg : 'transparent',
                 color: isLocked ? colors.textMuted : isActive ? colors.text : isDark ? '#999999' : '#555555',
                 cursor: isLocked ? 'not-allowed' : 'pointer',
                 borderLeft: isActive ? `2px solid ${colors.accent}` : '2px solid transparent',
               }}
-              onMouseEnter={e => { if (!isActive && !isLocked) (e.currentTarget).style.background = colors.hoverBg; }}
+              onMouseEnter={e => { if (!isActive && !isLocked) (e.currentTarget).style.background = colors.sidebarHoverBg; }}
               onMouseLeave={e => { if (!isActive) (e.currentTarget).style.background = 'transparent'; }}
             >
               {/* status icon */}

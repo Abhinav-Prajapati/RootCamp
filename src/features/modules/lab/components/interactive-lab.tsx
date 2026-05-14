@@ -14,24 +14,54 @@ import {
   BreadcrumbLink, BreadcrumbPage, BreadcrumbSeparator,
 } from '@/components/ui/breadcrumb';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { useLabTheme } from '../hooks/useLabTheme';
+import { useTaskLifecycle } from '../hooks/useTaskLifecycle';
 import { useEmulatorManager } from '../hooks/useEmulatorManager';
 import { useLabModuleData } from '../hooks/useLabModuleData';
-import { useLabNavigation } from '../hooks/useLabNavigation';
+import { useLabDerivedTheme, useLabUIStore } from '../store/lab-ui-store';
+import { useThemeStore } from '@/store/theme-store';
+import { useMemo } from 'react';
 
 interface InteractiveLabProps {
   slug: string;
 }
 
 export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
-  const { theme, isDark, toggleTheme, colors } = useLabTheme();
+  const globalTheme = useThemeStore(s => s.theme);
+  const setGlobalTheme = useThemeStore(s => s.setTheme);
+  const toggleTheme = () => setGlobalTheme(globalTheme === 'dark' ? 'light' : 'dark');
+  
+  const { isDark, colors } = useLabDerivedTheme(globalTheme);
+  
   const manager = useEmulatorManager();
   const { user, moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
-  const {
-    activeTopicIndex, setActiveTopicIndex, activeTopic, activeTask,
-    runTest, handleReattempt, goToNextTopic,
-    tasks, passedCount, allTasksPassed, isPassed, isFailed, hasNextTopic, activeTaskIndex,
-  } = useLabNavigation({ moduleData, manager, updateTaskStatus });
+  
+  const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
+  const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
+
+  const activeTopic = moduleData?.topics[activeTopicIndex] ?? null;
+
+  const activeTask = useMemo(() => {
+    if (!activeTopic?.tasks?.length) return undefined;
+    return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
+  }, [activeTopic]);
+
+  const { runTest, runSetup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
+
+  const handleReattempt = () => {
+    if (!activeTask) return;
+    updateTaskStatus(activeTask.id, 'pending');
+    runSetup(activeTask);
+  };
+
+  const goToNextTopic = () => setActiveTopicIndex(i => i + 1);
+
+  const tasks = activeTopic?.tasks || [];
+  const passedCount = tasks.filter(t => t.status === 'passed').length;
+  const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
+  const isPassed = activeTask?.status === 'passed';
+  const isFailed = activeTask?.status === 'failed';
+  const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
+  const activeTaskIndex = tasks.findIndex(t => t.id === activeTask?.id);
 
   if (error) return <Navigate to="/modules" replace />;
 
@@ -53,7 +83,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           topics={moduleData.topics}
           activeTopicIndex={activeTopicIndex}
           onSelectTopic={setActiveTopicIndex}
-          theme={theme}
+          theme={globalTheme}
           onToggleTheme={toggleTheme}
           user={user}
         />
@@ -181,7 +211,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
       {/* ══════════════ TERMINAL ══════════════ */}
       <TerminalPanel
         manager={manager}
-        theme={theme}
+        theme={globalTheme}
         colors={{ termBg: colors.termBg, contentBg: colors.contentBg, border: colors.border, text: colors.text, textMuted: colors.textMuted, accent: colors.accent }}
       />
     </div>

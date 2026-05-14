@@ -4,14 +4,15 @@
  * editing state, API queries/mutations, and action handlers.
  */
 
-import { useState } from 'react';
 import { useAuth } from '@/providers/auth';
 import { useModules, useCreateDraftModule, useDeleteModule } from '../../api';
+import { useEditorUIStore } from '../store/editor-ui-store';
 import type { ModuleData } from '../../types';
 
 export function useCourseEditorDashboard() {
   const { user } = useAuth();
-  const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
+  const editingModule = useEditorUIStore(s => s.editingModule);
+  const setEditingModule = useEditorUIStore(s => s.setEditingModule);
 
   const { data: modules = [], isLoading: loading } = useModules();
   const createDraftModule = useCreateDraftModule({

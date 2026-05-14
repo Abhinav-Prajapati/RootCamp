@@ -4,10 +4,11 @@
  * All logic is delegated to useTerminalPanel hook.
  */
 
-import { V86Terminal } from '@/components/terminal/V86Terminal';
+import { useRef, useCallback } from 'react';
+import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
 import { Play, Square, Activity } from 'lucide-react';
-import { useTerminalPanel } from '../hooks/useTerminalPanel';
+import { useLabUIStore } from '../store/lab-ui-store';
 
 interface TerminalPanelProps {
   manager: LinuxEmulatorManager | null;
@@ -23,10 +24,22 @@ interface TerminalPanelProps {
 }
 
 export function TerminalPanel({ manager, theme, colors }: TerminalPanelProps) {
-  const {
-    terminalRef, isRunning, termStats, connecting,
-    handleTermStats, handleTermRunning, toggleTerminal,
-  } = useTerminalPanel();
+  const terminalRef = useRef<V86TerminalHandle>(null);
+  
+  const isRunning = useLabUIStore(s => s.isRunning);
+  const termStats = useLabUIStore(s => s.termStats);
+  const setIsRunning = useLabUIStore(s => s.setIsRunning);
+  const setTermStats = useLabUIStore(s => s.setTermStats);
+
+  const handleTermStats = useCallback((stats: { speed?: string }) => setTermStats(stats), [setTermStats]);
+  const handleTermRunning = useCallback((running: boolean) => setIsRunning(running), [setIsRunning]);
+
+  const toggleTerminal = () => {
+    if (isRunning) terminalRef.current?.stop();
+    else terminalRef.current?.start();
+  };
+
+  const connecting = isRunning && (!termStats || !Number(termStats.speed));
 
   const isDark = theme === 'dark';
 
