@@ -6,7 +6,7 @@
 
 import { useState, useMemo } from 'react';
 import type { UIModuleData, UITask } from './useLabModuleData';
-import { useTaskManager } from './useTaskManager';
+import { useTaskLifecycle } from './useTaskLifecycle';
 import type { LinuxEmulatorManager } from '@/lib/emulator-manager';
 
 interface UseLabNavigationOptions {
@@ -25,7 +25,7 @@ export function useLabNavigation({ moduleData, manager, updateTaskStatus }: UseL
     return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
   }, [activeTopic]);
 
-  const { runTest, runSetup } = useTaskManager(manager, activeTask, updateTaskStatus);
+  const { runTest, runSetup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
 
   const handleReattempt = () => {
     if (!activeTask) return;
