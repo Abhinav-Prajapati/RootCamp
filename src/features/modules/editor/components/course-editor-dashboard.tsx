@@ -4,35 +4,31 @@ import { Card, CardContent, CardHeader, CardTitle, CardFooter } from "@/componen
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
 import { useAuth } from '@/providers/auth';
-import { useAllModules, useCreateDraftModule, useDeleteModule } from '../../api/queries';
+import { useModules, useCreateDraftModule, useDeleteModule } from '../../api';
 import { ModuleEditor } from './ModuleEditor'; // Ensure local import
 
 export const CourseEditorDashboard = () => {
   const { user } = useAuth();
   const [editingModule, setEditingModule] = useState<ModuleData | null>(null);
 
-  const { data: modules = [], isLoading: loading, refetch: loadModules } = useAllModules();
-  const createDraftModule = useCreateDraftModule();
+  const { data: modules = [], isLoading: loading } = useModules();
+  const createDraftModule = useCreateDraftModule({
+    mutationConfig: {
+      onSuccess: (data) => {
+        setEditingModule(data);
+      }
+    }
+  });
   const deleteModule = useDeleteModule();
 
-  const handleCreateModule = async () => {
+  const handleCreateModule = () => {
     if (!user) return;
-    try {
-      const data = await createDraftModule.mutateAsync(user.id);
-      setEditingModule(data);
-    } catch (err) {
-      console.error("Failed to create module:", err);
-    }
+    createDraftModule.mutate(user.id);
   };
 
-  const handleDeleteModule = async (id: string, title: string) => {
+  const handleDeleteModule = (id: string, title: string) => {
     if (confirm(`Are you sure you want to permanently delete the mission "${title}"? This cannot be undone.`)) {
-      try {
-        await deleteModule.mutateAsync(id);
-      } catch (err) {
-        console.error("Failed to delete module:", err);
-        alert("Failed to delete module.");
-      }
+      deleteModule.mutate(id);
     }
   };
 
@@ -40,8 +36,7 @@ export const CourseEditorDashboard = () => {
     return (
       <ModuleEditor
         module={editingModule}
-        onSave={async (updatedMod) => {
-          await loadModules();
+        onSave={(updatedMod) => {
           setEditingModule(updatedMod);
         }}
         onCancel={() => setEditingModule(null)}

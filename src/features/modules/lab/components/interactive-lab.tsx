@@ -17,7 +17,7 @@ import {
 } from '@/components/ui/breadcrumb';
 import confetti from 'canvas-confetti';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api/queries';
+import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api';
 
 // Types mapping here
 type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
@@ -40,9 +40,17 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { user } = useAuth();
   const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
 
-  const { data: moduleRawData, isLoading: moduleLoading, error: moduleError } = useModuleBySlug(slug);
-  const { data: progressData, isLoading: progressLoading } = useUserProgress(user?.id);
-  const saveProgress = useSaveUserProgress();
+  const { data: moduleRawData, isLoading: moduleLoading, error: moduleError } = useModuleBySlug({ slug });
+  const { data: progressData, isLoading: progressLoading } = useUserProgress({ userId: user?.id });
+  const saveProgress = useSaveUserProgress({
+    mutationConfig: {
+      onSuccess: (_, variables) => {
+        if (variables.status === 'passed') {
+          setPermanentlyPassed(prev => new Set(prev).add(variables.taskId));
+        }
+      }
+    }
+  });
 
   const [activeTopicIndex, setActiveTopicIndex] = useState(0);
   const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
@@ -99,7 +107,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
   }, [activeTopic]);
 
-  const updateTaskStatus = async (taskId: string, status: 'pending' | 'passed' | 'failed') => {
+  const updateTaskStatus = (taskId: string, status: 'pending' | 'passed' | 'failed') => {
     setOptimisticProgress(prev => ({ ...prev, [taskId]: status }));
 
     // Check if task needs celebration
@@ -109,14 +117,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     }
 
     if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
-      try {
-        await saveProgress.mutateAsync({ userId: user.id, taskId, status });
-        if (status === 'passed') {
-          setPermanentlyPassed(prev => new Set(prev).add(taskId));
-        }
-      } catch (err) {
-        console.error('Failed to save progress:', err);
-      }
+      saveProgress.mutate({ userId: user.id, taskId, status });
     }
   };
 

@@ -9,7 +9,7 @@ import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronD
 import { Button } from "@/components/ui/button";
 import type { ModuleData, Topic, Task } from '../../types';
 import { useAuth } from '@/providers/auth';
-import { saveModuleFull, deleteTopic as apiDeleteTopic, deleteTask as apiDeleteTask } from '../../api/modules-api';
+import { useSaveModule, useDeleteTopic, useDeleteTask } from '../../api';
 
 import { ModuleConfiguration } from './ModuleConfiguration';
 import { TopicEditor } from './TopicEditor';
@@ -61,9 +61,19 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     return initialModule;
   });
 
-  const [saving, setSaving] = useState(false);
   const [activeTab, setActiveTab] = useState<'config' | number>('config');
   const { user } = useAuth();
+  const deleteTopicMutation = useDeleteTopic();
+  const deleteTaskMutation = useDeleteTask();
+  const saveModule = useSaveModule({
+    mutationConfig: {
+      onSuccess: () => {
+        onSave(mod);
+      }
+    }
+  });
+
+  const saving = saveModule.isPending;
 
   const allModuleTaskIds = (mod.topics || []).flatMap(t => (t.tasks || []).map(tsk => tsk.id));
 
@@ -85,17 +95,8 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     localStorage.removeItem(DRAFT_KEY);
   }, [initialModule, DRAFT_KEY]);
 
-  const handleSaveToDatabase = async () => {
-    setSaving(true);
-    try {
-      await saveModuleFull(mod, user?.id);
-      onSave(mod);
-    } catch (err) {
-      console.error("Save failed:", err);
-      alert("Failed to save changes. Check console.");
-    } finally {
-      setSaving(false);
-    }
+  const handleSaveToDatabase = () => {
+    saveModule.mutate({ mod, userId: user?.id });
   };
 
   const addTopic = () => {
@@ -163,11 +164,11 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     });
   };
 
-  const removeTask = async (topicIndex: number, taskIndex: number) => {
+  const removeTask = (topicIndex: number, taskIndex: number) => {
     if (confirm('Delete this task? This cannot be undone.')) {
       const taskToDelete = mod.topics?.[topicIndex]?.tasks?.[taskIndex];
       if (taskToDelete) {
-        try { await apiDeleteTask(taskToDelete.id); } catch (e) { /* silent catch */ }
+        deleteTaskMutation.mutate(taskToDelete.id);
       }
       setMod(prev => {
         const newTopics = [...(prev.topics || [])];
@@ -209,18 +210,13 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     });
   };
 
-  const deleteTopic = async (index: number) => {
+  const deleteTopic = (index: number) => {
     const topicToDelete = mod.topics?.[index];
     if (!topicToDelete) return;
 
     if (confirm(`Delete topic "${topicToDelete.title}" completely? This cannot be undone.`)) {
-      try {
-        await apiDeleteTopic(topicToDelete.id);
-      } catch (e) {
-        console.error(e);
-        alert("Failed to delete topic from DB.");
-        return;
-      }
+      deleteTopicMutation.mutate(topicToDelete.id);
+
       setMod(prev => {
         const newTopics = (prev.topics || []).filter((_, i) => i !== index);
         return { ...prev, topics: newTopics };

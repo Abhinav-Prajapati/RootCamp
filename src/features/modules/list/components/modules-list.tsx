@@ -9,7 +9,7 @@ import {
   DropdownMenuTrigger,
 } from "@/components/ui/dropdown-menu";
 import { Link } from "react-router-dom";
-import { usePublishedModules } from '../../api/queries';
+import { usePublishedModules } from '../../api';
 import { ModuleCard } from './module-card';
 
 export const ModulesList = () => {
