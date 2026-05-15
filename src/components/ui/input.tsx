@@ -1,19 +1,39 @@
-import * as React from "react"
+import { Frame } from "@/components/ui/frame";
+import { twMerge } from "tailwind-merge";
 
-import { cn } from "@/lib/utils"
-
-function Input({ className, type, ...props }: React.ComponentProps<"input">) {
+function Input({
+  className,
+  children,
+  variant = "lifted",
+  type,
+  ...props
+}: React.ComponentProps<"input"> & {
+  variant?: "flat" | "lifted" | "simple";
+}) {
   return (
-    <input
-      type={type}
-      data-slot="input"
-      className={cn(
-        "h-8 w-full min-w-0 rounded-lg border border-input bg-transparent px-2.5 py-1 text-base transition-colors outline-none file:inline-flex file:h-6 file:border-0 file:bg-transparent file:text-sm file:font-medium file:text-foreground placeholder:text-muted-foreground focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 disabled:pointer-events-none disabled:cursor-not-allowed disabled:bg-input/50 disabled:opacity-50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 md:text-sm dark:bg-input/30 dark:disabled:bg-input/80 dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40",
-        className
-      )}
-      {...props}
-    />
-  )
+    <div
+      className={twMerge([
+        "relative",
+        "[--color-frame-1-stroke:var(--color-primary)]/70",
+        "[--color-frame-1-fill:var(--color-primary)]/10",
+        "[--color-frame-2-stroke:transparent]",
+        "[--color-frame-2-fill:transparent]",
+      ])}
+    >
+      <div className="absolute inset-0 -mb-2 [&>svg]:drop-shadow-[0_0px_20px_var(--color-primary)]">
+        <Frame
+          paths={JSON.parse(
+            '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","17","0"],["L","100% - 7","0"],["L","100% + 0","0% + 9.5"],["L","100% - 18","100% - 6"],["L","4","100% - 6"],["L","0","100% - 15"],["L","17","0"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","9","100% - 6"],["L","100% - 22","100% - 6"],["L","100% - 25","100% + 0"],["L","12","100% + 0"],["L","9","100% - 6"]]}]'
+          )}
+        />
+      </div>
+      <input
+        type={type}
+        className="w-full outline-none px-8 py-2 relative placeholder:text-foreground/70"
+        {...props}
+      />
+    </div>
+  );
 }
 
-export { Input }
+export { Input };

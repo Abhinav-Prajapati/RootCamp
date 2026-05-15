@@ -66,7 +66,7 @@ export const ModulesList = () => {
   return (
     <div className="w-full">
       {/* Controls Bar */}
-      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4 bg-primary/5 border border-primary/20 backdrop-blur-md rounded-xl shadow-[0_0_15px_rgba(var(--color-primary),0.1)]">
+      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4">
         <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative max-w-md flex-1">
             <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/50" />
