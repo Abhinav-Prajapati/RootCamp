@@ -1,6 +1,6 @@
-import { FileText, Code, Server, Shield, Database, Network, Zap, CheckCircle2 } from "lucide-react"
+import { Zap, CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Frame } from "@/components/ui/frame" // Ensure this path is correct
+import { Frame } from "@/components/ui/frame"
 import { cn } from "@/lib/utils"
 import { twMerge } from "tailwind-merge"
 
@@ -15,20 +15,10 @@ interface ModuleCardProps {
   icon: "file" | "code" | "server" | "shield" | "database" | "network"
 }
 
-const iconMap = {
-  file: FileText,
-  code: Code,
-  server: Server,
-  shield: Shield,
-  database: Database,
-  network: Network,
-}
-
-// Keeping the glow colors for the badge based on type
-const typeStyles = {
-  GUIDED: "border-primary/50 bg-primary/10 text-primary shadow-[0_0_10px_rgba(var(--color-primary),0.2)]",
-  CHALLENGE: "border-accent/50 bg-accent/10 text-accent shadow-[0_0_10px_rgba(var(--color-accent),0.2)]",
-  PROJECT: "border-purple-500/50 bg-purple-500/10 text-purple-400 shadow-[0_0_10px_rgba(168,85,247,0.2)]",
+const typeBadgeVariants: Record<string, "default" | "secondary" | "destructive"> = {
+  GUIDED: "default",
+  CHALLENGE: "secondary",
+  PROJECT: "destructive",
 }
 
 export function ModuleCard({
@@ -37,110 +27,126 @@ export function ModuleCard({
   type,
   tags,
   xp,
-  progress,
-  icon,
+  progress = 0,
 }: ModuleCardProps) {
-  const Icon = iconMap[icon] || Code
   const isCompleted = progress === 100
+  const badgeVariant = typeBadgeVariants[type] || "default"
 
   return (
-    <div className="group relative flex h-full min-h-[280px] flex-col transition-all duration-300 hover:-translate-y-1">
+    <div className="group relative flex h-full min-h-70 w-full flex-col transition-all duration-300 hover:-translate-y-1">
 
       {/* BACKGROUND COSMIC FRAME */}
       <div
         className={twMerge([
-          "absolute inset-0 z-0 size-full transition-all duration-300",
+          "absolute inset-0 z-0 size-full transition-all duration-500",
           "group-hover:drop-shadow-[0_0_20px_rgba(var(--color-primary),0.15)]",
           "[--color-frame-1-stroke:var(--color-primary)]/50",
-          "group-hover:[--color-frame-1-stroke:var(--color-primary)]",
-          "[--color-frame-1-fill:var(--color-primary)]/5",
-          "group-hover:[--color-frame-1-fill:var(--color-primary)]/10",
-          "[--color-frame-2-stroke:var(--color-accent)]",
-          "[--color-frame-2-fill:var(--color-accent)]/20",
-          "[--color-frame-3-stroke:var(--color-accent)]",
-          "[--color-frame-3-fill:var(--color-accent)]/20",
-          "[--color-frame-4-stroke:var(--color-accent)]",
-          "[--color-frame-4-fill:var(--color-accent)]/20",
-          "[--color-frame-5-stroke:var(--color-primary)]/23",
-          "[--color-frame-5-fill:transparent]",
+          "group-hover:[--color-frame-1-stroke:var(--color-primary)]/80",
+          "[--color-frame-1-fill:transparent]",
         ])}
       >
         <Frame
-          className="drop-shadow-2xl drop-shadow-primary/50 w-full h-full"
-          paths={JSON.parse(`[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","16","0"],["L","100%","0"],["L","100%","100% - 16"],["L","100% - 16","100%"],["L","0","100%"],["L","0","16"],["L","16","0"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","30","4"],["L","70","4"]]}]`)}
+          className="w-full h-full"
+          paths={JSON.parse(`[
+            {
+              "show":true,
+              "style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},
+              "path":[
+                ["M","24","0"],
+                ["L","120","0"],
+                ["L","136","16"],
+                ["L","100% - 16","16"],
+                ["L","100%","32"],
+                ["L","100%","100% - 24"],
+                ["L","100% - 24","100%"],
+                ["L","24","100%"],
+                ["L","0","100% - 24"],
+                ["L","0","24"],
+                ["L","24","0"]
+              ]
+            }
+          ]`)}
         />
+
+        {/* Decorative HUD accents */}
+        <div className="absolute top-6 right-10 flex gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
+          <div className="h-1 w-4 bg-primary/60 skew-x-[-45deg]" />
+          <div className="h-1 w-1 bg-primary/60 skew-x-[-45deg]" />
+          <div className="h-1 w-1 bg-primary/60 skew-x-[-45deg]" />
+        </div>
       </div>
 
       {/* FOREGROUND CONTENT */}
-      {/* Adjust padding (pt-12 px-8 pb-8) so content clears the angled SVG corners */}
-      <div className="relative z-10 flex h-full flex-col pt-12 px-8 pb-8">
+      {/* Reduced padding from p-10 pt-12 to p-6 pt-8 */}
+      <div className="relative z-10 flex h-full flex-col p-6 pt-8">
 
-        {/* Progress Bar overlaying top area (Optional depending on how you want it inside the frame) */}
-        {progress !== undefined && progress > 0 && (
-          <div className="absolute left-8 right-8 top-6 h-[2px] bg-primary/10 overflow-hidden">
-            <div
-              className={cn(
-                "h-full shadow-[0_0_10px_rgba(var(--color-primary),0.8)] transition-all duration-1000",
-                isCompleted ? "bg-accent shadow-[0_0_10px_rgba(var(--color-accent),0.8)]" : "bg-primary"
-              )}
-              style={{ width: `${progress}%` }}
-            />
-          </div>
-        )}
-
-        {/* Header */}
-        <div className="mb-4 flex items-start justify-between">
-          <Badge
-            variant="outline"
-            className={cn(
-              "text-[10px] font-mono tracking-widest uppercase backdrop-blur-sm",
-              typeStyles[type]
-            )}
-          >
-            {type}
-          </Badge>
+        {/* Header Badge */}
+        <div className="mb-6">
+          <Badge variant={badgeVariant}>{type}</Badge>
         </div>
 
-        {/* Title */}
-        <h3 className="mb-4 text-lg font-bold leading-tight tracking-wide text-foreground group-hover:text-primary group-hover:text-shadow-sm group-hover:text-shadow-primary transition-all duration-300">
+        {/* Title: Reduced text size from text-2xl/3xl to text-xl */}
+        <h3 className="mb-5 text-xl font-mono font-medium tracking-wide text-white group-hover:text-primary transition-colors duration-300 drop-shadow-md">
           {title}
         </h3>
 
         {/* Tags */}
-        <div className="mb-6 flex flex-wrap gap-2">
+        <div className="mb-auto flex flex-wrap gap-3">
           {tags.map((tag) => (
-            <span
-              key={tag}
-              className="rounded border border-primary/20 bg-primary/5 px-2 py-1 text-[10px] font-mono uppercase tracking-wider text-primary/70 transition-colors group-hover:border-primary/40 group-hover:text-primary"
-            >
+            <Badge key={tag} variant="outline">
               {tag}
-            </span>
+            </Badge>
           ))}
         </div>
 
-        {/* Footer */}
-        <div className="mt-auto flex items-center justify-between border-t border-primary/10 pt-4">
-          <span className="text-xs font-mono uppercase tracking-widest text-foreground/50">
-            {category}
-          </span>
+        {/* Bottom Section Divider */}
+        <div className="my-5 h-px w-full bg-linear-to-r from-primary/10 via-primary/30 to-primary/10 relative">
+          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-0.5 bg-primary/50" />
+        </div>
 
+        {/* Footer Area */}
+        <div className="flex items-end justify-between">
+
+          {/* Category & Progress Bar */}
+          <div className="flex flex-col gap-2 w-1/2">
+            <span className="text-[10px] font-mono tracking-[0.3em] text-foreground/60 uppercase">
+              {category}
+            </span>
+
+            {progress !== undefined && (
+              <div className="h-0.5 w-full max-w-30 bg-primary/10 relative overflow-hidden mt-1">
+                <div
+                  className={cn(
+                    "absolute top-0 left-0 h-full transition-all duration-1000",
+                    isCompleted
+                      ? "bg-green-500 shadow-[0_0_10px_rgba(34,197,94,1)]" // TODO : turn this into to progress bar
+                      : "bg-primary shadow-[0_0_10px_rgba(var(--color-primary),1)]"
+                  )}
+                  style={{ width: `${Math.max(progress, 5)}%` }}
+                />
+              </div>
+            )}
+          </div>
+
+          {/* XP / Status */}
           <div className="flex items-center gap-1.5">
             {isCompleted ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-accent drop-shadow-accent" />
-                <span className="text-sm font-bold tracking-widest text-accent text-shadow-sm text-shadow-accent uppercase">
-                  Secured
+                <CheckCircle2 className="h-4 w-4 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
+                <span className="text-sm font-mono font-bold tracking-widest text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
+                  SECURED
                 </span>
               </>
             ) : (
               <>
-                <Zap className="h-4 w-4 text-primary drop-shadow-primary" />
-                <span className="text-sm font-bold tracking-widest text-primary text-shadow-sm text-shadow-primary">
+                <Zap className="h-4 w-4 text-primary fill-primary/20 drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
+                <span className="text-sm font-mono font-bold tracking-widest text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]">
                   +{xp} XP
                 </span>
               </>
             )}
           </div>
+
         </div>
       </div>
     </div>

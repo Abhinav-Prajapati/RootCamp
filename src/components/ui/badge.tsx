@@ -1,24 +1,18 @@
 import * as React from "react"
 import { cva, type VariantProps } from "class-variance-authority"
-import { Slot } from "radix-ui"
-
+import { Frame } from "@/components/ui/frame"
 import { cn } from "@/lib/utils"
+import { twMerge } from "tailwind-merge"
 
 const badgeVariants = cva(
-  "group/badge inline-flex h-5 w-fit shrink-0 items-center justify-center gap-1 overflow-hidden rounded-4xl border border-transparent px-2 py-0.5 text-xs font-medium whitespace-nowrap transition-all focus-visible:border-ring focus-visible:ring-[3px] focus-visible:ring-ring/50 has-data-[icon=inline-end]:pr-1.5 has-data-[icon=inline-start]:pl-1.5 aria-invalid:border-destructive aria-invalid:ring-destructive/20 dark:aria-invalid:ring-destructive/40 [&>svg]:pointer-events-none [&>svg]:size-3!",
+  "relative group/badge inline-flex w-fit shrink-0 items-center justify-center gap-1 overflow-hidden px-4 py-1.5 text-[11px] font-mono tracking-[0.2em] uppercase whitespace-nowrap transition-all z-10",
   {
     variants: {
       variant: {
-        default: "bg-primary text-primary-foreground [a]:hover:bg-primary/80",
-        secondary:
-          "bg-secondary text-secondary-foreground [a]:hover:bg-secondary/80",
-        destructive:
-          "bg-destructive/10 text-destructive focus-visible:ring-destructive/20 dark:bg-destructive/20 dark:focus-visible:ring-destructive/40 [a]:hover:bg-destructive/20",
-        outline:
-          "border-border text-foreground [a]:hover:bg-muted [a]:hover:text-muted-foreground",
-        ghost:
-          "hover:bg-muted hover:text-muted-foreground dark:hover:bg-muted/50",
-        link: "text-primary underline-offset-4 hover:underline",
+        default: "text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]",
+        secondary: "text-accent drop-shadow-[0_0_8px_rgba(var(--color-accent),0.8)]",
+        destructive: "text-destructive",
+        outline: "text-primary/60 hover:text-primary transition-colors duration-300",
       },
     },
     defaultVariants: {
@@ -27,22 +21,38 @@ const badgeVariants = cva(
   }
 )
 
+export interface BadgeProps
+  extends React.HTMLAttributes<HTMLSpanElement>,
+  VariantProps<typeof badgeVariants> { }
+
 function Badge({
   className,
   variant = "default",
-  asChild = false,
+  children,
   ...props
-}: React.ComponentProps<"span"> &
-  VariantProps<typeof badgeVariants> & { asChild?: boolean }) {
-  const Comp = asChild ? Slot.Root : "span"
-
+}: BadgeProps) {
   return (
-    <Comp
-      data-slot="badge"
-      data-variant={variant}
+    <span
       className={cn(badgeVariants({ variant }), className)}
       {...props}
-    />
+    >
+      {/* Background Cosmic Frame */}
+      <div
+        className={twMerge([
+          "absolute inset-0 z-[-1] pointer-events-none transition-all duration-300",
+          variant === "default" && "[--color-frame-1-stroke:var(--color-primary)] [--color-frame-1-fill:var(--color-primary)]/10",
+          variant === "secondary" && "[--color-frame-1-stroke:var(--color-accent)] [--color-frame-1-fill:var(--color-accent)]/10",
+          variant === "destructive" && "[--color-frame-1-stroke:var(--color-destructive)] [--color-frame-1-fill:var(--color-destructive)]/10",
+          variant === "outline" && "[--color-frame-1-stroke:var(--color-primary)]/40 [--color-frame-1-fill:transparent] group-hover/badge:[--color-frame-1-stroke:var(--color-primary)] group-hover/badge:[--color-frame-1-fill:var(--color-primary)]/10",
+        ])}
+      >
+        <Frame
+          className="w-full h-full"
+          paths={JSON.parse(`[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","8","0"],["L","100% - 8","0"],["L","100%","8"],["L","100%","100% - 8"],["L","100% - 8","100%"],["L","8","100%"],["L","0","100% - 8"],["L","0","8"],["L","8","0"]]}]`)}
+        />
+      </div>
+      {children}
+    </span>
   )
 }
 
