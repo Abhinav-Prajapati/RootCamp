@@ -17,6 +17,7 @@
     "supabase:types": "supabase gen types typescript --linked > src/database.types.ts"
   },
   "dependencies": {
+    "@ark-ui/react": "^5.36.2",
     "@codemirror/autocomplete": "^6.20.2",
     "@codemirror/language": "^6.12.3",
     "@codemirror/legacy-modes": "^6.5.2",
