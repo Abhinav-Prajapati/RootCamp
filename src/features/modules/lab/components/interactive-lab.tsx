@@ -9,10 +9,8 @@ import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore, useLabDerivedTheme } from '../store/lab-ui-store';
 import { useTheme } from '@/store/theme-store';
 import { useMemo, useState } from 'react';
-import { SidebarFrame, TerminalFrame } from './lab-frame';
+import { SidebarFrame, ContentFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
-import { Frame } from '@/components/ui/frame';
-import { twMerge } from 'tailwind-merge';
 
 interface InteractiveLabProps {
   slug: string;
@@ -84,30 +82,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
       </SidebarFrame>
 
       {/* ── Content Pane ── */}
-      <div
-        className={twMerge([
-          "relative flex-1 min-w-0 flex flex-col p-4",
-          "[--color-frame-1-stroke:var(--color-primary)]/50",
-          "[--color-frame-1-fill:var(--color-primary)]/10",
-          "[--color-frame-2-stroke:var(--color-accent)]",
-          "[--color-frame-2-fill:var(--color-accent)]/20",
-          "[--color-frame-3-stroke:var(--color-accent)]",
-          "[--color-frame-3-fill:var(--color-accent)]/20",
-          "[--color-frame-4-stroke:var(--color-accent)]",
-          "[--color-frame-4-fill:var(--color-accent)]/20",
-          "[--color-frame-5-stroke:var(--color-primary)]/23",
-          "[--color-frame-5-fill:transparent]",
-        ])}
-      >
-        <div className="absolute inset-0 pointer-events-none z-0">
-          <Frame
-            className="drop-shadow-2xl drop-shadow-primary/50 w-full h-full"
-            paths={JSON.parse(
-              '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","16","47"],["L","35","30"],["L","50% - 16","30"],["L","50% + 3","12"],["L","100% - 79","12"],["L","100% - 85","33"],["L","100% - 59","12"],["L","100% - 37","12"],["L","100% - 16","31"],["L","100% - 16","100% - 34"],["L","100% - 34","100% - 16"],["L","50% + 53","100% - 16"],["L","50% + 35","100% - 34"],["L","50% - 25","100% - 34"],["L","50% - 43","100% - 16"],["L","34","100% - 16"],["L","16","100% - 34"],["L","16","47"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","50% - 49","15"],["L","50% - 40","15"],["L","50% - 35","20"],["L","50% - 44","20"],["L","50% - 49","15"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-3-stroke)","fill":"var(--color-frame-3-fill)"},"path":[["M","50% - 34","15"],["L","50% - 25","15"],["L","50% - 20","20"],["L","50% - 29","20"],["L","50% - 34","15"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-4-stroke)","fill":"var(--color-frame-4-fill)"},"path":[["M","50% - 19","15"],["L","50% - 10","15"],["L","50% - 5","20"],["L","50% - 14","20"],["L","50% - 19","15"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-5-stroke)","fill":"var(--color-frame-5-fill)"},"path":[["M","8","42"],["L","32","21"],["L","50% - 74","23"],["L","50% - 54","7"],["L","50% - 5","6"],["L","50% + 1","4"],["L","100% - 81","0"],["L","100% - 84","40"],["L","100% - 58","0"],["L","100% - 36","3"],["L","100% - 8","27"],["L","100% - 8","100% - 31"],["L","100% - 31","100% - 8"],["L","50% + 62","100% - 8"],["L","50% + 44","100% - 26"],["L","50% - 34","100% - 26"],["L","50% - 52","100% - 8"],["L","31","100% - 8"],["L","8","100% - 31"],["L","8","42"]]},{"show":true,"style":{"strokeWidth":"1.5","stroke":"#ef4444","fill":"rgba(239, 68, 68, 0.15)"},"path":[["M","50% - 15","100% - 28"],["L","50% - 6","100% - 28"],["L","50% - 1","100% - 23"],["L","50% - 10","100% - 23"],["L","50% - 15","100% - 28"]]},{"show":true,"style":{"strokeWidth":"1.5","stroke":"#ef4444","fill":"rgba(239, 68, 68, 0.15)"},"path":[["M","50%","100% - 28"],["L","50% + 9","100% - 28"],["L","50% + 14","100% - 23"],["L","50% + 5","100% - 23"],["L","50%","100% - 28"]]},{"show":true,"style":{"strokeWidth":"1.5","stroke":"#ef4444","fill":"rgba(239, 68, 68, 0.15)"},"path":[["M","50% + 15","100% - 28"],["L","50% + 24","100% - 28"],["L","50% + 29","100% - 23"],["L","50% + 20","100% - 23"],["L","50% + 15","100% - 28"]]}]'
-            )}
-          />
-        </div>
-        <div className="relative z-10 flex-1 flex flex-col h-full overflow-hidden px-8 pt-8 pb-8">
+      <ContentFrame className="flex-1 min-w-0">
+        <div className="flex-1 flex flex-col h-full overflow-hidden px-8 pt-8 pb-8">
 
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-3">
             {/* Topic header */}
@@ -215,7 +191,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             <div className="h-8" />
           </div>
         </div>
-      </div>
+      </ContentFrame>
 
       {/* ══════════════ TERMINAL ══════════════ */}
       <TerminalPanel

@@ -1,49 +1,42 @@
-/**
- * @file lab-frame.tsx
- * @description Thin wrappers around the cosmic UI <Frame> component,
- * each with a distinct SVG path set for the Sidebar, Content, and Terminal panels.
- * Enhanced with subtle glow effects and deep-space backgrounds for the sci-fi aesthetic.
- */
-
+import React from 'react';
 import { twMerge } from 'tailwind-merge';
 import { Frame } from '@/components/ui/frame';
-
-// ─── Shared types ────────────────────────────────────────────────────────────
+import { type Paths } from '@/utils/frame';
 
 interface PanelProps {
   children: React.ReactNode;
   className?: string;
 }
 
-// ─── Sidebar Frame ───────────────────────────────────────────────────────────
-// Clean rectangular frame with beveled corner cuts and a subtle cyan glow.
-
-const sidebarPaths = JSON.parse(`[{
-  "show":true,
-  "style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},
-  "path":[
-    ["M","12","0"],
-    ["L","100% - 12","0"],
-    ["L","100%","12"],
-    ["L","100%","100% - 12"],
-    ["L","100% - 12","100%"],
-    ["L","12","100%"],
-    ["L","0","100% - 12"],
-    ["L","0","12"],
-    ["L","12","0"]
-  ]
-},{
-  "show":true,
-  "style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},
-  "path":[
-    ["M","4","14"],
-    ["L","14","4"],
-    ["L","20","4"],
-    ["L","8","16"],
-    ["L","4","16"],
-    ["L","4","14"]
-  ]
-}]`);
+const sidebarPaths: Paths = [
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
+    path: [
+      ["M", "10", "0"],
+      ["L", "100% - 20", "0"],
+      ["L", "100%", "20"],
+      ["L", "100%", "100% - 10"],
+      ["L", "100% - 10", "100%"],
+      ["L", "20", "100%"],
+      ["L", "0", "100% - 20"],
+      ["L", "0", "10"],
+      ["L", "10", "0"]
+    ]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
+    path: [
+      ["M", "4", "14"],
+      ["L", "14", "4"],
+      ["L", "20", "4"],
+      ["L", "8", "16"],
+      ["L", "4", "16"],
+      ["L", "4", "14"]
+    ]
+  }
+];
 
 export function SidebarFrame({ children, className }: PanelProps) {
   return (
@@ -70,143 +63,172 @@ export function SidebarFrame({ children, className }: PanelProps) {
   );
 }
 
-// ─── Content Frame ───────────────────────────────────────────────────────────
-// Panel with a notched top-center and three decorative accent rhombi,
-// plus a subtle outer glow.
-
-const contentPaths = JSON.parse(`[
+const contentPaths: Paths = [
   {
-    "show":true,
-    "style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},
-    "path":[
-      ["M","20","0"],
-      ["L","50% - 30","0"],
-      ["L","50% - 20","14"],
-      ["L","50% + 20","14"],
-      ["L","50% + 30","0"],
-      ["L","100% - 14","0"],
-      ["L","100%","14"],
-      ["L","100%","100% - 14"],
-      ["L","100% - 14","100%"],
-      ["L","14","100%"],
-      ["L","0","100% - 14"],
-      ["L","0","20"],
-      ["L","20","0"]
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
+    path: [
+      ["M", "16", "47"], ["L", "35", "30"], ["L", "50% - 16", "30"], ["L", "50% + 3", "12"],
+      ["L", "100% - 79", "12"], ["L", "100% - 85", "33"], ["L", "100% - 59", "12"], ["L", "100% - 37", "12"],
+      ["L", "100% - 16", "31"], ["L", "100% - 16", "100% - 34"], ["L", "100% - 34", "100% - 16"],
+      ["L", "50% + 53", "100% - 16"], ["L", "50% + 35", "100% - 34"], ["L", "50% - 25", "100% - 34"],
+      ["L", "50% - 43", "100% - 16"], ["L", "34", "100% - 16"], ["L", "16", "100% - 34"], ["L", "16", "47"]
     ]
   },
   {
-    "show":true,
-    "style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},
-    "path":[
-      ["M","50% - 14","4"],
-      ["L","50% - 8","4"],
-      ["L","50% - 5","9"],
-      ["L","50% - 11","9"],
-      ["L","50% - 14","4"]
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
+    path: [["M", "50% - 49", "15"], ["L", "50% - 40", "15"], ["L", "50% - 35", "20"], ["L", "50% - 44", "20"], ["L", "50% - 49", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-3-stroke)", fill: "var(--color-frame-3-fill)" },
+    path: [["M", "50% - 34", "15"], ["L", "50% - 25", "15"], ["L", "50% - 20", "20"], ["L", "50% - 29", "20"], ["L", "50% - 34", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-4-stroke)", fill: "var(--color-frame-4-fill)" },
+    path: [["M", "50% - 19", "15"], ["L", "50% - 10", "15"], ["L", "50% - 5", "20"], ["L", "50% - 14", "20"], ["L", "50% - 19", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-5-stroke)", fill: "var(--color-frame-5-fill)" },
+    path: [
+      ["M", "8", "42"], ["L", "32", "21"], ["L", "50% - 74", "23"], ["L", "50% - 54", "7"], ["L", "50% - 5", "6"],
+      ["L", "50% + 1", "4"], ["L", "100% - 81", "0"], ["L", "100% - 84", "40"], ["L", "100% - 58", "0"],
+      ["L", "100% - 36", "3"], ["L", "100% - 8", "27"], ["L", "100% - 8", "100% - 31"], ["L", "100% - 31", "100% - 8"],
+      ["L", "50% + 62", "100% - 8"], ["L", "50% + 44", "100% - 26"], ["L", "50% - 34", "100% - 26"],
+      ["L", "50% - 52", "100% - 8"], ["L", "31", "100% - 8"], ["L", "8", "100% - 31"], ["L", "8", "42"]
     ]
   },
   {
-    "show":true,
-    "style":{"strokeWidth":"1","stroke":"var(--color-frame-3-stroke)","fill":"var(--color-frame-3-fill)"},
-    "path":[
-      ["M","50% - 4","4"],
-      ["L","50% + 4","4"],
-      ["L","50% + 7","9"],
-      ["L","50% - 1","9"],
-      ["L","50% - 4","4"]
-    ]
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50% - 15", "100% - 28"], ["L", "50% - 6", "100% - 28"], ["L", "50% - 1", "100% - 23"], ["L", "50% - 10", "100% - 23"], ["L", "50% - 15", "100% - 28"]]
   },
   {
-    "show":true,
-    "style":{"strokeWidth":"1","stroke":"var(--color-frame-4-stroke)","fill":"var(--color-frame-4-fill)"},
-    "path":[
-      ["M","50% + 8","4"],
-      ["L","50% + 14","4"],
-      ["L","50% + 18","10"],
-      ["L","50% + 12","10"],
-      ["L","50% + 8","4"]
-    ]
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50%", "100% - 28"], ["L", "50% + 9", "100% - 28"], ["L", "50% + 14", "100% - 23"], ["L", "50% + 5", "100% - 23"], ["L", "50%", "100% - 28"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50% + 15", "100% - 28"], ["L", "50% + 24", "100% - 28"], ["L", "50% + 29", "100% - 23"], ["L", "50% + 20", "100% - 23"], ["L", "50% + 15", "100% - 28"]]
   }
-]`);
+];
 
 export function ContentFrame({ children, className }: PanelProps) {
   return (
     <div
       className={twMerge([
-        'relative flex flex-col',
-        '[--color-frame-1-stroke:rgba(6,182,212,0.45)]',
-        '[--color-frame-1-fill:rgba(2,6,20,0.85)]',
-        '[--color-frame-2-stroke:rgba(239,68,68,0.7)]',
-        '[--color-frame-2-fill:rgba(239,68,68,0.25)]',
-        '[--color-frame-3-stroke:rgba(239,68,68,0.7)]',
-        '[--color-frame-3-fill:rgba(239,68,68,0.25)]',
-        '[--color-frame-4-stroke:rgba(239,68,68,0.7)]',
-        '[--color-frame-4-fill:rgba(239,68,68,0.25)]',
-        className,
+        "relative flex flex-col p-4",
+        "[--color-frame-1-stroke:var(--color-primary)]/50",
+        "[--color-frame-1-fill:var(--color-primary)]/10",
+        "[--color-frame-2-stroke:var(--color-accent)]",
+        "[--color-frame-2-fill:var(--color-accent)]/20",
+        "[--color-frame-3-stroke:var(--color-accent)]",
+        "[--color-frame-3-fill:var(--color-accent)]/20",
+        "[--color-frame-4-stroke:var(--color-accent)]",
+        "[--color-frame-4-fill:var(--color-accent)]/20",
+        "[--color-frame-5-stroke:var(--color-primary)]/23",
+        "[--color-frame-5-fill:transparent]",
+        className
       ])}
     >
       <div className="absolute inset-0 pointer-events-none z-0">
         <Frame
-          className="w-full h-full drop-shadow-[0_0_12px_rgba(6,182,212,0.12)]"
+          className="drop-shadow-2xl drop-shadow-primary/50 w-full h-full"
           paths={contentPaths}
         />
       </div>
-      <div className="relative z-10 h-full w-full overflow-hidden">
+      <div className="relative z-10 flex-1 h-full w-full flex flex-col overflow-hidden">
         {children}
       </div>
     </div>
   );
 }
 
-// ─── Terminal Frame ──────────────────────────────────────────────────────────
-// Rectangular frame with beveled corners and a subtle glow. Darkest fill
-// of all three panels to give the terminal that deep-void look.
-
-const terminalPaths = JSON.parse(`[{
-  "show":true,
-  "style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},
-  "path":[
-    ["M","10","0"],
-    ["L","100% - 10","0"],
-    ["L","100%","10"],
-    ["L","100%","100% - 10"],
-    ["L","100% - 10","100%"],
-    ["L","10","100%"],
-    ["L","0","100% - 10"],
-    ["L","0","10"],
-    ["L","10","0"]
-  ]
-},{
-  "show":true,
-  "style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},
-  "path":[
-    ["M","100% - 16","4"],
-    ["L","100% - 4","4"],
-    ["L","100% - 4","8"],
-    ["L","100% - 12","8"],
-    ["L","100% - 16","4"]
-  ]
-}]`);
+const terminalPaths: Paths = [
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
+    path: [
+      ["M", "37", "12"], ["L", "0% + 59", "12"], ["L", "0% + 85", "0% + 33"], ["L", "79", "0% + 12"],
+      ["L", "50% - 3", "12"], ["L", "50% + 16", "30"], ["L", "100% - 35", "30"], ["L", "100% - 16", "47"],
+      ["L", "100% - 16", "100% - 34"], ["L", "100% - 34", "100% - 16"], ["L", "50% + 53", "100% - 16"],
+      ["L", "50% + 35", "100% - 34"], ["L", "50% - 25", "100% - 34"], ["L", "50% - 43", "100% - 16"],
+      ["L", "34", "100% - 16"], ["L", "16", "100% - 34"], ["L", "16", "31"], ["L", "37", "12"]
+    ]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
+    path: [["M", "50% + 10", "15"], ["L", "50% + 19", "15"], ["L", "50% + 24", "0% + 20"], ["L", "50% + 16", "0% + 20"], ["L", "50% + 10", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-3-stroke)", fill: "var(--color-frame-3-fill)" },
+    path: [["M", "50% + 25", "15"], ["L", "50% + 34", "15"], ["L", "50% + 40", "0% + 21"], ["L", "50% + 31", "0% + 21"], ["L", "50% + 25", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-4-stroke)", fill: "var(--color-frame-4-fill)" },
+    path: [["M", "50% + 40", "15"], ["L", "50% + 52", "15"], ["L", "50% + 61", "0% + 23"], ["L", "50% + 49", "0% + 23"], ["L", "50% + 40", "15"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-5-stroke)", fill: "var(--color-frame-5-fill)" },
+    path: [
+      ["M", "36", "3"], ["L", "0% + 58", "0"], ["L", "0% + 84", "0% + 40"], ["L", "81", "0% + 0"],
+      ["L", "50% - 1", "4"], ["L", "50% + 5", "6"], ["L", "50% + 54", "7"], ["L", "50% + 74", "23"],
+      ["L", "100% - 32", "21"], ["L", "100% - 8", "42"], ["L", "100% - 8", "100% - 31"], ["L", "100% - 31", "100% - 8"],
+      ["L", "50% + 62", "100% - 8"], ["L", "50% + 44", "100% - 26"], ["L", "50% - 34", "100% - 26"],
+      ["L", "50% - 52", "100% - 8"], ["L", "31", "100% - 8"], ["L", "8", "100% - 31"], ["L", "8", "27"], ["L", "36", "3"]
+    ]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50% - 15", "100% - 28"], ["L", "50% - 6", "100% - 28"], ["L", "50% - 1", "100% - 23"], ["L", "50% - 10", "100% - 23"], ["L", "50% - 15", "100% - 28"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50%", "100% - 28"], ["L", "50% + 9", "100% - 28"], ["L", "50% + 14", "100% - 23"], ["L", "50% + 5", "100% - 23"], ["L", "50%", "100% - 28"]]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
+    path: [["M", "50% + 15", "100% - 28"], ["L", "50% + 24", "100% - 28"], ["L", "50% + 29", "100% - 23"], ["L", "50% + 20", "100% - 23"], ["L", "50% + 15", "100% - 28"]]
+  }
+];
 
 export function TerminalFrame({ children, className }: PanelProps) {
   return (
     <div
       className={twMerge([
-        'relative flex flex-col',
-        '[--color-frame-1-stroke:rgba(6,182,212,0.4)]',
-        '[--color-frame-1-fill:rgba(1,3,8,0.95)]',
-        '[--color-frame-2-stroke:rgba(6,182,212,0.3)]',
-        '[--color-frame-2-fill:rgba(6,182,212,0.08)]',
-        className,
+        "relative flex flex-col p-4",
+        "[--color-frame-1-stroke:var(--color-primary)]/50",
+        "[--color-frame-1-fill:var(--color-primary)]/10",
+        "[--color-frame-2-stroke:var(--color-accent)]",
+        "[--color-frame-2-fill:var(--color-accent)]/20",
+        "[--color-frame-3-stroke:var(--color-accent)]",
+        "[--color-frame-3-fill:var(--color-accent)]/20",
+        "[--color-frame-4-stroke:var(--color-accent)]",
+        "[--color-frame-4-fill:var(--color-accent)]/20",
+        "[--color-frame-5-stroke:var(--color-primary)]/23",
+        "[--color-frame-5-fill:transparent]",
+        className
       ])}
     >
       <div className="absolute inset-0 pointer-events-none z-0">
         <Frame
-          className="w-full h-full drop-shadow-[0_0_10px_rgba(6,182,212,0.1)]"
+          className="drop-shadow-2xl drop-shadow-primary/50 w-full h-full"
           paths={terminalPaths}
         />
       </div>
-      <div className="relative z-10 h-full w-full overflow-hidden">
+      <div className="relative z-10 flex-1 h-full w-full flex flex-col overflow-hidden">
         {children}
       </div>
     </div>

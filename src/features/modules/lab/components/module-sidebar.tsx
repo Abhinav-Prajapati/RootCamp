@@ -1,6 +1,27 @@
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
 import { Frame } from '@/components/ui/frame';
+import { type Paths } from '@/utils/frame';
+
+const activeTopicPaths: Paths = [
+  {
+    "show": true,
+    "style": {
+      "strokeWidth": "1",
+      "stroke": "rgba(6, 182, 212, 0.4)",
+      "fill": "rgba(6, 182, 212, 0.1)"
+    },
+    "path": [
+      ["M", "0", "8"],
+      ["L", "8", "0"],
+      ["L", "100%", "0"],
+      ["L", "100%", "100% - 8"],
+      ["L", "100% - 8", "100%"],
+      ["L", "0", "100%"],
+      ["L", "0", "8"]
+    ]
+  }
+];
 
 interface ModuleSidebarProps {
   topics: any[];
@@ -38,9 +59,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                 <div className="absolute inset-0 pointer-events-none">
                   <Frame
                     className="w-full h-full drop-shadow-md"
-                    paths={JSON.parse(
-                      '[{"show":true,"style":{"strokeWidth":"1","stroke":"rgba(6, 182, 212, 0.4)","fill":"rgba(6, 182, 212, 0.1)"},"path":[["M","0","8"],["L","8","0"],["L","100%","0"],["L","100%","100% - 8"],["L","100% - 8","100%"],["L","0","100%"],["L","0","8"]]}]'
-                    )}
+                    paths={activeTopicPaths}
                   />
                 </div>
               )}
