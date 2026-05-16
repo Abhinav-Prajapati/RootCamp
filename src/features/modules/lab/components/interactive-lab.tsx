@@ -70,7 +70,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-sans">
+    <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-orbitron">
 
       {/* ── Sidebar Pane ── */}
       <SidebarFrame className="w-56 shrink-0">

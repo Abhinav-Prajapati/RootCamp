@@ -33,7 +33,7 @@ export function ModuleCard({
   const badgeVariant = typeBadgeVariants[type] || "default"
 
   return (
-    <div className="group relative flex h-full min-h-70 w-full flex-col transition-all duration-300 hover:-translate-y-1">
+    <div className="font-orbitron group relative flex h-full min-h-70 w-full flex-col transition-all duration-300 hover:-translate-y-1">
 
       {/* BACKGROUND COSMIC FRAME */}
       <div
@@ -86,7 +86,7 @@ export function ModuleCard({
         </div>
 
         {/* Title: Reduced text size from text-2xl/3xl to text-xl */}
-        <h3 className="mb-5 text-xl font-mono font-medium tracking-wide text-white group-hover:text-primary transition-colors duration-300 drop-shadow-md">
+        <h3 className="mb-5 text-xl font-orbitron font-medium tracking-wide text-white group-hover:text-primary transition-colors duration-300 drop-shadow-md">
           {title}
         </h3>
 
@@ -109,7 +109,7 @@ export function ModuleCard({
 
           {/* Category & Progress Bar */}
           <div className="flex flex-col gap-2 w-1/2">
-            <span className="text-[10px] font-mono tracking-[0.3em] text-foreground/60 uppercase">
+            <span className="text-[10px] font-orbitron tracking-[0.3em] text-foreground/60 uppercase">
               {category}
             </span>
 
@@ -133,14 +133,14 @@ export function ModuleCard({
             {isCompleted ? (
               <>
                 <CheckCircle2 className="h-4 w-4 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
-                <span className="text-sm font-mono font-bold tracking-widest text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
+                <span className="text-sm font-orbitron font-bold tracking-widest text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
                   SECURED
                 </span>
               </>
             ) : (
               <>
                 <Zap className="h-4 w-4 text-primary fill-primary/20 drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
-                <span className="text-sm font-mono font-bold tracking-widest text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]">
+                <span className="text-sm font-orbitron font-bold tracking-widest text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]">
                   +{xp} XP
                 </span>
               </>
