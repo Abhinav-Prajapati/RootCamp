@@ -1,137 +1,72 @@
 import React from 'react';
-import { CheckCircle2, CircleDashed, Lock, Sun, Moon, LayoutGrid } from 'lucide-react';
-import { type Topic, type Task } from '../../types';
-import { useLabDerivedTheme } from '../store/lab-ui-store';
-
-type SidebarTask = Task & { status?: 'pending' | 'passed' | 'failed' };
-type SidebarTopic = Omit<Topic, 'tasks'> & { tasks?: SidebarTask[] };
+import { CheckCircle2 } from 'lucide-react';
 
 interface ModuleSidebarProps {
-  moduleTitle: string;
-  topics: SidebarTopic[];
+  topics: any[];
   activeTopicIndex: number;
   onSelectTopic: (index: number) => void;
-  theme: 'dark' | 'light';
-  onToggleTheme: () => void;
-  user: { email?: string; user_metadata?: { full_name?: string; name?: string } } | null;
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
-  moduleTitle, topics, activeTopicIndex, onSelectTopic, theme, onToggleTheme, user,
+  topics, activeTopicIndex, onSelectTopic,
 }) => {
-  const { isDark, colors } = useLabDerivedTheme(theme);
-  
-  const displayName = user?.user_metadata?.full_name
-    || user?.user_metadata?.name
-    || user?.email?.split('@')[0]
-    || 'Guest';
-
-  const initials = displayName.split(' ').map((w: string) => w[0]).join('').toUpperCase().slice(0, 2);
-
   return (
-    <div
-      className="w-56 lg:w-60 flex flex-col h-full shrink-0"
-      style={{ background: colors.sidebarBg, borderRight: `1px solid ${colors.border}` }}
-    >
-      {/* ── Logo / Brand ── */}
-      <div className="h-11 flex items-center px-4 shrink-0" style={{ borderBottom: `1px solid ${colors.border}` }}>
-        <span className="text-base font-bold tracking-tight flex items-center gap-2 " style={{ color: colors.logoText }}>
-          <LayoutGrid className="w-4 h-4 opacity-70" />
-          RootCamp
-        </span>
-      </div>
+    <div className="flex flex-col h-full w-full px-4 pt-6 pb-4">
+      {/* Section label */}
+      <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-500 font-semibold mb-5 px-2">
+        Topics
+      </p>
 
-      {/* ── Module section label ── */}
-      <div className="px-4 pt-4 pb-2 shrink-0">
-        <p className="text-xs  uppercase tracking-widest" style={{ color: colors.sectionLabel }}>{moduleTitle}</p>
-      </div>
-
-      {/* ── Topic list ── */}
-      <div className="flex-1 overflow-y-auto px-2 pb-2 flex flex-col gap-0.5">
+      {/* Topic list */}
+      <div className="flex-1 overflow-y-auto flex flex-col gap-1 scrollbar-thin scrollbar-thumb-cyan-900/40 scrollbar-track-transparent">
         {topics.map((topic, index) => {
           const isActive = index === activeTopicIndex;
           const tasks = topic.tasks || [];
           const totalTasks = tasks.length;
-          const passedTasks = tasks.filter(t => t.status === 'passed').length;
+          const passedTasks = tasks.filter((t: any) => t.status === 'passed').length;
           const allPassed = totalTasks > 0 && passedTasks === totalTasks;
-
-          const prevTopic = index > 0 ? topics[index - 1] : null;
-          const prevTasks = prevTopic?.tasks || [];
-          const prevAllPassed = prevTasks.length > 0 && prevTasks.every(t => t.status === 'passed');
-          const isLocked = index > 0 && !prevAllPassed;
 
           return (
             <button
               key={topic.id}
-              disabled={isLocked}
               onClick={() => onSelectTopic(index)}
-              className="flex items-center gap-2.5 w-full text-left px-3 py-2.5 rounded-md transition-all duration-150"
-              style={{
-                background: isActive ? colors.sidebarActiveBg : 'transparent',
-                color: isLocked ? colors.textMuted : isActive ? colors.text : isDark ? '#999999' : '#555555',
-                cursor: isLocked ? 'not-allowed' : 'pointer',
-                borderLeft: isActive ? `2px solid ${colors.accent}` : '2px solid transparent',
-              }}
-              onMouseEnter={e => { if (!isActive && !isLocked) (e.currentTarget).style.background = colors.sidebarHoverBg; }}
-              onMouseLeave={e => { if (!isActive) (e.currentTarget).style.background = 'transparent'; }}
+              className={`group flex flex-col text-left px-3 py-2.5 rounded transition-all duration-200 border
+                ${isActive
+                  ? 'bg-cyan-950/50 border-cyan-700/40'
+                  : 'bg-transparent border-transparent hover:bg-cyan-950/20'
+                }`}
             >
-              {/* status icon */}
-              <span className="shrink-0">
+              <div className="flex items-start gap-2.5 w-full">
+                {/* Status indicator */}
                 {allPassed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5" style={{ color: colors.accent }} />
-                ) : isLocked ? (
-                  <Lock className="w-3.5 h-3.5" style={{ color: colors.textMuted }} />
+                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                ) : isActive ? (
+                  <div className="w-3.5 h-3.5 rounded-full border-2 border-cyan-400 shrink-0 mt-0.5 bg-cyan-400/10" />
                 ) : (
-                  <CircleDashed className="w-3.5 h-3.5" style={{ color: isActive ? colors.accent : colors.textMuted }} />
+                  <div className="w-3.5 h-3.5 rounded-full border border-cyan-800/60 shrink-0 mt-0.5" />
                 )}
-              </span>
 
-              <div className="flex flex-col overflow-hidden flex-1 min-w-0">
-                <span
-                  className="text-sm font-medium truncate leading-tight "
-                  style={{ textDecoration: allPassed && !isActive ? 'line-through' : 'none', opacity: allPassed && !isActive ? 0.5 : 1 }}
-                >
-                  {topic.title}
-                </span>
-                {totalTasks > 1 && (
-                  <span className="text-xs  mt-0.5" style={{ color: allPassed ? colors.accent : passedTasks > 0 ? '#60a5fa' : colors.textMuted, opacity: 0.7 }}>
-                    {passedTasks}/{totalTasks} tasks
+                <div className="flex flex-col min-w-0">
+                  <span className={`text-xs font-medium leading-snug
+                    ${isActive ? 'text-cyan-50' : 'text-cyan-200/50 group-hover:text-cyan-200/70'}`}
+                  >
+                    {topic.title}
                   </span>
-                )}
+                  {totalTasks > 0 && (
+                    <span className={`text-[10px] mt-1 tracking-wider
+                      ${allPassed
+                        ? 'text-emerald-400/70'
+                        : isActive ? 'text-cyan-400/60' : 'text-cyan-700'
+                      }`}
+                    >
+                      {passedTasks} / {totalTasks} tasks
+                    </span>
+                  )}
+                </div>
               </div>
             </button>
           );
         })}
-      </div>
-
-      {/* ── Bottom: user info + theme toggle ── */}
-      <div className="shrink-0 px-3 py-3 flex items-center gap-2" style={{ borderTop: `1px solid ${colors.border}` }}>
-        {/* Avatar */}
-        <div
-          className="w-7 h-7 rounded-full flex items-center justify-center text-xs font-bold shrink-0 "
-          style={{ background: isDark ? '#1e3a2f' : '#d1fae5', color: colors.accent }}
-        >
-          {initials}
-        </div>
-
-        {/* Name + XP */}
-        <div className="flex flex-col min-w-0 flex-1">
-          <span className="text-xs  truncate leading-tight" style={{ color: colors.text }}>{displayName}</span>
-          <span className="text-[11px] " style={{ color: colors.textMuted }}>
-            {/* XP placeholder — wire up if you have XP data */}
-            RootCamp
-          </span>
-        </div>
-
-        {/* Theme toggle */}
-        <button
-          onClick={onToggleTheme}
-          className="w-7 h-7 rounded-md flex items-center justify-center transition-all hover:opacity-80 shrink-0"
-          style={{ background: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)', color: colors.textMuted }}
-          title={isDark ? 'Switch to light mode' : 'Switch to dark mode'}
-        >
-          {isDark ? <Sun className="w-3.5 h-3.5" /> : <Moon className="w-3.5 h-3.5" />}
-        </button>
       </div>
     </div>
   );

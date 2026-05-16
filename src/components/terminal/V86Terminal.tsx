@@ -64,18 +64,23 @@ const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
         convertEol: true,
         theme: {
           background: 'transparent',
-          foreground: '#c9c9c9',
-          cursor: '#22d3a0',
-          cursorAccent: '#ffffff',
-          selectionBackground: 'rgba(34, 211, 160, 0.2)',
-          black: '#000000', red: '#ef4444', green: '#22c55e',
+          foreground: '#b8c4d0',
+          cursor: '#06b6d4',
+          cursorAccent: '#000000',
+          selectionBackground: 'rgba(6, 182, 212, 0.15)',
+          selectionForeground: '#e2e8f0',
+          black: '#0a1020', red: '#ef4444', green: '#22c55e',
           yellow: '#eab308', blue: '#3b82f6', magenta: '#d946ef',
-          cyan: '#06b6d4', white: '#e8e8e8',
+          cyan: '#06b6d4', white: '#e2e8f0',
+          brightBlack: '#1e3a5f', brightRed: '#f87171', brightGreen: '#4ade80',
+          brightYellow: '#facc15', brightBlue: '#60a5fa', brightMagenta: '#e879f9',
+          brightCyan: '#22d3ee', brightWhite: '#f8fafc',
         },
         fontFamily: '"JetBrains Mono", monospace',
         fontSize: 13,
         lineHeight: 1.45,
         cursorBlink: true,
+        scrollback: 1000,
       });
 
       const fitAddon = new FitAddon();
@@ -83,7 +88,7 @@ const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
       term.open(containerRef.current);
       fitAddon.fit();
 
-      term.writeln('\x1b[90m[System]\x1b[0m Ready to connect. Click "Connect" to boot the VM...');
+      term.writeln('\x1b[36m[system]\x1b[0m Initializing system state...');
       termRef.current = term;
 
       // Auto-resize when container changes size
