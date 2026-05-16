@@ -9,6 +9,7 @@ interface PanelProps {
 }
 
 const sidebarPaths: Paths = [
+  // 1. The Main Background: A large rectangle covering the container with all four corners "chamfered" (cut off at an angle).
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
@@ -24,6 +25,7 @@ const sidebarPaths: Paths = [
       ["L", "10", "0"]
     ]
   },
+  // 2. Top-Left Accent: A small, angled chevron or slash nestled inside the top-left chamfered corner.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
@@ -64,6 +66,7 @@ export function SidebarFrame({ children, className }: PanelProps) {
 }
 
 const contentPaths: Paths = [
+  // 1. Primary Container: A large, irregular polygon with an angled top-left cutout, a top-center tab, jagged top-right edges, and a bottom-center indented trench.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
@@ -75,42 +78,49 @@ const contentPaths: Paths = [
       ["L", "50% - 43", "100% - 16"], ["L", "34", "100% - 16"], ["L", "16", "100% - 34"], ["L", "16", "47"]
     ]
   },
+  // 2. Top Accent Marker (Left): First of three small, forward-leaning parallelograms clustered near the top center-left.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
     path: [["M", "50% - 49", "15"], ["L", "50% - 40", "15"], ["L", "50% - 35", "20"], ["L", "50% - 44", "20"], ["L", "50% - 49", "15"]]
   },
+  // 3. Top Accent Marker (Middle): Second forward-leaning parallelogram.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-3-stroke)", fill: "var(--color-frame-3-fill)" },
     path: [["M", "50% - 34", "15"], ["L", "50% - 25", "15"], ["L", "50% - 20", "20"], ["L", "50% - 29", "20"], ["L", "50% - 34", "15"]]
   },
+  // 4. Top Accent Marker (Right): Third forward-leaning parallelogram.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-4-stroke)", fill: "var(--color-frame-4-fill)" },
     path: [["M", "50% - 19", "15"], ["L", "50% - 10", "15"], ["L", "50% - 5", "20"], ["L", "50% - 14", "20"], ["L", "50% - 19", "15"]]
   },
+  // 5. Outer Decorative Wireframe: An intricate, thin outline that wraps around the outside of the primary container with its own set of jagged cutouts for a layered effect.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-5-stroke)", fill: "var(--color-frame-5-fill)" },
     path: [
       ["M", "8", "42"], ["L", "32", "21"], ["L", "50% - 74", "23"], ["L", "50% - 54", "7"], ["L", "50% - 5", "6"],
-      ["L", "50% + 1", "4"], ["L", "100% - 81", "0"], ["L", "100% - 84", "40"], ["L", "100% - 58", "0"],
+      ["L", "50% + 1", "4"],
       ["L", "100% - 36", "3"], ["L", "100% - 8", "27"], ["L", "100% - 8", "100% - 31"], ["L", "100% - 31", "100% - 8"],
       ["L", "50% + 62", "100% - 8"], ["L", "50% + 44", "100% - 26"], ["L", "50% - 34", "100% - 26"],
       ["L", "50% - 52", "100% - 8"], ["L", "31", "100% - 8"], ["L", "8", "100% - 31"], ["L", "8", "42"]
     ]
   },
+  // 6. Bottom Red Accent (Left): A small, forward-leaning parallelogram acting as a warning light in the bottom indented trench.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
     path: [["M", "50% - 15", "100% - 28"], ["L", "50% - 6", "100% - 28"], ["L", "50% - 1", "100% - 23"], ["L", "50% - 10", "100% - 23"], ["L", "50% - 15", "100% - 28"]]
   },
+  // 7. Bottom Red Accent (Middle): The center warning light in the bottom trench.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
     path: [["M", "50%", "100% - 28"], ["L", "50% + 9", "100% - 28"], ["L", "50% + 14", "100% - 23"], ["L", "50% + 5", "100% - 23"], ["L", "50%", "100% - 28"]]
   },
+  // 8. Bottom Red Accent (Right): The rightmost warning light in the bottom trench.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
@@ -150,6 +160,7 @@ export function ContentFrame({ children, className }: PanelProps) {
 }
 
 const terminalPaths: Paths = [
+  // 1. Primary Container: Similar bottom trench to ContentFrame, but the top has mirrored/shifted jagged cutouts concentrated on the left and right edges.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
@@ -161,21 +172,25 @@ const terminalPaths: Paths = [
       ["L", "34", "100% - 16"], ["L", "16", "100% - 34"], ["L", "16", "31"], ["L", "37", "12"]
     ]
   },
+  // 2. Top Accent Marker (Left): First of three parallelograms, shifted to the right side of the center to balance the UI.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
     path: [["M", "50% + 10", "15"], ["L", "50% + 19", "15"], ["L", "50% + 24", "0% + 20"], ["L", "50% + 16", "0% + 20"], ["L", "50% + 10", "15"]]
   },
+  // 3. Top Accent Marker (Middle): Second shifted parallelogram.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-3-stroke)", fill: "var(--color-frame-3-fill)" },
     path: [["M", "50% + 25", "15"], ["L", "50% + 34", "15"], ["L", "50% + 40", "0% + 21"], ["L", "50% + 31", "0% + 21"], ["L", "50% + 25", "15"]]
   },
+  // 4. Top Accent Marker (Right): Third shifted parallelogram.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-4-stroke)", fill: "var(--color-frame-4-fill)" },
     path: [["M", "50% + 40", "15"], ["L", "50% + 52", "15"], ["L", "50% + 61", "0% + 23"], ["L", "50% + 49", "0% + 23"], ["L", "50% + 40", "15"]]
   },
+  // 5. Outer Decorative Wireframe: An intricate, thin, jagged outline tracing just outside the terminal container layer.
   {
     show: true,
     style: { strokeWidth: "1", stroke: "var(--color-frame-5-stroke)", fill: "var(--color-frame-5-fill)" },
@@ -187,16 +202,19 @@ const terminalPaths: Paths = [
       ["L", "50% - 52", "100% - 8"], ["L", "31", "100% - 8"], ["L", "8", "100% - 31"], ["L", "8", "27"], ["L", "36", "3"]
     ]
   },
+  // 6. Bottom Red Accent (Left): Identical position to the ContentFrame's warning lights in the bottom trench.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
     path: [["M", "50% - 15", "100% - 28"], ["L", "50% - 6", "100% - 28"], ["L", "50% - 1", "100% - 23"], ["L", "50% - 10", "100% - 23"], ["L", "50% - 15", "100% - 28"]]
   },
+  // 7. Bottom Red Accent (Middle): Identical position to the ContentFrame's center warning light.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
     path: [["M", "50%", "100% - 28"], ["L", "50% + 9", "100% - 28"], ["L", "50% + 14", "100% - 23"], ["L", "50% + 5", "100% - 23"], ["L", "50%", "100% - 28"]]
   },
+  // 8. Bottom Red Accent (Right): Identical position to the ContentFrame's right warning light.
   {
     show: true,
     style: { strokeWidth: "1.5", stroke: "#ef4444", fill: "rgba(239, 68, 68, 0.15)" },
