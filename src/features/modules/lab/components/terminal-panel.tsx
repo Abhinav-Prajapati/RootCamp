@@ -11,7 +11,6 @@ import { Play, Square, Activity } from 'lucide-react';
 import { useLabUIStore } from '../store/lab-ui-store';
 import { Button } from '@/components/ui/button';
 import { TerminalFrame } from './lab-frame';
-import { twMerge } from 'tailwind-merge';
 
 interface TerminalPanelProps {
   manager: LinuxEmulatorManager | null;
@@ -48,52 +47,54 @@ export function TerminalPanel({ manager, theme, colors }: TerminalPanelProps) {
 
   return (
     <TerminalFrame className="flex-1 min-w-0 h-full">
-        {/* Terminal header bar */}
-        <div
-          className="h-11 shrink-0 flex items-center justify-between px-8 pt-6 pb-2"
-          style={{ background: 'transparent' }}
-        >
-          {/* Left: title + port label */}
+      {/* Terminal header bar */}
+      <div
+        className="h-11 shrink-0 flex items-center justify-between px-8 pt-6 pb-2"
+        style={{ background: 'transparent' }}
+      >
+        {/* Left: title + port label + button */}
+        <div className="flex items-center gap-3">
           <div className="flex items-center gap-2">
             <span className="w-2 h-2 rounded-full" style={{ background: !isRunning ? '#f97316' : connecting ? '#eab308' : '#22c55e' }} />
-            <span className="text-sm font-semibold" style={{ color: colors.text }}>Linux Terminal</span>
+            <span className="text-sm font-semibold" style={{ color: colors.text }}>Terminal</span>
             <span className="text-xs opacity-30" style={{ color: colors.text }}>ttyS0</span>
           </div>
 
-          {/* Right: mIPS + button */}
-          <div className="flex items-center gap-3">
-            {isRunning && (
-              <div
-                className="flex items-center gap-1.5 text-xs px-2 py-1 rounded"
-                style={{ background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', color: colors.textMuted, border: `1px solid ${colors.border}` }}
-              >
-                <Activity className="w-3 h-3" />
-                {termStats?.speed ?? '0.0'} mIPS
-              </div>
-            )}
+          <Button
+            variant={isRunning ? "destructive" : "success"}
+            shape="flat"
+            onClick={toggleTerminal}
+            className="!px-3 !py-1.5 text-xs !mb-0 font-medium ml-2"
+          >
+            {isRunning ? (<><Square className="w-3 h-3 mr-1.5" /> Disconnect</>) : (<><Play className="w-3 h-3 mr-1.5" /> Connect</>)}
+          </Button>
+        </div>
 
-            <Button
-              variant={isRunning ? "destructive" : "success"}
-              shape="flat"
-              onClick={toggleTerminal}
-              className="!px-3 !py-1 text-xs !mb-0 font-medium"
+        {/* Right: mIPS */}
+        <div className="flex items-center gap-3">
+          {isRunning && (
+            <div
+              className="flex items-center gap-1.5 text-xs px-2 py-1 rounded"
+              style={{ background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', color: colors.textMuted, border: `1px solid ${colors.border}` }}
             >
-              {isRunning ? (<><Square className="w-3 h-3 mr-1.5" /> Disconnect</>) : (<><Play className="w-3 h-3 mr-1.5" /> Connect</>)}
-            </Button>
-          </div>
+              <Activity className="w-3 h-3" />
+              {termStats?.speed ?? '0.0'} mIPS
+            </div>
+          )}
         </div>
+      </div>
 
-        {/* Terminal canvas */}
-        <div className="flex-1 overflow-hidden px-4 pb-4 pt-2">
-          <V86Terminal
-            ref={terminalRef}
-            manager={manager}
-            port={0}
-            onStats={handleTermStats}
-            onRunningChange={handleTermRunning}
-            className="w-full h-full"
-          />
-        </div>
+      {/* Terminal canvas */}
+      <div className="flex-1 overflow-hidden px-4 pb-4 pt-2">
+        <V86Terminal
+          ref={terminalRef}
+          manager={manager}
+          port={0}
+          onStats={handleTermStats}
+          onRunningChange={handleTermRunning}
+          className="w-full h-full"
+        />
+      </div>
     </TerminalFrame>
   );
 }
