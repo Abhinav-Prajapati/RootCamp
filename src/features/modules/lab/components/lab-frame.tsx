@@ -65,6 +65,56 @@ export function SidebarFrame({ children, className }: PanelProps) {
   );
 }
 
+const objectivePaths: Paths = [
+  {
+    show: true,
+    style: { strokeWidth: "1", stroke: "var(--color-frame-1-stroke)", fill: "var(--color-frame-1-fill)" },
+    path: [
+      ["M", "0", "12"],
+      ["L", "12", "0"],
+      ["L", "100% - 12", "0"],
+      ["L", "100%", "12"],
+      ["L", "100%", "100% - 12"],
+      ["L", "100% - 12", "100%"],
+      ["L", "12", "100%"],
+      ["L", "0", "100% - 12"],
+      ["L", "0", "12"]
+    ]
+  },
+  {
+    show: true,
+    style: { strokeWidth: "1.5", stroke: "var(--color-frame-2-stroke)", fill: "var(--color-frame-2-fill)" },
+    path: [
+      ["M", "20", "100%"],
+      ["L", "40", "100%"],
+      ["L", "48", "100% - 8"],
+      ["L", "28", "100% - 8"],
+      ["L", "20", "100%"]
+    ]
+  }
+];
+
+export function ObjectiveFrame({ children, className }: PanelProps) {
+  return (
+    <div
+      className={twMerge([
+        'relative flex flex-col',
+        className,
+      ])}
+    >
+      <div className="absolute inset-0 pointer-events-none z-0">
+        <Frame
+          className="w-full h-full drop-shadow-[0_0_8px_rgba(var(--color-primary),0.1)]"
+          paths={objectivePaths}
+        />
+      </div>
+      <div className="relative z-10 h-full w-full">
+        {children}
+      </div>
+    </div>
+  );
+}
+
 const contentPaths: Paths = [
   // 1. Primary Container: A large, irregular polygon with an angled top-left cutout, a top-center tab, jagged top-right edges, and a bottom-center indented trench.
   {

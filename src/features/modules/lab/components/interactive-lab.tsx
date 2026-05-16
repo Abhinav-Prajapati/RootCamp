@@ -9,7 +9,7 @@ import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore, useLabDerivedTheme } from '../store/lab-ui-store';
 import { useTheme } from '@/store/theme-store';
 import { useMemo, useState } from 'react';
-import { SidebarFrame, ContentFrame } from './lab-frame';
+import { SidebarFrame, ContentFrame, ObjectiveFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
 
 interface InteractiveLabProps {
@@ -131,10 +131,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
             {/* Active task / Completion card */}
             {activeTask && (
-              <div className={`rounded border p-5 mt-2 relative overflow-hidden ${allTasksPassed ? 'border-emerald-500/40 bg-emerald-950/10'
-                : isFailed ? 'border-red-500/40 bg-red-950/10'
-                  : 'border-cyan-800/30 bg-cyan-950/10'
-                }`}>
+              <ObjectiveFrame 
+                className={`p-6 mt-2 pb-7 ${
+                  allTasksPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)]'
+                : isFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)]'
+                  : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)]'
+                }`}
+              >
                 {allTasksPassed && (
                   <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
                 )}
@@ -183,7 +186,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     </Button>
                   )}
                 </div>
-              </div>
+              </ObjectiveFrame>
             )}
             <div className="h-8" />
           </div>
