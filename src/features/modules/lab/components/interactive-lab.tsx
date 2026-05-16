@@ -86,14 +86,11 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         <div className="flex-1 flex flex-col h-full overflow-hidden px-8 pt-8 pb-8">
 
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-3">
-            {/* Topic header */}
-            <div className="mb-6">
-              <p className="text-[10px] uppercase tracking-[0.25em] mb-2 text-cyan-500 font-semibold">
+            {/* Topic header label */}
+            <div className="mb-1">
+              <p className="text-[10px] text-cyan-500">
                 Topic {activeTopicIndex + 1}
               </p>
-              <h1 className="text-2xl font-bold tracking-wide text-cyan-50">
-                {activeTopic.title}
-              </h1>
             </div>
 
             {/* Lesson content */}
