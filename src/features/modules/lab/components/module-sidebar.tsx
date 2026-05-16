@@ -1,5 +1,6 @@
 import React from 'react';
 import { CheckCircle2 } from 'lucide-react';
+import { Frame } from '@/components/ui/frame';
 
 interface ModuleSidebarProps {
   topics: any[];
@@ -30,13 +31,20 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
             <button
               key={topic.id}
               onClick={() => onSelectTopic(index)}
-              className={`group flex flex-col text-left px-3 py-2.5 rounded transition-all duration-200 border
-                ${isActive
-                  ? 'bg-cyan-950/50 border-cyan-700/40'
-                  : 'bg-transparent border-transparent hover:bg-cyan-950/20'
-                }`}
+              className={`relative w-full text-left p-3 transition-all duration-200 group outline-none
+                ${isActive ? '' : 'rounded-md hover:bg-cyan-950/20'}`}
             >
-              <div className="flex items-start gap-2.5 w-full">
+              {isActive && (
+                <div className="absolute inset-0 pointer-events-none">
+                  <Frame
+                    className="w-full h-full drop-shadow-md"
+                    paths={JSON.parse(
+                      '[{"show":true,"style":{"strokeWidth":"1","stroke":"rgba(6, 182, 212, 0.4)","fill":"rgba(6, 182, 212, 0.1)"},"path":[["M","0","8"],["L","8","0"],["L","100%","0"],["L","100%","100% - 8"],["L","100% - 8","100%"],["L","0","100%"],["L","0","8"]]}]'
+                    )}
+                  />
+                </div>
+              )}
+              <div className="relative z-10 flex items-start gap-2.5 w-full">
                 {/* Status indicator */}
                 {allPassed ? (
                   <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />

@@ -49,7 +49,7 @@ export function TerminalPanel({ manager, theme, colors }: TerminalPanelProps) {
   return (
     <div
       className={twMerge([
-        "relative w-1/2 h-full flex flex-col p-4",
+        "relative flex-1 min-w-0 h-full flex flex-col p-4",
         "[--color-frame-1-stroke:var(--color-primary)]/50",
         "[--color-frame-1-fill:var(--color-primary)]/10",
         "[--color-frame-2-stroke:var(--color-accent)]",

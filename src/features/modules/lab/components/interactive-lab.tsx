@@ -159,8 +159,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             {/* Active task / Completion card */}
             {activeTask && (
               <div className={`rounded border p-5 mt-2 relative overflow-hidden ${allTasksPassed ? 'border-emerald-500/40 bg-emerald-950/10'
-                  : isFailed ? 'border-red-500/40 bg-red-950/10'
-                    : 'border-cyan-800/30 bg-cyan-950/10'
+                : isFailed ? 'border-red-500/40 bg-red-950/10'
+                  : 'border-cyan-800/30 bg-cyan-950/10'
                 }`}>
                 {allTasksPassed && (
                   <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
