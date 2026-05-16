@@ -8,7 +8,7 @@ import { ChevronUp, ChevronDown, Trash2, AlertCircle } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { AccordionRoot, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import CodeMirror from '@uiw/react-codemirror';
 import { useTaskEditor } from '../hooks/useTaskEditor';
@@ -71,7 +71,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       {/* Scripts */}
       <div className="space-y-4">
-        <Accordion type="multiple" className="w-full border border-border rounded-md bg-muted/10 overflow-hidden">
+        <AccordionRoot multiple className="w-full border border-border rounded-md bg-muted/10 overflow-hidden">
           <AccordionItem value="validation" className={task.has_setup ? "border-b border-border" : "border-b-0"}>
             <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold text-foreground uppercase tracking-widest hover:bg-muted/50 transition-colors">Validation Command (Bash)</AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
@@ -108,7 +108,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
               </AccordionItem>
             </>
           )}
-        </Accordion>
+        </AccordionRoot>
 
         <div className="flex items-center gap-2 px-1">
           <input type="checkbox" checked={task.has_setup || false} onChange={(e) => updateTask(topicIndex, taskIndex, 'has_setup', e.target.checked)} className="rounded border-border bg-background text-foreground w-3.5 h-3.5 cursor-pointer accent-emerald-500" id={`setup-check-${task.id}`} />

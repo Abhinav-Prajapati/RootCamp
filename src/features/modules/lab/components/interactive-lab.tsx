@@ -8,9 +8,10 @@ import { useEmulatorManager } from '../hooks/useEmulatorManager';
 import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore, useLabDerivedTheme } from '../store/lab-ui-store';
 import { useTheme } from '@/store/theme-store';
-import { useMemo, useState } from 'react';
-import { SidebarFrame, ContentFrame, ObjectiveFrame } from './lab-frame';
+import { useMemo, useState, useEffect } from 'react';
+import { SidebarFrame, ContentFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
+import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 
 interface InteractiveLabProps {
   slug: string;
@@ -49,13 +50,17 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const isFailed = activeTask?.status === 'failed';
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
-  const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
-  const toggleTask = (id: string) =>
-    setExpandedTasks(prev => {
-      const next = new Set(prev);
-      next.has(id) ? next.delete(id) : next.add(id);
-      return next;
-    });
+  // Track the open accordion items.
+  const [openTasks, setOpenTasks] = useState<string[]>([activeTask?.id || '']);
+
+  // When activeTask changes (e.g. topic change, or task completed), auto-open it.
+  useEffect(() => {
+    if (activeTask?.id) {
+      setOpenTasks([activeTask.id]);
+    } else {
+      setOpenTasks([]);
+    }
+  }, [activeTask?.id]);
 
   if (error) return <Navigate to="/modules" replace />;
 
@@ -108,86 +113,73 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
               </Button>
             </div>
 
-            {/* Completed tasks dropdown list */}
-            {tasks.filter(t => t.status === 'passed').map(task => (
-              <div key={task.id} className="mb-3">
-                <button
-                  onClick={() => toggleTask(task.id)}
-                  className="w-full rounded border border-cyan-800/30 bg-cyan-950/15 px-4 py-3 flex items-center justify-between hover:bg-cyan-900/20 transition-colors cursor-pointer"
-                >
-                  <div className="flex items-center gap-2.5">
-                    <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span className="text-sm text-cyan-100 font-medium">{task.description?.split('\n')[0] ?? 'Task'}</span>
-                  </div>
-                  <ChevronDown className={`w-3.5 h-3.5 text-cyan-600 transition-transform duration-200 ${expandedTasks.has(task.id) ? 'rotate-180' : ''}`} />
-                </button>
-                {expandedTasks.has(task.id) && (
-                  <div className="mt-1 px-4 py-3 rounded border border-cyan-800/20 bg-cyan-950/10 text-[13px] text-cyan-100/70 leading-relaxed">
-                    <MarkdownRenderer content={task.description ?? ''} />
-                  </div>
-                )}
-              </div>
-            ))}
+            {/* Tasks Accordion */}
+            <AccordionRoot 
+              className="w-full mt-4" 
+              value={openTasks} 
+              onValueChange={(details) => setOpenTasks(details.value)}
+            >
+              {tasks.map(task => {
+                const isTaskPassed = task.status === 'passed';
+                const isTaskFailed = task.status === 'failed';
+                
+                return (
+                  <AccordionItem 
+                    key={task.id} 
+                    value={task.id}
+                    className={
+                      isTaskPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
+                      : isTaskFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
+                      : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
+                    }
+                  >
+                    <AccordionTrigger className={`font-orbitron tracking-wide ${isTaskPassed ? 'text-emerald-400' : 'text-cyan-50'}`}>
+                      {isTaskPassed ? 'Mission Objective Achieved' : 'Mission Objective'}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <div className="text-[14px] leading-relaxed mb-5 text-cyan-100/80">
+                        <MarkdownRenderer content={task.description ?? ''} />
+                      </div>
 
-            {/* Active task / Completion card */}
-            {activeTask && (
-              <ObjectiveFrame 
-                className={`p-6 mt-2 pb-7 ${
-                  allTasksPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)]'
-                : isFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)]'
-                  : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)]'
-                }`}
-              >
-                {allTasksPassed && (
-                  <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
-                )}
-
-                <h3 className="text-sm font-semibold mb-2 text-cyan-50 font-orbitron tracking-wide">
-                  {allTasksPassed ? 'All Tasks Completed!' : 'Mission Objective'}
-                </h3>
-
-                {!allTasksPassed && (
-                  <div className="text-[14px] leading-relaxed mb-5 text-cyan-100/80">
-                    <MarkdownRenderer content={activeTask.description ?? ''} />
-                  </div>
-                )}
-
-                <div className="flex items-center gap-3">
-                  {isPassed ? (
-                    <div className="flex items-center gap-3 w-full">
-                      <span className="text-xs font-medium text-emerald-400 flex items-center gap-1.5">
-                        <CheckCircle2 className="w-3.5 h-3.5" /> Completed
-                      </span>
-                      <Button
-                        variant="secondary"
-                        shape="flat"
-                        onClick={handleReattempt}
-                        className="!px-3 !py-1 text-[11px] tracking-wider !mb-0 font-medium"
-                      >
-                        <RotateCcw className="w-3 h-3 mr-1.5" /> {tasks.length} Re-attempts
-                      </Button>
-                      {allTasksPassed && hasNextTopic && (
-                        <Button
-                          variant="default"
-                          onClick={goToNextTopic}
-                          className="ml-auto !px-4 !py-1.5 text-[13px] !mb-0 font-medium"
-                        >
-                          Next Topic <ChevronRight className="w-3.5 h-3.5 ml-1" />
-                        </Button>
-                      )}
-                    </div>
-                  ) : (
-                    <Button
-                      variant="default"
-                      onClick={() => runTest(activeTask)}
-                      className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
-                    >
-                      <Play className="w-3.5 h-3.5 mr-1.5" /> Check Solution
-                    </Button>
-                  )}
-                </div>
-              </ObjectiveFrame>
-            )}
+                      <div className="flex items-center justify-between w-full">
+                        {isTaskPassed ? (
+                          <>
+                            <Button
+                              variant="secondary"
+                              shape="flat"
+                              onClick={() => {
+                                updateTaskStatus(task.id, 'pending');
+                                runSetup(task);
+                              }}
+                              className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium text-emerald-400 hover:text-emerald-300"
+                            >
+                              <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Redo
+                            </Button>
+                            {allTasksPassed && hasNextTopic && task.id === tasks[tasks.length - 1].id && (
+                              <Button
+                                variant="success"
+                                onClick={goToNextTopic}
+                                className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
+                              >
+                                Next Topic <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                              </Button>
+                            )}
+                          </>
+                        ) : (
+                          <Button
+                            variant="default"
+                            onClick={() => runTest(task)}
+                            className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
+                          >
+                            <Play className="w-3.5 h-3.5 mr-1.5" /> Check Solution
+                          </Button>
+                        )}
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </AccordionRoot>
             <div className="h-8" />
           </div>
         </div>

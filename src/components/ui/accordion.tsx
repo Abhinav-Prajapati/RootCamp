@@ -1,79 +1,87 @@
-import * as React from "react"
-import { Accordion as AccordionPrimitive } from "radix-ui"
 
-import { cn } from "@/lib/utils"
-import { ChevronDownIcon, ChevronUpIcon } from "lucide-react"
+import { twMerge } from "tailwind-merge";
+import { Frame } from "@/components/ui/frame";
+import { ChevronDown, FilePenLine } from "lucide-react";
+import { Accordion } from "@ark-ui/react/accordion";
 
-function Accordion({
+function AccordionRoot({
+  children,
   className,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Root>) {
+  ...rest
+}: React.ComponentProps<typeof Accordion.Root>) {
   return (
-    <AccordionPrimitive.Root
-      data-slot="accordion"
-      className={cn("flex w-full flex-col", className)}
-      {...props}
-    />
-  )
+    <Accordion.Root
+      collapsible
+      {...rest}
+      className={twMerge(["flex flex-col gap-3", className])}
+    >
+      {children}
+    </Accordion.Root>
+  );
 }
 
 function AccordionItem({
+  children,
   className,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Item>) {
+  ...rest
+}: React.ComponentProps<typeof Accordion.Item>) {
   return (
-    <AccordionPrimitive.Item
-      data-slot="accordion-item"
-      className={cn("not-last:border-b", className)}
-      {...props}
-    />
-  )
+    <Accordion.Item
+      className={twMerge([
+        "relative px-6 pt-3 pb-5 data-[state=open]:drop-shadow-[0_0px_8px_var(--color-primary)]",
+        "[--color-frame-1-stroke:var(--color-primary)]",
+        "[--color-frame-1-fill:var(--color-primary)]/20",
+        "[--color-frame-2-stroke:var(--color-primary)]",
+        "[--color-frame-2-fill:transparent]",
+        className,
+      ])}
+      {...rest}
+    >
+      <Frame
+        paths={JSON.parse(
+          '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","15","0"],["L","100% - 0","0"],["L","100% - 0","100% - 7"],["L","0% + 0","100% - 7"],["L","0% + 0","0% + 15"],["L","15","0"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","7","100% - 7"],["L","100% - 8","100% - 7"],["L","100% - 14","100% + 0"],["L","12","100% + 0"],["L","7","100% - 7"]]}]'
+        )}
+      />
+      <div className="relative">{children}</div>
+    </Accordion.Item>
+  );
 }
 
 function AccordionTrigger({
-  className,
   children,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Trigger>) {
+  className,
+  ...rest
+}: React.ComponentProps<typeof Accordion.ItemTrigger>) {
   return (
-    <AccordionPrimitive.Header className="flex">
-      <AccordionPrimitive.Trigger
-        data-slot="accordion-trigger"
-        className={cn(
-          "group/accordion-trigger relative flex flex-1 items-start justify-between rounded-lg border border-transparent py-2.5 text-left text-sm font-medium transition-all outline-none hover:underline focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:after:border-ring disabled:pointer-events-none disabled:opacity-50 **:data-[slot=accordion-trigger-icon]:ml-auto **:data-[slot=accordion-trigger-icon]:size-4 **:data-[slot=accordion-trigger-icon]:text-muted-foreground",
-          className
-        )}
-        {...props}
-      >
-        {children}
-        <ChevronDownIcon data-slot="accordion-trigger-icon" className="pointer-events-none shrink-0 group-aria-expanded/accordion-trigger:hidden" />
-        <ChevronUpIcon data-slot="accordion-trigger-icon" className="pointer-events-none hidden shrink-0 group-aria-expanded/accordion-trigger:inline" />
-      </AccordionPrimitive.Trigger>
-    </AccordionPrimitive.Header>
-  )
+    <Accordion.ItemTrigger
+      className={twMerge([
+        "flex items-center font-bold cursor-pointer w-full group py-2 -my-2 data-[state=open]:pt-3.5 transition-[padding] duration-100",
+        className,
+      ])}
+      {...rest}
+    >
+      <FilePenLine className="size-4.5 me-2.5" /> {children}
+      <ChevronDown className="ms-auto size-4 group-data-[state=open]:rotate-180" />
+    </Accordion.ItemTrigger>
+  );
 }
 
 function AccordionContent({
-  className,
   children,
-  ...props
-}: React.ComponentProps<typeof AccordionPrimitive.Content>) {
+  className,
+  ...rest
+}: React.ComponentProps<typeof Accordion.ItemContent>) {
   return (
-    <AccordionPrimitive.Content
-      data-slot="accordion-content"
-      className="overflow-hidden text-sm data-open:animate-accordion-down data-closed:animate-accordion-up"
-      {...props}
+    <Accordion.ItemContent
+      className={twMerge([
+        "py-2 mt-1 opacity-80",
+        className,
+      ])}
+      {...rest}
     >
-      <div
-        className={cn(
-          "h-(--radix-accordion-content-height) pt-0 pb-2.5 [&_a]:underline [&_a]:underline-offset-3 [&_a]:hover:text-foreground [&_p:not(:last-child)]:mb-4",
-          className
-        )}
-      >
-        {children}
-      </div>
-    </AccordionPrimitive.Content>
-  )
+      {children}
+    </Accordion.ItemContent>
+  );
 }
 
-export { Accordion, AccordionItem, AccordionTrigger, AccordionContent }
+export { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent };
