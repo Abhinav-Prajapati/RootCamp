@@ -25,6 +25,8 @@
 
   --font-orbitron: "Orbitron", sans-serif;
   --font-roboto: "Roboto", sans-serif;
+  --font-exo: "Exo 2", sans-serif;
+  --font-mono: "JetBrains Mono", monospace;
 
   --text-xs: 0.59375rem;
   /* 9.5px */
@@ -198,45 +200,4 @@ body {
 
 .lab-scrollbar::-webkit-scrollbar-thumb:hover {
   background: rgba(6, 182, 212, 0.3);
-}
-
-
-/* Orbitron - Light */
-@font-face {
-  font-family: 'Orbitron';
-  src: url('./fonts/orbitron-light-webfont.woff') format('woff'),
-    url('./fonts/orbitron-light-webfont.ttf') format('truetype');
-  font-weight: 300;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Orbitron - Medium */
-@font-face {
-  font-family: 'Orbitron';
-  src: url('./fonts/orbitron-medium-webfont.woff') format('woff'),
-    url('./fonts/orbitron-medium-webfont.ttf') format('truetype');
-  font-weight: 500;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Orbitron - Bold */
-@font-face {
-  font-family: 'Orbitron';
-  src: url('./fonts/orbitron-bold-webfont.woff') format('woff'),
-    url('./fonts/orbitron-bold-webfont.ttf') format('truetype');
-  font-weight: 700;
-  font-style: normal;
-  font-display: swap;
-}
-
-/* Orbitron - Black */
-@font-face {
-  font-family: 'Orbitron';
-  src: url('./fonts/orbitron-black-webfont.woff') format('woff'),
-    url('./fonts/orbitron-black-webfont.ttf') format('truetype');
-  font-weight: 900;
-  font-style: normal;
-  font-display: swap;
 }

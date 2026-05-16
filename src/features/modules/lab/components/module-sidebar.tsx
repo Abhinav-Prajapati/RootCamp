@@ -34,8 +34,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 }) => {
   return (
     <div className="flex flex-col h-full w-full px-4 pt-6 pb-4">
-      {/* Section label */}
-      <p className="text-[10px] uppercase tracking-[0.25em] text-cyan-500 font-semibold mb-5 px-2">
+      {/* Section label - Changed to font-orbitron and bumped from 10px to 11px for clarity */}
+      <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-500 font-orbitron font-semibold mb-5 px-2">
         Topics
       </p>
 
@@ -52,7 +52,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
             <button
               key={topic.id}
               onClick={() => onSelectTopic(index)}
-              className={`relative w-full text-left p-3 transition-all duration-200 group outline-none
+              className={`relative w-full text-left px-3 h-14 flex items-center transition-all duration-200 group outline-none
                 ${isActive ? '' : 'rounded-md hover:bg-cyan-950/20'}`}
             >
               {isActive && (
@@ -63,24 +63,29 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   />
                 </div>
               )}
-              <div className="relative z-10 flex items-start gap-2.5 w-full">
-                {/* Status indicator */}
+
+              <div className="relative z-10 flex items-center gap-2.5 w-full min-w-0">
+
+                {/* Status indicator - slightly bumped margin to center perfectly with larger text */}
                 {allPassed ? (
-                  <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0 mt-0.5" />
+                  <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
                 ) : isActive ? (
-                  <div className="w-3.5 h-3.5 rounded-full border-2 border-cyan-400 shrink-0 mt-0.5 bg-cyan-400/10" />
+                  <div className="w-4 h-4 rounded-full border-[2px] border-cyan-400 shrink-0 bg-cyan-400/10" />
                 ) : (
-                  <div className="w-3.5 h-3.5 rounded-full border border-cyan-800/60 shrink-0 mt-0.5" />
+                  <div className="w-4 h-4 rounded-full border border-cyan-800/60 shrink-0" />
                 )}
 
-                <div className="flex flex-col min-w-0">
-                  <span className={`text-xs font-medium leading-snug
-                    ${isActive ? 'text-cyan-50' : 'text-cyan-200/50 group-hover:text-cyan-200/70'}`}
+                <div className="flex flex-col flex-1 min-w-0">
+                  {/* Topic Title - Changed to font-exo, text-[14px] (up from xs) */}
+                  <span className={`text-[14px] font-exo font-medium leading-snug truncate block w-full
+                    ${isActive ? 'text-cyan-50' : 'text-cyan-200/60 group-hover:text-cyan-200/90'}`}
                   >
                     {topic.title}
                   </span>
+
+                  {/* Task subtext - Changed to font-exo, text-[12px] (up from 10px) */}
                   {totalTasks > 0 && (
-                    <span className={`text-[10px] mt-1 tracking-wider
+                    <span className={`text-[12px] font-exo mt-0.5 tracking-wider truncate block w-full
                       ${allPassed
                         ? 'text-emerald-400/70'
                         : isActive ? 'text-cyan-400/60' : 'text-cyan-700'

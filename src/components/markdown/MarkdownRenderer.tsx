@@ -35,18 +35,19 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
     <ReactMarkdown
       remarkPlugins={[remarkGfm]}
       components={{
-        h1: ({ node, ...props }: any) => <h1 className="text-4xl font-semibold text-white mt-6 mb-3" {...props} />,
-        h2: ({ node, ...props }: any) => <h2 className="text-3xl font-semibold text-white mt-5 mb-2" {...props} />,
-        h3: ({ node, ...props }: any) => <h3 className="text-2xl font-semibold text-white mt-4 mb-2" {...props} />,
-        h4: ({ node, ...props }: any) => <h4 className="text-xl font-semibold text-white mt-3 mb-2" {...props} />,
-        h5: ({ node, ...props }: any) => <h5 className="text-lg font-semibold text-white mt-2 mb-1" {...props} />,
-        h6: ({ node, ...props }: any) => <h6 className="text-base font-semibold text-white mt-2 mb-1" {...props} />,
-        p: ({ node, ...props }: any) => <p className="text-gray-300 leading-relaxed mb-3" {...props} />,
-        strong: ({ node, ...props }: any) => <strong className="font-semibold text-white" {...props} />,
-        em: ({ node, ...props }: any) => <em className="italic text-gray-200" {...props} />,
+        // Give main headings the Orbitron sci-fi font
+        h1: ({ node, ...props }: any) => <h1 className="text-3xl font-orbitron font-semibold text-white mt-6 mb-4 tracking-wide" {...props} />,
+        h2: ({ node, ...props }: any) => <h2 className="text-2xl font-orbitron font-semibold text-cyan-50 mt-5 mb-3 tracking-wide" {...props} />,
+        h3: ({ node, ...props }: any) => <h3 className="text-xl font-orbitron font-semibold text-cyan-100 mt-4 mb-2" {...props} />,
+        h4: ({ node, ...props }: any) => <h4 className="text-lg font-semibold text-cyan-100 mt-3 mb-2" {...props} />,
+        h5: ({ node, ...props }: any) => <h5 className="text-base font-semibold text-cyan-200 mt-2 mb-1" {...props} />,
+        h6: ({ node, ...props }: any) => <h6 className="text-sm font-semibold text-cyan-200 mt-2 mb-1" {...props} />,
+        p: ({ node, ...props }: any) => <p className="text-cyan-100/80 leading-relaxed mb-4 text-[15px]" {...props} />,
+        strong: ({ node, ...props }: any) => <strong className="font-semibold text-cyan-50" {...props} />,
+        em: ({ node, ...props }: any) => <em className="italic text-cyan-100/70" {...props} />,
 
         pre: ({ children }: any) => (
-          <div className="mb-4">
+          <div className="mb-4 mt-2">
             {children}
           </div>
         ),
@@ -58,44 +59,46 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           // If it's a block code snippet
           if (!inline && match) {
             return (
-              <div className="rounded-sm border overflow-hidden bg-[#0d1117]">
+              <div className="rounded border border-cyan-900/50 overflow-hidden bg-[#0a0e17]">
                 <CodeMirror
                   value={String(children).replace(/\n$/, '')}
                   theme="dark"
                   extensions={getLanguageExtension(language)}
                   editable={false}
                   basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false }}
-                  style={{ fontSize: '13px', fontFamily: 'monospace' }}
+                  // Apply JetBrains Mono to CodeMirror
+                  style={{ fontSize: '14px', fontFamily: '"JetBrains Mono", monospace' }}
                 />
               </div>
             );
           }
 
+          // Use the tailwind font-mono class mapped to JetBrains
           return inline ? (
-            <code className="font-ibm-plex text-green-400 bg-green-500/10 border border-green-500/20 px-1 py-0.5 rounded text-[13px]" {...props}>
+            <code className="font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-800/30 px-1.5 py-0.5 rounded text-[13px]" {...props}>
               {children}
             </code>
           ) : (
-            <code className="text-green-400 font-ibm-plex text-[13px] bg-green-400/10 border border-green-400/20 px-1.5 py-0.5 rounded-md" {...props}>
+            <code className="font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-800/30 px-1.5 py-0.5 rounded-md text-[13px]" {...props}>
               {children}
             </code>
           );
         },
 
-        ul: ({ node, ...props }: any) => <ul className="list-disc list-inside mb-3 space-y-1 ml-2" {...props} />,
-        ol: ({ node, ...props }: any) => <ol className="list-decimal list-inside mb-3 space-y-1 ml-2" {...props} />,
-        li: ({ node, ...props }: any) => <li className="text-gray-300" {...props} />,
+        ul: ({ node, ...props }: any) => <ul className="list-disc list-inside mb-4 space-y-1.5 ml-1 text-[15px]" {...props} />,
+        ol: ({ node, ...props }: any) => <ol className="list-decimal list-inside mb-4 space-y-1.5 ml-1 text-[15px]" {...props} />,
+        li: ({ node, ...props }: any) => <li className="text-cyan-100/80 marker:text-cyan-600" {...props} />,
         blockquote: ({ node, ...props }: any) => (
-          <blockquote className="border-l-4 border-blue-500 pl-4 italic text-gray-400 my-3 bg-blue-500/10 py-2 pr-4 rounded-r" {...props} />
+          <blockquote className="border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-2 pr-4 rounded-r" {...props} />
         ),
-        a: ({ node, ...props }: any) => <a className="text-blue-400 hover:text-blue-300 underline" {...props} />,
-        hr: () => <hr className="my-4 border-gray-700" />,
-        table: ({ node, ...props }: any) => <table className="border-collapse border border-gray-700 my-3" {...props} />,
-        thead: ({ node, ...props }: any) => <thead className="bg-gray-800" {...props} />,
-        tbody: ({ node, ...props }: any) => <tbody {...props} />,
-        tr: ({ node, ...props }: any) => <tr className="border border-gray-700" {...props} />,
-        th: ({ node, ...props }: any) => <th className="border border-gray-700 px-3 py-2 text-left font-semibold text-white" {...props} />,
-        td: ({ node, ...props }: any) => <td className="border border-gray-700 px-3 py-2 text-gray-300" {...props} />,
+        a: ({ node, ...props }: any) => <a className="text-cyan-400 hover:text-cyan-300 underline underline-offset-2" {...props} />,
+        hr: () => <hr className="my-6 border-cyan-900/50" />,
+        table: ({ node, ...props }: any) => <div className="overflow-x-auto my-4"><table className="w-full text-left border-collapse" {...props} /></div>,
+        thead: ({ node, ...props }: any) => <thead className="bg-cyan-950/50 border-b border-cyan-800/50" {...props} />,
+        tbody: ({ node, ...props }: any) => <tbody className="divide-y divide-cyan-900/30" {...props} />,
+        tr: ({ node, ...props }: any) => <tr className="hover:bg-cyan-950/20 transition-colors" {...props} />,
+        th: ({ node, ...props }: any) => <th className="px-4 py-3 font-semibold text-cyan-50 text-sm" {...props} />,
+        td: ({ node, ...props }: any) => <td className="px-4 py-3 text-cyan-100/80 text-[15px]" {...props} />,
       }}
     >
       {content}

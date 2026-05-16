@@ -49,7 +49,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const isFailed = activeTask?.status === 'failed';
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
-  // Track which completed tasks have their dropdown expanded
   const [expandedTasks, setExpandedTasks] = useState<Set<string>>(new Set());
   const toggleTask = (id: string) =>
     setExpandedTasks(prev => {
@@ -62,17 +61,17 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   if (loading || !moduleData || !activeTopic) {
     return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-sm bg-[#020611] text-cyan-500">
+      <div className="min-h-screen flex flex-col items-center justify-center text-sm bg-[#020611] text-cyan-500 font-exo">
         <Loader2 className="w-8 h-8 animate-spin mb-4 opacity-80" />
-        <p className="opacity-80 tracking-widest uppercase">Initializing RootCamp...</p>
+        <p className="opacity-80 tracking-widest uppercase font-orbitron">Initializing RootCamp...</p>
       </div>
     );
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-orbitron">
+    <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-exo">
 
-      {/* ── Sidebar Pane ── */}
+      {/* Sidebar Pane */}
       <SidebarFrame className="w-56 shrink-0">
         <ModuleSidebar
           topics={moduleData.topics}
@@ -81,20 +80,21 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         />
       </SidebarFrame>
 
-      {/* ── Content Pane ── */}
+      {/* Content Pane */}
       <ContentFrame className="flex-1 min-w-0">
         <div className="flex-1 flex flex-col h-full overflow-hidden px-8 pt-8 pb-8">
 
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-3">
             {/* Topic header label */}
             <div className="mb-1">
-              <p className="text-[10px] text-cyan-500">
+              {/* NOTE: Kept Orbitron for this small techy accent label */}
+              <p className="text-[10px] text-cyan-500 font-orbitron tracking-widest uppercase">
                 Topic {activeTopicIndex + 1}
               </p>
             </div>
 
             {/* Lesson content */}
-            <div className="text-sm leading-relaxed mb-6 text-cyan-100/70 prose prose-invert prose-sm prose-p:text-cyan-100/70 prose-code:text-cyan-300 prose-code:bg-cyan-950/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-cyan-200 prose-ul:text-cyan-100/70 prose-li:marker:text-cyan-600">
+            <div className="text-[15px] leading-relaxed mb-6 text-cyan-100/80 prose prose-invert prose-sm prose-p:text-cyan-100/80 prose-code:text-cyan-300 prose-code:bg-cyan-950/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-cyan-100 prose-ul:text-cyan-100/80 prose-li:marker:text-cyan-600">
               <MarkdownRenderer content={activeTopic.content ?? ''} />
             </div>
 
@@ -117,12 +117,12 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 >
                   <div className="flex items-center gap-2.5">
                     <CheckCircle2 className="w-4 h-4 text-emerald-400" />
-                    <span className="text-xs text-cyan-100 font-medium">{task.description?.split('\n')[0] ?? 'Task'}</span>
+                    <span className="text-sm text-cyan-100 font-medium">{task.description?.split('\n')[0] ?? 'Task'}</span>
                   </div>
                   <ChevronDown className={`w-3.5 h-3.5 text-cyan-600 transition-transform duration-200 ${expandedTasks.has(task.id) ? 'rotate-180' : ''}`} />
                 </button>
                 {expandedTasks.has(task.id) && (
-                  <div className="mt-1 px-4 py-3 rounded border border-cyan-800/20 bg-cyan-950/10 text-xs text-cyan-100/60 leading-relaxed">
+                  <div className="mt-1 px-4 py-3 rounded border border-cyan-800/20 bg-cyan-950/10 text-[13px] text-cyan-100/70 leading-relaxed">
                     <MarkdownRenderer content={task.description ?? ''} />
                   </div>
                 )}
@@ -139,12 +139,12 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   <div className="absolute top-0 left-0 w-full h-[1px] bg-gradient-to-r from-transparent via-emerald-400/50 to-transparent" />
                 )}
 
-                <h3 className="text-sm font-semibold mb-2 text-cyan-50">
+                <h3 className="text-sm font-semibold mb-2 text-cyan-50 font-orbitron tracking-wide">
                   {allTasksPassed ? 'All Tasks Completed!' : 'Mission Objective'}
                 </h3>
 
                 {!allTasksPassed && (
-                  <div className="text-xs leading-relaxed mb-5 text-cyan-100/60">
+                  <div className="text-[14px] leading-relaxed mb-5 text-cyan-100/80">
                     <MarkdownRenderer content={activeTask.description ?? ''} />
                   </div>
                 )}
@@ -159,7 +159,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                         variant="secondary"
                         shape="flat"
                         onClick={handleReattempt}
-                        className="!px-3 !py-1 text-[10px] tracking-wider !mb-0"
+                        className="!px-3 !py-1 text-[11px] tracking-wider !mb-0 font-medium"
                       >
                         <RotateCcw className="w-3 h-3 mr-1.5" /> {tasks.length} Re-attempts
                       </Button>
@@ -167,7 +167,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                         <Button
                           variant="default"
                           onClick={goToNextTopic}
-                          className="ml-auto !px-4 !py-1.5 text-xs !mb-0"
+                          className="ml-auto !px-4 !py-1.5 text-[13px] !mb-0 font-medium"
                         >
                           Next Topic <ChevronRight className="w-3.5 h-3.5 ml-1" />
                         </Button>
@@ -177,7 +177,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     <Button
                       variant="default"
                       onClick={() => runTest(activeTask)}
-                      className="!px-4 !py-1.5 text-xs !mb-0"
+                      className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
                     >
                       <Play className="w-3.5 h-3.5 mr-1.5" /> Check Solution
                     </Button>
@@ -190,7 +190,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         </div>
       </ContentFrame>
 
-      {/* ══════════════ TERMINAL ══════════════ */}
       <TerminalPanel
         manager={manager}
         theme={globalTheme}
