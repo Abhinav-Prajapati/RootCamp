@@ -3,30 +3,25 @@ import { supabase } from '@/lib/supabase';
 import type { QueryConfig } from '@/lib/react-query';
 
 export const getModuleBySlug = async (slug: string) => {
-  const { data: modData, error: moduleError } = await supabase
+  const { data, error } = await supabase
     .from('modules')
-    .select('*')
+    .select('*, topics(*, tasks(*))')
     .eq('slug', slug)
+    .eq('is_published', true)
+    .order('order_index', { referencedTable: 'topics', ascending: true })
+    .order('order_index', { referencedTable: 'topics.tasks', ascending: true })
     .single();
 
-  if (moduleError || !modData) throw new Error("Module not found");
+  if (error || !data) throw new Error('Module not found');
 
-  const { data: topicsData, error: topicsError } = await supabase
-    .from('topics')
-    .select('*, tasks(*)')
-    .eq('module_id', modData.id)
-    .order('order_index', { ascending: true });
-
-  if (topicsError) throw topicsError;
-
-  return { modData, topicsData };
+  return { modData: data, topicsData: data.topics ?? [] };
 };
 
 export const getModuleBySlugQueryOptions = (slug: string) => {
   return queryOptions({
     queryKey: ['module', slug],
     queryFn: () => getModuleBySlug(slug),
-    enabled: !!slug, // Automatically prevents the query from running if slug is undefined
+    enabled: !!slug,
   });
 };
 
