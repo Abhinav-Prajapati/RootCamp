@@ -5,7 +5,7 @@ import { LoginRoute } from "@/features/auth/routes/login";
 import { RegisterRoute } from "@/features/auth/routes/register";
 
 import RootCampLanding from "@/features/landing-page/routes/landing-route";
-import TerminalManagerPage from "@/features/admin/routes/TerminalManagerPage";
+import { TerminalManagerPage } from "@/features/terminal-manager";
 
 import ModulesRoute from "@/features/modules/routes/modules-route";
 import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
