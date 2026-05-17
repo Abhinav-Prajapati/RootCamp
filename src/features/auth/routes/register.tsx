@@ -4,8 +4,8 @@ import { RegisterForm } from '@/features/auth';
 export const RegisterRoute = () => {
   return (
     <AuthLayout
-      title="Create Clearance"
-      description="Register a new operative account"
+      title="Register"
+      description="Register a new account"
     >
       <RegisterForm />
     </AuthLayout>

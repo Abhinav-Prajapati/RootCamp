@@ -27,17 +27,17 @@ export const RegisterForm = () => {
   };
 
   return (
-    <form onSubmit={handleRegister} className="space-y-4">
+    <form onSubmit={handleRegister} className="space-y-4 font-orbitron">
       <div className="space-y-2">
         <div className="relative">
           <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-gray-500" />
           <Input
             type="email"
-            placeholder="operativedesk@rootcamp.com"
+            placeholder="john@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             required
-            className="pl-10 bg-black/50 border-blue-500/20 text-gray-200 h-10 focus-visible:ring-blue-500/50"
+            className="pl-10 bg-black/20 border-primary/20 text-foreground h-10 focus-visible:ring-primary/50"
           />
         </div>
       </div>
@@ -50,7 +50,7 @@ export const RegisterForm = () => {
             value={password}
             onChange={(e) => setPassword(e.target.value)}
             required
-            className="pl-10 bg-black/50 border-blue-500/20 text-gray-200 h-10 focus-visible:ring-blue-500/50"
+            className="pl-10 bg-black/20 border-primary/20 text-foreground h-10 focus-visible:ring-primary/50"
           />
         </div>
       </div>
@@ -68,16 +68,17 @@ export const RegisterForm = () => {
         <Button
           type="submit"
           disabled={isLoading}
-          className="w-full h-10 bg-blue-600 hover:bg-blue-500 text-white font-medium shadow-[0_0_15px_rgba(59,130,246,0.3)] transition-all"
+          variant="default"
+          className="w-full mt-4"
         >
           {isLoading ? 'Processing...' : 'Register Account'}
         </Button>
 
         <Link
           to="/auth/login"
-          className="text-sm text-center text-gray-500 hover:text-blue-400 transition-colors"
+          className="text-xs text-center text-muted-foreground hover:text-primary transition-colors mt-6 uppercase tracking-widest font-mono"
         >
-          Already an operative? Login here
+          Already have an account? Login here
         </Link>
       </div>
     </form>
