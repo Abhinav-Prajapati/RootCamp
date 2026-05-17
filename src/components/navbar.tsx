@@ -1,63 +1,185 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, LayoutTemplate, Activity } from 'lucide-react';
-import { ThemeToggle } from '@/components/theme-toggle';
+import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap } from 'lucide-react';
 import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/providers/auth";
+import { Frame } from "@/components/ui/frame";
+import { Button } from "@/components/ui/button";
 import { cn } from '@/lib/utils';
+import { twMerge } from 'tailwind-merge';
+import {
+  NAVBAR_LEFT_WING_PATHS,
+  NAVBAR_CENTER_PATHS,
+  NAVBAR_RIGHT_ACTION_PATHS,
+  NAVBAR_FAR_RIGHT_PATHS
+} from '@/components/ui/navbar-paths';
 
 export function Navbar() {
-  const { role } = useAuth();
+  const { role, user } = useAuth();
   const location = useLocation();
+  const isAuthenticated = !!user;
 
-  const navLinks = [
+  const protectedLinks = [
     { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-
-    { label: 'Course Editor', href: '/admin-dashboard/courses', icon: Terminal, adminOnly: true },
+    { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
     { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
   ];
 
   return (
-    <header className="sticky top-0 z-50 w-full border-b border-border/40 bg-background/95 backdrop-blur supports-backdrop-filter:bg-background/60">
-      <div className="mx-auto flex h-16 w-full items-center justify-between px-4 sm:px-6 lg:px-8">
+    <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50">
+      
+      {/* Left Decorative Frame */}
+      <div
+        className={twMerge([
+          "size-full relative -mr-[11px] hidden lg:block",
+          "[--color-frame-1-stroke:var(--color-primary)]/90",
+          "[--color-frame-1-fill:var(--color-primary)]/8",
+          "[--color-frame-2-stroke:var(--color-primary)]/23",
+          "[--color-frame-2-fill:transparent]",
+        ])}
+      >
+        <Frame
+          className="drop-shadow-2xl drop-shadow-primary"
+          paths={NAVBAR_LEFT_WING_PATHS}
+        />
+      </div>
 
-        {/* Logo */}
-        <Link to="/" className="flex items-center gap-2.5 mr-6">
-          <div className="flex h-9 w-9 items-center justify-center rounded-lg bg-blue-600/20 border border-blue-500/30">
-            <Terminal className="h-5 w-5 text-blue-400" />
-          </div>
-          <span className="text-xl font-bold tracking-tight text-foreground">RootCamp</span>
-        </Link>
+      {/* Center Main Frame (Logo + Links) */}
+      <div className="flex lg:container h-full relative flex-none w-full">
+        <div
+          className={twMerge([
+            "flex-none h-full px-8 lg:px-14 relative w-full lg:w-auto",
+            "[--color-frame-1-stroke:var(--color-primary)]",
+            "[--color-frame-1-fill:var(--color-primary)]/20",
+            "[--color-frame-2-stroke:var(--color-primary)]/57",
+            "[--color-frame-2-fill:transparent]",
+            "[--color-frame-3-stroke:var(--color-primary)]/23",
+            "[--color-frame-3-fill:transparent]",
+          ])}
+        >
+          <Frame
+            enableBackdropBlur
+            className="drop-shadow-2xl drop-shadow-primary/40"
+            paths={NAVBAR_CENTER_PATHS}
+          />
+          <div className="flex items-center mt-4.5 relative">
 
-        {/* Dynamic Navigation Links */}
-        <nav className="flex-1 hidden md:flex items-center gap-2">
-          {navLinks.map((link) => {
-            if (link.adminOnly && role !== 'admin') return null;
-            const isActive = location.pathname === link.href;
-            const Icon = link.icon;
-
-            return (
-              <Link
-                key={link.label}
-                to={link.href}
-                className={cn(
-                  "flex items-center gap-2 rounded-md px-3 py-2 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-blue-500/10 text-blue-400"
-                    : "text-muted-foreground hover:bg-accent hover:text-foreground"
-                )}
-              >
-                <Icon className="h-4 w-4" />
-                {link.label}
+            {/* Logo */}
+            {isAuthenticated ? (
+              <Link to="/" className="flex items-center gap-2 me-10 lg:me-16">
+                <TerminalIcon className="h-5 w-5 text-primary drop-shadow-primary" />
+                <span className="font-bold text-shadow-lg text-shadow-primary tracking-widest uppercase">
+                  RootCamp
+                </span>
               </Link>
-            );
-          })}
-        </nav>
+            ) : (
+              <Link
+                to="/"
+                className="me-12 flex items-center gap-2 font-bold tracking-widest text-shadow-lg text-shadow-primary uppercase"
+              >
+                <TerminalIcon className="size-5 text-primary drop-shadow-primary" />
+                <span>ROOT</span><span>@</span><span>CAMP</span>
+              </Link>
+            )}
 
-        {/* Actions (Theme & Profile) */}
-        <div className="flex items-center gap-3">
-          <ThemeToggle />
-          <ProfileMenu />
+            {/* Nav Links */}
+            <nav className={cn("hidden lg:flex font-medium", isAuthenticated ? "gap-6" : "gap-8 text-sm [&>a]:transition-all")}>
+              {isAuthenticated ? (
+                protectedLinks.map((link) => {
+                  if (link.adminOnly && role !== 'admin') return null;
+                  const isActive = location.pathname === link.href;
+                  const Icon = link.icon;
+
+                  return (
+                    <Link
+                      key={link.label}
+                      to={link.href}
+                      className={cn(
+                        "flex items-center gap-1.5 transition-all duration-300",
+                        isActive
+                          ? "text-primary text-shadow-lg text-shadow-primary"
+                          : "text-foreground/70 hover:text-foreground hover:text-shadow-lg hover:text-shadow-primary/50"
+                      )}
+                    >
+                      <Icon className="h-3.5 w-3.5" />
+                      {link.label}
+                    </Link>
+                  );
+                })
+              ) : (
+                <>
+                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/">
+                    Home
+                  </Link>
+                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/lab">
+                    Labs
+                  </Link>
+                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/community">
+                    Community
+                  </Link>
+                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/about">
+                    About
+                  </Link>
+                </>
+              )}
+            </nav>
+
+            {/* Mobile Menu Toggle */}
+            <div
+              className="cursor-pointer ms-auto flex items-center gap-2 lg:hidden font-medium text-primary hover:text-shadow-lg hover:text-shadow-primary/50"
+            >
+              <Zap className="size-4" />
+              Menu
+            </div>
+          </div>
         </div>
+
+        {/* Right Frame (Actions / Profile) */}
+        <div
+          className={twMerge([
+            "w-full relative -ml-[25px] lg:flex justify-end pe-8 hidden items-center",
+            "[--color-frame-1-stroke:var(--color-primary)]",
+            "[--color-frame-1-fill:var(--color-primary)]/10",
+            "[--color-frame-2-stroke:var(--color-primary)]/23",
+            "[--color-frame-2-fill:transparent]",
+          ])}
+        >
+          <Frame
+            enableBackdropBlur
+            className="drop-shadow-2xl drop-shadow-primary/40"
+            paths={NAVBAR_RIGHT_ACTION_PATHS}
+          />
+          <div className="flex items-center -mt-3.5 z-10 mr-4">
+            {isAuthenticated ? (
+              <ProfileMenu />
+            ) : (
+              <Link to="/modules">
+                <Button
+                  shape="flat"
+                  className="font-medium px-8 py-[0.45rem] text-xs text-white [--color-frame-1-stroke:var(--color-primary)]/80 [--color-frame-1-fill:var(--color-primary)]/20 hover:[--color-frame-1-fill:var(--color-primary)]/40 transition-all"
+                >
+                  <div className="flex items-center gap-2">
+                    Get Started <Zap className="size-3" />
+                  </div>
+                </Button>
+              </Link>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* Far Right Edge Frame */}
+      <div
+        className={twMerge([
+          "size-full relative -ml-[18px] hidden lg:block",
+          "[--color-frame-1-stroke:var(--color-primary)]/90",
+          "[--color-frame-1-fill:var(--color-primary)]/8",
+          "[--color-frame-2-stroke:var(--color-primary)]/23",
+          "[--color-frame-2-fill:transparent]",
+        ])}
+      >
+        <Frame
+          paths={NAVBAR_FAR_RIGHT_PATHS}
+        />
       </div>
     </header>
   );

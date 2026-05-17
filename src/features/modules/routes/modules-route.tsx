@@ -1,4 +1,4 @@
-import { Navbar } from "../list/components/navbar";
+import { Navbar } from "@/components/navbar";
 import { ModulesList } from "../list/components/modules-list";
 import { twMerge } from "tailwind-merge";
 

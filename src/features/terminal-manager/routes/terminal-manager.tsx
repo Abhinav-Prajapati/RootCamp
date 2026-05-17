@@ -1,6 +1,6 @@
 import { useEffect, useState, useCallback } from 'react';
 import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
-import { Navbar } from '@/features/modules/list/components/navbar';
+import { Navbar } from '@/components/navbar';
 import { SidebarFrame } from '@/features/modules/lab/components/lab-frame';
 import { StatsPanel } from '../components/stats-panel';
 import { SnapshotControl } from '../components/snapshot-control';
