@@ -1,4 +1,4 @@
-import React, { useCallback, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { useCallback, useRef, useState, useImperativeHandle, forwardRef } from 'react';
 import { Activity, Play, Square } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
@@ -53,7 +53,7 @@ export const TerminalView = forwardRef<TerminalViewHandle, TerminalViewProps>(
                 </div>
                 <div className="text-[11px] text-muted-foreground font-mono">{subtitle}</div>
               </div>
-              
+
               <div className="flex items-center gap-2">
                 {!isRunning ? (
                   <Button

@@ -36,10 +36,10 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-border">
         <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Task {taskIndex + 1}</span>
         <div className="flex items-center gap-1">
-          <Button variant="ghost" size="icon" onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} className="h-6 w-6 text-muted-foreground"><ChevronUp className="w-3 h-3" /></Button>
-          <Button variant="ghost" size="icon" onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} className="h-6 w-6 text-muted-foreground"><ChevronDown className="w-3 h-3" /></Button>
+          <Button variant="default" onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} className="h-6 w-6 text-muted-foreground"><ChevronUp className="w-3 h-3" /></Button>
+          <Button variant="default" onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} className="h-6 w-6 text-muted-foreground"><ChevronDown className="w-3 h-3" /></Button>
           <div className="w-[1px] h-4 bg-border mx-1" />
-          <Button variant="ghost" size="icon" onClick={() => removeTask(topicIndex, taskIndex)} className="h-6 w-6 text-muted-foreground hover:text-destructive"><Trash2 className="w-3 h-3" /></Button>
+          <Button variant="default" onClick={() => removeTask(topicIndex, taskIndex)} className="h-6 w-6 text-muted-foreground hover:text-destructive"><Trash2 className="w-3 h-3" /></Button>
         </div>
       </div>
 
@@ -60,7 +60,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
           <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest block">Instructions (Markdown)</label>
-          <Button variant="ghost" size="sm" onClick={togglePreviewMode} className="h-6 text-[10px] text-muted-foreground">{previewMode ? 'Edit' : 'Preview'}</Button>
+          <Button variant="accent" onClick={togglePreviewMode} className="h-6 text-[10px] text-muted-foreground">{previewMode ? 'Edit' : 'Preview'}</Button>
         </div>
         {previewMode ? (
           <div className="bg-muted/30 border border-border rounded-md p-4 min-h-[100px] text-sm text-foreground"><MarkdownRenderer content={task.description || '*No instructions...*'} /></div>

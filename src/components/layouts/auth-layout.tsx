@@ -1,7 +1,4 @@
 import React from 'react';
-import { useNavigate } from 'react-router-dom';
-import { Button } from '@/components/ui/button';
-import { Terminal, ArrowLeft } from 'lucide-react';
 import { ContentFrame } from '@/features/modules/lab/components/lab-frame';
 
 type AuthLayoutProps = {
@@ -11,7 +8,6 @@ type AuthLayoutProps = {
 };
 
 export const AuthLayout = ({ children, title, description }: AuthLayoutProps) => {
-  const navigate = useNavigate();
 
   return (
     <div className="min-h-screen bg-background flex flex-col justify-center items-center p-4 relative overflow-hidden font-orbitron">

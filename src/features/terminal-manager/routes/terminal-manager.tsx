@@ -1,4 +1,4 @@
-import React, { useEffect, useState, useCallback } from 'react';
+import { useEffect, useState, useCallback } from 'react';
 import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 import { Navbar } from '@/features/modules/list/components/navbar';
 import { SidebarFrame } from '@/features/modules/lab/components/lab-frame';
@@ -53,11 +53,11 @@ export const TerminalManagerPage = () => {
       <Navbar />
 
       <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 max-w-[1600px] w-full mx-auto">
-        
+
         {/* Terminals Section */}
         <div className="flex-1 flex gap-4 min-w-0">
           {manager && (
-            <TerminalView 
+            <TerminalView
               manager={manager}
               port={0}
               title="Terminal TTY 0"
@@ -72,7 +72,7 @@ export const TerminalManagerPage = () => {
           <SidebarFrame className="h-full">
             <div className="p-5 flex flex-col gap-6 h-full overflow-y-auto">
               <StatsPanel stats={stats} />
-              <SnapshotControl 
+              <SnapshotControl
                 onSaveState={handleSaveState}
                 onLoadState={handleLoadState}
               />

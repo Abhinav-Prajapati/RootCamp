@@ -1,6 +1,6 @@
 import { useNavigate } from 'react-router-dom';
 import { logoutUser } from '../api/auth-api';
-import { useAuth } from '@/providers/auth'; // <-- Updated import path
+import { useAuth } from '@/providers/auth';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
@@ -10,10 +10,10 @@ import {
   DropdownMenuSeparator,
   DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { User, LogOut, ChevronDown, Shield, Settings } from 'lucide-react';
+import { User, LogOut, ChevronDown, Shield } from 'lucide-react';
 
 export const ProfileMenu = () => {
-  const { user, role } = useAuth();
+  const { user } = useAuth();
   const navigate = useNavigate();
 
   const handleLogout = async () => {

@@ -1,6 +1,5 @@
 import React from 'react';
 import { Activity } from 'lucide-react';
-import { Card, CardContent, CardHeader, CardTitle } from "@/components/ui/card";
 import { type Stats } from '@/lib/emulator-manager';
 import { ObjectiveFrame } from '@/features/modules/lab/components/lab-frame';
 

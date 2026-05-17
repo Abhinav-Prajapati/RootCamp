@@ -41,7 +41,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     <div className="min-h-screen bg-background text-foreground font-sans pb-32 transition-colors duration-300">
       <div className="sticky top-0 z-50 bg-background/95 backdrop-blur border-b border-border shadow-sm">
         <div className="max-w-7xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Button variant="ghost" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
+          <Button variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
           </Button>
           <div className="flex items-center gap-4">
@@ -65,7 +65,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
         {/* LEFT SIDEBAR NAVIGATION */}
         <div className="w-full md:w-64 shrink-0 flex flex-col gap-2">
           <Button
-            variant={activeTab === 'config' ? 'secondary' : 'ghost'}
+            variant={activeTab === 'config' ? 'secondary' : 'accent'}
             onClick={() => setActiveTab('config')}
             className="justify-start font-medium relative"
           >
@@ -89,7 +89,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               return (
                 <div key={topic.id} className="flex items-center group">
                   <Button
-                    variant={activeTab === index ? 'secondary' : 'ghost'}
+                    variant={activeTab === index ? 'secondary' : 'accent'}
                     onClick={() => setActiveTab(index)}
                     className={`justify-start flex-1 truncate text-left relative pr-6 ${activeTab === index ? 'font-medium' : 'text-muted-foreground'}`}
                   >
@@ -118,7 +118,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
             })}
           </div>
 
-          <Button onClick={addTopic} variant="outline" className="mt-4 border-dashed bg-transparent text-muted-foreground hover:text-foreground">
+          <Button onClick={addTopic} variant="accent" className="mt-4 border-dashed bg-transparent text-muted-foreground hover:text-foreground">
             <Plus className="w-4 h-4 mr-2" /> Add Topic
           </Button>
         </div>

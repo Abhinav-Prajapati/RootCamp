@@ -75,10 +75,10 @@ export const CourseEditorDashboard = () => {
                 </div>
               </CardContent>
               <CardFooter className="flex justify-end gap-2 border-t border-border pt-4">
-                <Button variant="outline" size="sm" onClick={() => handleDeleteModule(mod.id, mod.title)} className="text-destructive hover:bg-destructive/10 hover:text-destructive border-transparent hover:border-destructive/20">
+                <Button onClick={() => handleDeleteModule(mod.id, mod.title)} className="text-destructive hover:bg-destructive/10 hover:text-destructive border-transparent hover:border-destructive/20">
                   <Trash2 className="w-4 h-4" />
                 </Button>
-                <Button size="sm" variant="secondary" onClick={() => startEditing(mod)}>
+                <Button variant="secondary" onClick={() => startEditing(mod)}>
                   Edit Mission
                 </Button>
               </CardFooter>

@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
-import { Play, ChevronRight, Loader2, RotateCcw, CheckCircle2, ChevronDown, ThumbsUp, Bookmark } from 'lucide-react';
+import { Play, ChevronRight, Loader2, RotateCcw, ThumbsUp, Bookmark } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { useTaskLifecycle } from '../hooks/useTaskLifecycle';
 import { useEmulatorManager } from '../hooks/useEmulatorManager';
@@ -19,7 +19,7 @@ interface InteractiveLabProps {
 
 export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const manager = useEmulatorManager();
-  const { user, moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
+  const { moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
   const { theme: globalTheme } = useTheme();
   const { colors } = useLabDerivedTheme(globalTheme);
 
@@ -35,25 +35,15 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   const { runTest, runSetup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
 
-  const handleReattempt = () => {
-    if (!activeTask) return;
-    updateTaskStatus(activeTask.id, 'pending');
-    runSetup(activeTask);
-  };
-
   const goToNextTopic = () => setActiveTopicIndex(i => i + 1);
 
   const tasks = activeTopic?.tasks || [];
   const passedCount = tasks.filter(t => t.status === 'passed').length;
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
-  const isPassed = activeTask?.status === 'passed';
-  const isFailed = activeTask?.status === 'failed';
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
-  // Track the open accordion items.
   const [openTasks, setOpenTasks] = useState<string[]>([activeTask?.id || '']);
 
-  // When activeTask changes (e.g. topic change, or task completed), auto-open it.
   useEffect(() => {
     if (activeTask?.id) {
       setOpenTasks([activeTask.id]);
@@ -114,23 +104,23 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             </div>
 
             {/* Tasks Accordion */}
-            <AccordionRoot 
-              className="w-full mt-4" 
-              value={openTasks} 
+            <AccordionRoot
+              className="w-full mt-4"
+              value={openTasks}
               onValueChange={(details) => setOpenTasks(details.value)}
             >
               {tasks.map(task => {
                 const isTaskPassed = task.status === 'passed';
                 const isTaskFailed = task.status === 'failed';
-                
+
                 return (
-                  <AccordionItem 
-                    key={task.id} 
+                  <AccordionItem
+                    key={task.id}
                     value={task.id}
                     className={
                       isTaskPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
-                      : isTaskFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
-                      : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
+                        : isTaskFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
+                          : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
                     }
                   >
                     <AccordionTrigger className={`font-orbitron tracking-wide ${isTaskPassed ? 'text-emerald-400' : 'text-cyan-50'}`}>

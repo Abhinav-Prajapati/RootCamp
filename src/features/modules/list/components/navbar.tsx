@@ -1,9 +1,8 @@
-import { useContext } from 'react';
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal, ShieldAlert, LayoutTemplate, Activity, Zap } from 'lucide-react';
+import { Terminal, LayoutTemplate, Activity, Zap } from 'lucide-react';
 import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/providers/auth";
-import { Frame } from "@/components/ui/frame"; // Cosmic UI Frame component
+import { Frame } from "@/components/ui/frame";
 import { cn } from '@/lib/utils';
 import { twMerge } from 'tailwind-merge';
 

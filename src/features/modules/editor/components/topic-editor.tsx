@@ -46,7 +46,7 @@ export function TopicEditor({
           />
         </div>
         <Button
-          variant="outline"
+          variant="default"
           onClick={() => deleteTopic(index)}
           className="text-destructive hover:bg-destructive/10 hover:text-destructive border-transparent shrink-0"
         >
@@ -60,8 +60,7 @@ export function TopicEditor({
             Learning Content (Markdown)
           </label>
           <Button
-            variant="ghost"
-            size="sm"
+            variant="default"
             onClick={togglePreviewMode}
             className="h-7 text-xs text-muted-foreground hover:text-foreground"
           >

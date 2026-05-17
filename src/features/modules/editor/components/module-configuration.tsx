@@ -31,8 +31,6 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
           <span className="text-xs font-semibold text-muted-foreground uppercase tracking-widest">Visibility:</span>
           <Button
             onClick={() => setMod({ ...mod, is_published: !mod.is_published })}
-            variant="outline"
-            size="sm"
             className={`h-8 transition-colors ${mod.is_published ? 'border-emerald-500/30 text-emerald-600 bg-emerald-500/10 hover:bg-emerald-500/20' : 'text-muted-foreground bg-muted hover:bg-muted/80'}`}
           >
             {mod.is_published ? <><Globe className="w-3.5 h-3.5 mr-2" /> Published</> : <><Lock className="w-3.5 h-3.5 mr-2" /> Draft</>}
