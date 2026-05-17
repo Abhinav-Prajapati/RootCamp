@@ -122,7 +122,7 @@ export function ModuleCard({
                       ? "bg-green-500 shadow-[0_0_10px_rgba(34,197,94,1)]" // TODO : turn this into to progress bar
                       : "bg-primary shadow-[0_0_10px_rgba(var(--color-primary),1)]"
                   )}
-                  style={{ width: `${Math.max(progress, 5)}%` }}
+                  style={{ width: `${progress}%` }}
                 />
               </div>
             )}

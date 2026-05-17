@@ -6,12 +6,12 @@ import type { ModuleData } from '../types';
 export const getPublishedModules = async (): Promise<ModuleData[]> => {
   const { data, error } = await supabase
     .from('modules')
-    .select('*')
+    .select('*, topics(tasks(id))')
     .eq('is_published', true)
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return data || [];
+  return (data || []) as unknown as ModuleData[];
 };
 
 export const getPublishedModulesQueryOptions = () => {

@@ -1,4 +1,4 @@
-import { useState } from "react";
+
 import { Search, ChevronDown, Zap, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
@@ -9,50 +9,20 @@ import {
   MenuItem
 } from "@/components/ui/menu";
 import { Link } from "react-router-dom";
-import { usePublishedModules } from '../../api';
 import { ModuleCard } from './module-card';
+import { useModulesList } from '../hooks/use-modules-list';
 
 export const ModulesList = () => {
-  const [searchQuery, setSearchQuery] = useState("");
-  const [difficultyFilter, setDifficultyFilter] = useState<string>("All Difficulty");
-  const [statusFilter, setStatusFilter] = useState<string>("All Status");
-
-  const { data: dbModules = [], isLoading: loading } = usePublishedModules();
-
-  const allModules = dbModules.map(mod => ({
-    ...mod,
-    title: mod.title,
-    category: mod.category || "Unknown",
-    difficulty: (mod.difficulty || "Easy") as "Easy" | "Medium" | "Hard",
-    type: (mod.type || "GUIDED") as "GUIDED" | "CHALLENGE" | "PROJECT",
-    tags: mod.tags || [],
-    xp: mod.xp_reward || 0,
-    progress: 0,
-    icon: (mod.icon || (mod.category?.toLowerCase() === 'networking' ? 'network'
-      : mod.category?.toLowerCase() === 'databases' ? 'database'
-        : 'code')) as any,
-    section: (mod.section || mod.category || "THE SHELL").toUpperCase()
-  }));
-
-  const filteredModules = allModules.filter((module) => {
-    const matchesSearch = module.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-      module.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
-
-    const matchesDifficulty = difficultyFilter === "All Difficulty" || module.difficulty === difficultyFilter;
-
-    const matchesStatus = statusFilter === "All Status" ||
-      (statusFilter === "Completed" && module.progress === 100) ||
-      (statusFilter === "In Progress" && module.progress !== undefined && module.progress > 0 && module.progress < 100) ||
-      (statusFilter === "Not Started" && (module.progress === undefined || module.progress === 0));
-
-    return matchesSearch && matchesDifficulty && matchesStatus;
-  });
-
-  const dynamicSections = Array.from(new Set(allModules.map(m => m.section))).map(sectionName => ({
-    name: sectionName,
-    modules: filteredModules.filter(m => m.section === sectionName),
-    totalXp: allModules.filter(m => m.section === sectionName).reduce((sum, m) => sum + m.xp, 0)
-  })).filter(section => section.modules.length > 0);
+  const {
+    searchQuery,
+    setSearchQuery,
+    difficultyFilter,
+    setDifficultyFilter,
+    statusFilter,
+    setStatusFilter,
+    dynamicSections,
+    loading,
+  } = useModulesList();
 
   if (loading) {
     return (
