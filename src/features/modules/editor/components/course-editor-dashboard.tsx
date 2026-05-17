@@ -35,7 +35,7 @@ export const CourseEditorDashboard = () => {
   }
 
   return (
-    <div className=" max-w-6xl mx-auto space-y-8 w-full flex-1 font-orbitron">
+    <div className="max-w-6xl mx-auto space-y-8 w-full flex-1 font-orbitron">
       {/* Header Area */}
       <div className="flex items-center justify-between border-b border-primary/20 pb-6 mb-8 relative">
         <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />

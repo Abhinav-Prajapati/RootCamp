@@ -38,11 +38,11 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
   } = useModuleEditor({ initialModule, onSave });
 
   return (
-    <div className="min-h-screen bg-background text-foreground font-sans pb-32 transition-colors duration-300">
-      <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row gap-8 items-start">
+    <div className="bg-background text-foreground font-sans pb-32 transition-colors duration-300">
+      <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row gap-8 items-start relative">
 
-        {/* LEFT SIDEBAR NAVIGATION (Sticky with top-14) */}
-        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-22 max-h-[calc(100vh-7rem)] overflow-y-auto pb-4 scrollbar-hide">
+        {/* LEFT SIDEBAR NAVIGATION (Locked perfectly with top-28) */}
+        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-28 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
 
           <Button variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-4">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
@@ -133,12 +133,12 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           )}
         </div>
 
-        {/* RIGHT SIDEBAR (Sticky with top-14) */}
-        <div className="w-full md:w-48 shrink-0 flex flex-col gap-4 md:sticky">
+        {/* RIGHT SIDEBAR (Locked perfectly with top-28) */}
+        <div className="w-full md:w-48 shrink-0 flex flex-col gap-4 md:sticky md:top-28 md:self-start">
           <Button
             onClick={handleSaveToDatabase}
             disabled={saving}
-            className="w-full"
+            className="w-full shadow-lg"
           >
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
             {saving ? 'Saving...' : 'Save Changes'}
