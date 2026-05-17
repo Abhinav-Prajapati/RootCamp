@@ -57,15 +57,7 @@ export const ProfileMenu = () => {
         </DropdownMenuLabel>
         <DropdownMenuSeparator className="bg-blue-500/20" />
 
-        {role === 'admin' && (
-          <DropdownMenuItem
-            onClick={() => navigate('/admin-dashboard')}
-            className="cursor-pointer hover:bg-blue-500/10 hover:text-blue-400 transition-colors rounded-md mt-1"
-          >
-            <Settings className="w-4 h-4 mr-2" />
-            Admin Dashboard
-          </DropdownMenuItem>
-        )}
+
 
         <DropdownMenuItem
           onClick={handleLogout}

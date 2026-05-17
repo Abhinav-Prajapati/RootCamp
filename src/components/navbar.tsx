@@ -11,7 +11,7 @@ export function Navbar() {
 
   const navLinks = [
     { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-    { label: 'Admin Hub', href: '/admin-dashboard', icon: ShieldAlert, adminOnly: true },
+
     { label: 'Course Editor', href: '/admin-dashboard/courses', icon: Terminal, adminOnly: true },
     { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
   ];

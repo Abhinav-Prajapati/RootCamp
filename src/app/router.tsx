@@ -6,7 +6,6 @@ import { RegisterRoute } from "@/features/auth/routes/register";
 
 import RootCampLanding from "@/features/landing-page/routes/landing-route";
 import TerminalManagerPage from "@/features/admin/routes/TerminalManagerPage";
-import AdminDashboard from "@/features/admin/routes/AdminDashboard";
 
 import ModulesRoute from "@/features/modules/routes/modules-route";
 import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
@@ -34,14 +33,7 @@ export const createAppRouter = () =>
       path: "/module/:slug",
       element: <InteractiveLabRoute />,
     },
-    {
-      path: "/admin-dashboard",
-      element: (
-        <AdminRoute>
-          <AdminDashboard />
-        </AdminRoute>
-      ),
-    },
+
     {
       path: "/admin-dashboard/terminal",
       element: (
