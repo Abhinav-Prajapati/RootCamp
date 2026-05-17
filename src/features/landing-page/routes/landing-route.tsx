@@ -1,6 +1,5 @@
 import { createContext, useState } from "react";
 import { twMerge } from "tailwind-merge";
-import { Link } from "react-router-dom";
 import { Navbar } from "@/components/navbar";
 import { Frame } from "@/components/ui/frame";
 
