@@ -134,14 +134,13 @@ export function ModuleCard({
               <>
                 <CheckCircle2 className="h-4 w-4 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
                 <span className="text-sm font-orbitron font-bold tracking-widest text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
-                  SECURED
+                  COMPLETED
                 </span>
               </>
             ) : (
               <>
-                <Zap className="h-4 w-4 text-primary fill-primary/20 drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
                 <span className="text-sm font-orbitron font-bold tracking-widest text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]">
-                  +{xp} XP
+                  {progress}%
                 </span>
               </>
             )}
