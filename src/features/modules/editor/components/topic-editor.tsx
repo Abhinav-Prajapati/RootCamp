@@ -9,6 +9,7 @@ import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { Frame } from '@/components/ui/frame';
 import { TaskEditor } from './task-editor';
 import { useTopicEditor } from '../hooks/useTopicEditor';
 import type { Topic, Task } from '../../types';
@@ -32,92 +33,96 @@ export function TopicEditor({
   const { previewMode, togglePreviewMode } = useTopicEditor(topic);
 
   return (
-    <div className="space-y-8">
-      <div className="flex items-end justify-between border-b border-border pb-6">
-        <div className="flex-1 mr-6">
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest block mb-2">
-            Topic Title
-          </label>
-          <Input
-            value={topic.title}
-            onChange={(e) => updateTopic(index, 'title', e.target.value)}
-            className="bg-transparent border-none text-3xl font-semibold text-foreground px-0 h-auto shadow-none focus-visible:ring-0 placeholder:text-muted"
-            placeholder="Enter topic title..."
-          />
-        </div>
-        <Button
-          variant="default"
-          onClick={() => deleteTopic(index)}
-          className="text-destructive hover:bg-destructive/10 hover:text-destructive border-transparent shrink-0"
-        >
-          <Trash2 className="w-4 h-4 mr-2" /> Delete Topic
-        </Button>
+    <div className="relative font-orbitron group">
+      <div className="absolute inset-0 z-0 size-full transition-all duration-500 [--color-frame-1-stroke:var(--color-primary)]/40 [--color-frame-1-fill:transparent]">
+        <Frame className="w-full h-full" paths={JSON.parse(`[{"show":true,"style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","16","0"],["L","100% - 16","0"],["L","100%","16"],["L","100%","100% - 16"],["L","100% - 16","100%"],["L","16","100%"],["L","0","100% - 16"],["L","0","16"],["L","16","0"]]}]`)} />
       </div>
 
-      <div>
-        <div className="flex items-center justify-between mb-3">
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">
-            Learning Content (Markdown)
-          </label>
-          <Button
-            variant="default"
-            onClick={togglePreviewMode}
-            className="h-7 text-xs text-muted-foreground hover:text-foreground"
-          >
-            {previewMode ? <><Edit2 className="w-3 h-3 mr-1.5" /> Edit</> : <><Eye className="w-3 h-3 mr-1.5" /> Preview</>}
-          </Button>
-        </div>
-
-        {previewMode ? (
-          <div className="bg-muted/10 border border-border rounded-lg p-6 min-h-[200px]">
-            <MarkdownRenderer content={topic.content || '*No content provided...*'} />
+      <div className="relative z-10 flex flex-col p-8 space-y-8">
+        <div className="flex items-end justify-between border-b border-primary/20 pb-6 relative">
+          <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
+          <div className="flex-1 mr-6">
+            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest block mb-2">
+              Topic Title
+            </label>
+            <Input
+              value={topic.title}
+              onChange={(e) => updateTopic(index, 'title', e.target.value)}
+              className="bg-transparent border-none text-3xl font-bold text-foreground px-0 h-auto shadow-none focus-visible:ring-0 placeholder:text-muted/50 uppercase drop-shadow-sm tracking-wide"
+              placeholder="ENTER TOPIC TITLE..."
+            />
           </div>
-        ) : (
-          <Textarea
-            value={topic.content ?? ''}
-            onChange={(e) => updateTopic(index, 'content', e.target.value)}
-            className="bg-background border-border text-foreground min-h-[300px] font-mono text-sm resize-y rounded-lg p-4"
-            placeholder="Write your guide using Markdown..."
-          />
-        )}
-      </div>
-
-      <div className="pt-6 border-t border-border">
-        <div className="flex items-center justify-between mb-6">
-          <h3 className="text-lg font-medium text-foreground flex items-center gap-2">
-            <Terminal className="w-5 h-5 text-muted-foreground" />
-            Action Items & Objectives ({(topic.tasks || []).length})
-          </h3>
           <Button
-            onClick={() => addTaskToTopic(index)}
-            className="bg-foreground text-background hover:bg-foreground/90"
+            onClick={() => deleteTopic(index)}
+            variant="destructive"
           >
-            <Plus className="w-4 h-4 mr-2" /> Add Task
+            <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
           </Button>
         </div>
 
-        <div className="space-y-6">
-          {(topic.tasks || []).length === 0 ? (
-            <div className="text-center py-12 border border-dashed border-border rounded-lg text-muted-foreground text-sm">
-              No tasks added yet. Add a task to create objectives for this topic.
+        <div>
+          <div className="flex items-center justify-between mb-3">
+            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest">
+              Learning Content (Markdown)
+            </label>
+            <Button
+              onClick={togglePreviewMode}
+              variant="secondary"
+            >
+              {previewMode ? <><Edit2 className="w-3 h-3 mr-1.5" /> EDIT</> : <><Eye className="w-3 h-3 mr-1.5" /> PREVIEW</>}
+            </Button>
+          </div>
+
+          {previewMode ? (
+            <div className="bg-primary/5 border border-primary/20 rounded-none p-6 min-h-[200px] text-foreground font-sans">
+              <MarkdownRenderer content={topic.content || '*No content provided...*'} />
             </div>
           ) : (
-            (topic.tasks || []).map((task, tIdx) => (
-              <TaskEditor
-                key={(task as any)._ui_key || task.created_at || tIdx}
-                task={task}
-                topicIndex={index}
-                taskIndex={tIdx}
-                totalTasks={(topic.tasks || []).length}
-                allModuleTaskIds={allModuleTaskIds}
-                updateTask={updateTask}
-                removeTask={removeTask}
-                moveTask={moveTask}
-              />
-            ))
+            <Textarea
+              value={topic.content ?? ''}
+              onChange={(e) => updateTopic(index, 'content', e.target.value)}
+              className="bg-background/50 border-primary/30 text-foreground min-h-[300px] font-mono text-sm resize-y rounded-none p-4 focus-visible:ring-primary/50 shadow-inner"
+              placeholder="Write your guide using Markdown..."
+            />
           )}
         </div>
 
+        <div className="pt-6 border-t border-primary/20 relative">
+          <div className="absolute left-0 top-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
+          <div className="flex items-center justify-between mb-6">
+            <h3 className="text-lg font-bold text-foreground flex items-center gap-2 tracking-widest uppercase drop-shadow-sm">
+              <Terminal className="w-5 h-5 text-primary opacity-70" />
+              ACTION ITEMS & OBJECTIVES ({(topic.tasks || []).length})
+            </h3>
+            <Button
+              onClick={() => addTaskToTopic(index)}
+            >
+              <Plus className="w-4 h-4 mr-2" /> ADD TASK
+            </Button>
+          </div>
+
+          <div className="space-y-6">
+            {(topic.tasks || []).length === 0 ? (
+              <div className="text-center py-12 border border-dashed border-primary/30 bg-primary/5 rounded-none text-primary/70 text-sm font-bold tracking-widest uppercase">
+                NO TASKS ADDED YET. ADD A TASK TO CREATE OBJECTIVES FOR THIS TOPIC.
+              </div>
+            ) : (
+              (topic.tasks || []).map((task, tIdx) => (
+                <TaskEditor
+                  key={(task as any)._ui_key || task.created_at || tIdx}
+                  task={task}
+                  topicIndex={index}
+                  taskIndex={tIdx}
+                  totalTasks={(topic.tasks || []).length}
+                  allModuleTaskIds={allModuleTaskIds}
+                  updateTask={updateTask}
+                  removeTask={removeTask}
+                  moveTask={moveTask}
+                />
+              ))
+            )}
+          </div>
+        </div>
       </div>
     </div>
   );

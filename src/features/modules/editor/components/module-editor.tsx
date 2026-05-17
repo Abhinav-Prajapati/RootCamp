@@ -63,23 +63,23 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       <div className="max-w-7xl mx-auto px-6 mt-8 flex flex-col md:flex-row gap-8">
 
         {/* LEFT SIDEBAR NAVIGATION */}
-        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2">
+        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2 font-orbitron">
           <Button
-            variant={activeTab === 'config' ? 'secondary' : 'accent'}
+            variant={activeTab === 'config' ? 'default' : 'secondary'}
             onClick={() => setActiveTab('config')}
-            className="justify-start font-medium relative"
+            className="justify-start relative"
           >
-            <Settings className="w-4 h-4 mr-2 text-muted-foreground" />
-            Module Settings
+            <Settings className="w-4 h-4 mr-2 opacity-70" />
+            MODULE CONFIG
             {/* Config unsaved indicator */}
             {JSON.stringify({ ...mod, topics: undefined }) !== JSON.stringify({ ...initialModule, topics: undefined }) && (
               <span className="absolute right-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_3px_rgba(0,0,0,0.5)]" title="Unsaved changes" />
             )}
           </Button>
 
-          <div className="my-2 border-b border-border" />
-          <div className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest px-3 mb-1">
-            Topics ({(mod.topics || []).length})
+          <div className="my-3 border-b border-primary/20" />
+          <div className="text-[10px] font-bold text-primary/70 uppercase tracking-[0.2em] px-3 mb-2 flex items-center gap-2">
+            <span className="w-2 h-2 bg-primary/50 rounded-sm" /> TOPICS ({(mod.topics || []).length})
           </div>
 
           <div className="space-y-1">
@@ -89,12 +89,12 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               return (
                 <div key={topic.id} className="flex items-center group">
                   <Button
-                    variant={activeTab === index ? 'secondary' : 'accent'}
+                    variant={activeTab === index ? 'default' : 'secondary'}
                     onClick={() => setActiveTab(index)}
-                    className={`justify-start flex-1 truncate text-left relative pr-6 ${activeTab === index ? 'font-medium' : 'text-muted-foreground'}`}
+                    className="justify-start flex-1 truncate text-left relative pr-6"
                   >
                     <BookOpen className="w-4 h-4 mr-2 shrink-0 opacity-70" />
-                    <span className="truncate">{topic.title || `Topic ${index + 1}`}</span>
+                    <span className="truncate">{topic.title || `TOPIC ${index + 1}`}</span>
 
                     {/* Unsaved Indicator White Dot */}
                     {isDirty && (
@@ -118,8 +118,8 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
             })}
           </div>
 
-          <Button onClick={addTopic} variant="accent" className="mt-4 border-dashed bg-transparent text-muted-foreground hover:text-foreground">
-            <Plus className="w-4 h-4 mr-2" /> Add Topic
+          <Button onClick={addTopic} variant="secondary" className="mt-4 border-dashed">
+            <Plus className="w-4 h-4 mr-2" /> ADD TOPIC
           </Button>
         </div>
 

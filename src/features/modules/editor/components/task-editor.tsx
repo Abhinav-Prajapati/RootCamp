@@ -31,58 +31,70 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
 
   return (
-    <div className={`p-5 rounded-xl bg-background border shadow-sm transition-colors ${isDuplicateId ? 'border-destructive/50 shadow-destructive/10' : 'border-border'}`}>
+    <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative ${isDuplicateId ? 'border-destructive shadow-[0_0_10px_rgba(220,38,38,0.2)]' : 'border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]'}`}>
+      {/* Decorative top-left accent */}
+      <div className={`absolute top-0 left-0 w-8 h-[1px] ${isDuplicateId ? 'bg-destructive' : 'bg-primary'}`} />
+      <div className={`absolute top-0 left-0 w-[1px] h-8 ${isDuplicateId ? 'bg-destructive' : 'bg-primary'}`} />
+
       {/* Header */}
-      <div className="flex items-center justify-between mb-5 pb-3 border-b border-border">
-        <span className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest">Task {taskIndex + 1}</span>
+      <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/20">
+        <span className="text-xs font-bold text-primary/80 uppercase tracking-[0.2em]">TASK {taskIndex + 1}</span>
         <div className="flex items-center gap-1">
-          <Button variant="default" onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} className="h-6 w-6 text-muted-foreground"><ChevronUp className="w-3 h-3" /></Button>
-          <Button variant="default" onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} className="h-6 w-6 text-muted-foreground"><ChevronDown className="w-3 h-3" /></Button>
-          <div className="w-[1px] h-4 bg-border mx-1" />
-          <Button variant="default" onClick={() => removeTask(topicIndex, taskIndex)} className="h-6 w-6 text-muted-foreground hover:text-destructive"><Trash2 className="w-3 h-3" /></Button>
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="simple">
+            <ChevronUp className="w-4 h-4" />
+          </Button>
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="simple">
+            <ChevronDown className="w-4 h-4" />
+          </Button>
+          <div className="w-[1px] h-4 bg-primary/30 mx-1" />
+          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="simple">
+            <Trash2 className="w-4 h-4" />
+          </Button>
         </div>
       </div>
 
       {/* ID & Title */}
       <div className="grid grid-cols-2 gap-5 mb-5">
         <div>
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">System ID</label>
-          <Input value={task.id} onChange={(e) => handleTaskIdChange(e.target.value)} className={`bg-muted/50 border font-mono text-xs ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive' : 'border-border'}`} />
-          {isDuplicateId && (<p className="text-[10px] text-destructive mt-1.5 flex items-center gap-1 font-medium"><AlertCircle className="w-3 h-3" /> Warning: This ID already exists in the module!</p>)}
+          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">System ID</label>
+          <Input value={task.id} onChange={(e) => handleTaskIdChange(e.target.value)} className={`bg-background/50 font-mono text-sm rounded-none tracking-wider ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive/50' : 'border-primary/30 focus-visible:ring-primary/50'}`} />
+          {isDuplicateId && (<p className="text-xs text-destructive mt-1.5 flex items-center gap-1 font-bold tracking-widest"><AlertCircle className="w-3 h-3" /> DUPLICATE ID!</p>)}
         </div>
         <div>
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest mb-2 block">UI Label (Title)</label>
-          <Input value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background border-border" />
+          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
+          <Input value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
         </div>
       </div>
 
       {/* Description */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
-          <label className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest block">Instructions (Markdown)</label>
-          <Button variant="accent" onClick={togglePreviewMode} className="h-6 text-[10px] text-muted-foreground">{previewMode ? 'Edit' : 'Preview'}</Button>
+          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</label>
+          <Button onClick={togglePreviewMode} variant="secondary" shape="simple">
+            {previewMode ? 'EDIT' : 'PREVIEW'}
+          </Button>
         </div>
         {previewMode ? (
-          <div className="bg-muted/30 border border-border rounded-md p-4 min-h-[100px] text-sm text-foreground"><MarkdownRenderer content={task.description || '*No instructions...*'} /></div>
+          <div className="bg-primary/5 border border-primary/20 rounded-none p-4 min-h-[100px] text-sm text-foreground font-sans"><MarkdownRenderer content={task.description || '*No instructions...*'} /></div>
         ) : (
-          <Textarea value={task.description ?? ''} onChange={(e) => updateTask(topicIndex, taskIndex, 'description', e.target.value)} className="bg-background border-border min-h-[100px] text-sm" />
+          <Textarea value={task.description ?? ''} onChange={(e) => updateTask(topicIndex, taskIndex, 'description', e.target.value)} className="bg-background/50 border-primary/30 rounded-none min-h-[100px] text-sm focus-visible:ring-primary/50 shadow-inner" />
         )}
       </div>
 
       {/* Scripts */}
       <div className="space-y-4">
-        <AccordionRoot multiple className="w-full border border-border rounded-md bg-muted/10 overflow-hidden">
-          <AccordionItem value="validation" className={task.has_setup ? "border-b border-border" : "border-b-0"}>
-            <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold text-foreground uppercase tracking-widest hover:bg-muted/50 transition-colors">Validation Command (Bash)</AccordionTrigger>
+        <AccordionRoot multiple className="w-full border border-primary/30 rounded-none bg-background/50 overflow-hidden font-orbitron">
+          <AccordionItem value="validation" className={task.has_setup ? "border-b border-primary/30" : "border-b-0"}>
+            <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Validation Command (Bash)</AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
-              <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+              <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                 <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
               </div>
-              <p className="text-[10px] text-muted-foreground mt-2 flex items-center gap-1.5">
+              <p className="text-[10px] text-primary/70 mt-2 flex items-center gap-1.5 font-sans tracking-wide">
                 <span>Type</span>
-                <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded">apply-pass</code>
+                <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">apply-pass</code>
                 <span>or</span>
-                <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded">apply-fail</code>
+                <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded border border-rose-500/20">apply-fail</code>
                 <span>and press Enter to auto-complete the payload.</span>
               </p>
             </AccordionContent>
@@ -90,18 +102,18 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
           {task.has_setup && (
             <>
-              <AccordionItem value="setup" className="border-b border-border">
-                <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold text-foreground uppercase tracking-widest hover:bg-muted/50 transition-colors">Setup Script</AccordionTrigger>
+              <AccordionItem value="setup" className="border-b border-primary/30">
+                <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Setup Script</AccordionTrigger>
                 <AccordionContent className="px-4 pb-4">
-                  <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                     <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
                   </div>
                 </AccordionContent>
               </AccordionItem>
               <AccordionItem value="cleanup" className="border-b-0">
-                <AccordionTrigger className="px-4 py-3 text-[11px] font-semibold text-foreground uppercase tracking-widest hover:bg-muted/50 transition-colors">Cleanup Script</AccordionTrigger>
+                <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Cleanup Script</AccordionTrigger>
                 <AccordionContent className="px-4 pb-4">
-                  <div className="rounded-md border border-border overflow-hidden bg-[#0d1117]">
+                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                     <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
                   </div>
                 </AccordionContent>
@@ -111,8 +123,8 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
         </AccordionRoot>
 
         <div className="flex items-center gap-2 px-1">
-          <input type="checkbox" checked={task.has_setup || false} onChange={(e) => updateTask(topicIndex, taskIndex, 'has_setup', e.target.checked)} className="rounded border-border bg-background text-foreground w-3.5 h-3.5 cursor-pointer accent-emerald-500" id={`setup-check-${task.id}`} />
-          <label htmlFor={`setup-check-${task.id}`} className="text-[10px] font-semibold text-muted-foreground uppercase tracking-widest cursor-pointer select-none">Require Lifecycle Scripts</label>
+          <input type="checkbox" checked={task.has_setup || false} onChange={(e) => updateTask(topicIndex, taskIndex, 'has_setup', e.target.checked)} className="rounded-sm border-primary/50 bg-background/50 text-primary w-3.5 h-3.5 cursor-pointer accent-primary" id={`setup-check-${task.id}`} />
+          <label htmlFor={`setup-check-${task.id}`} className="text-[10px] font-bold text-primary/70 uppercase tracking-widest cursor-pointer select-none">Require Lifecycle Scripts</label>
         </div>
       </div>
     </div>
