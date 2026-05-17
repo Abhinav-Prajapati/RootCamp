@@ -21,20 +21,21 @@ interface LabUIState {
 }
 
 export const useLabUIStore = create<LabUIState>((set) => ({
-  // Navigation
   activeTopicIndex: 0,
   setActiveTopicIndex: (updater) =>
     set((state) => ({
       activeTopicIndex: typeof updater === 'function' ? updater(state.activeTopicIndex) : updater,
     })),
 
-  // Terminal
   isRunning: false,
   termStats: null,
-  setIsRunning: (running) => set({ isRunning: running, termStats: running ? useLabUIStore.getState().termStats : null }),
+  setIsRunning: (running) => set((state) => ({
+    isRunning: running,
+    termStats: running ? state.termStats : null
+  })),
   setTermStats: (stats) => set({ termStats: stats }),
   toggleTerminalRunning: () => set((state) => ({ isRunning: !state.isRunning })),
-}))
+}));
 
 // Derived Theme Hook based on Global Theme
 export function useLabDerivedTheme(globalTheme: 'dark' | 'light') {
@@ -52,7 +53,7 @@ export function useLabDerivedTheme(globalTheme: 'dark' | 'light') {
     accentBlue: '#3b82f6',
     cardBg: isDark ? '#1a1a1a' : '#f0f0f0',
     cardBorder: isDark ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.08)',
-    
+
     // Sidebar specific derived
     sidebarActiveBg: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.06)',
     sidebarHoverBg: isDark ? 'rgba(255,255,255,0.04)' : 'rgba(0,0,0,0.04)',
