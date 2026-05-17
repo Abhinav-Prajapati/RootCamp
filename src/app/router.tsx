@@ -51,6 +51,14 @@ export const createAppRouter = () =>
       ),
     },
     {
+      path: "/admin-dashboard/courses/edit/:slug",
+      element: (
+        <AdminRoute>
+          <CourseEditorRoute />
+        </AdminRoute>
+      ),
+    },
+    {
       path: "*",
       element: <Navigate to="/" replace />,
     },
