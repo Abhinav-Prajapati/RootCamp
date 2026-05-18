@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap } from 'lucide-react';
+import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap, User } from 'lucide-react';
 import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/providers/auth";
 import { Frame } from "@/components/ui/frame";
@@ -20,13 +20,14 @@ export function Navbar() {
 
   const protectedLinks = [
     { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
+    { label: 'Profile', href: '/profile', icon: User, adminOnly: false },
     { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
     { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
   ];
 
   return (
     <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50">
-      
+
       {/* Left Decorative Frame */}
       <div
         className={twMerge([

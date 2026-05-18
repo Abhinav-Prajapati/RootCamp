@@ -6,6 +6,7 @@ import { RegisterRoute } from "@/features/auth/routes/register";
 
 import RootCampLanding from "@/features/landing-page/routes/landing-route";
 import { TerminalManagerPage } from "@/features/terminal-manager";
+import { ProfilePage } from "@/features/profile";
 
 import ModulesRoute from "@/features/modules/routes/modules-route";
 import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
@@ -28,6 +29,10 @@ export const createAppRouter = () =>
     {
       path: "/modules",
       element: <ModulesRoute />,
+    },
+    {
+      path: "/profile",
+      element: <ProfilePage />,
     },
     {
       path: "/module/:slug",
