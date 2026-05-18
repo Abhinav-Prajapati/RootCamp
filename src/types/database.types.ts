@@ -292,7 +292,7 @@ export type Database = {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
       }
-      increment_user_modules_completed: {
+      increment_modules_completed: {
         Args: { p_user_id: string }
         Returns: undefined
       }
