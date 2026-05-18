@@ -1,5 +1,5 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap, User } from 'lucide-react';
+import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap } from 'lucide-react';
 import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/providers/auth";
 import { Frame } from "@/components/ui/frame";
@@ -144,13 +144,13 @@ export function Navbar() {
             {isAuthenticated ? (
               <ProfileMenu />
             ) : (
-              <Link to="/modules">
+              <Link to="/auth/login">
                 <Button
                   shape="flat"
                   className="font-medium px-8 py-[0.45rem] text-xs text-white [--color-frame-1-stroke:var(--color-primary)]/80 [--color-frame-1-fill:var(--color-primary)]/20 hover:[--color-frame-1-fill:var(--color-primary)]/40 transition-all"
                 >
                   <div className="flex items-center gap-2">
-                    Get Started <Zap className="size-3" />
+                    Login
                   </div>
                 </Button>
               </Link>
