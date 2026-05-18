@@ -139,6 +139,7 @@ export type Database = {
           topic_id: string
           updated_at: string
           verify_command: string | null
+          xp: number
         }
         Insert: {
           cleanup_script?: string | null
@@ -152,6 +153,7 @@ export type Database = {
           topic_id: string
           updated_at?: string
           verify_command?: string | null
+          xp?: number
         }
         Update: {
           cleanup_script?: string | null
@@ -165,6 +167,7 @@ export type Database = {
           topic_id?: string
           updated_at?: string
           verify_command?: string | null
+          xp?: number
         }
         Relationships: [
           {

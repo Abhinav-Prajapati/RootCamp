@@ -1,7 +1,7 @@
 import { Navigate } from 'react-router-dom';
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
-import { Play, ChevronRight, Loader2, RotateCcw, ThumbsUp, Bookmark } from 'lucide-react';
+import { Play, ChevronRight, Loader2, RotateCcw, ThumbsUp, Bookmark, SquareCheck } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { useTaskLifecycle } from '../hooks/useTaskLifecycle';
 import { useEmulatorManager } from '../hooks/useEmulatorManager';
@@ -12,6 +12,7 @@ import { useMemo, useState, useEffect } from 'react';
 import { SidebarFrame, ContentFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
 import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
 
 interface InteractiveLabProps {
   slug: string;
@@ -44,6 +45,34 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   const [openTasks, setOpenTasks] = useState<string[]>([activeTask?.id || '']);
 
+  // XP Notification Toast
+  const toaster = useMemo(() => createToaster({
+    overlap: true,
+    placement: "bottom-end",
+    offsets: "1.6rem",
+    max: 3,
+  }), []);
+
+  useEffect(() => {
+    const handleTaskCompleted = (event: Event) => {
+      const customEvent = event as CustomEvent<{ taskId: string; xp: number }>;
+      const { xp } = customEvent.detail;
+      toaster.create({
+        title: (
+          <>
+            <SquareCheck className="flex-none size-4 me-2.5" />{" "}
+            Success! Task has been completed!
+          </>
+        ),
+        description: `You earned ${xp} XP!`,
+        duration: 3000,
+      });
+    };
+
+    window.addEventListener('taskCompleted', handleTaskCompleted);
+    return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
+  }, [toaster]);
+
   useEffect(() => {
     if (activeTask?.id) {
       setOpenTasks([activeTask.id]);
@@ -65,6 +94,15 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   return (
     <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-exo">
+      <Toaster toaster={toaster}>
+        {(toast) => (
+          <ToastRoot key={toast.id}>
+            <ToastTitle>{toast.title}</ToastTitle>
+            <ToastDescription>{toast.description}</ToastDescription>
+            <ToastCloseTrigger />
+          </ToastRoot>
+        )}
+      </Toaster>
 
       {/* Sidebar Pane */}
       <SidebarFrame className="w-56 shrink-0">

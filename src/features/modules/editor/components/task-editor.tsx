@@ -54,7 +54,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       </div>
 
       {/* ID & Title */}
-      <div className="grid grid-cols-2 gap-5 mb-5">
+      <div className="grid grid-cols-3 gap-5 mb-5">
         <div>
           <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">System ID</label>
           <Input value={task.id} onChange={(e) => handleTaskIdChange(e.target.value)} className={`bg-background/50 font-mono text-sm rounded-none tracking-wider ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive/50' : 'border-primary/30 focus-visible:ring-primary/50'}`} />
@@ -64,6 +64,33 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
           <Input value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
         </div>
+        <div>
+          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
+          <Input
+            type="number"
+            min="0"
+            value={task.xp === '' || task.xp === null ? '' : String(task.xp ?? 0)}
+            onChange={(e) => {
+              const inputValue = e.target.value;
+              if (inputValue === '' || inputValue === '-') {
+                updateTask(topicIndex, taskIndex, 'xp', '');
+                return;
+              }
+              const numValue = parseInt(inputValue, 10);
+              if (!isNaN(numValue) && numValue >= 0) {
+                updateTask(topicIndex, taskIndex, 'xp', numValue);
+              }
+            }}
+            onBlur={(e) => {
+              const inputValue = e.target.value.trim();
+              if (inputValue === '' || inputValue === '-') {
+                updateTask(topicIndex, taskIndex, 'xp', 0);
+              }
+            }}
+            className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50"
+          />
+        </div>
+
       </div>
 
       {/* Description */}

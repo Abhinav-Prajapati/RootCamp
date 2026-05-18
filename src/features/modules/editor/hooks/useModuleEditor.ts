@@ -23,6 +23,7 @@ export function createDefaultTask(topicId: string, taskCount: number): Task & { 
     cleanup_script: null,
     has_setup: false,
     order_index: taskCount,
+    xp: 0,
     created_at: new Date().toISOString(),
     updated_at: new Date().toISOString()
   };

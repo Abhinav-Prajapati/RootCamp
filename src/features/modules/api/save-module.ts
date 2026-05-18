@@ -75,6 +75,7 @@ export const saveModuleFull = async ({ mod, userId }: SaveModuleDTO) => {
         setup_script: task.setup_script,
         cleanup_script: task.cleanup_script,
         has_setup: task.has_setup,
+        xp: task.xp,
         order_index: index
       }))
     );

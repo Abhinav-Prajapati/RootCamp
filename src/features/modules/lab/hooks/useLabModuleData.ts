@@ -8,7 +8,6 @@ import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/providers/auth';
 import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api';
 import type { ModuleData, Task, Topic } from '../../types';
-import confetti from 'canvas-confetti';
 
 // UI types enriched with task status
 export type UITask = Task & { status: 'pending' | 'passed' | 'failed' };
@@ -65,7 +64,9 @@ export function useLabModuleData(slug: string) {
     // Check if task needs celebration
     const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
     if (currentTask && currentTask.status !== 'passed' && status === 'passed') {
-      confetti({ particleCount: 100, spread: 70, origin: { y: 0.6 } });
+      // Trigger XP notification - will be handled by the component
+      const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp || 0 } });
+      window.dispatchEvent(event);
     }
 
     if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
