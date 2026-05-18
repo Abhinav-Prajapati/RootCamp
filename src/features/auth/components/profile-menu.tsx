@@ -1,6 +1,7 @@
 import { useNavigate } from 'react-router-dom';
 import { logoutUser } from '../api/auth-api';
 import { useAuth } from '@/providers/auth';
+import { useUserProfile } from '@/features/profile/api';
 import { Button } from '@/components/ui/button';
 import {
   MenuRoot,
@@ -9,10 +10,11 @@ import {
   MenuContent,
   MenuItem,
 } from '@/components/ui/menu';
-import { User, LogOut, Shield, UserCircle } from 'lucide-react';
+import { User, LogOut, Shield, UserCircle, ChevronDown } from 'lucide-react';
 
 export const ProfileMenu = () => {
   const { user } = useAuth();
+  const { data: profile } = useUserProfile({ userId: user?.id || '' });
   const navigate = useNavigate();
 
   const handleLogout = async () => {
@@ -22,6 +24,8 @@ export const ProfileMenu = () => {
       console.error("Failed to log out:", error);
     }
   };
+
+  const displayName = profile?.name || user?.email?.split('@')[0] || 'User';
 
   if (!user) {
     return (
@@ -38,14 +42,27 @@ export const ProfileMenu = () => {
 
   return (
     <MenuRoot>
-      <MenuTrigger className="h-9  gap-2 px-3">
-        <div className="w-5 h-5 rounded-full bg-blue-500/20 flex items-center justify-center">
-          <User className="w-3 h-3 text-blue-400" />
-        </div>
-        <span className="text-xs font-medium uppercase tracking-wider">
-          {user.email?.split('@')[0]}
-        </span>
-      </MenuTrigger>
+      <div className="h-9 gap-2 px-3 text-gray-300 flex items-center cursor-pointer rounded-none relative group">
+        {/* Minimal Frame Background */}
+
+        <MenuTrigger asChild>
+          <Button shape="flat" className="gap-2 pl-3 pr-4 py-0.5">
+            <div className="w-10 h-10 mx-2 flex items-center justify-center overflow-hidden shrink-0 rounded bg-background/50 border border-primary/20">
+              {profile?.avatar_url ? (
+                <img src={profile.avatar_url} alt={displayName} className="w-full h-full object-cover" />
+              ) : (
+                <User className="w-5 h-5 text-blue-400" />
+              )}
+            </div>
+            <div className="flex items-center gap-1.5">
+              <span className="text-xs font-medium uppercase tracking-wider">
+                {displayName}
+              </span>
+              <ChevronDown className="w-3.5 h-3.5 opacity-70" />
+            </div>
+          </Button>
+        </MenuTrigger>
+      </div>
       <MenuPositioner>
         <MenuContent>
           <MenuItem
