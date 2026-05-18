@@ -1,4 +1,4 @@
-import { Zap, CheckCircle2 } from "lucide-react"
+import { CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
 import { Frame } from "@/components/ui/frame"
 import { cn } from "@/lib/utils"
@@ -26,7 +26,6 @@ export function ModuleCard({
   category,
   type,
   tags,
-  xp,
   progress = 0,
 }: ModuleCardProps) {
   const isCompleted = progress === 100

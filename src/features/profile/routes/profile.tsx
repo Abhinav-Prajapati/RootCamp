@@ -70,7 +70,7 @@ export const ProfilePage = () => {
                   {/* User Info */}
                   <div className="space-y-3 font-exo">
                     <h1 className="text-3xl font-orbitron font-bold text-foreground tracking-widest uppercase">
-                      ABHINAV.IS.DEV
+                      {profile?.name || 'User'}
                     </h1>
                     <div className="flex items-center gap-3 text-foreground/70">
                       <Mail className="w-4 h-4 text-primary" />
@@ -139,7 +139,7 @@ export const ProfilePage = () => {
                   <div className="space-y-2">
                     <p className="text-[10px] font-bold text-foreground/60 uppercase tracking-widest font-exo">Modules Completed</p>
                     <p className="text-lg font-bold text-foreground tracking-wider">
-                      {profile?.modules_completed || '12'}
+                      {profile?.modules_completed ?? 0}
                     </p>
                   </div>
                 </div>
@@ -150,7 +150,7 @@ export const ProfilePage = () => {
                   <div className="space-y-2">
                     <p className="text-[10px] font-bold text-foreground/60 uppercase tracking-widest font-exo">Total XP</p>
                     <p className="text-lg font-bold text-foreground tracking-wider">
-                      {profile?.total_xp || '450'} XP
+                      {profile?.total_xp ?? 0} XP
                     </p>
                   </div>
                 </div>

@@ -69,7 +69,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           <Input
             type="number"
             min="0"
-            value={task.xp === '' || task.xp === null ? '' : String(task.xp ?? 0)}
+            value={task.xp === null || task.xp === undefined ? '' : String(task.xp)}
             onChange={(e) => {
               const inputValue = e.target.value;
               if (inputValue === '' || inputValue === '-') {
