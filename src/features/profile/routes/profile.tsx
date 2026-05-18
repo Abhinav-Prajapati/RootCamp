@@ -1,14 +1,14 @@
 import { useAuth } from '@/providers/auth';
 import { useUserProfile } from '../api';
+import { EditProfileModal } from '../components/edit-profile-modal';
 import { Navbar } from '@/components/navbar';
 import { Frame } from '@/components/ui/frame';
-import { Loader2, Mail, Calendar, Edit2, Flag, LayoutGrid, Zap, User } from 'lucide-react';
+import { Loader2, Mail, Calendar, Flag, LayoutGrid, Zap, User } from 'lucide-react';
 import { twMerge } from 'tailwind-merge';
-import { Button } from '@/components/ui/button';
 
 export const ProfilePage = () => {
   const { user } = useAuth();
-  const { data: profile, isLoading } = useUserProfile({ userId: user?.id || '' });
+  const { data: profile, isLoading, refetch } = useUserProfile({ userId: user?.id || '' });
 
   if (!user) {
     return <div className="flex items-center justify-center h-screen text-foreground">Not authenticated</div>;
@@ -58,13 +58,26 @@ export const ProfilePage = () => {
 
                 <div className="flex items-center gap-8">
                   {/* Avatar Container */}
-                  <div className="relative w-28 h-28 rounded-full border border-primary/30 flex items-center justify-center bg-background/50 shadow-[0_0_15px_rgba(var(--color-primary),0.1)]">
-                    <User className="w-12 h-12 text-primary/40" />
+                  <div className="relative w-28 h-28 shrink-0">
 
-                    {/* Edit Badge */}
-                    <button className="absolute bottom-0 right-0 w-8 h-8 rounded-full border border-primary bg-background flex items-center justify-center text-primary hover:bg-primary hover:text-background transition-colors cursor-pointer z-20">
-                      <Edit2 className="w-4 h-4" />
-                    </button>
+                    {/* Inner Image Wrapper (This has overflow-hidden to crop the image) */}
+                    <div className="w-full h-full rounded-full border border-primary/30 flex items-center justify-center bg-background/50 shadow-[0_0_15px_rgba(var(--color-primary),0.1)] overflow-hidden">
+                      {profile?.avatar_url ? (
+                        <img
+                          src={profile.avatar_url}
+                          alt={profile.name || 'User'}
+                          className="w-full h-full object-cover"
+                        />
+                      ) : (
+                        <User className="w-12 h-12 text-primary/40" />
+                      )}
+                    </div>
+
+                    {/* Edit Modal Trigger (Placed OUTSIDE the overflow-hidden container) */}
+                    <div className="absolute bottom-0 right-0 z-20 translate-x-1/4 translate-y-1/4">
+                      {profile && <EditProfileModal profile={profile} onSuccess={() => refetch()} />}
+                    </div>
+
                   </div>
 
                   {/* User Info */}
@@ -90,11 +103,6 @@ export const ProfilePage = () => {
                     </div>
                   </div>
                 </div>
-
-                {/* Edit Button */}
-                <Button>
-                  Edit Profile
-                </Button>
               </div>
             </div>
           </section>
