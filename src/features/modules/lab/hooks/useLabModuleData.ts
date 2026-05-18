@@ -7,6 +7,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/providers/auth';
 import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api';
+import { useIncrementUserXp, useCheckModuleCompletion } from '@/features/profile/api';
 import type { ModuleData, Task, Topic } from '../../types';
 
 // UI types enriched with task status
@@ -22,6 +23,9 @@ export function useLabModuleData(slug: string) {
 
   const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
   const [optimisticProgress, setOptimisticProgress] = useState<Record<string, 'pending' | 'passed' | 'failed'>>({});
+
+  const incrementXpMutation = useIncrementUserXp();
+  const checkModuleCompletionMutation = useCheckModuleCompletion();
 
   const saveProgress = useSaveUserProgress({
     mutationConfig: {
@@ -67,6 +71,21 @@ export function useLabModuleData(slug: string) {
       // Trigger XP notification - will be handled by the component
       const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp || 0 } });
       window.dispatchEvent(event);
+
+      // Increment user XP when task is passed
+      if (user && currentTask.xp && currentTask.xp > 0) {
+        incrementXpMutation.mutate(
+          { userId: user.id, xpAmount: currentTask.xp },
+          {
+            onSuccess: () => {
+              // After XP is incremented, check if module is completed
+              if (moduleData?.id) {
+                checkModuleCompletionMutation.mutate({ userId: user.id, moduleId: moduleData.id });
+              }
+            }
+          }
+        );
+      }
     }
 
     if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {
