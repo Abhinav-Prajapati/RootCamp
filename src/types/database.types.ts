@@ -112,17 +112,26 @@ export type Database = {
         Row: {
           created_at: string
           id: string
+          modules_completed: number | null
+          name: string | null
           role: Database["public"]["Enums"]["user_role"] | null
+          total_xp: number | null
         }
         Insert: {
           created_at?: string
           id: string
+          modules_completed?: number | null
+          name?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
+          total_xp?: number | null
         }
         Update: {
           created_at?: string
           id?: string
+          modules_completed?: number | null
+          name?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
+          total_xp?: number | null
         }
         Relationships: []
       }
@@ -274,10 +283,22 @@ export type Database = {
       [_ in never]: never
     }
     Functions: {
+      check_and_update_module_completion: {
+        Args: { p_module_id: string; p_user_id: string }
+        Returns: undefined
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       get_my_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
+      }
+      increment_user_modules_completed: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      increment_user_xp: {
+        Args: { p_user_id: string; p_xp_amount: number }
+        Returns: undefined
       }
     }
     Enums: {
