@@ -1,16 +1,17 @@
 -- Create table to track XP awards to prevent duplicate rewarding
 CREATE TABLE IF NOT EXISTS public.user_task_xp_awards (
-  id UUID PRIMARY KEY DEFAULT gen_random_uuid(),
-  user_id UUID NOT NULL REFERENCES public.profiles(id) ON DELETE CASCADE,
-  task_id TEXT NOT NULL,
-  xp_amount INTEGER NOT NULL,
-  awarded_at TIMESTAMP WITH TIME ZONE DEFAULT NOW(),
-  UNIQUE(user_id, task_id)
+    id UUID PRIMARY KEY DEFAULT gen_random_uuid (),
+    user_id UUID NOT NULL REFERENCES public.profiles (id) ON DELETE CASCADE,
+    task_id TEXT NOT NULL,
+    xp_amount INTEGER NOT NULL,
+    awarded_at TIMESTAMP
+    WITH
+        TIME ZONE DEFAULT NOW (),
+        UNIQUE (user_id, task_id)
 );
 
 -- Create index for faster lookups
-CREATE INDEX IF NOT EXISTS idx_user_task_xp_awards_user_task 
-ON public.user_task_xp_awards(user_id, task_id);
+CREATE INDEX IF NOT EXISTS idx_user_task_xp_awards_user_task ON public.user_task_xp_awards (user_id, task_id);
 
 -- Update increment_user_xp to be idempotent - only award XP once per task
 CREATE OR REPLACE FUNCTION public.increment_user_xp(p_user_id UUID, p_task_id TEXT, p_xp_amount INTEGER)
@@ -48,7 +49,7 @@ END;
 $$;
 
 -- Drop and recreate check_and_update_module_completion with BOOLEAN return type
-DROP FUNCTION IF EXISTS public.check_and_update_module_completion(UUID, TEXT);
+DROP FUNCTION IF EXISTS public.check_and_update_module_completion (UUID, TEXT);
 
 CREATE FUNCTION public.check_and_update_module_completion(p_user_id UUID, p_module_id TEXT)
 RETURNS BOOLEAN
@@ -86,4 +87,3 @@ BEGIN
   RETURN TRUE;
 END;
 $$;
-
