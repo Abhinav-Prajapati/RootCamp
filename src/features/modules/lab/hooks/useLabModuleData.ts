@@ -7,6 +7,7 @@
 import { useState, useEffect, useMemo } from 'react';
 import { useAuth } from '@/providers/auth';
 import { useModuleBySlug, useUserProgress, useSaveUserProgress } from '../../api';
+import { useIncrementUserXp, useCheckModuleCompletion } from '@/features/profile/api';
 import type { ModuleData, Task, Topic } from '../../types';
 
 // UI types enriched with task status
@@ -22,6 +23,9 @@ export function useLabModuleData(slug: string) {
 
   const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
   const [optimisticProgress, setOptimisticProgress] = useState<Record<string, 'pending' | 'passed' | 'failed'>>({});
+
+  const incrementXpMutation = useIncrementUserXp();
+  const checkModuleCompletionMutation = useCheckModuleCompletion();
 
   const saveProgress = useSaveUserProgress({
     mutationConfig: {
@@ -64,9 +68,27 @@ export function useLabModuleData(slug: string) {
     // Check if task needs celebration
     const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
     if (currentTask && currentTask.status !== 'passed' && status === 'passed') {
-      // Trigger XP notification - will be handled by the component
-      const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp || 0 } });
-      window.dispatchEvent(event);
+      // Increment user XP when task is passed (idempotent - only awards once)
+      if (user && currentTask.xp && currentTask.xp > 0) {
+        incrementXpMutation.mutate(
+          { userId: user.id, taskId, xpAmount: currentTask.xp },
+          {
+            onSuccess: (wasAwarded) => {
+              // Only show XP toast and check module completion if XP was actually awarded (not a duplicate)
+              if (wasAwarded) {
+                // Trigger XP notification - will be handled by the component
+                const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp || 0 } });
+                window.dispatchEvent(event);
+
+                // Check module completion if XP was awarded
+                if (moduleData?.id) {
+                  checkModuleCompletionMutation.mutate({ userId: user.id, moduleId: moduleData.id });
+                }
+              }
+            }
+          }
+        );
+      }
     }
 
     if (user && status !== 'pending' && !permanentlyPassed.has(taskId)) {

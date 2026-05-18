@@ -25,9 +25,7 @@ export function Navbar() {
   ];
 
   return (
-    <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50">
-      
-      {/* Left Decorative Frame */}
+    <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50 font-orbitron">
       <div
         className={twMerge([
           "size-full relative -mr-[11px] hidden lg:block",
@@ -43,7 +41,6 @@ export function Navbar() {
         />
       </div>
 
-      {/* Center Main Frame (Logo + Links) */}
       <div className="flex lg:container h-full relative flex-none w-full">
         <div
           className={twMerge([
@@ -62,8 +59,6 @@ export function Navbar() {
             paths={NAVBAR_CENTER_PATHS}
           />
           <div className="flex items-center mt-4.5 relative">
-
-            {/* Logo */}
             {isAuthenticated ? (
               <Link to="/" className="flex items-center gap-2 me-10 lg:me-16">
                 <TerminalIcon className="h-5 w-5 text-primary drop-shadow-primary" />
@@ -81,7 +76,6 @@ export function Navbar() {
               </Link>
             )}
 
-            {/* Nav Links */}
             <nav className={cn("hidden lg:flex font-medium", isAuthenticated ? "gap-6" : "gap-8 text-sm [&>a]:transition-all")}>
               {isAuthenticated ? (
                 protectedLinks.map((link) => {
@@ -96,7 +90,7 @@ export function Navbar() {
                       className={cn(
                         "flex items-center gap-1.5 transition-all duration-300",
                         isActive
-                          ? "text-primary text-shadow-lg text-shadow-primary"
+                          ? "text-primary"
                           : "text-foreground/70 hover:text-foreground hover:text-shadow-lg hover:text-shadow-primary/50"
                       )}
                     >
@@ -123,7 +117,6 @@ export function Navbar() {
               )}
             </nav>
 
-            {/* Mobile Menu Toggle */}
             <div
               className="cursor-pointer ms-auto flex items-center gap-2 lg:hidden font-medium text-primary hover:text-shadow-lg hover:text-shadow-primary/50"
             >
@@ -133,7 +126,6 @@ export function Navbar() {
           </div>
         </div>
 
-        {/* Right Frame (Actions / Profile) */}
         <div
           className={twMerge([
             "w-full relative -ml-[25px] lg:flex justify-end pe-8 hidden items-center",
@@ -152,13 +144,13 @@ export function Navbar() {
             {isAuthenticated ? (
               <ProfileMenu />
             ) : (
-              <Link to="/modules">
+              <Link to="/auth/login">
                 <Button
                   shape="flat"
                   className="font-medium px-8 py-[0.45rem] text-xs text-white [--color-frame-1-stroke:var(--color-primary)]/80 [--color-frame-1-fill:var(--color-primary)]/20 hover:[--color-frame-1-fill:var(--color-primary)]/40 transition-all"
                 >
                   <div className="flex items-center gap-2">
-                    Get Started <Zap className="size-3" />
+                    Login
                   </div>
                 </Button>
               </Link>
@@ -167,7 +159,6 @@ export function Navbar() {
         </div>
       </div>
 
-      {/* Far Right Edge Frame */}
       <div
         className={twMerge([
           "size-full relative -ml-[18px] hidden lg:block",

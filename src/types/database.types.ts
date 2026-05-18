@@ -110,19 +110,31 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
           id: string
+          modules_completed: number | null
+          name: string | null
           role: Database["public"]["Enums"]["user_role"] | null
+          total_xp: number | null
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           id: string
+          modules_completed?: number | null
+          name?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
+          total_xp?: number | null
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           id?: string
+          modules_completed?: number | null
+          name?: string | null
           role?: Database["public"]["Enums"]["user_role"] | null
+          total_xp?: number | null
         }
         Relationships: []
       }
@@ -269,16 +281,65 @@ export type Database = {
           },
         ]
       }
+      user_task_xp_awards: {
+        Row: {
+          awarded_at: string | null
+          id: string
+          task_id: string
+          user_id: string
+          xp_amount: number
+        }
+        Insert: {
+          awarded_at?: string | null
+          id?: string
+          task_id: string
+          user_id: string
+          xp_amount: number
+        }
+        Update: {
+          awarded_at?: string | null
+          id?: string
+          task_id?: string
+          user_id?: string
+          xp_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_task_xp_awards_user_id_fkey"
+            columns: ["user_id"]
+            isOneToOne: false
+            referencedRelation: "profiles"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
     }
     Functions: {
+      check_and_update_module_completion: {
+        Args: { p_module_id: string; p_user_id: string }
+        Returns: boolean
+      }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }
       get_my_role: {
         Args: never
         Returns: Database["public"]["Enums"]["user_role"]
       }
+      increment_modules_completed: {
+        Args: { p_user_id: string }
+        Returns: undefined
+      }
+      increment_user_xp:
+        | {
+            Args: { p_task_id: string; p_user_id: string; p_xp_amount: number }
+            Returns: boolean
+          }
+        | {
+            Args: { p_user_id: string; p_xp_amount: number }
+            Returns: undefined
+          }
     }
     Enums: {
       user_role: "user" | "editor" | "admin"

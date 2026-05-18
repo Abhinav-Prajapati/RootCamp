@@ -1,7 +1,10 @@
 import { createContext, useState } from "react";
+import { useNavigate } from "react-router-dom";
 import { twMerge } from "tailwind-merge";
 import { Navbar } from "@/components/navbar";
 import { Frame } from "@/components/ui/frame";
+import { Button } from "@/components/ui/button";
+import { Zap } from "lucide-react";
 
 export const MobileMenuContext = createContext<{
   showMenu: boolean;
@@ -13,6 +16,7 @@ export const MobileMenuContext = createContext<{
 
 export default function App() {
   const [showMenu, setShowMenu] = useState(false);
+  const navigate = useNavigate();
 
   return (
     <MobileMenuContext.Provider value={{ showMenu, setShowMenu }}>
@@ -48,7 +52,20 @@ export default function App() {
             </p>
 
             {/* Terminal Window */}
-            <div className="w-full max-w-4xl relative mt-4">
+            <div className="w-full max-w-4xl relative">
+              {/* Get Started Button - Positioned above terminal */}
+              <div className="flex justify-center mb-6">
+                <Button
+                  onClick={() => navigate('/modules')}
+                  shape="flat"
+                  className="font-medium px-8 py-[0.45rem] text-xs text-white [--color-frame-1-stroke:var(--color-primary)]/80 [--color-frame-1-fill:var(--color-primary)]/20 hover:[--color-frame-1-fill:var(--color-primary)]/40 transition-all"
+                >
+                  <div className="flex items-center gap-2">
+                    Get Started <Zap className="size-3" />
+                  </div>
+                </Button>
+              </div>
+
               <div
                 className={twMerge([
                   "w-full h-[400px] relative",
@@ -102,6 +119,7 @@ export default function App() {
                 </div>
               </div>
             </div>
+
 
             <div className="text-center text-foreground/50 mt-24 text-sm font-mono tracking-wide">
               Powered by WASM & v86 ∙ Deployed by{" "}
