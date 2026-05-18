@@ -20,7 +20,6 @@ export function Navbar() {
 
   const protectedLinks = [
     { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-    { label: 'Profile', href: '/profile', icon: User, adminOnly: false },
     { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
     { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
   ];
