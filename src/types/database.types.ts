@@ -110,6 +110,7 @@ export type Database = {
       }
       profiles: {
         Row: {
+          avatar_url: string | null
           created_at: string
           id: string
           modules_completed: number | null
@@ -118,6 +119,7 @@ export type Database = {
           total_xp: number | null
         }
         Insert: {
+          avatar_url?: string | null
           created_at?: string
           id: string
           modules_completed?: number | null
@@ -126,6 +128,7 @@ export type Database = {
           total_xp?: number | null
         }
         Update: {
+          avatar_url?: string | null
           created_at?: string
           id?: string
           modules_completed?: number | null
