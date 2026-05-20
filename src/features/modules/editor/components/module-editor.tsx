@@ -4,6 +4,7 @@
  * All logic is delegated to useModuleEditor hook.
  */
 
+import { useEffect } from 'react';
 import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
@@ -36,6 +37,10 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     addTaskToTopic,
     moveTask,
   } = useModuleEditor({ initialModule, onSave });
+
+  useEffect(() => {
+    setActiveTab('config');
+  }, [initialModule.id, setActiveTab]);
 
   return (
     <div className=" text-foreground font-sans pb-32 transition-colors duration-300">
