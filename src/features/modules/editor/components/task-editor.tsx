@@ -36,14 +36,14 @@ interface TaskEditorProps {
 
 export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleTaskIds, updateTask, removeTask, moveTask }: TaskEditorProps) {
   const {
-    previewMode, togglePreviewMode, isDuplicateId, handleTaskIdChange, editorExtensions,
+    previewMode, togglePreviewMode, editorExtensions,
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
 
   return (
-    <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative ${isDuplicateId ? 'border-destructive shadow-[0_0_10px_rgba(220,38,38,0.2)]' : 'border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]'}`}>
+    <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]`}>
       {/* Decorative top-left accent */}
-      <div className={`absolute top-0 left-0 w-8 h-[1px] ${isDuplicateId ? 'bg-destructive' : 'bg-primary'}`} />
-      <div className={`absolute top-0 left-0 w-[1px] h-8 ${isDuplicateId ? 'bg-destructive' : 'bg-primary'}`} />
+      <div className={`absolute top-0 left-0 w-8 h-[1px] bg-primary`} />
+      <div className={`absolute top-0 left-0 w-[1px] h-8 bg-primary`} />
 
       {/* Header */}
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/20">
@@ -65,9 +65,8 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       {/* ID & Title */}
       <div className="grid grid-cols-3 gap-5 mb-5">
         <div>
-          <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">System ID</label>
-          <Input value={task.id} onChange={(e) => handleTaskIdChange(e.target.value)} className={`bg-background/50 font-mono text-sm rounded-none tracking-wider ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive/50' : 'border-primary/30 focus-visible:ring-primary/50'}`} />
-          {isDuplicateId && (<p className="text-xs text-destructive mt-1.5 flex items-center gap-1 font-bold tracking-widest"><AlertCircle className="w-3 h-3" /> DUPLICATE ID!</p>)}
+          <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Task ID</label>
+          <Input readOnly value={task.id} className="bg-background/20 font-mono text-sm rounded-none tracking-wider border-primary/20 text-muted-foreground focus-visible:ring-0 cursor-default select-all" title="Task IDs are auto-generated and immutable" />
         </div>
         <div>
           <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>

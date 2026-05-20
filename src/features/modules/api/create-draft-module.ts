@@ -1,11 +1,13 @@
+import { nanoid } from 'nanoid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { MutationConfig } from '@/lib/react-query';
 import { getModulesQueryOptions } from './get-modules';
 
 export const createDraftModule = async (userId: string) => {
-  const newId = `mod_${Date.now()}`;
-  const slug = `new-module-${Date.now()}`;
+  const nano = nanoid(10).toLowerCase();
+  const newId = `module_${nano}`;
+  const slug = `new-module-${nano}`;
 
   const { data, error } = await supabase
     .from('modules')

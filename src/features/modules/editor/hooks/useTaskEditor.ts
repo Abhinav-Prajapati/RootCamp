@@ -31,9 +31,6 @@ export function useTaskEditor({
 
   const togglePreviewMode = () => setPreviewMode(prev => !prev);
 
-  // Check if this task ID appears more than once in the module
-  const isDuplicateId = allModuleTaskIds.filter(id => id === task.id).length > 1;
-
   // Custom Auto-Complete Logic for Bash and Grader Injection
   const customCompletions = (context: CompletionContext) => {
     const word = context.matchBefore(/\w*/);
@@ -66,21 +63,6 @@ export function useTaskEditor({
     };
   };
 
-  const handleTaskIdChange = (newId: string) => {
-    updateTask(topicIndex, taskIndex, 'id', newId);
-
-    // Update any existing grader payloads in verify_command with the new task ID
-    if (task.verify_command) {
-      const updatedCommand = task.verify_command.replace(
-        /"id":"[^"]*"/g,
-        `"id":"${newId}"`
-      );
-      if (updatedCommand !== task.verify_command) {
-        updateTask(topicIndex, taskIndex, 'verify_command', updatedCommand);
-      }
-    }
-  };
-
   const editorExtensions = useMemo(() => [
     StreamLanguage.define(shell),
     autocompletion({ override: [customCompletions] })
@@ -89,8 +71,6 @@ export function useTaskEditor({
   return {
     previewMode,
     togglePreviewMode,
-    isDuplicateId,
-    handleTaskIdChange,
     editorExtensions,
   };
 }

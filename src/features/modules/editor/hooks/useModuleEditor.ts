@@ -1,16 +1,13 @@
 import { useEffect } from 'react';
+import { nanoid } from 'nanoid';
 import { useAuth } from '@/providers/auth';
 import { useSaveModule, useDeleteTopic, useDeleteTask } from '../../api';
 import { useEditorUIStore } from '../store/editor-ui-store';
 import type { ModuleData, Topic, Task } from '../../types';
 
-export const generateTaskId = (title: string) => {
-  return title.toLowerCase().replace(/[\s_]+/g, '-').replace(/[^\w-]/g, '');
-};
-
 export function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key?: string } {
   const title = `New Task ${taskCount + 1}`;
-  const id = generateTaskId(title);
+  const id = `task_${nanoid(10)}`;
 
   return {
     _ui_key: `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
@@ -134,7 +131,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
   const addTopic = () => {
     setMod((prev: ModuleData | null) => {
       if (!prev) return prev;
-      const topicId = `topic_${(prev.topics || []).length + 1}_${Math.random().toString(36).slice(2, 6)}`;
+      const topicId = `topic_${nanoid(10)}`;
       const newTopic: Topic = {
         id: topicId,
         module_id: prev.id,
@@ -169,13 +166,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
       if (!newTopics[topicIndex]?.tasks) return prev;
       const tasks = [...newTopics[topicIndex].tasks];
 
-      if (field === 'title') {
-        const newTitle = value;
-        const newId = generateTaskId(newTitle) || 'untitled-task';
-        tasks[taskIndex] = { ...tasks[taskIndex], title: newTitle, id: newId };
-        tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${newId}\\"`) ?? null;
-      }
-      else if (field === 'id') {
+      if (field === 'id') {
         tasks[taskIndex] = { ...tasks[taskIndex], id: value };
         tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${value}\\"`) ?? null;
       }
