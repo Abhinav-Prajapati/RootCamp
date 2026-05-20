@@ -14,6 +14,15 @@ import CodeMirror from '@uiw/react-codemirror';
 import { useTaskEditor } from '../hooks/useTaskEditor';
 import type { Task } from '../../types';
 
+import {
+  SwitchRoot,
+  SwitchHiddenInput,
+  SwitchControl,
+  SwitchLabel,
+  SwitchThumb,
+} from "@/components/ui/switch";
+
+
 interface TaskEditorProps {
   task: Task;
   topicIndex: number;
@@ -38,16 +47,16 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       {/* Header */}
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/20">
-        <span className="text-xs font-bold text-primary/80 uppercase tracking-[0.2em]">TASK {taskIndex + 1}</span>
+        <span className="font-bold text-primary/80 uppercase tracking-[0.2em]">TASK {taskIndex + 1}</span>
         <div className="flex items-center gap-1">
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="simple">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="flat">
             <ChevronUp className="w-4 h-4" />
           </Button>
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="simple">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="flat">
             <ChevronDown className="w-4 h-4" />
           </Button>
           <div className="w-[1px] h-4 bg-primary/30 mx-1" />
-          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="simple">
+          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="flat">
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
@@ -56,16 +65,16 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       {/* ID & Title */}
       <div className="grid grid-cols-3 gap-5 mb-5">
         <div>
-          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">System ID</label>
+          <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">System ID</label>
           <Input value={task.id} onChange={(e) => handleTaskIdChange(e.target.value)} className={`bg-background/50 font-mono text-sm rounded-none tracking-wider ${isDuplicateId ? 'border-destructive focus-visible:ring-destructive/50' : 'border-primary/30 focus-visible:ring-primary/50'}`} />
           {isDuplicateId && (<p className="text-xs text-destructive mt-1.5 flex items-center gap-1 font-bold tracking-widest"><AlertCircle className="w-3 h-3" /> DUPLICATE ID!</p>)}
         </div>
         <div>
-          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
+          <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
           <Input value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
         </div>
         <div>
-          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
+          <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
           <Input
             type="number"
             min="0"
@@ -96,8 +105,8 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       {/* Description */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
-          <label className="text-xs font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</label>
-          <Button onClick={togglePreviewMode} variant="secondary" shape="simple">
+          <label className="font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</label>
+          <Button onClick={togglePreviewMode} variant="secondary" shape="flat">
             {previewMode ? 'EDIT' : 'PREVIEW'}
           </Button>
         </div>
@@ -110,7 +119,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       {/* Scripts */}
       <div className="space-y-4">
-        <AccordionRoot multiple className="w-full border border-primary/30 rounded-none bg-background/50 overflow-hidden font-orbitron">
+        <AccordionRoot multiple className="w-full overflow-hidden  ">
           <AccordionItem value="validation" className={task.has_setup ? "border-b border-primary/30" : "border-b-0"}>
             <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Validation Command (Bash)</AccordionTrigger>
             <AccordionContent className="px-4 pb-4">
@@ -150,8 +159,16 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
         </AccordionRoot>
 
         <div className="flex items-center gap-2 px-1">
-          <input type="checkbox" checked={task.has_setup || false} onChange={(e) => updateTask(topicIndex, taskIndex, 'has_setup', e.target.checked)} className="rounded-sm border-primary/50 bg-background/50 text-primary w-3.5 h-3.5 cursor-pointer accent-primary" id={`setup-check-${task.id}`} />
-          <label htmlFor={`setup-check-${task.id}`} className="text-[10px] font-bold text-primary/70 uppercase tracking-widest cursor-pointer select-none">Require Lifecycle Scripts</label>
+          <SwitchRoot
+            checked={task.has_setup || false}
+            onCheckedChange={(details) => updateTask(topicIndex, taskIndex, 'has_setup', details.checked)}
+          >
+            <SwitchControl>
+              <SwitchThumb />
+            </SwitchControl>
+            <SwitchLabel>Require Lifecycle Scripts</SwitchLabel>
+            <SwitchHiddenInput />
+          </SwitchRoot>
         </div>
       </div>
     </div>
