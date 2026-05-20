@@ -71,7 +71,7 @@ export function useLabModuleData(slug: string) {
       // Increment user XP when task is passed (idempotent - only awards once)
       if (user && currentTask.xp && currentTask.xp > 0) {
         incrementXpMutation.mutate(
-          { userId: user.id, taskId, xpAmount: currentTask.xp },
+          { userId: user.id, taskId },
           {
             onSuccess: (wasAwarded) => {
               // Only show XP toast and check module completion if XP was actually awarded (not a duplicate)
