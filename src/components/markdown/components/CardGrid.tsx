@@ -54,9 +54,9 @@ export function CardGrid({ content }: CardGridProps) {
   // Determine grid columns based on item count
   const gridCols =
     items.length === 1 ? 'grid-cols-1'
-    : items.length === 2 ? 'grid-cols-2'
-    : items.length === 3 ? 'grid-cols-3'
-    : 'grid-cols-2 lg:grid-cols-4';
+      : items.length === 2 ? 'grid-cols-2'
+        : items.length === 3 ? 'grid-cols-3'
+          : 'grid-cols-2 lg:grid-cols-4';
 
   return (
     <div className={`grid ${gridCols} gap-3 my-5`}>
@@ -92,7 +92,7 @@ export function CardGrid({ content }: CardGridProps) {
 
             {/* Description */}
             {item.text && (
-              <p className="text-[11px] text-cyan-300/50 leading-relaxed font-exo">
+              <p className=" text-cyan-300/50 leading-relaxed font-exo">
                 {item.text}
               </p>
             )}

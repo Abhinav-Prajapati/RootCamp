@@ -33,8 +33,8 @@ export function ConceptRow({ content }: ConceptRowProps) {
 
   const gridCols =
     items.length === 1 ? 'grid-cols-1'
-    : items.length === 2 ? 'grid-cols-2'
-    : 'grid-cols-3';
+      : items.length === 2 ? 'grid-cols-2'
+        : 'grid-cols-3';
 
   return (
     <div className={`grid ${gridCols} gap-3 my-5`}>
@@ -63,12 +63,12 @@ export function ConceptRow({ content }: ConceptRowProps) {
             {/* Text */}
             <div className="flex-1 min-w-0">
               {item.title && (
-                <h5 className="text-[12px] font-exo font-semibold text-cyan-50 mb-0.5 leading-snug">
+                <h5 className="font-exo font-semibold text-cyan-50 mb-0.5 leading-snug">
                   {item.title}
                 </h5>
               )}
               {item.text && (
-                <p className="text-[11px] text-cyan-300/45 leading-relaxed font-exo">
+                <p className="text-cyan-300/45 leading-relaxed font-exo">
                   {item.text}
                 </p>
               )}
