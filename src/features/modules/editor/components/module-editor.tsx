@@ -49,17 +49,13 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           </Button>
 
           <Button
-            variant={activeTab === 'config' ? 'default' : 'secondary'}
+            variant={JSON.stringify({ ...mod, topics: undefined }) !== JSON.stringify({ ...initialModule, topics: undefined }) ? 'success' : (activeTab === 'config' ? 'default' : 'secondary')}
             onClick={() => setActiveTab('config')}
             shape='flat'
             className="justify-start relative"
           >
             <Settings className="w-4 h-4 mr-2 opacity-70" />
             MODULE CONFIG
-            {/* Config unsaved indicator */}
-            {JSON.stringify({ ...mod, topics: undefined }) !== JSON.stringify({ ...initialModule, topics: undefined }) && (
-              <span className="absolute right-3 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_3px_rgba(0,0,0,0.5)]" title="Unsaved changes" />
-            )}
           </Button>
 
           <div className="my-3 border-b border-primary/20" />
@@ -75,7 +71,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               return (
                 <div key={topic.id} className="flex items-center group gap-1">
                   <Button
-                    variant={activeTab === index ? 'default' : 'secondary'}
+                    variant={isDirty ? 'destructive' : (activeTab === index ? 'default' : 'secondary')}
                     shape='flat'
                     onClick={() => setActiveTab(index)}
                     className="justify-start flex-1 text-left relative pr-6 mb-0 h-10 flex items-center"
@@ -86,14 +82,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
                         ? (topic.title || `TOPIC ${index + 1}`).substring(0, 20) + '...'
                         : topic.title || `TOPIC ${index + 1}`)}
                     </span>
-
-                    {/* Unsaved Indicator White Dot */}
-                    {isDirty && (
-                      <span
-                        className="absolute right-2 top-1/2 -translate-y-1/2 w-2 h-2 rounded-full bg-white shadow-[0_0_3px_rgba(0,0,0,0.5)]"
-                        title="Unsaved changes"
-                      />
-                    )}
                   </Button>
 
                   <div className="flex-col hidden group-hover:flex mr-1 shrink-0">
