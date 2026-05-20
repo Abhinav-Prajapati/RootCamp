@@ -28,7 +28,7 @@ function AccordionItem({
   return (
     <Accordion.Item
       className={twMerge([
-        "relative px-6 pt-3 pb-5 data-[state=open]:drop-shadow-[0_0px_8px_var(--color-primary)]",
+        "relative px-6 pt-3 pb-5",
         "[--color-frame-1-stroke:var(--color-primary)]",
         "[--color-frame-1-fill:var(--color-primary)]/20",
         "[--color-frame-2-stroke:var(--color-primary)]",

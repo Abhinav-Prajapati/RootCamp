@@ -118,10 +118,10 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       {/* Scripts */}
       <div className="space-y-4">
-        <AccordionRoot multiple className="w-full overflow-hidden  ">
-          <AccordionItem value="validation" className={task.has_setup ? "border-b border-primary/30" : "border-b-0"}>
-            <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Validation Command (Bash)</AccordionTrigger>
-            <AccordionContent className="px-4 pb-4">
+        <AccordionRoot multiple>
+          <AccordionItem value="validation">
+            <AccordionTrigger>Validation Command (Bash)</AccordionTrigger>
+            <AccordionContent>
               <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                 <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
               </div>
@@ -137,17 +137,17 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
           {task.has_setup && (
             <>
-              <AccordionItem value="setup" className="border-b border-primary/30">
-                <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Setup Script</AccordionTrigger>
-                <AccordionContent className="px-4 pb-4">
+              <AccordionItem value="setup">
+                <AccordionTrigger>Setup Script</AccordionTrigger>
+                <AccordionContent>
                   <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                     <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
                   </div>
                 </AccordionContent>
               </AccordionItem>
-              <AccordionItem value="cleanup" className="border-b-0">
-                <AccordionTrigger className="px-4 py-3 text-xs font-bold text-primary uppercase tracking-[0.2em] hover:bg-primary/10 transition-colors">Cleanup Script</AccordionTrigger>
-                <AccordionContent className="px-4 pb-4">
+              <AccordionItem value="cleanup">
+                <AccordionTrigger>Cleanup Script</AccordionTrigger>
+                <AccordionContent>
                   <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
                     <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
                   </div>
