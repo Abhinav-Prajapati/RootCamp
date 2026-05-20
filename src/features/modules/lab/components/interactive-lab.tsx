@@ -9,7 +9,7 @@ import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore, useLabDerivedTheme } from '../store/lab-ui-store';
 import { useTheme } from '@/store/theme-store';
 import { useMemo, useState, useEffect } from 'react';
-import { SidebarFrame, ContentFrame } from './lab-frame';
+import { ContentFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
 import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
@@ -105,13 +105,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
       </Toaster>
 
       {/* Sidebar Pane */}
-      <SidebarFrame className="w-56 shrink-0">
+      <div className="w-60 shrink-0 flex flex-col gap-4 h-full">
         <ModuleSidebar
           topics={moduleData.topics}
           activeTopicIndex={activeTopicIndex}
           onSelectTopic={setActiveTopicIndex}
         />
-      </SidebarFrame>
+      </div>
 
       {/* Content Pane */}
       <ContentFrame className="flex-1 min-w-0">
