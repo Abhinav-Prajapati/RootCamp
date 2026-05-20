@@ -331,6 +331,10 @@ export type Database = {
         Args: { p_user_id: string }
         Returns: undefined
       }
+      increment_user_xp: {
+        Args: { p_task_id: string; p_user_id: string }
+        Returns: boolean
+      }
     }
     Enums: {
       user_role: "user" | "editor" | "admin"
