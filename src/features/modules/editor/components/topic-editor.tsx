@@ -1,9 +1,3 @@
-/**
- * @file TopicEditor.tsx
- * @description Pure view layer for editing a single topic and its tasks.
- * All local UI state is delegated to useTopicEditor hook.
- */
-
 import { Trash2, Edit2, Eye, Terminal, Plus } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -42,7 +36,7 @@ export function TopicEditor({
         <div className="flex items-end justify-between border-b border-primary/20 pb-6 relative">
           <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
           <div className="flex-1 mr-6">
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest block mb-2">
+            <label className="font-bold text-primary/70 uppercase tracking-widest block mb-2">
               Topic Title
             </label>
             <Input
@@ -54,6 +48,7 @@ export function TopicEditor({
           </div>
           <Button
             onClick={() => deleteTopic(index)}
+            shape='flat'
             variant="destructive"
           >
             <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
@@ -62,11 +57,12 @@ export function TopicEditor({
 
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest">
-              Learning Content (Markdown)
+            <label className="font-bold text-primary/70 uppercase tracking-widest">
+              Content Markdown
             </label>
             <Button
               onClick={togglePreviewMode}
+              shape='flat'
               variant="secondary"
             >
               {previewMode ? <><Edit2 className="w-3 h-3 mr-1.5" /> EDIT</> : <><Eye className="w-3 h-3 mr-1.5" /> PREVIEW</>}
@@ -92,9 +88,11 @@ export function TopicEditor({
           <div className="flex items-center justify-between mb-6">
             <h3 className="text-lg font-bold text-foreground flex items-center gap-2 tracking-widest uppercase drop-shadow-sm">
               <Terminal className="w-5 h-5 text-primary opacity-70" />
-              ACTION ITEMS & OBJECTIVES ({(topic.tasks || []).length})
+              ACTION ITEMS ({(topic.tasks || []).length})
             </h3>
             <Button
+              variant="secondary"
+              shape='flat'
               onClick={() => addTaskToTopic(index)}
             >
               <Plus className="w-4 h-4 mr-2" /> ADD TASK
