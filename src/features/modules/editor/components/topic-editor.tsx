@@ -69,6 +69,33 @@ export function TopicEditor({
             </Button>
           </div>
 
+          {/* Snippet toolbar — only in edit mode */}
+          {!previewMode && (
+            <div className="flex items-center gap-2 mb-2 flex-wrap">
+              <span className="text-[10px] text-primary/40 uppercase tracking-widest mr-1 font-bold">Insert:</span>
+              {[
+                { label: '📋 Cards', snippet: '```cards\n- icon: rocket\n  title: Card Title\n  text: Card description here.\n- icon: shield\n  title: Another Card\n  text: Another description.\n```' },
+                { label: '📌 Concepts', snippet: '```concepts\n- icon: file\n  title: Concept Title\n  text: Brief explanation.\n- icon: terminal\n  title: Another Concept\n  text: Another explanation.\n```' },
+                { label: '💡 Callout', snippet: '```callout\ntype: tip\nThe terminal is not just for experts — it\'s for anyone who wants more control.\n```' },
+                { label: '⭐ Takeaway', snippet: '```callout\ntype: key-takeaway\nicon: star\ntitle: Key Takeaway\nYour key insight goes here.\n```' },
+                { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\nfloat: right\nwidth: 320\n```' },
+              ].map(({ label, snippet }) => (
+                <button
+                  key={label}
+                  type="button"
+                  onClick={() => {
+                    const current = topic.content ?? '';
+                    const separator = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : '';
+                    updateTopic(index, 'content', current + separator + snippet + '\n');
+                  }}
+                  className="px-2.5 py-1 text-[11px] font-mono text-primary/60 bg-primary/5 border border-primary/15 rounded hover:bg-primary/10 hover:text-primary/80 transition-all cursor-pointer"
+                >
+                  {label}
+                </button>
+              ))}
+            </div>
+          )}
+
           {previewMode ? (
             <div className="bg-primary/5 border border-primary/20 rounded-none p-6 min-h-[200px] text-foreground font-sans">
               <MarkdownRenderer content={topic.content || '*No content provided...*'} />

@@ -8,9 +8,14 @@ import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { javascript } from '@codemirror/legacy-modes/mode/javascript';
 import { python } from '@codemirror/legacy-modes/mode/python';
 
+import { CardGrid, ConceptRow, Callout, FloatingImage } from './components';
+
 interface MarkdownRendererProps {
   content: string;
 }
+
+/** Custom directive language identifiers */
+const DIRECTIVE_LANGUAGES = new Set(['cards', 'concepts', 'callout', 'image']);
 
 const getLanguageExtension = (lang: string): Extension[] => {
   switch (lang) {
@@ -29,6 +34,25 @@ const getLanguageExtension = (lang: string): Extension[] => {
       return [];
   }
 };
+
+/**
+ * Route a custom directive to its corresponding component.
+ * Returns null if the language is not a recognized directive.
+ */
+function renderDirective(language: string, content: string): React.ReactNode | null {
+  switch (language) {
+    case 'cards':
+      return <CardGrid content={content} />;
+    case 'concepts':
+      return <ConceptRow content={content} />;
+    case 'callout':
+      return <Callout content={content} />;
+    case 'image':
+      return <FloatingImage content={content} />;
+    default:
+      return null;
+  }
+}
 
 export function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
@@ -55,13 +79,19 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         code: ({ node, inline, className, children, ...props }: any) => {
           const match = /language-(\w+)/.exec(className || '');
           const language = match ? match[1] : '';
+          const rawContent = String(children).replace(/\n$/, '');
+
+          // Custom directive handling
+          if (!inline && DIRECTIVE_LANGUAGES.has(language)) {
+            return renderDirective(language, rawContent);
+          }
 
           // If it's a block code snippet
           if (!inline && match) {
             return (
               <div className="rounded border border-cyan-900/50 overflow-hidden bg-[#0a0e17]">
                 <CodeMirror
-                  value={String(children).replace(/\n$/, '')}
+                  value={rawContent}
                   theme="dark"
                   extensions={getLanguageExtension(language)}
                   editable={false}

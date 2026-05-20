@@ -1,0 +1,104 @@
+/**
+ * @file CardGrid.tsx
+ * @description Renders a responsive grid of icon + title + text cards.
+ * Used via ```cards directive in markdown content.
+ *
+ * Syntax:
+ * ```cards
+ * - icon: rocket
+ *   title: Speed & Efficiency
+ *   text: Execute tasks faster with simple commands.
+ * ```
+ */
+
+import { parseList } from '../directive-parser';
+import { ResolvedIcon } from '../icon-resolver';
+
+interface CardGridProps {
+  content: string;
+}
+
+const COLOR_MAP: Record<string, { bg: string, border: string, text: string }> = {
+  blue: {
+    bg: 'bg-blue-500/10 group-hover:bg-blue-500/15',
+    border: 'border-blue-500/20 group-hover:border-blue-500/30',
+    text: 'text-blue-400 group-hover:text-blue-300',
+  },
+  green: {
+    bg: 'bg-emerald-500/10 group-hover:bg-emerald-500/15',
+    border: 'border-emerald-500/20 group-hover:border-emerald-500/30',
+    text: 'text-emerald-400 group-hover:text-emerald-300',
+  },
+  purple: {
+    bg: 'bg-purple-500/10 group-hover:bg-purple-500/15',
+    border: 'border-purple-500/20 group-hover:border-purple-500/30',
+    text: 'text-purple-400 group-hover:text-purple-300',
+  },
+  orange: {
+    bg: 'bg-orange-500/10 group-hover:bg-orange-500/15',
+    border: 'border-orange-500/20 group-hover:border-orange-500/30',
+    text: 'text-orange-400 group-hover:text-orange-300',
+  },
+  cyan: {
+    bg: 'bg-cyan-500/10 group-hover:bg-cyan-500/15',
+    border: 'border-cyan-500/20 group-hover:border-cyan-500/30',
+    text: 'text-cyan-400 group-hover:text-cyan-300',
+  },
+};
+
+export function CardGrid({ content }: CardGridProps) {
+  const items = parseList(content);
+
+  if (items.length === 0) return null;
+
+  // Determine grid columns based on item count
+  const gridCols =
+    items.length === 1 ? 'grid-cols-1'
+    : items.length === 2 ? 'grid-cols-2'
+    : items.length === 3 ? 'grid-cols-3'
+    : 'grid-cols-2 lg:grid-cols-4';
+
+  return (
+    <div className={`grid ${gridCols} gap-3 my-5`}>
+      {items.map((item, i) => {
+        const colorName = item.color || 'cyan';
+        const color = COLOR_MAP[colorName] || COLOR_MAP.cyan;
+
+        return (
+          <div
+            key={i}
+            className="group relative flex flex-col items-center text-center p-5 rounded-lg
+              bg-gradient-to-b from-cyan-950/30 to-cyan-950/10
+              border border-cyan-800/20 hover:border-cyan-600/30
+              transition-all duration-300 hover:shadow-[0_0_20px_rgba(6,182,212,0.08)]"
+          >
+            {/* Icon circle */}
+            <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-3.5
+              ${color.bg} border ${color.border}
+              transition-all duration-300`}
+            >
+              <ResolvedIcon
+                name={item.icon || 'star'}
+                className={`w-5 h-5 transition-colors ${color.text}`}
+              />
+            </div>
+
+            {/* Title */}
+            {item.title && (
+              <h4 className="text-[13px] font-exo font-semibold text-cyan-50 mb-1.5 leading-snug">
+                {item.title}
+              </h4>
+            )}
+
+            {/* Description */}
+            {item.text && (
+              <p className="text-[11px] text-cyan-300/50 leading-relaxed font-exo">
+                {item.text}
+              </p>
+            )}
+          </div>
+        );
+      })}
+    </div>
+  );
+}
