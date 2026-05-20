@@ -145,7 +145,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
         updated_at: new Date().toISOString(),
         created_by: null,
         updated_by: null,
-        tasks: [createDefaultTask(topicId, 0)]
+        tasks: []
       };
       const updatedTopics = [...(prev.topics || []), newTopic];
       setActiveTab(updatedTopics.length - 1);
