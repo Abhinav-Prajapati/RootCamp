@@ -48,7 +48,9 @@ export const CourseEditorDashboard = () => {
           </p>
         </div>
         <div className="flex gap-4">
-          <Button onClick={handleCreateModule}>
+          <Button
+            shape='flat'
+            onClick={handleCreateModule}>
             <Plus className="w-4 h-4 mr-2" /> NEW MISSION
           </Button>
         </div>
@@ -144,26 +146,20 @@ export const CourseEditorDashboard = () => {
 
                   {/* Footer Area */}
                   <div className="flex items-end justify-between">
-                    <div className="flex flex-col gap-2">
-                      <span className="text-[10px] font-orbitron tracking-[0.3em] text-foreground/60 uppercase">
-                        ACTIONS
-                      </span>
-                    </div>
-
                     <div className="flex items-center gap-2">
                       <Button
                         variant="destructive"
-                        className="h-8 px-3"
+                        shape='flat'
                         onClick={() => handleDeleteModule(mod.id, mod.title)}
                       >
-                        <Trash2 className="w-4 h-4" />
+                        Delete
                       </Button>
                       <Button
                         variant="secondary"
-                        className="h-8"
+                        shape='flat'
                         onClick={() => startEditing(mod)}
                       >
-                        Edit Mission
+                        Edit Module
                       </Button>
                     </div>
                   </div>
