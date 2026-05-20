@@ -78,7 +78,8 @@ export function TopicEditor({
                 { label: '📌 Concepts', snippet: '```concepts\n- icon: file\n  title: Concept Title\n  text: Brief explanation.\n- icon: terminal\n  title: Another Concept\n  text: Another explanation.\n```' },
                 { label: '💡 Callout', snippet: '```callout\ntype: tip\nThe terminal is not just for experts — it\'s for anyone who wants more control.\n```' },
                 { label: '⭐ Takeaway', snippet: '```callout\ntype: key-takeaway\nicon: star\ntitle: Key Takeaway\nYour key insight goes here.\n```' },
-                { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\nfloat: right\nwidth: 320\n```' },
+                { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\naspect: 16/9\nwidth: 320\n```' },
+                { label: '🔲 Layout', snippet: '````layout\n:::col{7}\nLeft column content here.\n:::col{5}\nRight column content here.\n````' },
               ].map(({ label, snippet }) => (
                 <button
                   key={label}

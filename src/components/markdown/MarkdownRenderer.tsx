@@ -8,14 +8,14 @@ import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { javascript } from '@codemirror/legacy-modes/mode/javascript';
 import { python } from '@codemirror/legacy-modes/mode/python';
 
-import { CardGrid, ConceptRow, Callout, FloatingImage } from './components';
+import { CardGrid, ConceptRow, Callout, CustomImage, LayoutGrid } from './components';
 
 interface MarkdownRendererProps {
   content: string;
 }
 
 /** Custom directive language identifiers */
-const DIRECTIVE_LANGUAGES = new Set(['cards', 'concepts', 'callout', 'image']);
+const DIRECTIVE_LANGUAGES = new Set(['cards', 'concepts', 'callout', 'image', 'layout']);
 
 const getLanguageExtension = (lang: string): Extension[] => {
   switch (lang) {
@@ -48,7 +48,9 @@ function renderDirective(language: string, content: string): React.ReactNode | n
     case 'callout':
       return <Callout content={content} />;
     case 'image':
-      return <FloatingImage content={content} />;
+      return <CustomImage content={content} />;
+    case 'layout':
+      return <LayoutGrid content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
     default:
       return null;
   }

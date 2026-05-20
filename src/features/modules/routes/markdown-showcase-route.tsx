@@ -58,15 +58,37 @@ title: Key Takeaway
 Don't fear the black screen. Embrace it. You're about to unlock a whole new world.
 \`\`\`
 
-## Images and Visuals
+## Layouts and Visuals
+
+You can use the new layout system to create side-by-side content!
+
+\`\`\`\`layout
+:::col{7}
+
+### About Linux
+
+Linux is a family of open-source Unix-like operating systems based on the Linux kernel. 
+It is typically packaged in a Linux distribution.
+
+Distributions include the Linux kernel and supporting system software and libraries, 
+many of which are provided by the GNU Project. 
+
+\`\`\`callout
+type: tip
+Fun Fact: The mascot of Linux is a penguin named Tux!
+\`\`\`
+
+:::col{5}
 
 \`\`\`image
 src: https://images.unsplash.com/photo-1629654297299-c8506221ca97?q=80&w=1000&auto=format&fit=crop
 alt: Linux Terminal
 caption: The classic hacker terminal look.
+aspect: 4/3
 width: 500
-center: true
 \`\`\`
+
+\`\`\`\`
 
 `;
 
