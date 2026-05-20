@@ -3,7 +3,6 @@ import { CheckCircle2 } from 'lucide-react';
 import { Frame } from '@/components/ui/frame';
 import { type Paths } from '@/utils/frame';
 import { SidebarFrame } from './lab-frame';
-import { Trophy } from 'lucide-react';
 
 const activeTopicPaths: Paths = [
   {
@@ -41,14 +40,12 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
   return (
     <>
       <SidebarFrame className="flex-1 min-h-0">
-        <div className="flex flex-col h-full w-full px-4 pt-6 pb-4">
-          {/* Section label - Changed to font-orbitron and bumped from 10px to 11px for clarity */}
-          <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-500 font-orbitron font-semibold mb-5 px-2">
+        <div className="flex flex-col h-full w-full px-3 pt-5 pb-3">
+          <p className="text-[10px] uppercase tracking-[0.2em] text-cyan-500/60 font-orbitron font-semibold mb-4 px-3">
             Topics
           </p>
 
-          {/* Topic list */}
-          <div className="flex-1 overflow-y-auto flex flex-col gap-1 scrollbar-thin scrollbar-thumb-cyan-900/40 scrollbar-track-transparent">
+          <div className="flex-1 overflow-y-auto flex flex-col gap-0.5 lab-scrollbar">
             {topics.map((topic, index) => {
               const isActive = index === activeTopicIndex;
               const tasks = topic.tasks || [];
@@ -73,30 +70,27 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   )}
 
                   <div className="relative z-10 flex items-center gap-2.5 w-full min-w-0">
-
-                    {/* Status indicator - slightly bumped margin to center perfectly with larger text */}
+                    {/* Status indicator */}
                     {allPassed ? (
-                      <CheckCircle2 className="w-4 h-4 text-emerald-400 shrink-0" />
+                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     ) : isActive ? (
-                      <div className="w-4 h-4 rounded-full border-2 border-cyan-400 shrink-0 bg-cyan-400/10" />
+                      <div className="w-3.5 h-3.5 rounded-full border-[1.5px] border-cyan-400 shrink-0 bg-cyan-400/10" />
                     ) : (
-                      <div className="w-4 h-4 rounded-full border border-cyan-800/60 shrink-0" />
+                      <div className="w-3.5 h-3.5 rounded-full border border-cyan-800/40 shrink-0" />
                     )}
 
                     <div className="flex flex-col flex-1 min-w-0">
-                      {/* Topic Title - Changed to font-exo, text-[14px] (up from xs) */}
-                      <span className={`text-[14px] font-exo font-medium leading-snug truncate block w-full
-                        ${isActive ? 'text-cyan-50' : 'text-cyan-200/60 group-hover:text-cyan-200/90'}`}
+                      <span className={`text-[13px] font-exo font-medium leading-snug truncate block w-full
+                        ${isActive ? 'text-cyan-50' : 'text-cyan-200/50 group-hover:text-cyan-200/80'}`}
                       >
                         {topic.title}
                       </span>
 
-                      {/* Task subtext - Changed to font-exo, text-[12px] (up from 10px) */}
                       {totalTasks > 0 && (
-                        <span className={`text-[12px] font-exo mt-0.5 tracking-wider truncate block w-full
+                        <span className={`text-[10px] font-exo mt-0.5 tracking-wider truncate block w-full
                           ${allPassed
-                            ? 'text-emerald-400/70'
-                            : isActive ? 'text-cyan-400/60' : 'text-cyan-700'
+                            ? 'text-emerald-400/60'
+                            : isActive ? 'text-cyan-400/40' : 'text-cyan-700/60'
                           }`}
                         >
                           {passedTasks} / {totalTasks} tasks
@@ -111,29 +105,28 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
         </div>
       </SidebarFrame>
 
-      <SidebarFrame className="h-40 shrink-0">
-        <div className="flex flex-col h-full w-full px-5 py-5 justify-between">
-          <p className="text-[11px] uppercase tracking-[0.2em] text-cyan-500 font-orbitron font-semibold">
-            Progress Overview
+      <SidebarFrame className="h-32 shrink-0">
+        <div className="flex flex-col h-full w-full px-5 py-4 justify-between">
+          <p className="text-[9px] uppercase tracking-[0.2em] text-cyan-500/50 font-orbitron font-semibold">
+            Progress
           </p>
 
           <div>
-            <div className="text-2xl font-orbitron font-bold text-cyan-50 tracking-wider">
-              {progressPercent}%
-            </div>
-            <div className="text-[12px] text-cyan-400/60 font-exo mb-3">
-              Course Progress
+            <div className="flex items-center justify-between mb-2">
+              <span className="text-xl font-orbitron font-bold text-cyan-50 tracking-wider">
+                {progressPercent}%
+              </span>
+              <span className="text-[11px] text-cyan-400/40 font-exo">
+                {totalModulePassedTasks} / {totalModuleTasks} tasks
+              </span>
             </div>
 
-            <div className="flex items-center justify-between">
-              <div>
-                <div className="text-[14px] font-orbitron font-bold text-cyan-50">
-                  {totalModulePassedTasks} / {totalModuleTasks}
-                </div>
-                <div className="text-[11px] text-cyan-400/60 font-exo">
-                  Tasks Completed
-                </div>
-              </div>
+            {/* Progress bar */}
+            <div className="h-1 w-full rounded-full bg-cyan-900/20 overflow-hidden">
+              <div
+                className="h-full rounded-full bg-gradient-to-r from-cyan-500/60 to-cyan-400/80 transition-all duration-500"
+                style={{ width: `${progressPercent}%` }}
+              />
             </div>
           </div>
         </div>

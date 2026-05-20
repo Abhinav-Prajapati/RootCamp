@@ -1,91 +1,54 @@
 /**
  * @file TerminalPanel.tsx
- * @description Pure view layer for the terminal panel.
- * All logic is delegated to useTerminalPanel hook.
+ * @description Minimal embedded terminal view — no frame wrapper.
+ * Designed to be slotted directly into the ContentArea.
+ * All chrome (header, connect/disconnect) is handled by ContentArea.
  */
 
 import { useRef, useCallback } from 'react';
 import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
 import { LinuxEmulatorManager } from '@/lib/emulator-manager';
-import { Play, Square, Activity } from 'lucide-react';
 import { useLabUIStore } from '../store/lab-ui-store';
-import { Button } from '@/components/ui/button';
-import { TerminalFrame } from './lab-frame';
 
 interface TerminalPanelProps {
   manager: LinuxEmulatorManager | null;
-  theme: 'dark' | 'light';
-  colors: {
-    termBg: string;
-    contentBg: string;
-    border: string;
-    text: string;
-    textMuted: string;
-    accent: string;
-  };
 }
 
-export function TerminalPanel({ manager, theme, colors }: TerminalPanelProps) {
-  const terminalRef = useRef<V86TerminalHandle>(null);
+export interface TerminalPanelHandle {
+  start: () => void;
+  stop: () => void;
+}
 
-  const isRunning = useLabUIStore(s => s.isRunning);
-  const termStats = useLabUIStore(s => s.termStats);
-  const setIsRunning = useLabUIStore(s => s.setIsRunning);
-  const setTermStats = useLabUIStore(s => s.setTermStats);
+import { forwardRef, useImperativeHandle } from 'react';
 
-  const handleTermStats = useCallback((stats: { speed?: string }) => setTermStats(stats), [setTermStats]);
-  const handleTermRunning = useCallback((running: boolean) => setIsRunning(running), [setIsRunning]);
+export const TerminalPanel = forwardRef<TerminalPanelHandle, TerminalPanelProps>(
+  function TerminalPanel({ manager }, ref) {
+    const terminalRef = useRef<V86TerminalHandle>(null);
 
-  const toggleTerminal = () => {
-    if (isRunning) terminalRef.current?.stop();
-    else terminalRef.current?.start();
-  };
+    const setIsRunning = useLabUIStore(s => s.setIsRunning);
+    const setTermStats = useLabUIStore(s => s.setTermStats);
 
-  const connecting = isRunning && (!termStats || !Number(termStats.speed));
+    const handleTermStats = useCallback(
+      (stats: { speed?: string }) => setTermStats(stats),
+      [setTermStats]
+    );
+    const handleTermRunning = useCallback(
+      (running: boolean) => setIsRunning(running),
+      [setIsRunning]
+    );
 
-  const isDark = theme === 'dark';
+    // Expose start/stop to parent via ref
+    useImperativeHandle(ref, () => ({
+      start() {
+        terminalRef.current?.start();
+      },
+      stop() {
+        terminalRef.current?.stop();
+      },
+    }));
 
-  return (
-    <TerminalFrame className="flex-1 min-w-0 h-full">
-      {/* Terminal header bar */}
-      <div
-        className="h-11 shrink-0 flex items-center justify-between px-8 pt-6 pb-2"
-        style={{ background: 'transparent' }}
-      >
-        {/* Left: title + port label + button */}
-        <div className="flex items-center gap-3">
-          <div className="flex items-center gap-2">
-            <span className="w-2 h-2 rounded-full" style={{ background: !isRunning ? '#f97316' : connecting ? '#eab308' : '#22c55e' }} />
-            <span className="text-sm font-semibold" style={{ color: colors.text }}>Terminal</span>
-            <span className="text-xs opacity-30" style={{ color: colors.text }}>ttyS0</span>
-          </div>
-
-          <Button
-            variant={isRunning ? "destructive" : "success"}
-            shape="flat"
-            onClick={toggleTerminal}
-            className="!px-3 !py-1.5 text-xs !mb-0 font-medium ml-2"
-          >
-            {isRunning ? (<><Square className="w-3 h-3 mr-1.5" /> Disconnect</>) : (<><Play className="w-3 h-3 mr-1.5" /> Connect</>)}
-          </Button>
-        </div>
-
-        {/* Right: mIPS */}
-        <div className="flex items-center gap-3">
-          {isRunning && (
-            <div
-              className="flex items-center gap-1.5 text-xs px-2 py-1 rounded"
-              style={{ background: isDark ? 'rgba(255,255,255,0.05)' : 'rgba(0,0,0,0.05)', color: colors.textMuted, border: `1px solid ${colors.border}` }}
-            >
-              <Activity className="w-3 h-3" />
-              {termStats?.speed ?? '0.0'} mIPS
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Terminal canvas */}
-      <div className="flex-1 overflow-hidden px-4 pb-4 pt-2">
+    return (
+      <div className="w-full h-full">
         <V86Terminal
           ref={terminalRef}
           manager={manager}
@@ -95,6 +58,6 @@ export function TerminalPanel({ manager, theme, colors }: TerminalPanelProps) {
           className="w-full h-full"
         />
       </div>
-    </TerminalFrame>
-  );
-}
+    );
+  }
+);
