@@ -1,5 +1,5 @@
 import React from 'react';
-import { ChevronLeft, ChevronRight, Trash2, RotateCcw, Power, ChevronDown, Activity } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Power, Activity } from 'lucide-react';
 import { useLabUIStore } from '../store/lab-ui-store';
 import { SidebarFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
@@ -30,8 +30,6 @@ export function ContentArea({
   totalTopics,
   onNavigateTopic,
   onTerminalConnect,
-  onTerminalClear,
-  onTerminalReset,
 }: ContentAreaProps) {
   const isRunning = useLabUIStore(s => s.isRunning);
   const termStats = useLabUIStore(s => s.termStats);

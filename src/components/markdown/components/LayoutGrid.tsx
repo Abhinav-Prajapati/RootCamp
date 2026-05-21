@@ -33,8 +33,7 @@ export function LayoutGrid({ content, renderMarkdown }: LayoutGridProps) {
 
   const columns: { size: number; text: string }[] = [];
 
-  let match;
-  let lastIndex = 0;
+  // We need to parse this into chunks.
 
   // To correctly parse the content *between* matches
   // However, the first match might be at index 0.

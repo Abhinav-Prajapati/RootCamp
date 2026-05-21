@@ -1,4 +1,4 @@
-import React from 'react';
+
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { ContentFrame } from '@/features/modules/lab/components/lab-frame';
 

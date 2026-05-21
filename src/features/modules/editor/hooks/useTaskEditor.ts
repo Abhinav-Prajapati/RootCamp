@@ -20,10 +20,6 @@ interface UseTaskEditorOptions {
 
 export function useTaskEditor({
   task,
-  topicIndex,
-  taskIndex,
-  allModuleTaskIds,
-  updateTask,
 }: UseTaskEditorOptions) {
   const [previewMode, setPreviewMode] = useState(() => {
     return Boolean(task.description && task.description.trim().length > 0);

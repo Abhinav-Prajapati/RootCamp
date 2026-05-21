@@ -4,7 +4,7 @@
  * All logic is delegated to useCourseEditorDashboard hook.
  */
 
-import { Plus, LayoutTemplate, Trash2, Loader2, Globe, Lock } from 'lucide-react';
+import { Plus, LayoutTemplate, Loader2, Globe, Lock } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
 import { Badge } from "@/components/ui/badge";

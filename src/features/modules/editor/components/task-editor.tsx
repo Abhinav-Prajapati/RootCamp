@@ -4,7 +4,7 @@
  * All logic is delegated to useTaskEditor hook.
  */
 
-import { ChevronUp, ChevronDown, Trash2, AlertCircle } from 'lucide-react';
+import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
