@@ -73,7 +73,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
         em: ({ node, ...props }: any) => <em className="italic text-cyan-100/70" {...props} />,
 
         pre: ({ children }: any) => (
-          <div className="mb-4 mt-2">
+          <div className="">
             {children}
           </div>
         ),

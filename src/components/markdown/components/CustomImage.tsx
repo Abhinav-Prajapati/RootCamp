@@ -40,7 +40,7 @@ export function CustomImage({ content }: CustomImageProps) {
 
   return (
     <figure
-      className="my-5 mx-auto flex flex-col items-center"
+      className=" mx-auto flex flex-col items-center"
       style={{ width: width ? width : '100%', maxWidth: '100%' }}
     >
       <div
