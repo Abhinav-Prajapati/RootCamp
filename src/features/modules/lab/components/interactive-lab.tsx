@@ -155,15 +155,10 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
       >
         {/* Topic header label */}
         <div className="mb-1">
-          <p className="text-[10px] text-cyan-500/50 font-orbitron tracking-widest uppercase">
+          <p className=" text-cyan-500/50 font-orbitron tracking-widest uppercase">
             Topic {activeTopicIndex + 1}
           </p>
         </div>
-
-        {/* Topic title */}
-        <h2 className="text-lg font-exo font-semibold text-cyan-50 mb-4">
-          {activeTopic.title}
-        </h2>
 
         {/* Lesson content */}
         <div className="text-[14px] leading-relaxed mb-6 text-cyan-100/70 prose prose-invert prose-sm prose-p:text-cyan-100/70 prose-code:text-cyan-300 prose-code:bg-cyan-950/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-cyan-100 prose-ul:text-cyan-100/70 prose-li:marker:text-cyan-600">
