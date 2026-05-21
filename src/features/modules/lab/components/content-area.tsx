@@ -41,7 +41,7 @@ export function ContentArea({
   const showTerminal = hasTasks;
 
   return (
-    <SidebarFrame className="flex-1 min-w-0">
+    <SidebarFrame className={`min-w-0 ${showTerminal ? 'flex-1' : 'w-[60%] mx-auto'}`}>
       <div className="flex flex-col h-full w-full">
         {/* Main content row */}
         <div className="flex-1 flex min-h-0 overflow-hidden">

@@ -55,7 +55,7 @@ function AccordionTrigger({
   return (
     <Accordion.ItemTrigger
       className={twMerge([
-        "flex items-center font-bold cursor-pointer w-full group py-2 -my-2 data-[state=open]:pt-3.5 transition-[padding] duration-100",
+        "flex items-center font-bold cursor-pointer w-full group py-2 -my-2 data-[state=open]:pt-3.5",
         className,
       ])}
       {...rest}
