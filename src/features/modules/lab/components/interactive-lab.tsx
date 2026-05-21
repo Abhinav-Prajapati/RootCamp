@@ -34,7 +34,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
   }, [activeTopic]);
 
-  const { runTest, runSetup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
+  const { runTest, runSetup, runCleanup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
 
   const tasks = activeTopic?.tasks || [];
   const hasTasks = tasks.length > 0;
@@ -42,7 +42,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
-  const [openTasks, setOpenTasks] = useState<string[]>([activeTask?.id || '']);
+  const [openTasks, setOpenTasks] = useState<string[]>([]);
 
   // XP Notification Toast
   const toaster = useMemo(() => createToaster({
@@ -73,11 +73,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }, [toaster]);
 
   useEffect(() => {
-    if (activeTask?.id) {
-      setOpenTasks([activeTask.id]);
-    } else {
-      setOpenTasks([]);
-    }
+    // Don't auto-open tasks; only open when user clicks
+    setOpenTasks([]);
   }, [activeTask?.id]);
 
   // Terminal control handlers for the bottom bar
@@ -179,7 +176,27 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         <AccordionRoot
           className="w-full mt-2"
           value={openTasks}
-          onValueChange={(details) => setOpenTasks(details.value)}
+          onValueChange={(details) => {
+            // Handle cleanup when accordion is closed
+            if (details.value.length === 0 && openTasks.length > 0) {
+              const closedTaskId = openTasks[0];
+              const closedTask = tasks.find(t => t.id === closedTaskId);
+              if (closedTask && closedTask.cleanup_script) {
+                runCleanup(closedTask);
+              }
+            }
+            
+            setOpenTasks(details.value);
+            
+            // Run setup script when accordion is opened
+            if (details.value.length > 0) {
+              const taskId = details.value[0];
+              const task = tasks.find(t => t.id === taskId);
+              if (task && task.status !== 'passed') {
+                runSetup(task);
+              }
+            }
+          }}
         >
           {tasks.map(task => {
             const isTaskPassed = task.status === 'passed';

@@ -66,12 +66,8 @@ export function useTaskLifecycle(
       if (prevTaskRef.current && prevTaskRef.current.status !== 'passed') {
         runCleanup(prevTaskRef.current);
       }
-      if (activeTask.status !== 'passed') {
-        if (isTerminalReady) runSetup(activeTask);
-        else pendingSetupRef.current = activeTask;
-      } else {
-        pendingSetupRef.current = null;
-      }
+      // Don't auto-run setup; let the UI trigger it via accordion click
+      pendingSetupRef.current = null;
     } else {
       if (prevTaskRef.current?.status !== 'passed' && activeTask.status === 'passed') {
         runCleanup(activeTask);
@@ -83,6 +79,7 @@ export function useTaskLifecycle(
   }, [activeTask, manager, runSetup, runCleanup, isTerminalReady]);
 
   useEffect(() => {
+    // Only run pending setup when terminal becomes ready and explicitly requested
     if (isTerminalReady && pendingSetupRef.current) {
       const timer = setTimeout(() => {
         runSetup(pendingSetupRef.current!);
@@ -99,5 +96,5 @@ export function useTaskLifecycle(
     manager.sendSerial1(command);
   }, [manager]);
 
-  return { runTest, runSetup, isTerminalReady };
+  return { runTest, runSetup, runCleanup, isTerminalReady };
 }
