@@ -196,7 +196,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 }
               >
                 <AccordionTrigger className={`font-orbitron tracking-wide ${isTaskPassed ? 'text-emerald-400' : 'text-cyan-50'}`}>
-                  {isTaskPassed ? 'Mission Objective Achieved' : 'Mission Objective'}
+                  {isTaskPassed ? `${task.title || 'Mission'} — Completed` : `Task - ${task.title || 'Mission Objective'}`}
                 </AccordionTrigger>
                 <AccordionContent>
                   <div className="text-[13px] leading-relaxed mb-5 text-cyan-100/70">
