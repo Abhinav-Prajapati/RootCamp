@@ -1,4 +1,4 @@
-import { Trash2, Edit2, Eye, Terminal, Plus } from 'lucide-react';
+import { Trash2, Edit2, Eye, Terminal, Plus, TerminalSquare } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/textarea";
@@ -26,6 +26,8 @@ export function TopicEditor({
 }: TopicEditorProps) {
   const { previewMode, togglePreviewMode } = useTopicEditor(topic);
 
+  const terminalByDefault = topic.add_terminal_by_default ?? false;
+
   return (
     <div className="relative font-orbitron group">
       <div className="absolute inset-0 z-0 size-full transition-all duration-500 [--color-frame-1-stroke:var(--color-primary)]/40 [--color-frame-1-fill:transparent]">
@@ -33,6 +35,7 @@ export function TopicEditor({
       </div>
 
       <div className="relative z-10 flex flex-col p-8 space-y-8">
+        {/* ── Header row: title + action buttons ── */}
         <div className="flex items-end justify-between border-b border-primary/20 pb-6 relative">
           <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
           <div className="flex-1 mr-6">
@@ -46,13 +49,45 @@ export function TopicEditor({
               placeholder="ENTER TOPIC TITLE..."
             />
           </div>
-          <Button
-            onClick={() => deleteTopic(index)}
-            shape='flat'
-            variant="destructive"
-          >
-            <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
-          </Button>
+
+          {/* Right-side buttons */}
+          <div className="flex items-center gap-3 shrink-0">
+            {/* Terminal-by-default toggle */}
+            <button
+              type="button"
+              onClick={() => updateTopic(index, 'add_terminal_by_default', !terminalByDefault)}
+              title={terminalByDefault ? 'Terminal always shown — click to disable' : 'Click to always show a terminal for this topic'}
+              className={[
+                'flex items-center gap-2 px-3 py-1.5 text-[11px] font-bold uppercase tracking-widest',
+                'border transition-all duration-200 cursor-pointer rounded-none',
+                terminalByDefault
+                  ? 'border-primary/70 bg-primary/15 text-primary shadow-[0_0_10px_rgba(6,182,212,0.25)] hover:bg-primary/20'
+                  : 'border-primary/20 bg-transparent text-primary/40 hover:border-primary/40 hover:text-primary/60 hover:bg-primary/5',
+              ].join(' ')}
+            >
+              <TerminalSquare
+                className={`w-3.5 h-3.5 transition-colors ${terminalByDefault ? 'text-primary drop-shadow-[0_0_4px_rgba(6,182,212,0.7)]' : 'text-primary/40'}`}
+              />
+              Terminal Default
+              {/* Tiny status pill */}
+              <span
+                className={[
+                  'ml-1 px-1.5 py-0.5 text-[9px] font-black rounded-sm leading-none',
+                  terminalByDefault ? 'bg-primary/30 text-primary' : 'bg-primary/10 text-primary/40',
+                ].join(' ')}
+              >
+                {terminalByDefault ? 'ON' : 'OFF'}
+              </span>
+            </button>
+
+            <Button
+              onClick={() => deleteTopic(index)}
+              shape='flat'
+              variant="destructive"
+            >
+              <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
+            </Button>
+          </div>
         </div>
 
         <div>

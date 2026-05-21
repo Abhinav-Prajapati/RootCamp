@@ -59,6 +59,7 @@ export const saveModuleFull = async ({ mod, userId }: SaveModuleDTO) => {
       title: topic.title,
       content: topic.content,
       order_index: index,
+      add_terminal_by_default: topic.add_terminal_by_default ?? false,
       updated_by: userId
     }));
 

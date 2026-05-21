@@ -138,6 +138,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
         title: "New Topic",
         content: "Explain the concept here...\\n\\n```bash\\n# Code example here\\n```",
         order_index: (prev.topics || []).length,
+        add_terminal_by_default: false,
         created_at: new Date().toISOString(),
         updated_at: new Date().toISOString(),
         created_by: null,

@@ -193,6 +193,7 @@ export type Database = {
       }
       topics: {
         Row: {
+          add_terminal_by_default: boolean
           content: string | null
           created_at: string
           created_by: string | null
@@ -204,6 +205,7 @@ export type Database = {
           updated_by: string | null
         }
         Insert: {
+          add_terminal_by_default?: boolean
           content?: string | null
           created_at?: string
           created_by?: string | null
@@ -215,6 +217,7 @@ export type Database = {
           updated_by?: string | null
         }
         Update: {
+          add_terminal_by_default?: boolean
           content?: string | null
           created_at?: string
           created_by?: string | null
