@@ -177,25 +177,36 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           className="w-full mt-2"
           value={openTasks}
           onValueChange={(details) => {
-            // Handle cleanup when accordion is closed
-            if (details.value.length === 0 && openTasks.length > 0) {
-              const closedTaskId = openTasks[0];
-              const closedTask = tasks.find(t => t.id === closedTaskId);
+            const newTaskId = details.value.length > 0 ? details.value[0] : null;
+            const previousTaskId = openTasks.length > 0 ? openTasks[0] : null;
+
+            // If switching from one task to another (not just closing)
+            if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
+              // First, run cleanup for the previous task
+              const previousTask = tasks.find(t => t.id === previousTaskId);
+              if (previousTask && previousTask.cleanup_script) {
+                runCleanup(previousTask);
+              }
+              // Then, run setup for the new task
+              const newTask = tasks.find(t => t.id === newTaskId);
+              if (newTask && newTask.status !== 'passed') {
+                runSetup(newTask);
+              }
+            } else if (newTaskId && !previousTaskId) {
+              // Opening a task from closed state
+              const newTask = tasks.find(t => t.id === newTaskId);
+              if (newTask && newTask.status !== 'passed') {
+                runSetup(newTask);
+              }
+            } else if (!newTaskId && previousTaskId) {
+              // Closing a task without opening another
+              const closedTask = tasks.find(t => t.id === previousTaskId);
               if (closedTask && closedTask.cleanup_script) {
                 runCleanup(closedTask);
               }
             }
-            
+
             setOpenTasks(details.value);
-            
-            // Run setup script when accordion is opened
-            if (details.value.length > 0) {
-              const taskId = details.value[0];
-              const task = tasks.find(t => t.id === taskId);
-              if (task && task.status !== 'passed') {
-                runSetup(task);
-              }
-            }
           }}
         >
           {tasks.map(task => {
