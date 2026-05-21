@@ -89,19 +89,17 @@ export function CardGrid({ content }: CardGridProps) {
           <div
             key={i}
             className={`relative flex flex-col items-center text-center p-5 rounded-lg
-              [--color-frame-1-stroke:${
-                colorName === 'blue' ? 'rgba(59,130,246,0.3)' :
+              [--color-frame-1-stroke:${colorName === 'blue' ? 'rgba(59,130,246,0.3)' :
                 colorName === 'green' ? 'rgba(16,185,129,0.3)' :
-                colorName === 'purple' ? 'rgba(168,85,247,0.3)' :
-                colorName === 'orange' ? 'rgba(249,115,22,0.3)' :
-                'rgba(6,182,212,0.3)'
+                  colorName === 'purple' ? 'rgba(168,85,247,0.3)' :
+                    colorName === 'orange' ? 'rgba(249,115,22,0.3)' :
+                      'rgba(6,182,212,0.3)'
               }]
-              [--color-frame-1-fill:${
-                colorName === 'blue' ? 'rgba(59,130,246,0.05)' :
+              [--color-frame-1-fill:${colorName === 'blue' ? 'rgba(59,130,246,0.05)' :
                 colorName === 'green' ? 'rgba(16,185,129,0.05)' :
-                colorName === 'purple' ? 'rgba(168,85,247,0.05)' :
-                colorName === 'orange' ? 'rgba(249,115,22,0.05)' :
-                'rgba(6,182,212,0.05)'
+                  colorName === 'purple' ? 'rgba(168,85,247,0.05)' :
+                    colorName === 'orange' ? 'rgba(249,115,22,0.05)' :
+                      'rgba(6,182,212,0.05)'
               }]
               hover:shadow-[0_0_12px_rgba(6,182,212,0.08)]
               transition-shadow duration-300`}
@@ -110,7 +108,7 @@ export function CardGrid({ content }: CardGridProps) {
               className="w-full h-full drop-shadow-sm"
               paths={cardFramePaths}
             />
-            
+
             <div className="relative z-10 flex flex-col items-center">
               {/* Icon circle */}
               <div className={`w-12 h-12 rounded-full flex items-center justify-center mb-3.5
