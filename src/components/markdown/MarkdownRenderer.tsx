@@ -117,9 +117,9 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           );
         },
 
-        ul: ({ node, ...props }: any) => <ul className="list-disc list-inside mb-4 space-y-1.5 ml-1 text-[15px]" {...props} />,
-        ol: ({ node, ...props }: any) => <ol className="list-decimal list-inside mb-4 space-y-1.5 ml-1 text-[15px]" {...props} />,
-        li: ({ node, ...props }: any) => <li className="text-cyan-100/80 marker:text-cyan-600" {...props} />,
+        ul: ({ node, ...props }: any) => <ul className="list-disc list-outside mb-4 space-y-1.5 ml-5 text-[15px]" {...props} />,
+        ol: ({ node, ...props }: any) => <ol className="list-decimal list-outside mb-4 space-y-1.5 ml-5 text-[15px]" {...props} />,
+        li: ({ node, ...props }: any) => <li className="text-cyan-100/80 marker:text-cyan-600 [&>p]:inline" {...props} />,
         blockquote: ({ node, ...props }: any) => (
           <blockquote className="border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-2 pr-4 rounded-r" {...props} />
         ),
