@@ -123,14 +123,14 @@ export function CardGrid({ content }: CardGridProps) {
 
               {/* Title */}
               {item.title && (
-                <h4 className="text-[13px] font-exo font-semibold text-cyan-50 mb-1.5 leading-snug">
+                <h4 className="font-dm-sans text-[16px] font-semibold text-cyan-50 mb-1.5 leading-snug">
                   {item.title}
                 </h4>
               )}
 
               {/* Description */}
               {item.text && (
-                <p className="text-cyan-300/50 leading-relaxed font-exo text-[12px]">
+                <p className="font-dm-sans text-[16px] text-cyan-300/50 leading-relaxed">
                   {item.text}
                 </p>
               )}

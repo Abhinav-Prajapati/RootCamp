@@ -115,11 +115,11 @@ export function Callout({ content }: CalloutProps) {
         {/* Content */}
         <div className="flex-1 min-w-0">
           {title && (
-            <p className={`text-[13px] font-exo font-semibold mb-1 ${style.titleColor}`}>
+            <p className={`font-dm-sans text-[16px] font-semibold mb-1 ${style.titleColor}`}>
               {title}
             </p>
           )}
-          <p className={`text-[13px] font-exo leading-relaxed ${style.textColor}`}>
+          <p className={`font-dm-sans text-[16px] leading-relaxed ${style.textColor}`}>
             {body}
           </p>
         </div>

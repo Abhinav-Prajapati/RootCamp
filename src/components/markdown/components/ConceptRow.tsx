@@ -105,12 +105,12 @@ export function ConceptRow({ content }: ConceptRowProps) {
             {/* Text */}
             <div className="flex-1 min-w-0 relative z-10">
               {item.title && (
-                <h5 className="font-exo font-semibold text-cyan-50 mb-0.5 leading-snug text-sm">
+                <h5 className="font-dm-sans font-semibold text-base text-cyan-50 mb-0.5 leading-snug">
                   {item.title}
                 </h5>
               )}
               {item.text && (
-                <p className="text-cyan-300/45 leading-relaxed font-exo text-[13px]">
+                <p className="font-dm-sans text-[16px] text-cyan-300/45 leading-relaxed">
                   {item.text}
                 </p>
               )}
