@@ -2,10 +2,10 @@
 
 Run these commands on your host machine to create the blank image and boot into the Alpine installer:
 
-**1. Create a 256MB raw image:**
+**1. Create a 128MB raw image:**
 
 ```bash
-qemu-img create -f raw alpine-v86.img 256M
+qemu-img create -f raw alpine-v86.img 128M
 ```
 
 **2. Boot the virtual machine from the ISO:**
@@ -174,6 +174,68 @@ EOF
 rc-update add networking boot
 service networking start
 ```
+
+---
+
+### Phase 7: User Setup, Hostname & Cleanup
+
+> **Note:** You are already logged in as `root` from Phase 6. No need to `su` or `sudo`.
+
+**1. Create the `comrade` user with no password:**
+
+```bash
+# Create the user with no password and 'ash' as the default shell
+adduser -D -s /bin/ash comrade
+```
+
+**2. Install `doas` and grant passwordless sudo to wheel group:**
+
+```bash
+apk add doas
+
+# Add comrade to the wheel group
+adduser comrade wheel
+
+# Allow wheel group to use doas without a password
+mkdir -p /etc/doas.d
+echo "permit nopass :wheel" > /etc/doas.d/doas.conf
+```
+
+**3. Set a password for `comrade` (optional but recommended):**
+
+```bash
+passwd comrade
+```
+
+**4. Set the hostname to `rootcamp`:**
+
+```bash
+# Set hostname config
+echo "rootcamp" > /etc/hostname
+
+# Update hosts file
+sed -i 's/localhost/localhost rootcamp/' /etc/hosts
+
+# Apply immediately
+hostname -F /etc/hostname
+```
+
+**5. Clean up before taking a snapshot:**
+
+```bash
+# Clear APK package cache
+rm -rf /var/cache/apk/*
+
+# Clear temp files
+rm -rf /tmp/* /var/tmp/*
+
+# Drop pagecache, dentries, and inodes from memory
+echo 3 > /proc/sys/vm/drop_caches
+```
+
+---
+
+### Phase 8: Auto-Login Setup
 
 ## 1. Create the Auto-Login Script
 
