@@ -55,15 +55,24 @@ export const TerminalManagerPage = () => {
       <div className="flex-1 flex flex-col lg:flex-row gap-6 p-6 max-w-[1600px] w-full mx-auto">
 
         {/* Terminals Section */}
-        <div className="flex-1 flex gap-4 min-w-0">
+        <div className="flex-1 flex flex-col gap-4 min-w-0">
           {manager && (
-            <TerminalView
-              manager={manager}
-              port={0}
-              title="Terminal TTY 0"
-              subtitle="ttyS0 / Serial 0"
-              onStatsUpdate={handleStatsUpdate}
-            />
+            <>
+              <TerminalView
+                manager={manager}
+                port={0}
+                title="Terminal TTY 0"
+                subtitle="ttyS0 / Serial 0"
+                onStatsUpdate={handleStatsUpdate}
+              />
+              <TerminalView
+                manager={manager}
+                port={1}
+                title="Terminal TTY 1"
+                subtitle="ttyS1 / Serial 1"
+                onStatsUpdate={handleStatsUpdate}
+              />
+            </>
           )}
         </div>
 
