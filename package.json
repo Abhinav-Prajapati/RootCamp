@@ -19,7 +19,9 @@
   "dependencies": {
     "@ark-ui/react": "^5.36.2",
     "@codemirror/autocomplete": "^6.20.2",
+    "@codemirror/lang-markdown": "^6.5.0",
     "@codemirror/language": "^6.12.3",
+    "@codemirror/language-data": "^6.5.2",
     "@codemirror/legacy-modes": "^6.5.2",
     "@fontsource-variable/geist": "^5.2.8",
     "@left4code/svg-renderer": "^1.0.4",

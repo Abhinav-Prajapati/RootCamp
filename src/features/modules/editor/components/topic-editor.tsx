@@ -8,12 +8,12 @@ import {
 } from '@/components/ui/switch';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Frame } from '@/components/ui/frame';
 import { TaskEditor } from './task-editor';
 import { useTopicEditor } from '../hooks/useTopicEditor';
 import type { Topic, Task } from '../../types';
+import CodeMirror from '@uiw/react-codemirror';
 
 interface TopicEditorProps {
   topic: Topic;
@@ -31,7 +31,7 @@ export function TopicEditor({
   topic, index, allModuleTaskIds, updateTopic, deleteTopic,
   addTaskToTopic, updateTask, removeTask, moveTask
 }: TopicEditorProps) {
-  const { previewMode, togglePreviewMode } = useTopicEditor(topic);
+  const { previewMode, togglePreviewMode, markdownEditorExtensions } = useTopicEditor(topic);
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
 
@@ -128,12 +128,18 @@ export function TopicEditor({
               <MarkdownRenderer content={topic.content || '*No content provided...*'} />
             </div>
           ) : (
-            <Textarea
-              value={topic.content ?? ''}
-              onChange={(e) => updateTopic(index, 'content', e.target.value)}
-              className="bg-background/50 border-primary/30 text-foreground min-h-[300px] font-mono text-sm resize-y rounded-none p-4 focus-visible:ring-primary/50 shadow-inner"
-              placeholder="Write your guide using Markdown..."
-            />
+            <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+              <CodeMirror
+                value={topic.content ?? ''}
+                theme="dark"
+                extensions={markdownEditorExtensions}
+                onChange={(value) => updateTopic(index, 'content', value)}
+                basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
+                style={{ fontSize: '14px', fontFamily: 'monospace' }}
+                className="min-h-[300px]"
+                placeholder="Write your guide using Markdown..."
+              />
+            </div>
           )}
         </div>
 
