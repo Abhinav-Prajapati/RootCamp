@@ -1,41 +1,43 @@
+/**
+ * Main lab page component. Orchestrates the module sidebar, content/markdown,
+ * task accordion with setup/cleanup lifecycle, terminal, and grading.
+ */
 import { Navigate } from 'react-router-dom';
+import { useMemo, useState, useEffect, useCallback } from 'react';
+import { Play, ChevronRight, Loader2, RotateCcw, SquareCheck } from 'lucide-react';
+
 import { ModuleSidebar } from './module-sidebar';
-import { TerminalPanel, type TerminalPanelHandle } from './terminal-panel';
+import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
-import { Play, ChevronRight, Loader2, RotateCcw, ThumbsUp, Bookmark, SquareCheck } from 'lucide-react';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { useTaskLifecycle } from '../hooks/useTaskLifecycle';
-import { useEmulatorManager } from '../hooks/useEmulatorManager';
-import { useLabModuleData } from '../hooks/useLabModuleData';
-import { useLabUIStore } from '../store/lab-ui-store';
-import { useMemo, useState, useEffect, useRef, useCallback } from 'react';
 import { Button } from '@/components/ui/button';
 import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
+
+import { useLabModuleData } from '../hooks/useLabModuleData';
+import { useLabUIStore } from '../store/lab-ui-store';
+import { useEmulator } from '@/providers/emulator-context';
+import { useTaskRunner } from '../hooks/use-task-runner';
+import { useGrader } from '../hooks/use-grader';
 
 interface InteractiveLabProps {
   slug: string;
 }
 
 export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
-  const manager = useEmulatorManager();
   const { moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
-
   const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
-  const isRunning = useLabUIStore(s => s.isRunning);
+  const [openTasks, setOpenTasks] = useState<string[]>([]);
 
-  const terminalPanelRef = useRef<TerminalPanelHandle>(null);
+  const { isRunning, start: startEmulator, stop: stopEmulator } = useEmulator();
+  const { runSetup, runCleanup, runTest } = useTaskRunner();
+
+  useGrader((result) => {
+    updateTaskStatus(result.id, result.status);
+  });
 
   const activeTopic = moduleData?.topics[activeTopicIndex] ?? null;
-
-  const activeTask = useMemo(() => {
-    if (!activeTopic?.tasks?.length) return undefined;
-    return activeTopic.tasks.find(t => t.status !== 'passed') || activeTopic.tasks[activeTopic.tasks.length - 1];
-  }, [activeTopic]);
-
-  const { runTest, runSetup, runCleanup } = useTaskLifecycle(manager, activeTask, updateTaskStatus);
-
   const tasks = activeTopic?.tasks || [];
   const hasTasks = tasks.length > 0;
   const showTerminal = hasTasks || (activeTopic?.add_terminal_by_default ?? false);
@@ -43,77 +45,36 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
-  const [openTasks, setOpenTasks] = useState<string[]>([]);
-
-  // XP Notification Toast
-  const toaster = useMemo(() => createToaster({
-    overlap: true,
-    placement: "bottom-end",
-    offsets: "1.6rem",
-    max: 3,
-  }), []);
+  const toaster = useMemo(() => createToaster({ overlap: true, placement: "bottom-end", max: 3 }), []);
 
   useEffect(() => {
     const handleTaskCompleted = (event: Event) => {
       const customEvent = event as CustomEvent<{ taskId: string; xp: number }>;
-      const { xp } = customEvent.detail;
       toaster.create({
-        title: (
-          <>
-            <SquareCheck className="flex-none size-4 me-2.5" />{" "}
-            Success! Task has been completed!
-          </>
-        ),
-        description: `You earned ${xp} XP!`,
+        title: <><SquareCheck className="mr-2 inline-block" /> Success! Task has been completed!</>,
+        description: `You earned ${customEvent.detail.xp} XP!`,
         duration: 3000,
       });
     };
-
     window.addEventListener('taskCompleted', handleTaskCompleted);
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
   }, [toaster]);
 
   useEffect(() => {
-    // Don't auto-open tasks; only open when user clicks
     setOpenTasks([]);
-  }, [activeTask?.id]);
+  }, [activeTopicIndex]);
 
-  // Terminal control handlers for the bottom bar
-  const handleTerminalConnect = useCallback(() => {
-    if (isRunning) {
-      terminalPanelRef.current?.stop();
-    } else {
-      terminalPanelRef.current?.start();
-    }
-  }, [isRunning]);
-
-  const handleTerminalClear = useCallback(() => {
-    // Clear is handled by stopping and restarting
-    terminalPanelRef.current?.stop();
-  }, []);
-
-  const handleTerminalReset = useCallback(() => {
-    terminalPanelRef.current?.stop();
-    setTimeout(() => terminalPanelRef.current?.start(), 100);
-  }, []);
-
-  const handleNavigateTopic = useCallback((index: number) => {
-    setActiveTopicIndex(index);
-  }, [setActiveTopicIndex]);
+  const handleTerminalToggle = useCallback(() => {
+    isRunning ? stopEmulator() : startEmulator();
+  }, [isRunning, startEmulator, stopEmulator]);
 
   if (error) return <Navigate to="/modules" replace />;
-
   if (loading || !moduleData || !activeTopic) {
-    return (
-      <div className="min-h-screen flex flex-col items-center justify-center text-sm bg-[#020611] text-cyan-500 font-exo">
-        <Loader2 className="w-8 h-8 animate-spin mb-4 opacity-80" />
-        <p className="opacity-80 tracking-widest uppercase font-orbitron">Initializing RootCamp...</p>
-      </div>
-    );
+    return <div className="flex flex-col items-center justify-center h-screen"><Loader2 className="animate-spin mb-4" /><p>Initializing RootCamp...</p></div>;
   }
 
   return (
-    <div className="flex h-screen w-full overflow-hidden select-none bg-[#020611] p-4 gap-4 text-cyan-50 font-exo">
+    <div className="h-screen w-screen bg-background overflow-hidden flex flex-col">
       <Toaster toaster={toaster}>
         {(toast) => (
           <ToastRoot key={toast.id}>
@@ -124,155 +85,95 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         )}
       </Toaster>
 
-      {/* Sidebar */}
-      <div className="w-56 shrink-0 flex flex-col gap-4 h-full">
-        <ModuleSidebar
-          topics={moduleData.topics}
+      <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
+        <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
+          <ModuleSidebar
+            topics={moduleData.topics}
+            activeTopicIndex={activeTopicIndex}
+            onSelectTopic={setActiveTopicIndex}
+          />
+        </div>
+
+        <ContentArea
+          hasTasks={showTerminal}
           activeTopicIndex={activeTopicIndex}
-          onSelectTopic={setActiveTopicIndex}
-        />
-      </div>
-
-      {/* Main Content Area with embedded terminal + bottom nav */}
-      <ContentArea
-        hasTasks={showTerminal}
-        activeTopicIndex={activeTopicIndex}
-        totalTopics={moduleData.topics.length}
-        onNavigateTopic={handleNavigateTopic}
-        onTerminalConnect={handleTerminalConnect}
-        onTerminalClear={handleTerminalClear}
-        onTerminalReset={handleTerminalReset}
-        terminalSlot={
-          showTerminal ? (
-            <TerminalPanel
-              ref={terminalPanelRef}
-              manager={manager}
-            />
-          ) : undefined
-        }
-      >
-        {/* Topic header label */}
-        <div className="mb-1">
-          <p className=" text-cyan-500/50 font-orbitron tracking-widest uppercase">
-            Topic {activeTopicIndex + 1}
-          </p>
-        </div>
-
-        {/* Lesson content */}
-        <div className="text-[14px] leading-relaxed mb-6 text-cyan-100/70 prose prose-invert prose-sm prose-p:text-cyan-100/70 prose-code:text-cyan-300 prose-code:bg-cyan-950/50 prose-code:px-1.5 prose-code:py-0.5 prose-code:rounded prose-strong:text-cyan-100 prose-ul:text-cyan-100/70 prose-li:marker:text-cyan-600">
-          <MarkdownRenderer content={activeTopic.content ?? ''} />
-        </div>
-
-        {/* Action buttons (like / bookmark) */}
-        <div className="flex items-center gap-2 mb-6">
-          <button className="p-2 rounded-lg text-cyan-400/30 hover:text-cyan-400/60 hover:bg-cyan-900/15 transition-all cursor-pointer">
-            <ThumbsUp className="w-3.5 h-3.5" />
-          </button>
-          <button className="p-2 rounded-lg text-cyan-400/30 hover:text-cyan-400/60 hover:bg-cyan-900/15 transition-all cursor-pointer">
-            <Bookmark className="w-3.5 h-3.5" />
-          </button>
-        </div>
-
-        {/* Tasks Accordion */}
-        <AccordionRoot
-          className="w-full mt-2"
-          value={openTasks}
-          onValueChange={(details) => {
-            const newTaskId = details.value.length > 0 ? details.value[0] : null;
-            const previousTaskId = openTasks.length > 0 ? openTasks[0] : null;
-
-            // If switching from one task to another (not just closing)
-            if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
-              // First, run cleanup for the previous task
-              const previousTask = tasks.find(t => t.id === previousTaskId);
-              if (previousTask && previousTask.cleanup_script) {
-                runCleanup(previousTask);
-              }
-              // Then, run setup for the new task
-              const newTask = tasks.find(t => t.id === newTaskId);
-              if (newTask && newTask.status !== 'passed') {
-                runSetup(newTask);
-              }
-            } else if (newTaskId && !previousTaskId) {
-              // Opening a task from closed state
-              const newTask = tasks.find(t => t.id === newTaskId);
-              if (newTask && newTask.status !== 'passed') {
-                runSetup(newTask);
-              }
-            } else if (!newTaskId && previousTaskId) {
-              // Closing a task without opening another
-              const closedTask = tasks.find(t => t.id === previousTaskId);
-              if (closedTask && closedTask.cleanup_script) {
-                runCleanup(closedTask);
-              }
-            }
-
-            setOpenTasks(details.value);
-          }}
+          totalTopics={moduleData.topics.length}
+          onNavigateTopic={setActiveTopicIndex}
+          onTerminalConnect={handleTerminalToggle}
+          terminalSlot={showTerminal ? <TerminalPanel /> : undefined}
         >
-          {tasks.map(task => {
-            const isTaskPassed = task.status === 'passed';
-            const isTaskFailed = task.status === 'failed';
+          <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
+            <div className="mb-6"><p className="text-cyan-400 font-bold tracking-widest uppercase">Topic {activeTopicIndex + 1}</p></div>
+            <MarkdownRenderer content={activeTopic.content ?? ''} />
 
-            return (
-              <AccordionItem
-                key={task.id}
-                value={task.id}
-                className={
-                  isTaskPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
-                    : isTaskFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
-                      : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
+            <AccordionRoot
+              className="w-full mt-2"
+              value={openTasks}
+              onValueChange={(details) => {
+                const newTaskId = details.value.length > 0 ? details.value[0] : null;
+                const previousTaskId = openTasks.length > 0 ? openTasks[0] : null;
+
+                if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
+                  const previousTask = tasks.find(t => t.id === previousTaskId);
+                  if (previousTask && previousTask.cleanup_script) runCleanup(previousTask);
+                  const newTask = tasks.find(t => t.id === newTaskId);
+                  if (newTask && newTask.status !== 'passed') runSetup(newTask);
+                } else if (newTaskId && !previousTaskId) {
+                  const newTask = tasks.find(t => t.id === newTaskId);
+                  if (newTask && newTask.status !== 'passed') runSetup(newTask);
+                } else if (!newTaskId && previousTaskId) {
+                  const closedTask = tasks.find(t => t.id === previousTaskId);
+                  if (closedTask && closedTask.cleanup_script) runCleanup(closedTask);
                 }
-              >
-                <AccordionTrigger className={`font-orbitron tracking-wide ${isTaskPassed ? 'text-emerald-400' : 'text-cyan-50'}`}>
-                  {isTaskPassed ? `${task.title || 'Mission'} — Completed` : `Task - ${task.title || 'Mission Objective'}`}
-                </AccordionTrigger>
-                <AccordionContent>
-                  <div className="text-[13px] leading-relaxed mb-5 text-cyan-100/70">
-                    <MarkdownRenderer content={task.description ?? ''} />
-                  </div>
 
-                  <div className="flex items-center justify-between w-full">
-                    {isTaskPassed ? (
-                      <>
-                        <Button
-                          variant="secondary"
-                          shape="flat"
-                          onClick={() => {
-                            updateTaskStatus(task.id, 'pending');
-                            runSetup(task);
-                          }}
-                          className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium text-emerald-400 hover:text-emerald-300"
-                        >
-                          <RotateCcw className="w-3.5 h-3.5 mr-1.5" /> Redo
-                        </Button>
-                        {allTasksPassed && hasNextTopic && task.id === tasks[tasks.length - 1].id && (
-                          <Button
-                            variant="success"
-                            onClick={() => setActiveTopicIndex(i => i + 1)}
-                            className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
-                          >
-                            Next Topic <ChevronRight className="w-3.5 h-3.5 ml-1" />
+                setOpenTasks(details.value);
+              }}
+            >
+              {tasks.map(task => {
+                const isPassed = task.status === 'passed';
+                const isFailed = task.status === 'failed';
+
+                return (
+                  <AccordionItem
+                    key={task.id}
+                    value={task.id}
+                    className={
+                      isPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
+                        : isFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
+                          : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
+                    }
+                  >
+                    <AccordionTrigger className={isPassed ? 'text-emerald-400' : 'text-cyan-50'}>
+                      {isPassed ? `${task.title} — Completed` : `Task - ${task.title}`}
+                    </AccordionTrigger>
+                    <AccordionContent>
+                      <MarkdownRenderer content={task.description ?? ''} />
+                      <div className="mt-4 flex gap-2">
+                        {isPassed ? (
+                          <>
+                            <Button variant="secondary" shape="flat" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
+                              <RotateCcw className="mr-2" /> Redo
+                            </Button>
+                            {allTasksPassed && hasNextTopic && task.id === tasks[tasks.length - 1].id && (
+                              <Button variant="success" shape="flat" onClick={() => setActiveTopicIndex(i => i + 1)}>
+                                Next Topic <ChevronRight className="ml-2" />
+                              </Button>
+                            )}
+                          </>
+                        ) : (
+                          <Button variant="default" shape="flat" onClick={() => runTest(task)}>
+                            <Play className="mr-2" /> Check Solution
                           </Button>
                         )}
-                      </>
-                    ) : (
-                      <Button
-                        variant="default"
-                        onClick={() => runTest(task)}
-                        className="!px-4 !py-1.5 text-[13px] !mb-0 font-medium"
-                      >
-                        <Play className="w-3.5 h-3.5 mr-1.5" /> Check Solution
-                      </Button>
-                    )}
-                  </div>
-                </AccordionContent>
-              </AccordionItem>
-            );
-          })}
-        </AccordionRoot>
-        <div className="h-8" />
-      </ContentArea>
+                      </div>
+                    </AccordionContent>
+                  </AccordionItem>
+                );
+              })}
+            </AccordionRoot>
+          </div>
+        </ContentArea>
+      </div>
     </div>
   );
 };

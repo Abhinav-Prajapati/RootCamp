@@ -1,147 +1,115 @@
-// src/components/terminal/V86Terminal.tsx
-// Pure headless xterm canvas — no UI chrome.
-// Consumers get stats + running state via callbacks and build their own header.
-
-import { useEffect, useRef, forwardRef, useImperativeHandle } from 'react';
+/**
+ * Xterm.js terminal component wired to the V86 emulator via serial port.
+ * Handles connect/disconnect lifecycle and auto-sends a newline on first boot
+ * to trigger the shell prompt.
+ */
+import { useEffect, useRef } from 'react';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
-import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
-
-export interface V86TerminalHandle {
-  start: () => void;
-  stop: () => void;
-}
+import { useEmulator } from '@/providers/emulator-context';
+import { useTerminalStream } from '@/features/modules/lab/hooks/use-terminal-stream';
 
 interface V86TerminalProps {
-  manager: LinuxEmulatorManager | null;
   port?: 0 | 1;
-  /** Called every time the VM emits a stats tick */
-  onStats?: (stats: Stats) => void;
-  /** Called when running state changes */
-  onRunningChange?: (running: boolean) => void;
-  /** Tailwind / inline className forwarded to the outer wrapper */
   className?: string;
 }
 
-const V86Terminal = forwardRef<V86TerminalHandle, V86TerminalProps>(
-  ({ manager, port = 0, onStats, onRunningChange, className = '' }, ref) => {
-    const containerRef = useRef<HTMLDivElement>(null);
-    const termRef = useRef<Terminal | null>(null);
-    const wakeupPending = useRef(false);
-    const isRunningRef = useRef(false);
+export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
+  const containerRef = useRef<HTMLDivElement>(null);
+  const termRef = useRef<Terminal | null>(null);
 
-    // Expose start / stop imperatively so parent can wire buttons
-    useImperativeHandle(ref, () => ({
-      start() {
-        if (!manager) return;
-        manager.start();
-        isRunningRef.current = true;
-        onRunningChange?.(true);
-        if (termRef.current) {
-          termRef.current.clear();
-          termRef.current.writeln('\x1b[32m[System]\x1b[0m Resuming system state...');
-        }
+  const { isRunning, stats } = useEmulator();
+
+  const prevRunning = useRef(isRunning);
+  const wakeupPending = useRef(false);
+  const hasBooted = useRef(false);
+
+  const streamType = port === 0 ? 'serial0' : 'serial1';
+  const { write } = useTerminalStream(streamType, (char) => {
+    termRef.current?.write(char);
+  });
+
+  useEffect(() => {
+    if (!containerRef.current) return;
+
+    const term = new Terminal({
+      convertEol: true,
+      theme: {
+        background: 'transparent',
+        foreground: '#b8c4d0',
+        cursor: '#06b6d4',
+        cursorAccent: '#000000',
+        selectionBackground: 'rgba(6, 182, 212, 0.15)',
+        selectionForeground: '#e2e8f0',
+      },
+      fontFamily: '"JetBrains Mono", monospace',
+      fontSize: 13,
+      lineHeight: 1.45,
+      cursorBlink: true,
+      scrollback: 1000,
+    });
+
+    const fitAddon = new FitAddon();
+    term.loadAddon(fitAddon);
+    term.open(containerRef.current);
+
+    setTimeout(() => fitAddon.fit(), 50);
+
+    term.writeln('\x1b[38;5;240m[System] Offline. Click Connect to boot instance.\x1b[0m');
+    termRef.current = term;
+
+    const ro = new ResizeObserver(() => {
+      requestAnimationFrame(() => {
+        try { fitAddon.fit(); } catch { }
+      });
+    });
+    ro.observe(containerRef.current);
+
+    const onDataDisposable = term.onData((data) => write(data));
+
+    return () => {
+      ro.disconnect();
+      onDataDisposable.dispose();
+      term.dispose();
+    };
+  }, [write]);
+
+  useEffect(() => {
+    if (!termRef.current) return;
+
+    if (isRunning !== prevRunning.current) {
+      if (isRunning) {
+        termRef.current.clear();
+        termRef.current.writeln('\x1b[36m[System]\x1b[0m Allocating memory and booting kernel...');
         wakeupPending.current = true;
-      },
-      stop() {
-        if (!manager) return;
-        manager.stop();
-        isRunningRef.current = false;
-        onRunningChange?.(false);
-        if (termRef.current) {
-          termRef.current.writeln('');
-          termRef.current.writeln('\x1b[31m[EXITED]\x1b[0m');
-        }
-      },
-    }));
+        hasBooted.current = false;
+      } else {
+        wakeupPending.current = false;
+        hasBooted.current = false;
+        termRef.current.writeln('\r\n\x1b[31m[System]\x1b[0m Connection terminated.');
+        termRef.current.writeln('\x1b[38;5;240m[System] Offline. Click Connect to boot instance.\x1b[0m');
+      }
 
-    // xterm init
-    useEffect(() => {
-      if (!containerRef.current || !manager) return;
+      prevRunning.current = isRunning;
+    }
+  }, [isRunning]);
 
-      const term = new Terminal({
-        convertEol: true,
-        theme: {
-          background: 'transparent',
-          foreground: '#b8c4d0',
-          cursor: '#06b6d4',
-          cursorAccent: '#000000',
-          selectionBackground: 'rgba(6, 182, 212, 0.15)',
-          selectionForeground: '#e2e8f0',
-          black: '#0a1020', red: '#ef4444', green: '#22c55e',
-          yellow: '#eab308', blue: '#3b82f6', magenta: '#d946ef',
-          cyan: '#06b6d4', white: '#e2e8f0',
-          brightBlack: '#1e3a5f', brightRed: '#f87171', brightGreen: '#4ade80',
-          brightYellow: '#facc15', brightBlue: '#60a5fa', brightMagenta: '#e879f9',
-          brightCyan: '#22d3ee', brightWhite: '#f8fafc',
-        },
-        fontFamily: '"JetBrains Mono", monospace',
-        fontSize: 13,
-        lineHeight: 1.45,
-        cursorBlink: true,
-        scrollback: 1000,
-      });
+  useEffect(() => {
+    if (wakeupPending.current && !hasBooted.current && stats && Number(stats.speed) > 0) {
+      // Delay lets the shell finish init before we send '\n' to trigger the prompt
+      const timer = setTimeout(() => {
+        write('\n');
+        hasBooted.current = true;
+        wakeupPending.current = false;
+      }, 300);
+      return () => clearTimeout(timer);
+    }
+  }, [stats, write]);
 
-      const fitAddon = new FitAddon();
-      term.loadAddon(fitAddon);
-      term.open(containerRef.current);
-      fitAddon.fit();
-
-      term.writeln('\x1b[36m[system]\x1b[0m Initializing system state...');
-      termRef.current = term;
-
-      // Auto-resize when container changes size
-      const ro = new ResizeObserver(() => {
-        setTimeout(() => {
-          if (containerRef.current?.clientHeight && containerRef.current?.clientWidth) {
-            try { fitAddon.fit(); } catch { /* ignore unmount race */ }
-          }
-        }, 10);
-      });
-      ro.observe(containerRef.current);
-
-      // I/O wiring
-      const handleData = (data: string) => {
-        port === 0 ? manager.sendSerial0(data) : manager.sendSerial1(data);
-      };
-      const handleOutput = (char: string) => term.write(char);
-
-      term.onData(handleData);
-      const eventName = port === 0 ? 'serial0_output' : 'serial1_output';
-      manager.on(eventName, handleOutput);
-
-      return () => {
-        ro.disconnect();
-        manager.off(eventName, handleOutput);
-        term.dispose();
-      };
-    }, [manager, port]);
-
-    // Stats + wakeup ping
-    useEffect(() => {
-      if (!manager) return;
-
-      const handleStats = (data: Stats) => {
-        onStats?.(data);
-        if (wakeupPending.current && Number(data.speed) > 0) {
-          port === 0 ? manager.sendSerial0('\r') : manager.sendSerial1('\r');
-          wakeupPending.current = false;
-        }
-      };
-
-      manager.on('stats', handleStats);
-      return () => manager.off('stats', handleStats);
-    }, [manager, port, onStats]);
-
-    return (
-      <div className={`w-full h-full overflow-hidden ${className}`}>
-        <div ref={containerRef} className="w-full h-full" />
-      </div>
-    );
-  }
-);
-
-V86Terminal.displayName = 'V86Terminal';
-
-export { V86Terminal };
+  return (
+    <div className={`w-full h-full overflow-hidden ${className}`}>
+      <div ref={containerRef} className="h-full w-full" />
+    </div>
+  );
+};

@@ -1,14 +1,19 @@
+/**
+ * Typed wrapper around the V86 Web Worker. Provides an event-based API
+ * (on/off) for serial I/O and stats, plus methods to boot, stop,
+ * save/load state, and send serial data.
+ */
 export type EmulatorEvent = 'serial0_output' | 'serial1_output' | 'stats' | 'state_saved' | 'error';
 
 export interface Stats {
-  running_time: number;
+  running_time: string;
   speed: string;
   avg_speed: string;
 }
 
 export class LinuxEmulatorManager {
   private worker: Worker;
-  private listeners: Map<EmulatorEvent, ((data: any) => void)[]>;
+  private listeners: Map<EmulatorEvent, Set<(data: any) => void>>;
 
   constructor(workerPath = '/worker.js') {
     this.worker = new Worker(workerPath);
@@ -28,17 +33,17 @@ export class LinuxEmulatorManager {
 
   on(event: EmulatorEvent, callback: (data: any) => void) {
     if (!this.listeners.has(event)) {
-      this.listeners.set(event, []);
+      this.listeners.set(event, new Set());
     }
-    this.listeners.get(event)?.push(callback);
+    this.listeners.get(event)?.add(callback);
   }
 
   off(event: EmulatorEvent, callback: (data: any) => void) {
-    const callbacks = this.listeners.get(event);
-    if (callbacks) {
-      const index = callbacks.indexOf(callback);
-      if (index > -1) callbacks.splice(index, 1);
-    }
+    this.listeners.get(event)?.delete(callback);
+  }
+
+  removeAllListeners() {
+    this.listeners.clear();
   }
 
   start() {
@@ -54,7 +59,6 @@ export class LinuxEmulatorManager {
   }
 
   loadState(buffer: ArrayBuffer) {
-    // Send the ArrayBuffer to the worker to be restored
     this.worker.postMessage({ type: 'load_state', payload: buffer });
   }
 
@@ -67,6 +71,8 @@ export class LinuxEmulatorManager {
   }
 
   terminate() {
+    this.stop();
+    this.removeAllListeners();
     this.worker.terminate();
   }
 }

@@ -1,12 +1,20 @@
+/**
+ * Web Worker for the V86 x86 emulator. Runs the virtual machine off the main
+ * thread and communicates boot/stop/serial I/O via postMessage.
+ */
 importScripts("vendor/libv86.js");
 
 let emulator = null;
-
+let isStopped = false;
 let last_tick = 0;
 let running_time = 0;
 let last_instr_counter = 0;
 let total_instructions = 0;
-let interval = null;
+let statsInterval = null;
+let flushInterval = null;
+
+let serial0Buffer = "";
+let serial1Buffer = "";
 
 function formatTimestamp(ms) {
   const totalSeconds = Math.floor(ms / 1000);
@@ -22,20 +30,20 @@ function formatTimestamp(ms) {
 }
 
 function update_info() {
-  if (!emulator) return;
+  if (!emulator || isStopped) return;
   let now = Date.now();
   let instruction_counter = emulator.get_instruction_counter();
+
+  // V86 counter is uint32 — handle overflow wraparound
   if (instruction_counter < last_instr_counter) last_instr_counter -= 0x100000000;
 
   let last_ips = instruction_counter - last_instr_counter;
   last_instr_counter = instruction_counter;
   total_instructions += last_ips;
-
   let delta_time = now - last_tick;
   if (delta_time) {
     running_time += delta_time;
     last_tick = now;
-
     self.postMessage({
       type: "stats",
       payload: {
@@ -47,16 +55,30 @@ function update_info() {
   }
 }
 
+function flushBuffers() {
+  if (isStopped) return;
+  if (serial0Buffer.length > 0) {
+    self.postMessage({ type: "serial0_output", payload: serial0Buffer });
+    serial0Buffer = "";
+  }
+  if (serial1Buffer.length > 0) {
+    self.postMessage({ type: "serial1_output", payload: serial1Buffer });
+    serial1Buffer = "";
+  }
+}
+
 self.onmessage = function (e) {
   const { type, payload } = e.data;
-
   switch (type) {
     case "boot":
+      isStopped = false;
       if (emulator) {
         emulator.run();
+        last_tick = Date.now();
+        if (!statsInterval) statsInterval = setInterval(update_info, 1000);
+        if (!flushInterval) flushInterval = setInterval(flushBuffers, 16);
         return;
       }
-
       emulator = new V86({
         wasm_path: "vendor/v86.wasm",
         memory_size: 128 * 1024 * 1024,
@@ -69,26 +91,38 @@ self.onmessage = function (e) {
       });
 
       emulator.add_listener("serial0-output-byte", function (byte) {
-        self.postMessage({ type: "serial0_output", payload: String.fromCharCode(byte) });
+        serial0Buffer += String.fromCharCode(byte);
       });
 
       emulator.add_listener("serial1-output-byte", function (byte) {
-        self.postMessage({ type: "serial1_output", payload: String.fromCharCode(byte) });
+        serial1Buffer += String.fromCharCode(byte);
       });
 
       emulator.add_listener("emulator-started", () => {
         last_tick = Date.now();
-        interval = setInterval(update_info, 1000);
+        statsInterval = setInterval(update_info, 1000);
+        flushInterval = setInterval(flushBuffers, 16); // ~60fps to batch serial output
       });
 
       emulator.add_listener("emulator-stopped", () => {
-        update_info();
-        if (interval) clearInterval(interval);
+        if (statsInterval) { clearInterval(statsInterval); statsInterval = null; }
+        if (flushInterval) { clearInterval(flushInterval); flushInterval = null; }
+        self.postMessage({
+          type: "stats",
+          payload: {
+            running_time: formatTimestamp(running_time),
+            speed: "0.0",
+            avg_speed: (total_instructions / 1000 / (running_time || 1)).toFixed(1)
+          }
+        });
       });
       break;
 
     case "stop":
+      isStopped = true;
       if (emulator) {
+        if (statsInterval) { clearInterval(statsInterval); statsInterval = null; }
+        if (flushInterval) { clearInterval(flushInterval); flushInterval = null; }
         emulator.stop();
       }
       break;
@@ -104,10 +138,10 @@ self.onmessage = function (e) {
         }
       }
       break;
+
     case "save_state":
       if (emulator) {
         emulator.save_state().then(async (state) => {
-          // Send the Uint8Array state back to the main thread
           self.postMessage({ type: "state_saved", payload: state });
         }).catch(err => {
           console.error("Failed to save state:", err);
@@ -118,11 +152,9 @@ self.onmessage = function (e) {
     case "load_state":
       if (emulator) {
         const was_running = emulator.is_running();
-
         if (was_running) {
           emulator.stop();
         }
-
         emulator.restore_state(payload).then(() => {
           if (was_running) {
             emulator.run();

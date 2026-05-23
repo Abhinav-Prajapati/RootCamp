@@ -1,22 +1,20 @@
+/**
+ * Main content area layout for the lab view. Renders markdown on the left,
+ * an optional terminal on the right, and topic navigation at the bottom.
+ */
 import React from 'react';
 import { ChevronLeft, ChevronRight, Power, Activity } from 'lucide-react';
-import { useLabUIStore } from '../store/lab-ui-store';
 import { SidebarFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
+import { useEmulator } from '@/providers/emulator-context';
 
 interface ContentAreaProps {
   children: React.ReactNode;
-  /** The embedded terminal element (rendered by parent) */
   terminalSlot?: React.ReactNode;
-  /** Whether the active topic has tasks (controls terminal visibility) */
   hasTasks: boolean;
-  /** Current topic index */
   activeTopicIndex: number;
-  /** Total number of topics */
   totalTopics: number;
-  /** Navigate to a topic */
   onNavigateTopic: (index: number) => void;
-  /** Terminal control callbacks */
   onTerminalConnect?: () => void;
   onTerminalClear?: () => void;
   onTerminalReset?: () => void;
@@ -31,114 +29,64 @@ export function ContentArea({
   onNavigateTopic,
   onTerminalConnect,
 }: ContentAreaProps) {
-  const isRunning = useLabUIStore(s => s.isRunning);
-  const termStats = useLabUIStore(s => s.termStats);
-
+  const { isRunning, stats: termStats } = useEmulator();
   const hasPrev = activeTopicIndex > 0;
   const hasNext = activeTopicIndex < totalTopics - 1;
   const showTerminal = hasTasks;
 
   return (
     <SidebarFrame className={`min-w-0 ${showTerminal ? 'flex-1' : 'w-[60%] mx-auto'}`}>
-      <div className="flex flex-col h-full w-full">
-        {/* Main content row */}
-        <div className="flex-1 flex min-h-0 overflow-hidden">
-          {/* Learning content side */}
+      <div className="flex flex-col h-full w-full relative z-10 font-orbitron">
+        <div className="flex-1 flex overflow-hidden">
           <div className={`flex flex-col min-w-0 overflow-hidden ${showTerminal ? 'w-1/2' : 'flex-1'}`}>
-            <div className="flex-1 overflow-y-auto lab-scrollbar px-8 pt-4 pb-6">
-              {children}
-            </div>
+            <div className="flex-1 overflow-y-auto lab-scrollbar p-6">{children}</div>
           </div>
-
-          {/* Embedded terminal side */}
           {showTerminal && (
-            <div className="w-1/2 flex flex-col min-w-0 overflow-hidden bg-[#020810]/60 border-l border-cyan-900/15">
-              {/* iTerm-style minimal header */}
-              <div className="h-9 shrink-0 flex items-center px-4 gap-2 bg-[#0a1525]/50 border-b border-cyan-900/10">
-                {/* Traffic light dots */}
-                <div className="flex items-center gap-1.5 mr-2">
-                  <div className="w-[10px] h-[10px] rounded-full bg-[#ff5f57] opacity-80 hover:opacity-100 transition-opacity" />
-                  <div className="w-[10px] h-[10px] rounded-full bg-[#febc2e] opacity-80 hover:opacity-100 transition-opacity" />
-                  <div className="w-[10px] h-[10px] rounded-full bg-[#28c840] opacity-80 hover:opacity-100 transition-opacity" />
+            <div className="w-1/2 border-l border-cyan-800/30 bg-black/40 flex flex-col min-w-0 relative">
+              <div className="h-10 border-b border-cyan-800/30 flex items-center justify-between px-4 bg-cyan-950/20 shrink-0">
+                <div className="flex items-center gap-3">
+                  <div className="flex gap-1.5">
+                    <div className="w-2.5 h-2.5 rounded-full bg-rose-500/80" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-amber-500/80" />
+                    <div className="w-2.5 h-2.5 rounded-full bg-emerald-500/80" />
+                  </div>
+                  <span className="text-[11px] font-mono text-cyan-500/70 tracking-wider">terminal — ttyS0</span>
                 </div>
-                <span className="text-[11px] text-cyan-400/50 font-mono tracking-wider">terminal — ttyS0</span>
-                <div className="ml-auto flex items-center gap-2">
+                <div className="flex items-center gap-3">
                   {isRunning && termStats?.speed && (
-                    <div className="flex items-center gap-1 text-[10px] text-cyan-500/40 font-mono">
-                      <Activity className="w-2.5 h-2.5" />
+                    <div className="text-[10px] font-mono text-emerald-400/80 flex items-center gap-1.5 bg-emerald-950/30 px-2 py-0.5 rounded border border-emerald-500/20">
+                      <Activity className="w-3 h-3" />
                       {termStats.speed} mIPS
                     </div>
                   )}
-                  <div
-                    className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.5)]' : 'bg-cyan-700/40'}`}
-                  />
+                  <div className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.5)]' : 'bg-cyan-700/40'}`} />
                 </div>
               </div>
-              {/* Terminal canvas */}
-              <div className="flex-1 overflow-hidden">
-                {terminalSlot}
-              </div>
+              <div className="flex-1 relative overflow-hidden p-2">{terminalSlot}</div>
             </div>
           )}
         </div>
-
-        {/* Bottom Navigation Bar */}
-        <div className="shrink-0 flex items-center justify-between px-2 py-2 border-t border-cyan-900/10">
-          {/* Left: Topic navigation group */}
-          <div className="flex items-center gap-1 px-2">
-            <Button
-              variant="secondary"
-              shape="flat"
-              onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)}
-              disabled={!hasPrev}
-              className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasPrev ? 'opacity-30 cursor-not-allowed' : ''}`}
-            >
-              <ChevronLeft className="w-3.5 h-3.5 mr-1" />
-              Previous Topic
+        <div className="h-14 border-t border-cyan-800/30 bg-cyan-950/10 flex items-center justify-between px-6 shrink-0 relative z-20">
+          <div className="flex items-center gap-2">
+            <Button variant="secondary" shape="flat" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasPrev ? 'opacity-30 cursor-not-allowed' : ''}`}>
+              <ChevronLeft className="w-4 h-4 mr-1" /> Previous Topic
             </Button>
-            <Button
-              variant="default"
-              shape="flat"
-              onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)}
-              disabled={!hasNext}
-              className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasNext ? 'opacity-30 cursor-not-allowed' : ''}`}
-            >
-              Next Topic
-              <ChevronRight className="w-3.5 h-3.5 ml-1" />
+            <Button variant="default" shape="flat" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasNext ? 'opacity-30 cursor-not-allowed' : ''}`}>
+              Next Topic <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
-
-          {/* Center: Pagination dots */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-cyan-400/50 font-mono mr-2">
-              {activeTopicIndex + 1} / {totalTopics}
-            </span>
-            <div className="flex items-center gap-1">
+          <div className="flex items-center gap-4">
+            <span className="text-[11px] font-mono text-cyan-500/70">{activeTopicIndex + 1} / {totalTopics}</span>
+            <div className="flex items-center gap-1.5">
               {Array.from({ length: totalTopics }, (_, i) => (
-                <button
-                  key={i}
-                  onClick={() => onNavigateTopic(i)}
-                  className={`rounded-full transition-all duration-200 cursor-pointer
-                    ${i === activeTopicIndex
-                      ? 'w-2 h-2 bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.4)]'
-                      : 'w-1.5 h-1.5 bg-cyan-700/30 hover:bg-cyan-600/40'
-                    }`}
-                />
+                <button key={i} onClick={() => onNavigateTopic(i)} className={`rounded-full transition-all duration-200 cursor-pointer ${i === activeTopicIndex ? 'w-2 h-2 bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.4)]' : 'w-1.5 h-1.5 bg-cyan-700/30 hover:bg-cyan-600/40'}`} />
               ))}
             </div>
           </div>
-
-          {/* Right: Terminal connect */}
-          <div className="flex items-center px-2">
+          <div className="flex items-center gap-2">
             {showTerminal && (
-              <Button
-                variant={isRunning ? 'destructive' : 'success'}
-                shape="flat"
-                onClick={onTerminalConnect}
-                className="!px-3 !py-1 text-[11px] !mb-0"
-              >
-                <Power className="w-3 h-3 mr-1" />
-                {isRunning ? 'Disconnect' : 'Connect'}
+              <Button variant={isRunning ? 'destructive' : 'success'} shape="flat" onClick={onTerminalConnect} className="!px-4 !py-1 text-[12px] !mb-0 shadow-[0_0_15px_rgba(0,0,0,0.2)]">
+                <Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}
               </Button>
             )}
           </div>
