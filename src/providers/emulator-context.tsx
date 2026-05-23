@@ -17,7 +17,7 @@ interface EmulatorContextValue {
 const EmulatorContext = createContext<EmulatorContextValue | null>(null);
 
 export function EmulatorProvider({ children }: { children: React.ReactNode }) {
-  const managerRef = useRef<LinuxEmulatorManager | null>(null);
+  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
 
@@ -25,38 +25,38 @@ export function EmulatorProvider({ children }: { children: React.ReactNode }) {
   const stoppedRef = useRef(false);
 
   useEffect(() => {
-    const manager = new LinuxEmulatorManager('/worker.js');
-    managerRef.current = manager;
+    const newManager = new LinuxEmulatorManager('/worker.js');
+    setManager(newManager);
 
     const handleStats = (newStats: Stats) => {
       if (stoppedRef.current) return;
       setStats(newStats);
     };
 
-    manager.on('stats', handleStats);
+    newManager.on('stats', handleStats);
 
     return () => {
-      manager.off('stats', handleStats);
-      manager.terminate();
-      managerRef.current = null;
+      newManager.off('stats', handleStats);
+      newManager.terminate();
+      setManager(null);
     };
   }, []);
 
   const start = () => {
     stoppedRef.current = false;
-    managerRef.current?.start();
+    manager?.start();
     setIsRunning(true);
   };
 
   const stop = () => {
     stoppedRef.current = true;
-    managerRef.current?.stop();
+    manager?.stop();
     setIsRunning(false);
     setStats(null);
   };
 
   return (
-    <EmulatorContext.Provider value={{ manager: managerRef.current, isRunning, stats, start, stop }}>
+    <EmulatorContext.Provider value={{ manager, isRunning, stats, start, stop }}>
       {children}
     </EmulatorContext.Provider>
   );
