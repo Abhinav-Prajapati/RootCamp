@@ -1,9 +1,15 @@
-// src/components/auth/AdminRoute.tsx
+// src/components/auth/ProtectedRoute.tsx
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 import { useAuth } from '@/providers/auth';
 
-export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
+export const ProtectedRoute = ({
+  children,
+  allowedRoles,
+}: {
+  children: React.ReactNode;
+  allowedRoles: string[];
+}) => {
   const { role, loading } = useAuth();
 
   if (loading) {
@@ -17,7 +23,7 @@ export const AdminRoute = ({ children }: { children: React.ReactNode }) => {
     );
   }
 
-  if (role !== 'admin') {
+  if (!role || !allowedRoles.includes(role)) {
     return <Navigate to="/" replace />;
   }
 

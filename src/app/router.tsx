@@ -1,5 +1,5 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { AdminRoute } from "@/features/auth";
+import { ProtectedRoute } from "@/features/auth";
 
 import { LoginRoute } from "@/features/auth/routes/login";
 import { RegisterRoute } from "@/features/auth/routes/register";
@@ -43,25 +43,25 @@ export const createAppRouter = () =>
     {
       path: "/admin-dashboard/terminal",
       element: (
-        <AdminRoute>
+        <ProtectedRoute allowedRoles={['admin']}>
           <TerminalManagerPage />
-        </AdminRoute>
+        </ProtectedRoute>
       ),
     },
     {
       path: "/admin-dashboard/courses",
       element: (
-        <AdminRoute>
+        <ProtectedRoute allowedRoles={['admin', 'editor']}>
           <CourseEditorRoute />
-        </AdminRoute>
+        </ProtectedRoute>
       ),
     },
     {
       path: "/admin-dashboard/courses/edit/:slug",
       element: (
-        <AdminRoute>
+        <ProtectedRoute allowedRoles={['admin', 'editor']}>
           <CourseEditorRoute />
-        </AdminRoute>
+        </ProtectedRoute>
       ),
     },
     {
