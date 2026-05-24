@@ -18,6 +18,8 @@ export function createDefaultTask(topicId: string, taskCount: number): Task & { 
     verify_command: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${id}","status":"passed"}'\n`,
     setup_script: null,
     cleanup_script: null,
+    is_ctf: false,
+    ctf_flag: null,
     has_setup: false,
     order_index: taskCount,
     xp: 0,

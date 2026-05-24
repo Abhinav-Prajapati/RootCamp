@@ -193,18 +193,37 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       <div className="space-y-4">
         <AccordionRoot multiple>
           <AccordionItem value="validation">
-            <AccordionTrigger>Validation Command (Bash)</AccordionTrigger>
+            <AccordionTrigger>
+              {task.is_ctf ? 'CTF Flag (Validation)' : 'Validation Command (Bash)'}
+            </AccordionTrigger>
             <AccordionContent>
-              <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
-              </div>
-              <p className="text-[10px] text-primary/70 mt-2 flex items-center gap-1.5 font-sans tracking-wide">
-                <span>Type</span>
-                <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">apply-pass</code>
-                <span>or</span>
-                <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded border border-rose-500/20">apply-fail</code>
-                <span>and press Enter to auto-complete the payload.</span>
-              </p>
+              {task.is_ctf ? (
+                <div className="pt-2">
+                  <label className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Expected Flag</label>
+                  <Input 
+                    value={task.ctf_flag || ''} 
+                    onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
+                    placeholder="e.g. ROOT{fl4g_h3r3}"
+                    className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" 
+                  />
+                  <p className="text-[10px] text-primary/70 mt-2 font-sans tracking-wide">
+                    The user will see an input field to enter this flag. The task passes when they enter it correctly.
+                  </p>
+                </div>
+              ) : (
+                <>
+                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                    <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
+                  </div>
+                  <p className="text-[10px] text-primary/70 mt-2 flex items-center gap-1.5 font-sans tracking-wide">
+                    <span>Type</span>
+                    <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">apply-pass</code>
+                    <span>or</span>
+                    <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded border border-rose-500/20">apply-fail</code>
+                    <span>and press Enter to auto-complete the payload.</span>
+                  </p>
+                </>
+              )}
             </AccordionContent>
           </AccordionItem>
 
@@ -230,7 +249,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           )}
         </AccordionRoot>
 
-        <div className="flex items-center gap-2 px-1">
+        <div className="flex flex-wrap items-center gap-6 px-1">
           <SwitchRoot
             checked={task.has_setup || false}
             onCheckedChange={(details) => updateTask(topicIndex, taskIndex, 'has_setup', details.checked)}
@@ -239,6 +258,17 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
               <SwitchThumb />
             </SwitchControl>
             <SwitchLabel>Require Lifecycle Scripts</SwitchLabel>
+            <SwitchHiddenInput />
+          </SwitchRoot>
+
+          <SwitchRoot
+            checked={task.is_ctf || false}
+            onCheckedChange={(details) => updateTask(topicIndex, taskIndex, 'is_ctf', details.checked)}
+          >
+            <SwitchControl>
+              <SwitchThumb />
+            </SwitchControl>
+            <SwitchLabel>Capture The Flag (CTF) Mode</SwitchLabel>
             <SwitchHiddenInput />
           </SwitchRoot>
         </div>

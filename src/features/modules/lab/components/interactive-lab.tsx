@@ -4,13 +4,14 @@
  */
 import { Navigate } from 'react-router-dom';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { Play, ChevronRight, Loader2, RotateCcw, SquareCheck } from 'lucide-react';
+import { Play, ChevronRight, Loader2, RotateCcw, SquareCheck, Flag } from 'lucide-react';
 
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Button } from '@/components/ui/button';
+import { Input } from '@/components/ui/input';
 import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
 import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
 
@@ -129,47 +130,22 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 setOpenTasks(details.value);
               }}
             >
-              {tasks.map(task => {
-                const isPassed = task.status === 'passed';
-                const isFailed = task.status === 'failed';
-
-                return (
-                  <AccordionItem
-                    key={task.id}
-                    value={task.id}
-                    className={
-                      isPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
-                        : isFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
-                          : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
-                    }
-                  >
-                    <AccordionTrigger className={isPassed ? 'text-emerald-400' : 'text-cyan-50'}>
-                      {isPassed ? `${task.title} — Completed` : `Task - ${task.title}`}
-                    </AccordionTrigger>
-                    <AccordionContent>
-                      <MarkdownRenderer content={task.description ?? ''} />
-                      <div className="mt-4 flex gap-2">
-                        {isPassed ? (
-                          <>
-                            <Button variant="secondary" shape="flat" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
-                              <RotateCcw className="mr-2" /> Redo
-                            </Button>
-                            {allTasksPassed && hasNextTopic && task.id === tasks[tasks.length - 1].id && (
-                              <Button variant="success" shape="flat" onClick={() => setActiveTopicIndex(i => i + 1)}>
-                                Next Topic <ChevronRight className="ml-2" />
-                              </Button>
-                            )}
-                          </>
-                        ) : (
-                          <Button variant="default" shape="flat" onClick={() => runTest(task)}>
-                            <Play className="mr-2" /> Check Solution
-                          </Button>
-                        )}
-                      </div>
-                    </AccordionContent>
-                  </AccordionItem>
-                );
-              })}
+              {tasks.map(task => (
+                <LabTaskItem
+                  key={task.id}
+                  task={task}
+                  isPassed={task.status === 'passed'}
+                  isFailed={task.status === 'failed'}
+                  allTasksPassed={allTasksPassed}
+                  hasNextTopic={hasNextTopic}
+                  isLastTask={task.id === tasks[tasks.length - 1].id}
+                  runSetup={runSetup}
+                  runTest={runTest}
+                  updateTaskStatus={updateTaskStatus}
+                  setActiveTopicIndex={setActiveTopicIndex}
+                  toaster={toaster}
+                />
+              ))}
             </AccordionRoot>
           </div>
         </ContentArea>
@@ -177,3 +153,110 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     </div>
   );
 };
+
+interface LabTaskItemProps {
+  task: any;
+  isPassed: boolean;
+  isFailed: boolean;
+  allTasksPassed: boolean;
+  hasNextTopic: boolean;
+  isLastTask: boolean;
+  runSetup: (task: any) => void;
+  runTest: (task: any) => void;
+  updateTaskStatus: (id: string, status: string) => void;
+  setActiveTopicIndex: React.Dispatch<React.SetStateAction<number>>;
+  toaster: any;
+}
+
+function LabTaskItem({
+  task,
+  isPassed,
+  isFailed,
+  allTasksPassed,
+  hasNextTopic,
+  isLastTask,
+  runSetup,
+  runTest,
+  updateTaskStatus,
+  setActiveTopicIndex,
+  toaster
+}: LabTaskItemProps) {
+  const [flagInput, setFlagInput] = useState("");
+
+  const handleFlagSubmit = () => {
+    if (flagInput.trim() === task.ctf_flag) {
+      updateTaskStatus(task.id, 'passed');
+      // The parent will spawn a success toast via the event listener, but since we manually pass it, we might need to dispatch the event manually if the Grader isn't doing it.
+      // Wait, updateTaskStatus just updates the local cache and DB. The event `taskCompleted` is emitted by `useGrader` when the emulator outputs success.
+      // Since we bypass the emulator, we should manually emit the event here or just let the user see it turn green.
+      window.dispatchEvent(new CustomEvent('taskCompleted', { detail: { taskId: task.id, xp: task.xp } }));
+    } else {
+      toaster.create({
+        title: "Incorrect Flag",
+        description: "The flag you entered is incorrect. Try again!",
+        duration: 3000,
+      });
+    }
+  };
+
+  return (
+    <AccordionItem
+      value={task.id}
+      className={
+        isPassed ? '[--color-frame-1-stroke:rgba(52,211,153,0.4)] [--color-frame-1-fill:rgba(52,211,153,0.05)] [--color-frame-2-stroke:rgba(52,211,153,0.8)] [--color-frame-2-fill:rgba(52,211,153,0.15)] [--color-primary:theme(colors.emerald.400)]'
+          : isFailed ? '[--color-frame-1-stroke:rgba(248,113,113,0.4)] [--color-frame-1-fill:rgba(248,113,113,0.05)] [--color-frame-2-stroke:rgba(248,113,113,0.8)] [--color-frame-2-fill:rgba(248,113,113,0.15)] [--color-primary:theme(colors.red.400)]'
+            : '[--color-frame-1-stroke:rgba(6,182,212,0.3)] [--color-frame-1-fill:rgba(6,182,212,0.05)] [--color-frame-2-stroke:rgba(6,182,212,0.6)] [--color-frame-2-fill:rgba(6,182,212,0.15)] [--color-primary:theme(colors.cyan.400)]'
+      }
+    >
+      <AccordionTrigger className={isPassed ? 'text-emerald-400' : 'text-cyan-50'}>
+        {isPassed ? `${task.title} — Completed` : `${task.is_ctf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
+      </AccordionTrigger>
+      <AccordionContent>
+        <MarkdownRenderer content={task.description ?? ''} />
+        
+        <div className="mt-4">
+          {task.is_ctf && !isPassed && (
+            <div className="flex flex-col gap-2 mb-4">
+              <label className="text-cyan-300 text-sm font-semibold">Submit Flag</label>
+              <div className="flex gap-2">
+                <Input
+                  placeholder="e.g. ROOT{...}"
+                  value={flagInput}
+                  onChange={(e) => setFlagInput(e.target.value)}
+                  className="bg-background/40 border-cyan-500/30"
+                  onKeyDown={(e) => {
+                    if (e.key === 'Enter') handleFlagSubmit();
+                  }}
+                />
+                <Button onClick={handleFlagSubmit} variant="default" shape="flat">
+                  <Flag className="w-4 h-4 mr-2" /> Submit
+                </Button>
+              </div>
+            </div>
+          )}
+
+          <div className="flex gap-2">
+            {isPassed ? (
+              <>
+                <Button variant="secondary" shape="flat" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
+                  <RotateCcw className="mr-2" /> Redo
+                </Button>
+                {allTasksPassed && hasNextTopic && isLastTask && (
+                  <Button variant="success" shape="flat" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
+                    Next Topic <ChevronRight className="ml-2" />
+                  </Button>
+                )}
+              </>
+            ) : (
+              !task.is_ctf && (
+                <Button variant="default" shape="flat" onClick={() => runTest(task)}>
+                  <Play className="mr-2" /> Check Solution
+                </Button>
+              )
+            )}
+          </div>
+        </div>
+      </AccordionContent>
+    </AccordionItem>
+  );
+}

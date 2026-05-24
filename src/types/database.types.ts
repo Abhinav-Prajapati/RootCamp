@@ -142,9 +142,11 @@ export type Database = {
         Row: {
           cleanup_script: string | null
           created_at: string
+          ctf_flag: string | null
           description: string | null
           has_setup: boolean | null
           id: string
+          is_ctf: boolean | null
           order_index: number | null
           setup_script: string | null
           title: string
@@ -156,9 +158,11 @@ export type Database = {
         Insert: {
           cleanup_script?: string | null
           created_at?: string
+          ctf_flag?: string | null
           description?: string | null
           has_setup?: boolean | null
           id: string
+          is_ctf?: boolean | null
           order_index?: number | null
           setup_script?: string | null
           title: string
@@ -170,9 +174,11 @@ export type Database = {
         Update: {
           cleanup_script?: string | null
           created_at?: string
+          ctf_flag?: string | null
           description?: string | null
           has_setup?: boolean | null
           id?: string
+          is_ctf?: boolean | null
           order_index?: number | null
           setup_script?: string | null
           title?: string
