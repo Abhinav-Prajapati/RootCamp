@@ -103,8 +103,7 @@ export function Callout({ content }: CalloutProps) {
 
   return (
     <div
-      className={`my-5 rounded-lg border-l-4 px-5 py-4 ${style.border} ${style.bg} ${style.glow}
-        border border-l-4 border-white/[0.03]`}
+      className={`my-5 border-l-4 px-5 py-4 ${style.border} ${style.bg} ${style.glow}`}
     >
       <div className="flex items-start gap-3">
         {/* Icon */}

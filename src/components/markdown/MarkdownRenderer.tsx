@@ -95,7 +95,7 @@ const markdownComponents: Components = {
             editable={false}
             basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false }}
             // Apply JetBrains Mono to CodeMirror
-            style={{ fontSize: '14px', fontFamily: '"JetBrains Mono", monospace' }}
+            style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
           />
         </div>
       );
