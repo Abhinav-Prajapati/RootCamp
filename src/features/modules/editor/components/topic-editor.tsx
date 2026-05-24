@@ -108,10 +108,6 @@ export function TopicEditor({
             <label className="font-bold text-primary/70 uppercase tracking-widest">
               Content Markdown
             </label>
-            <div className="flex items-center gap-2 text-[10px] text-primary/40 uppercase tracking-widest font-bold">
-              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
-              LIVE SYNC
-            </div>
           </div>
 
           {/* Snippet toolbar */}
