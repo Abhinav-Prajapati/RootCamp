@@ -1,0 +1,38 @@
+Build a high-performance, minimalist Linux kernel for v86/QEMU specifically tuned for performance and responsiveness.
+
+Requirements:
+
+* Target: i386 (32-bit x86)
+* Boots in v86/QEMU with serial console only
+* BusyBox-based userspace
+* No systemd, no OpenRC, no unnecessary daemons
+* Kernel + initramfs + ext4 rootfs only
+* Auto-login directly into user `comrade` on ttyS0 and ttyS1
+* Hostname must be `rootcamp`
+* DHCP networking on eth0 using udhcpc
+* Extremely small image size (<32MB preferred)
+* Fast boot time
+* Use extlinux/syslinux bootloader
+* ext4 must disable `64bit` and `metadata_csum` for compatibility
+* Prefer static binaries wherever possible
+* Remove docs, locales, package manager, caches, firmware, and unused modules
+* Minimal writable filesystem
+* Clean and easy-to-understand boot process
+* Optimize for simplicity, readability, and maintainability over flexibility
+* Avoid complex init systems and abstractions
+* Final system should feel like a tiny embedded Linux distro
+
+Output should include:
+
+* Minimal kernel config
+* Minimal BusyBox config
+* Filesystem layout
+* Init/initramfs setup
+* Auto-login setup
+* Network setup
+* Bootloader setup
+* Exact build steps
+* Final QEMU/v86 boot command
+* Size optimization techniques
+
+Keep everything as stripped-down and easy to reason about as possible.

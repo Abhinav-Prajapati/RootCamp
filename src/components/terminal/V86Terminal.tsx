@@ -44,7 +44,7 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
         selectionForeground: '#e2e8f0',
       },
       fontFamily: '"JetBrains Mono", monospace',
-      fontSize: 13,
+      fontSize: 16,
       lineHeight: 1.45,
       cursorBlink: true,
       scrollback: 1000,
