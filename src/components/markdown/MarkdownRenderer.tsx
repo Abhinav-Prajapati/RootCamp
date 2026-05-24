@@ -87,7 +87,7 @@ const markdownComponents: Components = {
     // If it's a block code snippet
     if (!inline && match) {
       return (
-        <div className="rounded border border-cyan-900/50 overflow-hidden bg-[#0a0e17]">
+        <div className=" border border-cyan-900/50 overflow-hidden bg-[#0a0e17] my-4">
           <CodeMirror
             value={rawContent}
             theme="dark"
@@ -117,7 +117,7 @@ const markdownComponents: Components = {
   ol: ({ node, ...props }: any) => <ol className="font-dm-sans list-decimal list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props} />,
   li: ({ node, ...props }: any) => <li className="font-dm-sans text-[16px] text-cyan-100/80 marker:text-cyan-600 [&>p]:inline" {...props} />,
   blockquote: ({ node, ...props }: any) => (
-    <blockquote className="font-dm-sans text-[16px] border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-2 pr-4 rounded-r" {...props} />
+    <blockquote className="font-dm-sans text-[16px] border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props} />
   ),
   a: ({ node, ...props }: any) => <a className="font-dm-sans text-[16px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2" {...props} />,
   hr: () => <hr className="my-6 border-cyan-900/50" />,
