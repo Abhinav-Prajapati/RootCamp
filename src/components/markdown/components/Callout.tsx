@@ -23,6 +23,7 @@ import { ResolvedIcon } from '../icon-resolver';
 
 interface CalloutProps {
   content: string;
+  renderMarkdown?: (md: string) => React.ReactNode;
 }
 
 interface CalloutStyle {
@@ -40,59 +41,59 @@ const CALLOUT_STYLES: Record<string, CalloutStyle> = {
     border: 'border-l-cyan-400/60',
     bg: 'bg-cyan-950/20',
     iconColor: 'text-cyan-400',
-    titleColor: 'text-cyan-300',
-    textColor: 'text-cyan-100/70',
+    titleColor: 'text-cyan-100',
+    textColor: 'text-cyan-200/80',
     defaultIcon: 'lightbulb',
-    glow: 'shadow-[inset_0_0_30px_rgba(6,182,212,0.03)]',
-  },
-  info: {
-    border: 'border-l-blue-400/60',
-    bg: 'bg-blue-950/15',
-    iconColor: 'text-blue-400',
-    titleColor: 'text-blue-300',
-    textColor: 'text-blue-100/70',
-    defaultIcon: 'info',
-    glow: 'shadow-[inset_0_0_30px_rgba(59,130,246,0.03)]',
+    glow: 'shadow-[inset_0_0_30px_rgba(34,211,238,0.04)]',
   },
   warning: {
-    border: 'border-l-amber-400/60',
-    bg: 'bg-amber-950/15',
-    iconColor: 'text-amber-400',
-    titleColor: 'text-amber-300',
-    textColor: 'text-amber-100/70',
-    defaultIcon: 'warning',
-    glow: 'shadow-[inset_0_0_30px_rgba(245,158,11,0.03)]',
+    border: 'border-l-yellow-400/60',
+    bg: 'bg-yellow-950/20',
+    iconColor: 'text-yellow-400',
+    titleColor: 'text-yellow-100',
+    textColor: 'text-yellow-200/80',
+    defaultIcon: 'alert-triangle',
+    glow: 'shadow-[inset_0_0_30px_rgba(250,204,21,0.04)]',
   },
   danger: {
     border: 'border-l-rose-400/60',
-    bg: 'bg-rose-950/15',
+    bg: 'bg-rose-950/20',
     iconColor: 'text-rose-400',
-    titleColor: 'text-rose-300',
-    textColor: 'text-rose-100/70',
-    defaultIcon: 'warning',
-    glow: 'shadow-[inset_0_0_30px_rgba(244,63,94,0.03)]',
+    titleColor: 'text-rose-100',
+    textColor: 'text-rose-200/80',
+    defaultIcon: 'alert-circle',
+    glow: 'shadow-[inset_0_0_30px_rgba(251,113,133,0.04)]',
+  },
+  info: {
+    border: 'border-l-blue-400/60',
+    bg: 'bg-blue-950/20',
+    iconColor: 'text-blue-400',
+    titleColor: 'text-blue-100',
+    textColor: 'text-blue-200/80',
+    defaultIcon: 'info',
+    glow: 'shadow-[inset_0_0_30px_rgba(96,165,250,0.04)]',
   },
   success: {
     border: 'border-l-emerald-400/60',
-    bg: 'bg-emerald-950/15',
+    bg: 'bg-emerald-950/20',
     iconColor: 'text-emerald-400',
-    titleColor: 'text-emerald-300',
-    textColor: 'text-emerald-100/70',
-    defaultIcon: 'check',
-    glow: 'shadow-[inset_0_0_30px_rgba(52,211,153,0.03)]',
+    titleColor: 'text-emerald-100',
+    textColor: 'text-emerald-200/80',
+    defaultIcon: 'check-circle',
+    glow: 'shadow-[inset_0_0_30px_rgba(52,211,153,0.04)]',
   },
   'key-takeaway': {
-    border: 'border-l-amber-400/50',
-    bg: 'bg-gradient-to-r from-amber-950/20 to-cyan-950/10',
+    border: 'border-l-amber-400/60',
+    bg: 'bg-amber-950/20',
     iconColor: 'text-amber-400',
-    titleColor: 'text-amber-300',
-    textColor: 'text-cyan-100/70',
+    titleColor: 'text-amber-100',
+    textColor: 'text-amber-200/90',
     defaultIcon: 'star',
     glow: 'shadow-[inset_0_0_30px_rgba(245,158,11,0.04)]',
   },
 };
 
-export function Callout({ content }: CalloutProps) {
+export function Callout({ content, renderMarkdown }: CalloutProps) {
   const meta = parseMeta(content);
 
   const type = meta.type || 'tip';
@@ -114,13 +115,13 @@ export function Callout({ content }: CalloutProps) {
         {/* Content */}
         <div className="flex-1 min-w-0">
           {title && (
-            <p className={`font-dm-sans text-[16px] font-semibold mb-1 ${style.titleColor}`}>
+            <div className={`font-dm-sans text-[16px] font-semibold mb-1 ${style.titleColor}`}>
               {title}
-            </p>
+            </div>
           )}
-          <p className={`font-dm-sans text-[16px] leading-relaxed ${style.textColor}`}>
-            {body}
-          </p>
+          <div className={`font-dm-sans text-[16px] leading-relaxed [&>p:last-child]:mb-0 [&>p]:mb-2 ${style.textColor}`}>
+            {renderMarkdown ? renderMarkdown(body) : body}
+          </div>
         </div>
       </div>
     </div>

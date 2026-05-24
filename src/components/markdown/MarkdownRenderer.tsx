@@ -42,11 +42,11 @@ const getLanguageExtension = (lang: string): Extension[] => {
 function renderDirective(language: string, content: string): React.ReactNode | null {
   switch (language) {
     case 'cards':
-      return <CardGrid content={content} />;
+      return <CardGrid content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
     case 'concepts':
-      return <ConceptRow content={content} />;
+      return <ConceptRow content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
     case 'callout':
-      return <Callout content={content} />;
+      return <Callout content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
     case 'image':
       return <CustomImage content={content} />;
     case 'layout':
