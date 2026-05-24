@@ -44,14 +44,26 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
 
   return (
     <div className=" text-foreground font-sans pb-32 transition-colors duration-300">
-      <div className="max-w-[1400px] mx-auto px-6 flex flex-col md:flex-row gap-8 items-start relative">
+      <div className="w-full px-4 flex flex-col md:flex-row gap-4 items-start relative">
 
-        {/* LEFT SIDEBAR NAVIGATION (Locked perfectly with top-28) */}
-        <div className="w-full md:w-64 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-28 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
+        {/* LEFT SIDEBAR — Navigation + Actions (all buttons consolidated here) */}
+        <div className="w-full md:w-52 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-28 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
 
-          <Button shape='flat' variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-4">
+          <Button shape='flat' variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-2">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
           </Button>
+
+          {/* Save button — moved here from the right sidebar */}
+          <Button
+            onClick={handleSaveToDatabase}
+            disabled={saving}
+            className="w-full shadow-lg mb-2"
+          >
+            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
+            {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+
+          <div className="my-2 border-b border-primary/20" />
 
           <Button
             variant={JSON.stringify({ ...mod, topics: undefined }) !== JSON.stringify({ ...initialModule, topics: undefined }) ? 'success' : (activeTab === 'config' ? 'default' : 'secondary')}
@@ -107,7 +119,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           </Button>
         </div>
 
-        {/* MAIN CONTENT AREA */}
+        {/* MAIN CONTENT AREA — Takes full remaining width */}
         <div className="flex-1 min-w-0">
           {activeTab === 'config' && (
             <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
@@ -130,18 +142,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               />
             </div>
           )}
-        </div>
-
-        {/* RIGHT SIDEBAR (Locked perfectly with top-28) */}
-        <div className="w-full md:w-48 shrink-0 flex flex-col gap-4 md:sticky md:top-28 md:self-start">
-          <Button
-            onClick={handleSaveToDatabase}
-            disabled={saving}
-            className="w-full shadow-lg"
-          >
-            {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
-            {saving ? 'Saving...' : 'Save Changes'}
-          </Button>
         </div>
 
       </div>

@@ -1,13 +1,15 @@
 /**
  * @file useTaskEditor.ts
  * @description Encapsulates all business logic for the TaskEditor view:
- * preview mode, duplicate ID detection, CodeMirror config, and ID change handling.
+ * duplicate ID detection, CodeMirror config, and ID change handling.
  */
 
-import { useState, useMemo } from 'react';
+import { useMemo } from 'react';
 import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
 import { StreamLanguage } from '@codemirror/language';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { languages } from '@codemirror/language-data';
 import type { Task } from '../../types';
 
 interface UseTaskEditorOptions {
@@ -21,12 +23,6 @@ interface UseTaskEditorOptions {
 export function useTaskEditor({
   task,
 }: UseTaskEditorOptions) {
-  const [previewMode, setPreviewMode] = useState(() => {
-    return Boolean(task.description && task.description.trim().length > 0);
-  });
-
-  const togglePreviewMode = () => setPreviewMode(prev => !prev);
-
   // Custom Auto-Complete Logic for Bash and Grader Injection
   const customCompletions = (context: CompletionContext) => {
     const word = context.matchBefore(/\w*/);
@@ -64,9 +60,12 @@ export function useTaskEditor({
     autocompletion({ override: [customCompletions] })
   ], [task.id]);
 
+  const markdownEditorExtensions = useMemo(() => [
+    markdown({ base: markdownLanguage, codeLanguages: languages }),
+  ], []);
+
   return {
-    previewMode,
-    togglePreviewMode,
     editorExtensions,
+    markdownEditorExtensions,
   };
 }

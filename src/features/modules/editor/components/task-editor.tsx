@@ -4,6 +4,7 @@
  * All logic is delegated to useTaskEditor hook.
  */
 
+import { useRef, useEffect, useCallback } from 'react';
 import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
@@ -36,8 +37,47 @@ interface TaskEditorProps {
 
 export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleTaskIds, updateTask, removeTask, moveTask }: TaskEditorProps) {
   const {
-    previewMode, togglePreviewMode, editorExtensions,
+    editorExtensions,
+    markdownEditorExtensions,
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
+
+  // Scroll sync for task description panes
+  const taskEditorScrollRef = useRef<HTMLDivElement>(null);
+  const taskPreviewScrollRef = useRef<HTMLDivElement>(null);
+  const isScrollingSynced = useRef<'editor' | 'preview' | null>(null);
+
+  const handleTaskEditorScroll = useCallback(() => {
+    if (isScrollingSynced.current === 'preview') return;
+    isScrollingSynced.current = 'editor';
+    const editorEl = taskEditorScrollRef.current;
+    const previewEl = taskPreviewScrollRef.current;
+    if (!editorEl || !previewEl) return;
+    const ratio = editorEl.scrollTop / (editorEl.scrollHeight - editorEl.clientHeight || 1);
+    previewEl.scrollTop = ratio * (previewEl.scrollHeight - previewEl.clientHeight);
+    requestAnimationFrame(() => { isScrollingSynced.current = null; });
+  }, []);
+
+  const handleTaskPreviewScroll = useCallback(() => {
+    if (isScrollingSynced.current === 'editor') return;
+    isScrollingSynced.current = 'preview';
+    const editorEl = taskEditorScrollRef.current;
+    const previewEl = taskPreviewScrollRef.current;
+    if (!editorEl || !previewEl) return;
+    const ratio = previewEl.scrollTop / (previewEl.scrollHeight - previewEl.clientHeight || 1);
+    editorEl.scrollTop = ratio * (editorEl.scrollHeight - editorEl.clientHeight);
+    requestAnimationFrame(() => { isScrollingSynced.current = null; });
+  }, []);
+
+  useEffect(() => {
+    const editorEl = taskEditorScrollRef.current;
+    const previewEl = taskPreviewScrollRef.current;
+    if (editorEl) editorEl.addEventListener('scroll', handleTaskEditorScroll);
+    if (previewEl) previewEl.addEventListener('scroll', handleTaskPreviewScroll);
+    return () => {
+      if (editorEl) editorEl.removeEventListener('scroll', handleTaskEditorScroll);
+      if (previewEl) previewEl.removeEventListener('scroll', handleTaskPreviewScroll);
+    };
+  }, [handleTaskEditorScroll, handleTaskPreviewScroll]);
 
   return (
     <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]`}>
@@ -101,19 +141,56 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       </div>
 
-      {/* Description */}
+      {/* Description — Side-by-side Edit + Live Preview */}
       <div className="mb-6">
         <div className="flex justify-between items-center mb-2">
           <label className="font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</label>
-          <Button onClick={togglePreviewMode} variant="secondary" shape="flat">
-            {previewMode ? 'EDIT' : 'PREVIEW'}
-          </Button>
+          <div className="flex items-center gap-2 text-[10px] text-primary/40 uppercase tracking-widest font-bold">
+            <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+            LIVE SYNC
+          </div>
         </div>
-        {previewMode ? (
-          <div className="bg-primary/5 border border-primary/20 rounded-none p-4 min-h-[100px] text-sm text-foreground font-sans"><MarkdownRenderer content={task.description || '*No instructions...*'} /></div>
-        ) : (
-          <Textarea value={task.description ?? ''} onChange={(e) => updateTask(topicIndex, taskIndex, 'description', e.target.value)} className="bg-background/50 border-primary/30 rounded-none min-h-[100px] text-sm focus-visible:ring-primary/50 shadow-inner" />
-        )}
+
+        <div className="grid grid-cols-2 gap-0 border border-primary/20 rounded-none overflow-hidden">
+          {/* Editor Pane */}
+          <div className="relative border-r border-primary/20">
+            <div className="bg-[#0a0e17] border-b border-primary/20 px-3 py-1 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 bg-cyan-500/60 rounded-full" />
+              <span className="text-[9px] font-bold text-primary/60 uppercase tracking-[0.2em]">Edit</span>
+            </div>
+            <div
+              ref={taskEditorScrollRef}
+              className="overflow-y-auto"
+              style={{ maxHeight: '240px' }}
+            >
+              <CodeMirror
+                value={task.description ?? ''}
+                theme="dark"
+                extensions={markdownEditorExtensions}
+                onChange={(value) => updateTask(topicIndex, taskIndex, 'description', value)}
+                basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
+                style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
+                className="min-h-[200px]"
+                placeholder="Write task instructions in Markdown..."
+              />
+            </div>
+          </div>
+
+          {/* Preview Pane */}
+          <div className="relative bg-[#060a12]">
+            <div className="bg-[#0a0e17] border-b border-primary/20 px-3 py-1 flex items-center gap-2">
+              <span className="w-1.5 h-1.5 bg-emerald-500/60 rounded-full" />
+              <span className="text-[9px] font-bold text-primary/60 uppercase tracking-[0.2em]">Preview</span>
+            </div>
+            <div
+              ref={taskPreviewScrollRef}
+              className="overflow-y-auto p-4 font-sans"
+              style={{ maxHeight: '240px' }}
+            >
+              <MarkdownRenderer content={task.description || '*No instructions...*'} />
+            </div>
+          </div>
+        </div>
       </div>
 
       {/* Scripts */}

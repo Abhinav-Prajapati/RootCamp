@@ -1,4 +1,5 @@
-import { Trash2, Edit2, Eye, Terminal, Plus } from 'lucide-react';
+import { useEffect } from 'react';
+import { Trash2, Terminal, Plus } from 'lucide-react';
 import {
   SwitchRoot,
   SwitchHiddenInput,
@@ -31,9 +32,29 @@ export function TopicEditor({
   topic, index, allModuleTaskIds, updateTopic, deleteTopic,
   addTaskToTopic, updateTask, removeTask, moveTask
 }: TopicEditorProps) {
-  const { previewMode, togglePreviewMode, markdownEditorExtensions } = useTopicEditor(topic);
+  const {
+    editorScrollRef,
+    previewScrollRef,
+    handleEditorScroll,
+    handlePreviewScroll,
+    markdownEditorExtensions,
+  } = useTopicEditor(topic);
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
+
+  // Attach scroll listeners
+  useEffect(() => {
+    const editorEl = editorScrollRef.current;
+    const previewEl = previewScrollRef.current;
+
+    if (editorEl) editorEl.addEventListener('scroll', handleEditorScroll);
+    if (previewEl) previewEl.addEventListener('scroll', handlePreviewScroll);
+
+    return () => {
+      if (editorEl) editorEl.removeEventListener('scroll', handleEditorScroll);
+      if (previewEl) previewEl.removeEventListener('scroll', handlePreviewScroll);
+    };
+  }, [editorScrollRef, previewScrollRef, handleEditorScroll, handlePreviewScroll]);
 
   return (
     <div className="relative font-orbitron group">
@@ -41,7 +62,7 @@ export function TopicEditor({
         <Frame className="w-full h-full" paths={JSON.parse(`[{"show":true,"style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","16","0"],["L","100% - 16","0"],["L","100%","16"],["L","100%","100% - 16"],["L","100% - 16","100%"],["L","16","100%"],["L","0","100% - 16"],["L","0","16"],["L","16","0"]]}]`)} />
       </div>
 
-      <div className="relative z-10 flex flex-col p-8 space-y-8">
+      <div className="relative z-10 flex flex-col p-4 space-y-6">
         {/* ── Header row: title + action buttons ── */}
         <div className="flex items-end justify-between border-b border-primary/20 pb-6 relative">
           <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
@@ -81,68 +102,88 @@ export function TopicEditor({
           </div>
         </div>
 
+        {/* ── Side-by-side Editor + Preview ── */}
         <div>
           <div className="flex items-center justify-between mb-3">
             <label className="font-bold text-primary/70 uppercase tracking-widest">
               Content Markdown
             </label>
-            <Button
-              onClick={togglePreviewMode}
-              shape='flat'
-              variant="secondary"
-            >
-              {previewMode ? <><Edit2 className="w-3 h-3 mr-1.5" /> EDIT</> : <><Eye className="w-3 h-3 mr-1.5" /> PREVIEW</>}
-            </Button>
+            <div className="flex items-center gap-2 text-[10px] text-primary/40 uppercase tracking-widest font-bold">
+              <span className="w-1.5 h-1.5 bg-emerald-500 rounded-full animate-pulse" />
+              LIVE SYNC
+            </div>
           </div>
 
-          {/* Snippet toolbar — only in edit mode */}
-          {!previewMode && (
-            <div className="flex items-center gap-2 mb-2 flex-wrap">
-              <span className="text-[10px] text-primary/40 uppercase tracking-widest mr-1 font-bold">Insert:</span>
-              {[
-                { label: '📋 Cards', snippet: '```cards\n- icon: rocket\n  title: Card Title\n  text: Card description here.\n- icon: shield\n  title: Another Card\n  text: Another description.\n```' },
-                { label: '📌 Concepts', snippet: '```concepts\n- icon: file\n  title: Concept Title\n  text: Brief explanation.\n- icon: terminal\n  title: Another Concept\n  text: Another explanation.\n```' },
-                { label: '💡 Callout', snippet: '```callout\ntype: tip\nThe terminal is not just for experts — it\'s for anyone who wants more control.\n```' },
-                { label: '⭐ Takeaway', snippet: '```callout\ntype: key-takeaway\nicon: star\ntitle: Key Takeaway\nYour key insight goes here.\n```' },
-                { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\naspect: 16/9\nwidth: 320\n```' },
-                { label: '🔲 Layout', snippet: '````layout\n:::col{7}\nLeft column content here.\n:::col{5}\nRight column content here.\n````' },
-              ].map(({ label, snippet }) => (
-                <button
-                  key={label}
-                  type="button"
-                  onClick={() => {
-                    const current = topic.content ?? '';
-                    const separator = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : '';
-                    updateTopic(index, 'content', current + separator + snippet + '\n');
-                  }}
-                  className="px-2.5 py-1 text-[11px] font-mono text-primary/60 bg-primary/5 border border-primary/15 rounded hover:bg-primary/10 hover:text-primary/80 transition-all cursor-pointer"
-                >
-                  {label}
-                </button>
-              ))}
-            </div>
-          )}
+          {/* Snippet toolbar */}
+          <div className="flex items-center gap-2 mb-3 flex-wrap">
+            <span className="text-[10px] text-primary/40 uppercase tracking-widest mr-1 font-bold">Insert:</span>
+            {[
+              { label: '📋 Cards', snippet: '```cards\n- icon: rocket\n  title: Card Title\n  text: Card description here.\n- icon: shield\n  title: Another Card\n  text: Another description.\n```' },
+              { label: '📌 Concepts', snippet: '```concepts\n- icon: file\n  title: Concept Title\n  text: Brief explanation.\n- icon: terminal\n  title: Another Concept\n  text: Another explanation.\n```' },
+              { label: '💡 Callout', snippet: '```callout\ntype: tip\nThe terminal is not just for experts — it\'s for anyone who wants more control.\n```' },
+              { label: '⭐ Takeaway', snippet: '```callout\ntype: key-takeaway\nicon: star\ntitle: Key Takeaway\nYour key insight goes here.\n```' },
+              { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\naspect: 16/9\nwidth: 320\n```' },
+              { label: '🔲 Layout', snippet: '````layout\n:::col{7}\nLeft column content here.\n:::col{5}\nRight column content here.\n````' },
+            ].map(({ label, snippet }) => (
+              <button
+                key={label}
+                type="button"
+                onClick={() => {
+                  const current = topic.content ?? '';
+                  const separator = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : '';
+                  updateTopic(index, 'content', current + separator + snippet + '\n');
+                }}
+                className="px-2.5 py-1 text-[11px] font-mono text-primary/60 bg-primary/5 border border-primary/15 rounded hover:bg-primary/10 hover:text-primary/80 transition-all cursor-pointer"
+              >
+                {label}
+              </button>
+            ))}
+          </div>
 
-          {previewMode ? (
-            <div className="bg-primary/5 border border-primary/20 rounded-none p-6 min-h-[200px] text-foreground font-sans">
-              <MarkdownRenderer content={topic.content || '*No content provided...*'} />
+          {/* Side-by-side panes */}
+          <div className="grid grid-cols-2 gap-0 border border-primary/20 rounded-none overflow-hidden">
+            {/* Editor Pane */}
+            <div className="relative border-r border-primary/20">
+              <div className="sticky top-0 z-10 bg-[#0a0e17] border-b border-primary/20 px-3 py-1.5 flex items-center gap-2">
+                <span className="w-2 h-2 bg-cyan-500/60 rounded-full" />
+                <span className="text-[10px] font-bold text-primary/60 uppercase tracking-[0.2em]">Editor</span>
+              </div>
+              <div
+                ref={editorScrollRef}
+                className="overflow-y-auto"
+                style={{ maxHeight: 'calc(80vh - 4rem)' }}
+              >
+                <CodeMirror
+                  value={topic.content ?? ''}
+                  theme="dark"
+                  extensions={markdownEditorExtensions}
+                  onChange={(value) => updateTopic(index, 'content', value)}
+                  basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
+                  style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
+                  className="min-h-[400px]"
+                  placeholder="Write your guide using Markdown..."
+                />
+              </div>
             </div>
-          ) : (
-            <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-              <CodeMirror
-                value={topic.content ?? ''}
-                theme="dark"
-                extensions={markdownEditorExtensions}
-                onChange={(value) => updateTopic(index, 'content', value)}
-                basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
-                style={{ fontSize: '14px', fontFamily: 'monospace' }}
-                className="min-h-[300px]"
-                placeholder="Write your guide using Markdown..."
-              />
+
+            {/* Preview Pane */}
+            <div className="relative bg-[#060a12]">
+              <div className="sticky top-0 z-10 bg-[#0a0e17] border-b border-primary/20 px-3 py-1.5 flex items-center gap-2">
+                <span className="w-2 h-2 bg-emerald-500/60 rounded-full" />
+                <span className="text-[10px] font-bold text-primary/60 uppercase tracking-[0.2em]">Preview</span>
+              </div>
+              <div
+                ref={previewScrollRef}
+                className="overflow-y-auto p-6 font-sans"
+                style={{ maxHeight: 'calc(80vh - 4rem)' }}
+              >
+                <MarkdownRenderer content={topic.content || '*No content provided...*'} />
+              </div>
             </div>
-          )}
+          </div>
         </div>
 
+        {/* ── Action Items (Tasks) ── */}
         <div className="pt-6 border-t border-primary/20 relative">
           <div className="absolute left-0 top-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
           <div className="flex items-center justify-between mb-6">

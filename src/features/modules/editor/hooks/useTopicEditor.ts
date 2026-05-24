@@ -1,29 +1,64 @@
 /**
  * @file useTopicEditor.ts
  * @description Encapsulates local UI state for the TopicEditor view.
+ * Provides synchronized scroll handling between editor and preview panes.
  */
 
-import { useState, useMemo } from 'react';
+import { useRef, useMemo, useCallback } from 'react';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
 import type { Topic } from '../../types';
 
-export function useTopicEditor(topic: Topic) {
-  const [previewMode, setPreviewMode] = useState(() => {
-    const hasContent = topic.content && topic.content.trim().length > 0;
-    const isDefaultBoilerplate = topic.content?.startsWith("Explain the concept here");
-    return hasContent && !isDefaultBoilerplate;
-  });
-
-  const togglePreviewMode = () => setPreviewMode(prev => !prev);
+export function useTopicEditor(_topic: Topic) {
+  const editorScrollRef = useRef<HTMLDivElement>(null);
+  const previewScrollRef = useRef<HTMLDivElement>(null);
+  const isScrollingSynced = useRef<'editor' | 'preview' | null>(null);
 
   const markdownEditorExtensions = useMemo(() => [
     markdown({ base: markdownLanguage, codeLanguages: languages }),
   ], []);
 
+  /**
+   * Synchronize scroll position from source pane to target pane.
+   * Uses a lock (`isScrollingSynced`) to prevent infinite scroll loops.
+   */
+  const handleEditorScroll = useCallback(() => {
+    if (isScrollingSynced.current === 'preview') return;
+    isScrollingSynced.current = 'editor';
+
+    const editorEl = editorScrollRef.current;
+    const previewEl = previewScrollRef.current;
+    if (!editorEl || !previewEl) return;
+
+    const scrollRatio = editorEl.scrollTop / (editorEl.scrollHeight - editorEl.clientHeight || 1);
+    previewEl.scrollTop = scrollRatio * (previewEl.scrollHeight - previewEl.clientHeight);
+
+    requestAnimationFrame(() => {
+      isScrollingSynced.current = null;
+    });
+  }, []);
+
+  const handlePreviewScroll = useCallback(() => {
+    if (isScrollingSynced.current === 'editor') return;
+    isScrollingSynced.current = 'preview';
+
+    const editorEl = editorScrollRef.current;
+    const previewEl = previewScrollRef.current;
+    if (!editorEl || !previewEl) return;
+
+    const scrollRatio = previewEl.scrollTop / (previewEl.scrollHeight - previewEl.clientHeight || 1);
+    editorEl.scrollTop = scrollRatio * (editorEl.scrollHeight - editorEl.clientHeight);
+
+    requestAnimationFrame(() => {
+      isScrollingSynced.current = null;
+    });
+  }, []);
+
   return {
-    previewMode,
-    togglePreviewMode,
+    editorScrollRef,
+    previewScrollRef,
+    handleEditorScroll,
+    handlePreviewScroll,
     markdownEditorExtensions,
   };
 }
