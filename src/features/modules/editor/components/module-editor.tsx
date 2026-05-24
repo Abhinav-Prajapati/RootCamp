@@ -47,7 +47,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
       <div className="w-full px-4 flex flex-col md:flex-row gap-4 items-start relative">
 
         {/* LEFT SIDEBAR — Navigation + Actions (all buttons consolidated here) */}
-        <div className="w-full md:w-52 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-28 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
+        <div className="w-full md:w-52 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-8 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
 
           <Button shape='flat' variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-2">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
