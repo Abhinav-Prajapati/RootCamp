@@ -103,11 +103,11 @@ const markdownComponents: Components = {
 
     // Use the tailwind font-mono class mapped to JetBrains
     return inline ? (
-      <code className="font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-800/30 px-1.5 py-0.5 rounded text-[13px]" {...props}>
+      <code className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-1.5 py-0.5 rounded-none text-[16px]" {...props}>
         {children}
       </code>
     ) : (
-      <code className="font-mono text-cyan-300 bg-cyan-950/50 border border-cyan-800/30 px-1.5 py-0.5 rounded-md text-[13px]" {...props}>
+      <code className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-1.5 py-0.5 rounded-none text-[16px]" {...props}>
         {children}
       </code>
     );
