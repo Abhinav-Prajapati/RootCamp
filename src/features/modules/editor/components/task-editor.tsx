@@ -12,6 +12,7 @@ import { AccordionRoot, AccordionContent, AccordionItem, AccordionTrigger } from
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import CodeMirror from '@uiw/react-codemirror';
 import { useTaskEditor } from '../hooks/useTaskEditor';
+import { EDITOR_DEBOUNCE_MS } from '@/config';
 import type { Task } from '../../types';
 
 import {
@@ -96,7 +97,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
     if (descTimerRef.current) clearTimeout(descTimerRef.current);
     descTimerRef.current = setTimeout(() => {
       updateTask(topicIndex, taskIndex, 'description', value);
-    }, 400); // 400ms debounce
+    }, EDITOR_DEBOUNCE_MS);
   };
 
   return (

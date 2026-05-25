@@ -13,6 +13,7 @@ import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Frame } from '@/components/ui/frame';
 import { TaskEditor } from './task-editor';
 import { useTopicEditor } from '../hooks/useTopicEditor';
+import { EDITOR_DEBOUNCE_MS } from '@/config';
 import type { Topic, Task } from '../../types';
 import CodeMirror from '@uiw/react-codemirror';
 
@@ -58,7 +59,7 @@ export function TopicEditor({
     if (timerRef.current) clearTimeout(timerRef.current);
     timerRef.current = setTimeout(() => {
       updateTopic(index, 'content', value);
-    }, 400); // 400ms debounce
+    }, EDITOR_DEBOUNCE_MS);
   };
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
