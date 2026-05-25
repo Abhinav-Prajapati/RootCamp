@@ -18,7 +18,7 @@ export default function CourseEditorRoute() {
     >
       <div className="before:fixed before:inset-x-0 before:top-0 before:h-80 before:bg-linear-to-b before:from-black/70 before:to-transparent before:z-[-1]">
         {!isEditing && <Navbar />}
-        <main className={`flex-1 w-full px-2 pb-20 ${isEditing ? 'pt-8' : 'pt-28'}`}>
+        <main className={isEditing ? "flex-1 w-full px-2 pb-20 pt-8" : "container flex-1 mx-auto px-4 sm:px-0 pt-28 pb-20"}>
           <CourseEditorDashboard />
         </main>
       </div>
