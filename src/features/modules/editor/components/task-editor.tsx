@@ -4,11 +4,10 @@
  * All logic is delegated to useTaskEditor hook.
  */
 
-import { useRef, useEffect, useCallback } from 'react';
+import { useRef, useEffect, useCallback, useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { Textarea } from "@/components/ui/textarea";
 import { AccordionRoot, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import CodeMirror from '@uiw/react-codemirror';
@@ -78,6 +77,27 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       if (previewEl) previewEl.removeEventListener('scroll', handleTaskPreviewScroll);
     };
   }, [handleTaskEditorScroll, handleTaskPreviewScroll]);
+
+  // Debounced task description logic
+  const [localDesc, setLocalDesc] = useState(task.description ?? '');
+  const latestDescRef = useRef(task.description ?? '');
+  const descTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (task.description !== latestDescRef.current) {
+      setLocalDesc(task.description ?? '');
+      latestDescRef.current = task.description ?? '';
+    }
+  }, [task.description]);
+
+  const handleDescChange = (value: string) => {
+    setLocalDesc(value);
+    latestDescRef.current = value;
+    if (descTimerRef.current) clearTimeout(descTimerRef.current);
+    descTimerRef.current = setTimeout(() => {
+      updateTask(topicIndex, taskIndex, 'description', value);
+    }, 400); // 400ms debounce
+  };
 
   return (
     <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]`}>
@@ -160,10 +180,10 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
               style={{ maxHeight: '240px' }}
             >
               <CodeMirror
-                value={task.description ?? ''}
+                value={localDesc}
                 theme="dark"
                 extensions={markdownEditorExtensions}
-                onChange={(value) => updateTask(topicIndex, taskIndex, 'description', value)}
+                onChange={handleDescChange}
                 basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
                 style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
                 className="min-h-[200px]"

@@ -21,7 +21,7 @@ interface LayoutGridProps {
   renderMarkdown: (markdown: string) => React.ReactNode;
 }
 
-export function LayoutGrid({ content, renderMarkdown }: LayoutGridProps) {
+export const LayoutGrid = React.memo(function LayoutGrid({ content, renderMarkdown }: LayoutGridProps) {
   // Split the raw text by the :::col delimiter
   // It might look like ":::col{7}\ncontent" or just ":::col\ncontent"
 
@@ -93,4 +93,4 @@ export function LayoutGrid({ content, renderMarkdown }: LayoutGridProps) {
       })}
     </div>
   );
-}
+});

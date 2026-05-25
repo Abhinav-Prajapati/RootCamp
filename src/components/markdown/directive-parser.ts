@@ -13,11 +13,17 @@ export interface DirectiveListItem {
   [key: string]: string;
 }
 
+const parseMetaCache = new Map<string, DirectiveMeta>();
+const parseListCache = new Map<string, DirectiveListItem[]>();
+
 /**
  * Parse a simple `key: value` block into a flat object.
  * Lines without a colon are collected into a `body` key.
  */
 export function parseMeta(raw: string): DirectiveMeta {
+  if (parseMetaCache.has(raw)) {
+    return parseMetaCache.get(raw)!;
+  }
   const lines = raw.trim().split('\n');
   const meta: DirectiveMeta = {};
   const bodyLines: string[] = [];
@@ -43,6 +49,7 @@ export function parseMeta(raw: string): DirectiveMeta {
     meta.body = bodyLines.join('\n');
   }
 
+  parseMetaCache.set(raw, meta);
   return meta;
 }
 
@@ -58,6 +65,9 @@ export function parseMeta(raw: string): DirectiveMeta {
  * ```
  */
 export function parseList(raw: string): DirectiveListItem[] {
+  if (parseListCache.has(raw)) {
+    return parseListCache.get(raw)!;
+  }
   const items: DirectiveListItem[] = [];
   const lines = raw.trim().split('\n');
 
@@ -90,5 +100,6 @@ export function parseList(raw: string): DirectiveListItem[] {
   }
 
   if (current) items.push(current);
+  parseListCache.set(raw, items);
   return items;
 }

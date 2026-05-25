@@ -11,6 +11,7 @@
  * ```
  */
 
+import React from 'react';
 import { parseList } from '../directive-parser';
 import { ResolvedIcon } from '../icon-resolver';
 import { Frame } from '@/components/ui/frame';
@@ -48,7 +49,7 @@ const conceptFramePaths: Paths = [
   }
 ];
 
-export function ConceptRow({ content, renderMarkdown }: ConceptRowProps) {
+export const ConceptRow = React.memo(function ConceptRow({ content, renderMarkdown }: ConceptRowProps) {
   const items = parseList(content);
 
   if (items.length === 0) return null;
@@ -121,4 +122,4 @@ export function ConceptRow({ content, renderMarkdown }: ConceptRowProps) {
       })}
     </div>
   );
-}
+});

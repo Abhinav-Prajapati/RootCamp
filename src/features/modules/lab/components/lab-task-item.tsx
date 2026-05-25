@@ -14,7 +14,7 @@ interface LabTaskItemProps {
   isLastTask: boolean;
   runSetup: (task: any) => void;
   runTest: (task: any) => void;
-  updateTaskStatus: (id: string, status: string) => void;
+  updateTaskStatus: (id: string, status: "pending" | "passed" | "failed") => void;
   setActiveTopicIndex: (i: number | ((prev: number) => number)) => void;
   toaster: any;
 }

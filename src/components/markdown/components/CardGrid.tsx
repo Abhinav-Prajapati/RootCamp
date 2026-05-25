@@ -11,6 +11,7 @@
  * ```
  */
 
+import React from 'react';
 import { parseList } from '../directive-parser';
 import { ResolvedIcon } from '../icon-resolver';
 import { Frame } from '@/components/ui/frame';
@@ -68,7 +69,7 @@ const cardFramePaths: Paths = [
   }
 ];
 
-export function CardGrid({ content, renderMarkdown }: CardGridProps) {
+export const CardGrid = React.memo(function CardGrid({ content, renderMarkdown }: CardGridProps) {
   const items = parseList(content);
 
   if (items.length === 0) return null;
@@ -141,4 +142,4 @@ export function CardGrid({ content, renderMarkdown }: CardGridProps) {
       })}
     </div>
   );
-}
+});

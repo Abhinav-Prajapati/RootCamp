@@ -1,4 +1,4 @@
-import { useEffect } from 'react';
+import { useEffect, useState, useRef } from 'react';
 import { Trash2, Terminal, Plus } from 'lucide-react';
 import {
   SwitchRoot,
@@ -39,6 +39,27 @@ export function TopicEditor({
     handlePreviewScroll,
     markdownEditorExtensions,
   } = useTopicEditor(topic);
+
+  // Debounced content logic
+  const [localContent, setLocalContent] = useState(topic.content ?? '');
+  const latestLocalRef = useRef(topic.content ?? '');
+  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+
+  useEffect(() => {
+    if (topic.content !== latestLocalRef.current) {
+      setLocalContent(topic.content ?? '');
+      latestLocalRef.current = topic.content ?? '';
+    }
+  }, [topic.content]);
+
+  const handleEditorChange = (value: string) => {
+    setLocalContent(value);
+    latestLocalRef.current = value;
+    if (timerRef.current) clearTimeout(timerRef.current);
+    timerRef.current = setTimeout(() => {
+      updateTopic(index, 'content', value);
+    }, 400); // 400ms debounce
+  };
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
 
@@ -125,9 +146,9 @@ export function TopicEditor({
                 key={label}
                 type="button"
                 onClick={() => {
-                  const current = topic.content ?? '';
+                  const current = localContent ?? '';
                   const separator = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : '';
-                  updateTopic(index, 'content', current + separator + snippet + '\n');
+                  handleEditorChange(current + separator + snippet + '\n');
                 }}
                 className="px-2.5 py-1 text-[11px] font-mono text-primary/60 bg-primary/5 border border-primary/15 rounded hover:bg-primary/10 hover:text-primary/80 transition-all cursor-pointer"
               >
@@ -150,10 +171,10 @@ export function TopicEditor({
                 style={{ maxHeight: 'calc(80vh - 4rem)' }}
               >
                 <CodeMirror
-                  value={topic.content ?? ''}
+                  value={localContent}
                   theme="dark"
                   extensions={markdownEditorExtensions}
-                  onChange={(value) => updateTopic(index, 'content', value)}
+                  onChange={handleEditorChange}
                   basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
                   style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
                   className="min-h-[400px]"

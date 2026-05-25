@@ -13,13 +13,14 @@
  * ```
  */
 
+import React from 'react';
 import { parseMeta } from '../directive-parser';
 
 interface CustomImageProps {
   content: string;
 }
 
-export function CustomImage({ content }: CustomImageProps) {
+export const CustomImage = React.memo(function CustomImage({ content }: CustomImageProps) {
   const meta = parseMeta(content);
 
   const src = meta.src || '';
@@ -65,4 +66,4 @@ export function CustomImage({ content }: CustomImageProps) {
       )}
     </figure>
   );
-}
+});

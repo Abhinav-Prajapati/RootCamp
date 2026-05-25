@@ -1,3 +1,4 @@
+import React from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
 import CodeMirror from '@uiw/react-codemirror';
@@ -17,23 +18,32 @@ interface MarkdownRendererProps {
 /** Custom directive language identifiers */
 const DIRECTIVE_LANGUAGES = new Set(['cards', 'concepts', 'callout', 'image', 'layout']);
 
+const langExtCache = new Map<string, Extension[]>();
+
 const getLanguageExtension = (lang: string): Extension[] => {
+  if (langExtCache.has(lang)) return langExtCache.get(lang)!;
+  let ext: Extension[] = [];
   switch (lang) {
     case 'bash':
     case 'sh':
     case 'shell':
-      return [StreamLanguage.define(shell)];
+      ext = [StreamLanguage.define(shell)];
+      break;
     case 'js':
     case 'javascript':
     case 'jsx':
-      return [StreamLanguage.define(javascript)];
+      ext = [StreamLanguage.define(javascript)];
+      break;
     case 'python':
     case 'py':
-      return [StreamLanguage.define(python)];
-    default:
-      return [];
+      ext = [StreamLanguage.define(python)];
+      break;
   }
+  langExtCache.set(lang, ext);
+  return ext;
 };
+
+const renderMarkdownCallback = (md: string) => <MarkdownRenderer content={md} />;
 
 /**
  * Route a custom directive to its corresponding component.
@@ -42,15 +52,15 @@ const getLanguageExtension = (lang: string): Extension[] => {
 function renderDirective(language: string, content: string): React.ReactNode | null {
   switch (language) {
     case 'cards':
-      return <CardGrid content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
+      return <CardGrid content={content} renderMarkdown={renderMarkdownCallback} />;
     case 'concepts':
-      return <ConceptRow content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
+      return <ConceptRow content={content} renderMarkdown={renderMarkdownCallback} />;
     case 'callout':
-      return <Callout content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
+      return <Callout content={content} renderMarkdown={renderMarkdownCallback} />;
     case 'image':
       return <CustomImage content={content} />;
     case 'layout':
-      return <LayoutGrid content={content} renderMarkdown={(md) => <MarkdownRenderer content={md} />} />;
+      return <LayoutGrid content={content} renderMarkdown={renderMarkdownCallback} />;
     default:
       return null;
   }
@@ -129,13 +139,15 @@ const markdownComponents: Components = {
   td: ({ node, ...props }: any) => <td className="font-dm-sans px-4 py-3 text-cyan-100/80 text-[16px]" {...props} />,
 };
 
-export function MarkdownRenderer({ content }: MarkdownRendererProps) {
+const remarkPluginsList = [remarkGfm];
+
+export const MarkdownRenderer = React.memo(function MarkdownRenderer({ content }: MarkdownRendererProps) {
   return (
     <ReactMarkdown
-      remarkPlugins={[remarkGfm]}
+      remarkPlugins={remarkPluginsList}
       components={markdownComponents}
     >
       {content}
     </ReactMarkdown>
   );
-}
+});

@@ -18,6 +18,7 @@
  * ```
  */
 
+import React from 'react';
 import { parseMeta } from '../directive-parser';
 import { ResolvedIcon } from '../icon-resolver';
 
@@ -93,7 +94,7 @@ const CALLOUT_STYLES: Record<string, CalloutStyle> = {
   },
 };
 
-export function Callout({ content, renderMarkdown }: CalloutProps) {
+export const Callout = React.memo(function Callout({ content, renderMarkdown }: CalloutProps) {
   const meta = parseMeta(content);
 
   const type = meta.type || 'tip';
@@ -126,4 +127,4 @@ export function Callout({ content, renderMarkdown }: CalloutProps) {
       </div>
     </div>
   );
-}
+});
