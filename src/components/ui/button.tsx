@@ -24,7 +24,7 @@ const buttonVariants = cva(
       shape: {
         default: "",
         flat: "[--color-frame-2-stroke:transparent] [--color-frame-2-fill:transparent]",
-        simple: "ps-8 pe-6",
+        simple: "px-8 py-2",
         "tab-left": "",
         "tab-center": "",
         "tab-right": "",
@@ -64,7 +64,7 @@ function Button({
         {!customPaths && shape == "simple" && (
           <Frame
             paths={JSON.parse(
-              '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","17","0"],["L","100% - 0","0"],["L","100% - 0","100% - 6"],["L","0% + 3","100% - 6"],["L","0% - 0","100% - 16"],["L","17","0"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","8","100% - 6"],["L","100% - 5","100% - 6"],["L","100% - 7","100% - 0"],["L","10","100% - 0"],["L","8","100% - 6"]]}]'
+              '[{"show":true,"style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","0","8"],["L","8","0"],["L","100% - 4","0"],["L","100% - 1","1"],["L","100%","4"],["L","100%","100% - 16"],["L","100% - 8","100% - 8"],["L","4","100% - 8"],["L","1","100% - 9"],["L","0","100% - 12"],["L","0","8"]]},{"show":true,"style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"transparent"},"path":[["M","100% - 28","100% - 11"],["L","100% - 8","100% - 11"],["L","100% - 3","100% - 16"],["L","100% - 3","100% - 24"]]}]'
             )}
           />
         )}
