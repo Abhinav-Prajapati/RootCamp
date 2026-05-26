@@ -49,7 +49,7 @@ export const CourseEditorDashboard = () => {
         </div>
         <div className="flex gap-4">
           <Button
-            shape='flat'
+            shape="simple"
             onClick={handleCreateModule}>
             <Plus className="w-4 h-4 mr-2" /> NEW MISSION
           </Button>
@@ -149,14 +149,14 @@ export const CourseEditorDashboard = () => {
                     <div className="flex items-center gap-2">
                       <Button
                         variant="destructive"
-                        shape='flat'
+                        shape="simple"
                         onClick={() => handleDeleteModule(mod.id, mod.title)}
                       >
                         Delete
                       </Button>
                       <Button
                         variant="secondary"
-                        shape='flat'
+                        shape="simple"
                         onClick={() => startEditing(mod)}
                       >
                         Edit Module

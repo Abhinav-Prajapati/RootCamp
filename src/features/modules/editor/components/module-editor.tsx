@@ -52,12 +52,13 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
         {/* LEFT SIDEBAR — Navigation + Actions (all buttons consolidated here) */}
         <div className="w-full md:w-52 shrink-0 flex flex-col gap-2 font-orbitron md:sticky md:top-8 md:self-start max-h-[calc(100vh-8rem)] overflow-y-auto pb-4 scrollbar-hide">
 
-          <Button shape='flat' variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-2">
+          <Button shape="simple" variant="accent" onClick={onCancel} className="text-muted-foreground hover:text-foreground justify-start mb-2">
             <ArrowLeft className="w-4 h-4 mr-2" /> Back to Courses
           </Button>
 
           {/* Save button — moved here from the right sidebar */}
           <Button
+            shape="simple"
             onClick={handleSaveToDatabase}
             disabled={saving}
             className="w-full shadow-lg mb-2"
@@ -68,6 +69,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
 
           {/* Export JSON Button */}
           <Button
+            shape="simple"
             variant="default"
             onClick={() => { void exportData(); }}
             disabled={isExporting}
@@ -82,7 +84,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           <Button
             variant={JSON.stringify({ ...mod, topics: undefined }) !== JSON.stringify({ ...initialModule, topics: undefined }) ? 'success' : (activeTab === 'config' ? 'default' : 'secondary')}
             onClick={() => setActiveTab('config')}
-            shape='flat'
+            shape="simple"
             className="justify-start relative"
           >
             <Settings className="w-4 h-4 mr-2 opacity-70" />
@@ -100,18 +102,16 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
 
               return (
-                <div key={topic.id} className="flex items-center group gap-1">
+                <div key={topic.id} className="flex items-center group gap-1 w-full min-w-0">
                   <Button
                     variant={isDirty ? 'destructive' : (activeTab === index ? 'default' : 'secondary')}
-                    shape='flat'
+                    shape="simple"
                     onClick={() => setActiveTab(index)}
-                    className="justify-start flex-1 text-left relative pr-6 mb-0 h-10 flex items-center"
+                    className="justify-start flex-1 relative pr-6 mb-0 h-10 flex items-center w-full min-w-0 overflow-hidden [&>span]:w-full [&>span]:justify-start [&>span]:overflow-hidden [&>span]:min-w-0"
                   >
-                    <BookOpen className="w-4 h-4 mr-2 shrink-0 opacity-70" />
-                    <span className="truncate text-left">
-                      {((topic.title || `TOPIC ${index + 1}`).length > 20
-                        ? (topic.title || `TOPIC ${index + 1}`).substring(0, 20) + '...'
-                        : topic.title || `TOPIC ${index + 1}`)}
+                    <BookOpen className="w-4 h-4 mr-2 shrink-0 flex-none opacity-70" />
+                    <span className="truncate block flex-1 text-left">
+                      {topic.title || `TOPIC ${index + 1}`}
                     </span>
                   </Button>
 
@@ -128,7 +128,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
             })}
           </div>
 
-          <Button onClick={addTopic} variant="secondary" className="mt-4 border-dashed">
+          <Button onClick={addTopic} shape="simple" variant="secondary" className="mt-4 border-dashed">
             <Plus className="w-4 h-4 mr-2" /> ADD TOPIC
           </Button>
         </div>

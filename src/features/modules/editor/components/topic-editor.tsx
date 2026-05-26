@@ -116,7 +116,7 @@ export function TopicEditor({
 
             <Button
               onClick={() => deleteTopic(index)}
-              shape='flat'
+              shape="simple"
               variant="destructive"
             >
               <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
@@ -211,7 +211,7 @@ export function TopicEditor({
             </h3>
             <Button
               variant="secondary"
-              shape='flat'
+              shape="simple"
               onClick={() => addTaskToTopic(index)}
             >
               <Plus className="w-4 h-4 mr-2" /> ADD TASK

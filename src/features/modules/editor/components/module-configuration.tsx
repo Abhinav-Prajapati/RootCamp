@@ -36,6 +36,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-primary/70 uppercase tracking-widest">VISIBILITY:</span>
             <Button
+              shape="simple"
               onClick={() => setMod({ ...mod, is_published: !mod.is_published })}
               variant={mod.is_published ? "success" : "secondary"}
             >

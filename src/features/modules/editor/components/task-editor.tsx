@@ -110,14 +110,14 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/20">
         <span className="font-bold text-primary/80 uppercase tracking-[0.2em]">TASK {taskIndex + 1}</span>
         <div className="flex items-center gap-1">
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="flat">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="simple">
             <ChevronUp className="w-4 h-4" />
           </Button>
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="flat">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="simple">
             <ChevronDown className="w-4 h-4" />
           </Button>
           <div className="w-[1px] h-4 bg-primary/30 mx-1" />
-          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="flat">
+          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="simple">
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
