@@ -5,13 +5,14 @@
  */
 
 import { useEffect } from 'react';
-import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown } from 'lucide-react';
+import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown, Download } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import type { ModuleData } from '../../types';
 
 import { ModuleConfiguration } from './module-configuration';
 import { TopicEditor } from './topic-editor';
 import { useModuleEditor } from '../hooks/useModuleEditor';
+import { useExportCourseData } from '../hooks/useExportCourseData';
 
 interface ModuleEditorProps {
   module: ModuleData;
@@ -38,6 +39,8 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     moveTask,
   } = useModuleEditor({ initialModule, onSave });
 
+  const { exportData, isExporting } = useExportCourseData();
+
   useEffect(() => {
     setActiveTab('config');
   }, [initialModule.id, setActiveTab]);
@@ -61,6 +64,17 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           >
             {saving ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Save className="w-4 h-4 mr-2" />}
             {saving ? 'Saving...' : 'Save Changes'}
+          </Button>
+
+          {/* Export JSON Button */}
+          <Button
+            variant="default"
+            onClick={() => { void exportData(); }}
+            disabled={isExporting}
+            className="w-full shadow-lg mb-2"
+          >
+            {isExporting ? <Loader2 className="w-4 h-4 mr-2 animate-spin" /> : <Download className="w-4 h-4 mr-2" />}
+            {isExporting ? 'Exporting...' : 'Export JSON'}
           </Button>
 
           <div className="my-2 border-b border-primary/20" />

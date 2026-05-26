@@ -11,3 +11,9 @@ export type ModuleData = Database['public']['Tables']['modules']['Row'] & {
 };
 
 export type UserProgress = Database['public']['Tables']['user_progress']['Row'];
+
+export type CourseExportData = {
+  version: string;
+  exportedAt: string;
+  modules: ModuleData[];
+};
