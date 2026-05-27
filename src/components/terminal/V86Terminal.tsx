@@ -97,7 +97,6 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
 
   useEffect(() => {
     if (wakeupPending.current && !hasBooted.current && stats && Number(stats.speed) > 0) {
-      // Delay lets the shell finish init before we send '\n' to trigger the prompt
       const timer = setTimeout(() => {
         write('\n');
         hasBooted.current = true;

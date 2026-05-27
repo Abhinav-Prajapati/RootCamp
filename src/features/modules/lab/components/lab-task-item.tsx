@@ -64,7 +64,7 @@ export function LabTaskItem({
       </AccordionTrigger>
       <AccordionContent>
         <MarkdownRenderer content={task.description ?? ''} />
-        
+
         <div className="mt-4">
           {task.is_ctf && !isPassed && (
             <div className="flex flex-col gap-2 mb-4">
@@ -80,7 +80,7 @@ export function LabTaskItem({
                   }}
                   data-testid="flag-input"
                 />
-                <Button onClick={handleFlagSubmit} variant="default" shape="flat" data-testid="flag-submit">
+                <Button onClick={handleFlagSubmit} variant="default" shape="simple" data-testid="flag-submit">
                   <Flag className="w-4 h-4 mr-2" /> Submit
                 </Button>
               </div>
@@ -90,18 +90,18 @@ export function LabTaskItem({
           <div className="flex gap-2">
             {isPassed ? (
               <>
-                <Button variant="secondary" shape="flat" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
+                <Button variant="secondary" shape="simple" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
                   <RotateCcw className="mr-2" /> Redo
                 </Button>
                 {allTasksPassed && hasNextTopic && isLastTask && (
-                  <Button variant="success" shape="flat" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
+                  <Button variant="success" shape="simple" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
                     Next Topic <ChevronRight className="ml-2" />
                   </Button>
                 )}
               </>
             ) : (
               !task.is_ctf && (
-                <Button variant="default" shape="flat" onClick={() => runTest(task)}>
+                <Button variant="default" shape="simple" onClick={() => runTest(task)}>
                   <Play className="mr-2" /> Check Solution
                 </Button>
               )

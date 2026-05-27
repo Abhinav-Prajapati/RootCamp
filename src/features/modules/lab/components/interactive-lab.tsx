@@ -4,7 +4,7 @@
  */
 import { Navigate } from 'react-router-dom';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { Loader2, CheckCircle, Flag, SquareCheck } from 'lucide-react';
+import { Loader2, SquareCheck } from 'lucide-react';
 
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';

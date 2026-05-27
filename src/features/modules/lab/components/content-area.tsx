@@ -68,10 +68,10 @@ export function ContentArea({
         </div>
         <div className="h-14 border-t border-cyan-800/30 bg-cyan-950/10 flex items-center justify-between px-6 shrink-0 relative z-20">
           <div className="flex items-center gap-2">
-            <Button variant="secondary" shape="flat" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasPrev ? 'opacity-30 cursor-not-allowed' : ''}`}>
+            <Button variant="secondary" shape="simple" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasPrev ? 'opacity-30 cursor-not-allowed' : ''}`}>
               <ChevronLeft className="w-4 h-4 mr-1" /> Previous Topic
             </Button>
-            <Button variant="default" shape="flat" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasNext ? 'opacity-30 cursor-not-allowed' : ''}`}>
+            <Button variant="default" shape="simple" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`!px-3 !py-1 text-[12px] !mb-0 ${!hasNext ? 'opacity-30 cursor-not-allowed' : ''}`}>
               Next Topic <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>
@@ -85,7 +85,7 @@ export function ContentArea({
           </div>
           <div className="flex items-center gap-2">
             {showTerminal && (
-              <Button variant={isRunning ? 'destructive' : 'success'} shape="flat" onClick={onTerminalConnect} className="!px-4 !py-1 text-[12px] !mb-0 shadow-[0_0_15px_rgba(0,0,0,0.2)]">
+              <Button variant={isRunning ? 'destructive' : 'success'} shape="simple" onClick={onTerminalConnect} className="!px-4 !py-1 text-[12px] !mb-0 shadow-[0_0_15px_rgba(0,0,0,0.2)]">
                 <Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}
               </Button>
             )}
