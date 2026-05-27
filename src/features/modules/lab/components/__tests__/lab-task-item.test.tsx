@@ -18,30 +18,33 @@ const mockTask = {
   is_ctf: true,
   ctf_flag: 'ROOT{test_flag}',
   xp: 10,
-  status: 'pending'
+  status: 'pending',
+  cleanup_script: null,
 };
 
 const mockToaster = {
   create: vi.fn()
 };
 
+const defaultProps = {
+  isPassed: false,
+  isFailed: false,
+  allTasksPassed: false,
+  hasNextTopic: false,
+  isLastTask: false,
+  runSetup: vi.fn(),
+  runTest: vi.fn(),
+  runCleanup: vi.fn(),
+  updateTaskStatus: vi.fn(),
+  setActiveTopicIndex: vi.fn(),
+  toaster: mockToaster,
+};
+
 describe('LabTaskItem - CTF Mode', () => {
   it('renders a flag input and submit button when is_ctf is true', () => {
     render(
       <AccordionRoot value={['task_1']}>
-        <LabTaskItem
-          task={mockTask}
-          isPassed={false}
-          isFailed={false}
-          allTasksPassed={false}
-          hasNextTopic={false}
-          isLastTask={false}
-          runSetup={vi.fn()}
-          runTest={vi.fn()}
-          updateTaskStatus={vi.fn()}
-          setActiveTopicIndex={vi.fn()}
-          toaster={mockToaster}
-        />
+        <LabTaskItem task={mockTask} {...defaultProps} />
       </AccordionRoot>
     );
 
@@ -59,16 +62,8 @@ describe('LabTaskItem - CTF Mode', () => {
       <AccordionRoot value={['task_1']}>
         <LabTaskItem
           task={mockTask}
-          isPassed={false}
-          isFailed={false}
-          allTasksPassed={false}
-          hasNextTopic={false}
-          isLastTask={false}
-          runSetup={vi.fn()}
-          runTest={vi.fn()}
+          {...defaultProps}
           updateTaskStatus={updateTaskStatus}
-          setActiveTopicIndex={vi.fn()}
-          toaster={mockToaster}
         />
       </AccordionRoot>
     );
@@ -97,16 +92,8 @@ describe('LabTaskItem - CTF Mode', () => {
       <AccordionRoot value={['task_1']}>
         <LabTaskItem
           task={mockTask}
-          isPassed={false}
-          isFailed={false}
-          allTasksPassed={false}
-          hasNextTopic={false}
-          isLastTask={false}
-          runSetup={vi.fn()}
-          runTest={vi.fn()}
+          {...defaultProps}
           updateTaskStatus={updateTaskStatus}
-          setActiveTopicIndex={vi.fn()}
-          toaster={mockToaster}
         />
       </AccordionRoot>
     );
@@ -123,3 +110,66 @@ describe('LabTaskItem - CTF Mode', () => {
     }));
   });
 });
+
+describe('LabTaskItem - Cleanup on CTF pass', () => {
+  it('calls runCleanup when correct flag is submitted and task has cleanup_script', () => {
+    const runCleanup = vi.fn();
+    const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
+
+    render(
+      <AccordionRoot value={['task_1']}>
+        <LabTaskItem
+          task={taskWithCleanup}
+          {...defaultProps}
+          runCleanup={runCleanup}
+        />
+      </AccordionRoot>
+    );
+
+    fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'ROOT{test_flag}' } });
+    fireEvent.click(screen.getByTestId('flag-submit'));
+
+    expect(runCleanup).toHaveBeenCalledWith(taskWithCleanup);
+  });
+
+  it('does NOT call runCleanup when correct flag is submitted but task has no cleanup_script', () => {
+    const runCleanup = vi.fn();
+    const taskNoCleanup = { ...mockTask, cleanup_script: null };
+
+    render(
+      <AccordionRoot value={['task_1']}>
+        <LabTaskItem
+          task={taskNoCleanup}
+          {...defaultProps}
+          runCleanup={runCleanup}
+        />
+      </AccordionRoot>
+    );
+
+    fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'ROOT{test_flag}' } });
+    fireEvent.click(screen.getByTestId('flag-submit'));
+
+    expect(runCleanup).not.toHaveBeenCalled();
+  });
+
+  it('does NOT call runCleanup when an incorrect flag is submitted', () => {
+    const runCleanup = vi.fn();
+    const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
+
+    render(
+      <AccordionRoot value={['task_1']}>
+        <LabTaskItem
+          task={taskWithCleanup}
+          {...defaultProps}
+          runCleanup={runCleanup}
+        />
+      </AccordionRoot>
+    );
+
+    fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'WRONG_FLAG' } });
+    fireEvent.click(screen.getByTestId('flag-submit'));
+
+    expect(runCleanup).not.toHaveBeenCalled();
+  });
+});
+
