@@ -33,9 +33,9 @@ interface ModuleSidebarProps {
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
   topics, activeTopicIndex, onSelectTopic,
 }) => {
-  const totalModuleTasks = topics.reduce((acc, topic) => acc + (topic.tasks?.length || 0), 0);
-  const totalModulePassedTasks = topics.reduce((acc, topic) => acc + (topic.tasks?.filter((t: any) => t.status === 'passed').length || 0), 0);
-  const progressPercent = totalModuleTasks === 0 ? 0 : Math.round((totalModulePassedTasks / totalModuleTasks) * 100);
+  const totalTopics = topics.length;
+  const completedTopics = topics.filter(topic => topic.status === 'completed').length;
+  const progressPercent = totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
 
   return (
     <>
@@ -48,10 +48,9 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
           <div className="flex-1 overflow-y-auto flex flex-col gap-0.5 lab-scrollbar">
             {topics.map((topic, index) => {
               const isActive = index === activeTopicIndex;
-              const tasks = topic.tasks || [];
-              const totalTasks = tasks.length;
-              const passedTasks = tasks.filter((t: any) => t.status === 'passed').length;
-              const allPassed = totalTasks > 0 && passedTasks === totalTasks;
+              const isCompleted = topic.status === 'completed';
+              const totalTasks = topic.tasks?.length || 0;
+              const passedTasks = topic.tasks?.filter((t: any) => t.status === 'passed').length || 0;
 
               return (
                 <button
@@ -71,7 +70,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 
                   <div className="relative z-10 flex items-center gap-2.5 w-full min-w-0">
                     {/* Status indicator */}
-                    {allPassed ? (
+                    {isCompleted ? (
                       <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
                     ) : isActive ? (
                       <div className="w-3.5 h-3.5 rounded-full border-[1.5px] border-cyan-400 shrink-0 bg-cyan-400/10" />
@@ -86,16 +85,14 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                         {topic.title}
                       </span>
 
-                      {totalTasks > 0 && (
-                        <span className={`text-[10px] font-exo mt-0.5 tracking-wider truncate block w-full
-                          ${allPassed
-                            ? 'text-emerald-400/60'
-                            : isActive ? 'text-cyan-400/40' : 'text-cyan-700/60'
-                          }`}
-                        >
-                          {passedTasks} / {totalTasks} tasks
-                        </span>
-                      )}
+                      <span className={`text-[10px] font-exo mt-0.5 tracking-wider truncate block w-full
+                        ${isCompleted
+                          ? 'text-emerald-400/60'
+                          : isActive ? 'text-cyan-400/40' : 'text-cyan-700/60'
+                        }`}
+                      >
+                        {totalTasks > 0 ? `${passedTasks} / ${totalTasks} tasks` : (isCompleted ? 'Completed' : (isActive ? 'Reading Topic' : 'Pending'))}
+                      </span>
                     </div>
                   </div>
                 </button>
@@ -117,7 +114,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                 {progressPercent}%
               </span>
               <span className="text-[11px] text-cyan-400/40 font-exo">
-                {totalModulePassedTasks} / {totalModuleTasks} tasks
+                {completedTopics} / {totalTopics} topics
               </span>
             </div>
 

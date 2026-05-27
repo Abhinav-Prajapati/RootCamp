@@ -7,4 +7,5 @@ export * from './save-module';
 export * from './save-user-progress';
 export * from './delete-module';
 export * from './delete-topic';
-export * from './delete-task';
+export * from './delete-task';export * from './get-topic-progress';
+export * from './complete-topic';

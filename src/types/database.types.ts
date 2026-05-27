@@ -197,6 +197,38 @@ export type Database = {
           },
         ]
       }
+      topic_progress: {
+        Row: {
+          completed_at: string | null
+          id: string
+          status: string
+          topic_id: string
+          user_id: string
+        }
+        Insert: {
+          completed_at?: string | null
+          id?: string
+          status?: string
+          topic_id: string
+          user_id: string
+        }
+        Update: {
+          completed_at?: string | null
+          id?: string
+          status?: string
+          topic_id?: string
+          user_id?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "topic_progress_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       topics: {
         Row: {
           add_terminal_by_default: boolean
@@ -209,6 +241,7 @@ export type Database = {
           title: string
           updated_at: string
           updated_by: string | null
+          xp_reward: number | null
         }
         Insert: {
           add_terminal_by_default?: boolean
@@ -221,6 +254,7 @@ export type Database = {
           title: string
           updated_at?: string
           updated_by?: string | null
+          xp_reward?: number | null
         }
         Update: {
           add_terminal_by_default?: boolean
@@ -233,6 +267,7 @@ export type Database = {
           title?: string
           updated_at?: string
           updated_by?: string | null
+          xp_reward?: number | null
         }
         Relationships: [
           {
@@ -322,6 +357,38 @@ export type Database = {
           },
         ]
       }
+      user_topic_xp_awards: {
+        Row: {
+          awarded_at: string | null
+          id: string
+          topic_id: string
+          user_id: string
+          xp_amount: number
+        }
+        Insert: {
+          awarded_at?: string | null
+          id?: string
+          topic_id: string
+          user_id: string
+          xp_amount: number
+        }
+        Update: {
+          awarded_at?: string | null
+          id?: string
+          topic_id?: string
+          user_id?: string
+          xp_amount?: number
+        }
+        Relationships: [
+          {
+            foreignKeyName: "user_topic_xp_awards_topic_id_fkey"
+            columns: ["topic_id"]
+            isOneToOne: false
+            referencedRelation: "topics"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
     }
     Views: {
       [_ in never]: never
@@ -329,6 +396,14 @@ export type Database = {
     Functions: {
       check_and_update_module_completion: {
         Args: { p_module_id: string; p_user_id: string }
+        Returns: undefined
+      }
+      complete_informational_topic: {
+        Args: { p_topic_id: string; p_user_id: string }
+        Returns: boolean
+      }
+      complete_topic: {
+        Args: { p_topic_id: string; p_user_id: string }
         Returns: boolean
       }
       custom_access_token_hook: { Args: { event: Json }; Returns: Json }

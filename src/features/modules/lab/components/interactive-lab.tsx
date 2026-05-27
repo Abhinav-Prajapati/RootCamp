@@ -4,15 +4,13 @@
  */
 import { Navigate } from 'react-router-dom';
 import { useMemo, useState, useEffect, useCallback } from 'react';
-import { Play, ChevronRight, Loader2, RotateCcw, SquareCheck, Flag } from 'lucide-react';
+import { Loader2, CheckCircle, Flag, SquareCheck } from 'lucide-react';
 
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { Button } from '@/components/ui/button';
-import { Input } from '@/components/ui/input';
-import { AccordionRoot, AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
+import { AccordionRoot } from '@/components/ui/accordion';
 import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
 
 import { useLabModuleData } from '../hooks/useLabModuleData';
@@ -20,6 +18,7 @@ import { useLabUIStore } from '../store/lab-ui-store';
 import { useEmulator } from '@/providers/emulator-context';
 import { useTaskRunner } from '../hooks/use-task-runner';
 import { useGrader } from '../hooks/use-grader';
+import { useCompleteTopic } from '../../api/complete-topic';
 
 interface InteractiveLabProps {
   slug: string;
@@ -46,6 +45,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
+  const { mutate: completeTopic } = useCompleteTopic();
+
   const toaster = useMemo(() => createToaster({ overlap: true, placement: "bottom-end", max: 3 }), []);
 
   useEffect(() => {
@@ -64,6 +65,18 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   useEffect(() => {
     setOpenTasks([]);
   }, [activeTopicIndex]);
+
+  useEffect(() => {
+    if (activeTopic) {
+      const topicIdToComplete = activeTopic.id;
+
+      // Will be sent when effect cleans up (user leaves topic).
+      // The DB validates whether all tasks are passed before marking complete.
+      return () => {
+        completeTopic({ topicId: topicIdToComplete });
+      };
+    }
+  }, [activeTopic?.id, completeTopic]);
 
   const handleTerminalToggle = useCallback(() => {
     isRunning ? stopEmulator() : startEmulator();
