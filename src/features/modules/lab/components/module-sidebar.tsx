@@ -1,6 +1,6 @@
 import React from 'react';
-import { CheckCircle2 } from 'lucide-react';
 import { Frame } from '@/components/ui/frame';
+import { RadialProgress } from '@/components/ui/radial-progress';
 import { type Paths } from '@/utils/frame';
 import { SidebarFrame } from './lab-frame';
 
@@ -30,12 +30,31 @@ interface ModuleSidebarProps {
   onSelectTopic: (index: number) => void;
 }
 
+/**
+ * Compute per-topic progress as a percentage (0–100).
+ * - Topics with tasks: passedTasks / totalTasks
+ * - Topics without tasks: 0% or 100% based on completion status
+ * - Completed topics always show 100%
+ */
+function getTopicProgress(topic: any): number {
+  if (topic.status === 'completed') return 100;
+
+  const totalTasks = topic.tasks?.length || 0;
+  if (totalTasks === 0) return 0;
+
+  const passedTasks = topic.tasks.filter((t: any) => t.status === 'passed').length;
+  return Math.round((passedTasks / totalTasks) * 100);
+}
+
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
   topics, activeTopicIndex, onSelectTopic,
 }) => {
+  // Overall module progress: sum of all per-topic progress / number of topics
   const totalTopics = topics.length;
-  const completedTopics = topics.filter(topic => topic.status === 'completed').length;
-  const progressPercent = totalTopics === 0 ? 0 : Math.round((completedTopics / totalTopics) * 100);
+  const overallProgress = totalTopics === 0
+    ? 0
+    : Math.round(topics.reduce((sum, topic) => sum + getTopicProgress(topic), 0) / totalTopics);
+  const completedTopics = topics.filter(t => t.status === 'completed').length;
 
   return (
     <>
@@ -48,7 +67,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
           <div className="flex-1 overflow-y-auto flex flex-col gap-0.5 lab-scrollbar">
             {topics.map((topic, index) => {
               const isActive = index === activeTopicIndex;
-              const isCompleted = topic.status === 'completed';
+              const topicProgress = getTopicProgress(topic);
+              const isCompleted = topicProgress >= 100;
               const totalTasks = topic.tasks?.length || 0;
               const passedTasks = topic.tasks?.filter((t: any) => t.status === 'passed').length || 0;
 
@@ -69,14 +89,12 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   )}
 
                   <div className="relative z-10 flex items-center gap-2.5 w-full min-w-0">
-                    {/* Status indicator */}
-                    {isCompleted ? (
-                      <CheckCircle2 className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
-                    ) : isActive ? (
-                      <div className="w-3.5 h-3.5 rounded-full border-[1.5px] border-cyan-400 shrink-0 bg-cyan-400/10" />
-                    ) : (
-                      <div className="w-3.5 h-3.5 rounded-full border border-cyan-800/40 shrink-0" />
-                    )}
+                    {/* Radial progress indicator */}
+                    <RadialProgress
+                      value={topicProgress}
+                      size={28}
+                      strokeWidth={2}
+                    />
 
                     <div className="flex flex-col flex-1 min-w-0">
                       <span className={`text-[13px] font-exo font-medium leading-snug truncate block w-full
@@ -103,26 +121,27 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       </SidebarFrame>
 
       <SidebarFrame className="h-32 shrink-0">
-        <div className="flex flex-col h-full w-full px-5 py-4 justify-between">
-          <p className="text-[9px] uppercase tracking-[0.2em] text-cyan-500/50 font-orbitron font-semibold">
-            Progress
-          </p>
+        <div className="flex h-full w-full px-5 py-4 items-center gap-4">
+          {/* Module-level radial progress */}
+          <RadialProgress
+            value={overallProgress}
+            size={56}
+            strokeWidth={4}
+          />
 
-          <div>
-            <div className="flex items-center justify-between mb-2">
-              <span className="text-xl font-orbitron font-bold text-cyan-50 tracking-wider">
-                {progressPercent}%
-              </span>
-              <span className="text-[11px] text-cyan-400/40 font-exo">
-                {completedTopics} / {totalTopics} topics
-              </span>
-            </div>
+          <div className="flex flex-col flex-1 min-w-0 gap-1.5">
+            <p className="text-[9px] uppercase tracking-[0.2em] text-cyan-500/50 font-orbitron font-semibold">
+              Module Progress
+            </p>
+            <span className="text-[11px] text-cyan-400/40 font-exo">
+              {completedTopics} / {totalTopics} topics completed
+            </span>
 
-            {/* Progress bar */}
+            {/* Thin linear bar as secondary indicator */}
             <div className="h-1 w-full rounded-full bg-cyan-900/20 overflow-hidden">
               <div
                 className="h-full rounded-full bg-gradient-to-r from-cyan-500/60 to-cyan-400/80 transition-all duration-500"
-                style={{ width: `${progressPercent}%` }}
+                style={{ width: `${overallProgress}%` }}
               />
             </div>
           </div>
