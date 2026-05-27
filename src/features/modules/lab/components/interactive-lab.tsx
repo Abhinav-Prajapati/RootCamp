@@ -35,6 +35,11 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   useGrader((result) => {
     updateTaskStatus(result.id, result.status);
+    // Run cleanup after a task passes via grader (verify_command)
+    if (result.status === 'passed') {
+      const passedTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === result.id);
+      if (passedTask?.cleanup_script) runCleanup(passedTask);
+    }
   });
 
   const activeTopic = moduleData?.topics[activeTopicIndex] ?? null;
@@ -154,6 +159,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   isLastTask={task.id === tasks[tasks.length - 1].id}
                   runSetup={runSetup}
                   runTest={runTest}
+                  runCleanup={runCleanup}
                   updateTaskStatus={updateTaskStatus}
                   setActiveTopicIndex={setActiveTopicIndex}
                   toaster={toaster}

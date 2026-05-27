@@ -14,6 +14,7 @@ interface LabTaskItemProps {
   isLastTask: boolean;
   runSetup: (task: any) => void;
   runTest: (task: any) => void;
+  runCleanup: (task: any) => void;
   updateTaskStatus: (id: string, status: "pending" | "passed" | "failed") => void;
   setActiveTopicIndex: (i: number | ((prev: number) => number)) => void;
   toaster: any;
@@ -28,6 +29,7 @@ export function LabTaskItem({
   isLastTask,
   runSetup,
   runTest,
+  runCleanup,
   updateTaskStatus,
   setActiveTopicIndex,
   toaster
@@ -37,6 +39,7 @@ export function LabTaskItem({
   const handleFlagSubmit = () => {
     if (flagInput.trim() === task.ctf_flag) {
       updateTaskStatus(task.id, 'passed');
+      if (task.cleanup_script) runCleanup(task);
       window.dispatchEvent(new CustomEvent('taskCompleted', { detail: { taskId: task.id, xp: task.xp } }));
     } else {
       toaster.create({
