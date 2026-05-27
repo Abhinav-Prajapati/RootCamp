@@ -92,8 +92,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                     {/* Radial progress indicator */}
                     <RadialProgress
                       value={topicProgress}
-                      size={28}
-                      strokeWidth={2}
+                      size={16}
+                      strokeWidth={1.5}
                     />
 
                     <div className="flex flex-col flex-1 min-w-0">
@@ -125,8 +125,8 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
           {/* Module-level radial progress */}
           <RadialProgress
             value={overallProgress}
-            size={56}
-            strokeWidth={4}
+            size={44}
+            strokeWidth={2.5}
           />
 
           <div className="flex flex-col flex-1 min-w-0 gap-1.5">
