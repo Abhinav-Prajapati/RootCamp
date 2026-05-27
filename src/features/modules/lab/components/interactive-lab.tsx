@@ -18,6 +18,7 @@ import { useLabUIStore } from '../store/lab-ui-store';
 import { useEmulator } from '@/providers/emulator-context';
 import { useTaskRunner } from '../hooks/use-task-runner';
 import { useGrader } from '../hooks/use-grader';
+import { handleGraderResult } from '../hooks/handle-grader-result';
 import { useCompleteTopic } from '../../api/complete-topic';
 
 interface InteractiveLabProps {
@@ -34,12 +35,11 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { runSetup, runCleanup, runTest } = useTaskRunner();
 
   useGrader((result) => {
-    updateTaskStatus(result.id, result.status);
-    // Run cleanup after a task passes via grader (verify_command)
-    if (result.status === 'passed') {
-      const passedTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === result.id);
-      if (passedTask?.cleanup_script) runCleanup(passedTask);
-    }
+    handleGraderResult(result, {
+      updateTaskStatus,
+      runCleanup,
+      getTasks: () => moduleData?.topics.flatMap(t => t.tasks) ?? [],
+    });
   });
 
   const activeTopic = moduleData?.topics[activeTopicIndex] ?? null;
