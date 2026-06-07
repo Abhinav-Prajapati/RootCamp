@@ -136,17 +136,17 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       {/* ID & Title */}
       <div className="grid grid-cols-3 gap-5 mb-5">
         <div>
-          <label htmlFor={`task-id-${index}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Task ID</label>
-          <Input id={`task-id-${index}`} readOnly value={task.id} className="bg-background/20 font-mono text-sm rounded-none tracking-wider border-primary/20 text-muted-foreground focus-visible:ring-0 cursor-default select-all" title="Task IDs are auto-generated and immutable" />
+          <label htmlFor={`task-id-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Task ID</label>
+          <Input id={`task-id-${taskIndex}`} readOnly value={task.id} className="bg-background/20 font-mono text-sm rounded-none tracking-wider border-primary/20 text-muted-foreground focus-visible:ring-0 cursor-default select-all" title="Task IDs are auto-generated and immutable" />
         </div>
         <div>
-          <label htmlFor={`task-title-${index}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
-          <Input id={`task-title-${index}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
+          <label htmlFor={`task-title-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
+          <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
         </div>
         <div>
-          <label htmlFor={`task-xp-${index}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
+          <label htmlFor={`task-xp-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
           <Input
-            id={`task-xp-${index}`}
+            id={`task-xp-${taskIndex}`}
             type="number"
             min="0"
             value={task.xp === null || task.xp === undefined ? '' : String(task.xp)}
@@ -231,9 +231,9 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
             <AccordionContent>
               {task.is_ctf ? (
                 <div className="pt-2">
-                  <label htmlFor={`task-flag-${index}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Expected Flag</label>
+                  <label htmlFor={`task-flag-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Expected Flag</label>
                   <Input 
-                    id={`task-flag-${index}`}
+                    id={`task-flag-${taskIndex}`}
                     value={task.ctf_flag || ''} 
                     onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
                     placeholder="e.g. ROOT{fl4g_h3r3}"
