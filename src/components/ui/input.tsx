@@ -14,26 +14,40 @@ function Input({
     <div
       className={twMerge([
         "relative",
-        "[--color-frame-1-stroke:var(--color-primary)]/70",
+        "[--color-frame-1-stroke:var(--color-primary)]",
         "[--color-frame-1-fill:var(--color-primary)]/10",
-        "[--color-frame-2-stroke:transparent]",
-        "[--color-frame-2-fill:transparent]",
+        "[--color-frame-dark-stroke:color-mix(in_srgb,var(--color-primary),black_40%)]",
+        className
       ])}
     >
-      <div className="absolute inset-0 -mb-2 [&>svg]:drop-shadow-[0_0px_20px_var(--color-primary)]">
+      <div className="absolute inset-0 [&>svg]:drop-shadow-[0_0px_10px_var(--color-primary)]">
         <Frame
           paths={JSON.parse(
-            '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","17","0"],["L","100% - 7","0"],["L","100% + 0","0% + 9.5"],["L","100% - 18","100% - 6"],["L","4","100% - 6"],["L","0","100% - 15"],["L","17","0"]]},{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-2-stroke)","fill":"var(--color-frame-2-fill)"},"path":[["M","9","100% - 6"],["L","100% - 22","100% - 6"],["L","100% - 25","100% + 0"],["L","12","100% + 0"],["L","9","100% - 6"]]}]'
+            '[' +
+              // 1. Base Fill (Top-Left cut, Top-Right square, Bottom-Right cut, Bottom-Left square)
+              '{"show":true,"style":{"strokeWidth":"0","stroke":"transparent","fill":"var(--color-frame-1-fill)"},"path":[["M","8","0"],["L","100%","0"],["L","100%","100% - 8"],["L","100% - 8","100%"],["L","0","100%"],["L","0","8"],["L","8","0"]]},' +
+              
+              // 2. Top and Bottom Edges (Thin, lighter color)
+              '{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"transparent"},"path":[["M","8","0"],["L","100%","0"],["M","100% - 8","100%"],["L","0","100%"]]},' +
+              
+              // 3. Left/Right Edges and Cut Corners (Thicker, darker color)
+              '{"show":true,"style":{"strokeWidth":"2.5","stroke":"var(--color-frame-dark-stroke)","fill":"transparent"},"path":[["M","100%","0"],["L","100%","100% - 8"],["L","100% - 8","100%"],["M","0","100%"],["L","0","8"],["L","8","0"]]},' +
+              
+              // 4. Bottom right diagonal slashes (Thick, darker color to match sides)
+              '{"show":true,"style":{"strokeWidth":"2.5","stroke":"var(--color-frame-dark-stroke)","fill":"transparent"},"path":[["M","100% - 34","100% - 8"],["L","100% - 29","100% - 14"],["M","100% - 26","100% - 8"],["L","100% - 21","100% - 14"],["M","100% - 18","100% - 8"],["L","100% - 13","100% - 14"]]}' +
+            ']'
           )}
         />
       </div>
+      
       <input
         type={type}
-        className="w-full outline-none px-8 py-2 relative placeholder:text-foreground/70"
+        className="w-full bg-transparent outline-none px-8 py-2 relative placeholder:text-foreground/70"
         {...props}
       />
+      {children}
     </div>
-  );
+  )
 }
 
 export { Input };

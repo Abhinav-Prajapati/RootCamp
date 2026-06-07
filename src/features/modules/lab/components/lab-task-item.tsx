@@ -75,7 +75,7 @@ export function LabTaskItem({
                   placeholder="e.g. ROOT{...}"
                   value={flagInput}
                   onChange={(e) => setFlagInput(e.target.value)}
-                  className="bg-background/40 border-cyan-500/30"
+                  className="bg-background/40 border-cyan-500/30 h-10"
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') handleFlagSubmit();
                   }}
