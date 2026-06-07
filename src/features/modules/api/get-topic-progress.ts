@@ -19,7 +19,7 @@ export const getTopicProgress = async (userId: string) => {
   return topicProgress;
 };
 
-export const getTopicProgressQueryOptions = (userId: string) => {
+const getTopicProgressQueryOptions = (userId: string) => {
   return queryOptions({
     queryKey: ['topicProgress', userId],
     queryFn: () => getTopicProgress(userId),

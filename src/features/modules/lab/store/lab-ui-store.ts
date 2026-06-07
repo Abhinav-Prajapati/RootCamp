@@ -18,7 +18,7 @@ export const useLabUIStore = create<LabUIState>((set) => ({
 }));
 
 
-export function useLabDerivedTheme(globalTheme: 'dark' | 'light') {
+function useLabDerivedTheme(globalTheme: 'dark' | 'light') {
   const isDark = globalTheme === 'dark'
 
   const colors = {

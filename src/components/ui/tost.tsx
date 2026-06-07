@@ -114,7 +114,6 @@ function ToastCloseTrigger({
 }
 
 export {
-  createToaster,
   ToasterRoot as Toaster,
   ToastRoot,
   ToastTitle,

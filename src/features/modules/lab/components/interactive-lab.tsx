@@ -11,7 +11,8 @@ import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { AccordionRoot } from '@/components/ui/accordion';
-import { createToaster, Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
+import { Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
+import { createToaster } from '@/components/ui/create-toaster';
 
 import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore } from '../store/lab-ui-store';

@@ -14,7 +14,7 @@ export const getUserProfile = async (userId: string): Promise<UserProfile | null
   return data;
 };
 
-export const getUserProfileQueryOptions = (userId: string) => {
+const getUserProfileQueryOptions = (userId: string) => {
   return queryOptions({
     queryKey: ['userProfile', userId],
     queryFn: () => getUserProfile(userId),

@@ -3,7 +3,6 @@ import { Frame } from "@/components/ui/frame";
 import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { Dialog } from "@ark-ui/react/dialog";
-import { Portal } from "@ark-ui/react/portal";
 
 function DialogRoot({
   children,
@@ -156,5 +155,4 @@ export {
   DialogTitle,
   DialogDescription,
   DialogCloseTrigger,
-  Portal,
 };

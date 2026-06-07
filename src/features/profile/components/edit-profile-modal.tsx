@@ -116,10 +116,11 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
               </div>
 
               <div>
-                <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">
+                <label htmlFor="edit-profile-name" className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">
                   Display Name
                 </label>
                 <Input
+                  id="edit-profile-name"
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Enter your name"

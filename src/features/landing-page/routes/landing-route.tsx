@@ -6,7 +6,7 @@ import { Frame } from "@/components/ui/frame";
 import { Button } from "@/components/ui/button";
 import { Zap } from "lucide-react";
 
-export const MobileMenuContext = createContext<{
+const MobileMenuContext = createContext<{
   showMenu: boolean;
   setShowMenu: React.Dispatch<React.SetStateAction<boolean>>;
 }>({

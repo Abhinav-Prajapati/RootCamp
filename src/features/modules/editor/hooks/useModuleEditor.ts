@@ -5,7 +5,7 @@ import { useSaveModule, useDeleteTopic, useDeleteTask } from '../../api';
 import { useEditorUIStore } from '../store/editor-ui-store';
 import type { ModuleData, Topic, Task } from '../../types';
 
-export function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key?: string } {
+function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key?: string } {
   const title = `New Task ${taskCount + 1}`;
   const id = `task_${nanoid(10)}`;
 
@@ -145,6 +145,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
         updated_at: new Date().toISOString(),
         created_by: null,
         updated_by: null,
+        xp_reward: 0,
         tasks: []
       };
       const updatedTopics = [...(prev.topics || []), newTopic];
