@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { MutationConfig } from '@/lib/react-query';
 
@@ -23,8 +23,13 @@ type UseIncrementUserXpOptions = {
 };
 
 export const useIncrementUserXp = ({ mutationConfig }: UseIncrementUserXpOptions = {}) => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: incrementUserXp,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      mutationConfig?.onSuccess?.(...args);
+    },
     ...mutationConfig,
+    mutationFn: incrementUserXp,
   });
 };

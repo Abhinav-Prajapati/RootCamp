@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { MutationConfig } from '@/lib/react-query';
 
@@ -12,8 +12,13 @@ type UseDeleteTopicOptions = {
 };
 
 export const useDeleteTopic = ({ mutationConfig }: UseDeleteTopicOptions = {}) => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteTopic,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: ['topics'] });
+      mutationConfig?.onSuccess?.(...args);
+    },
     ...mutationConfig,
+    mutationFn: deleteTopic,
   });
 };

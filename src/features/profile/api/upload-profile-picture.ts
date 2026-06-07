@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { MutationConfig } from '@/lib/react-query';
 
@@ -42,8 +42,13 @@ type UseUploadProfilePictureOptions = {
 };
 
 export const useUploadProfilePicture = ({ mutationConfig }: UseUploadProfilePictureOptions = {}) => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: uploadProfilePicture,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      mutationConfig?.onSuccess?.(...args);
+    },
     ...mutationConfig,
+    mutationFn: uploadProfilePicture,
   });
 };

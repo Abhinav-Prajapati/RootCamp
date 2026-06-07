@@ -1,4 +1,4 @@
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 import { supabase } from '@/lib/supabase';
 import type { MutationConfig } from '@/lib/react-query';
 
@@ -12,8 +12,13 @@ type UseDeleteTaskOptions = {
 };
 
 export const useDeleteTask = ({ mutationConfig }: UseDeleteTaskOptions = {}) => {
+  const queryClient = useQueryClient();
   return useMutation({
-    mutationFn: deleteTask,
+    onSuccess: (...args) => {
+      queryClient.invalidateQueries({ queryKey: ['tasks'] });
+      mutationConfig?.onSuccess?.(...args);
+    },
     ...mutationConfig,
+    mutationFn: deleteTask,
   });
 };
