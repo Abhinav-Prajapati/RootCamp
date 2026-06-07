@@ -43,12 +43,12 @@ export function TopicEditor({
 
   // Debounced content logic
   const [localContent, setLocalContent] = useState(topic.content ?? '');
-  const [prevPropContent, setPrevPropContent] = useState(topic.content ?? '');
+  const prevPropContent = useRef(topic.content ?? '');
   const latestLocalRef = useRef(topic.content ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  if (topic.content !== prevPropContent) {
-    setPrevPropContent(topic.content ?? '');
+  if (topic.content !== prevPropContent.current) {
+    prevPropContent.current = topic.content ?? '';
     if (topic.content !== latestLocalRef.current) {
       setLocalContent(topic.content ?? '');
       latestLocalRef.current = topic.content ?? '';
@@ -66,19 +66,27 @@ export function TopicEditor({
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
 
+  const handleEditorScrollRef = useRef(handleEditorScroll);
+  handleEditorScrollRef.current = handleEditorScroll;
+  const handlePreviewScrollRef = useRef(handlePreviewScroll);
+  handlePreviewScrollRef.current = handlePreviewScroll;
+
   // Attach scroll listeners
   useEffect(() => {
     const editorEl = editorScrollRef.current;
     const previewEl = previewScrollRef.current;
 
-    if (editorEl) editorEl.addEventListener('scroll', handleEditorScroll, { passive: true });
-    if (previewEl) previewEl.addEventListener('scroll', handlePreviewScroll, { passive: true });
+    const onEditorScroll = () => handleEditorScrollRef.current();
+    const onPreviewScroll = () => handlePreviewScrollRef.current();
+
+    if (editorEl) editorEl.addEventListener('scroll', onEditorScroll, { passive: true });
+    if (previewEl) previewEl.addEventListener('scroll', onPreviewScroll, { passive: true });
 
     return () => {
-      if (editorEl) editorEl.removeEventListener('scroll', handleEditorScroll);
-      if (previewEl) previewEl.removeEventListener('scroll', handlePreviewScroll);
+      if (editorEl) editorEl.removeEventListener('scroll', onEditorScroll);
+      if (previewEl) previewEl.removeEventListener('scroll', onPreviewScroll);
     };
-  }, [editorScrollRef, previewScrollRef, handleEditorScroll, handlePreviewScroll]);
+  }, [editorScrollRef, previewScrollRef]);
 
   return (
     <div className="relative font-orbitron group">

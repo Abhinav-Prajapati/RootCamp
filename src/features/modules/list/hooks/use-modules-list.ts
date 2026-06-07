@@ -65,11 +65,27 @@ export function useModulesList() {
   }, [allModules, searchQuery, difficultyFilter, statusFilter]);
 
   const dynamicSections = useMemo(() => {
-    return Array.from(new Set(allModules.map(m => m.section))).map(sectionName => ({
-      name: sectionName,
-      modules: filteredModules.filter(m => m.section === sectionName),
-      totalXp: allModules.filter(m => m.section === sectionName).reduce((sum, m) => sum + m.xp, 0)
-    })).filter(section => section.modules.length > 0);
+    const sectionsMap = new Map<string, { name: string, modules: typeof filteredModules, totalXp: number }>();
+    
+    // First pass: aggregate totalXp per section from allModules
+    const totalXpMap = new Map<string, number>();
+    for (const m of allModules) {
+      totalXpMap.set(m.section, (totalXpMap.get(m.section) || 0) + m.xp);
+    }
+    
+    // Second pass: group filteredModules by section
+    for (const m of filteredModules) {
+      if (!sectionsMap.has(m.section)) {
+        sectionsMap.set(m.section, {
+          name: m.section,
+          modules: [],
+          totalXp: totalXpMap.get(m.section) || 0
+        });
+      }
+      sectionsMap.get(m.section)!.modules.push(m);
+    }
+    
+    return Array.from(sectionsMap.values());
   }, [allModules, filteredModules]);
 
   return {

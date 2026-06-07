@@ -12,7 +12,8 @@ import {
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
 import { Loader2, Upload, Edit2 } from 'lucide-react';
-import { useUpdateProfileName, useUploadProfilePicture } from '../api';
+import { useUpdateProfileName } from '../api/update-profile-name';
+import { useUploadProfilePicture } from '../api/upload-profile-picture';
 import type { UserProfile } from '../types';
 
 interface EditProfileModalProps {
@@ -22,7 +23,7 @@ interface EditProfileModalProps {
 
 export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) => {
   const [name, setName] = useState(profile?.name || '');
-  const [selectedFile, setSelectedFile] = useState<File | null>(null);
+  const selectedFile = useRef<File | null>(null);
   const [previewUrl, setPreviewUrl] = useState<string>(profile?.avatar_url || '');
   const [isOpen, setIsOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
@@ -35,7 +36,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
   const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      setSelectedFile(file);
+      selectedFile.current = file;
       const url = URL.createObjectURL(file);
       setPreviewUrl(url);
     }
@@ -52,10 +53,10 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
         });
       }
 
-      if (selectedFile) {
+      if (selectedFile.current) {
         await uploadPictureMutation.mutateAsync({
           userId: profile.id,
-          file: selectedFile,
+          file: selectedFile.current,
         });
       }
 

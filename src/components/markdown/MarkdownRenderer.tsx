@@ -9,7 +9,11 @@ import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { javascript } from '@codemirror/legacy-modes/mode/javascript';
 import { python } from '@codemirror/legacy-modes/mode/python';
 
-import { CardGrid, ConceptRow, Callout, CustomImage, LayoutGrid } from './components';
+import { CardGrid } from './components/CardGrid';
+import { ConceptRow } from './components/ConceptRow';
+import { Callout } from './components/Callout';
+import { CustomImage } from './components/CustomImage';
+import { LayoutGrid } from './components/LayoutGrid';
 
 interface MarkdownRendererProps {
   content: string;

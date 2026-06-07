@@ -1,5 +1,5 @@
 import { useAuth } from '@/providers/auth';
-import { useUserProfile } from '../api';
+import { useUserProfile } from '../api/get-user-profile';
 import { EditProfileModal } from '../components/edit-profile-modal';
 import { Navbar } from '@/components/navbar';
 import { Frame } from '@/components/ui/frame';

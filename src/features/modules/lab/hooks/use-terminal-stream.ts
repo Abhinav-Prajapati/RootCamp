@@ -13,13 +13,19 @@ export function useTerminalStream(
 ) {
   const { manager } = useEmulator();
 
+  const onDataRef = useRef(onData);
+  onDataRef.current = onData;
+
   useEffect(() => {
-    if (!manager || !onData) return;
+    if (!manager) return;
 
     const eventName = streamType === 'serial0' ? 'serial0_output' : 'serial1_output';
-    manager.on(eventName, onData);
-    return () => manager.off(eventName, onData);
-  }, [manager, streamType, onData]);
+    const handler = (data: string) => {
+      if (onDataRef.current) onDataRef.current(data);
+    };
+    manager.on(eventName, handler);
+    return () => manager.off(eventName, handler);
+  }, [manager, streamType]);
 
   const write = useCallback((data: string) => {
     if (!manager) return;

@@ -32,10 +32,10 @@ export function parseMeta(raw: string): DirectiveMeta {
     const trimmed = line.trim();
     if (!trimmed) continue;
 
-    const colonIdx = trimmed.indexOf(':');
-    if (colonIdx > 0 && colonIdx < 30) {
-      const key = trimmed.slice(0, colonIdx).trim();
-      const value = trimmed.slice(colonIdx + 1).trim();
+    const match = trimmed.match(/^([^:]+):(.*)$/);
+    if (match && match[1].length < 30) {
+      const key = match[1].trim();
+      const value = match[2].trim();
       // Only treat as key:value if key is a single word (no spaces)
       if (/^[a-zA-Z_-]+$/.test(key)) {
         meta[key] = value;
@@ -82,19 +82,15 @@ export function parseList(raw: string): DirectiveListItem[] {
       if (current) items.push(current);
       current = {};
       const rest = trimmed.slice(2).trim();
-      const colonIdx = rest.indexOf(':');
-      if (colonIdx > 0) {
-        const key = rest.slice(0, colonIdx).trim();
-        const value = rest.slice(colonIdx + 1).trim();
-        current[key] = value;
+      const match = rest.match(/^([^:]+):(.*)$/);
+      if (match) {
+        current[match[1].trim()] = match[2].trim();
       }
     } else if (current) {
       // Continuation of current item
-      const colonIdx = trimmed.indexOf(':');
-      if (colonIdx > 0) {
-        const key = trimmed.slice(0, colonIdx).trim();
-        const value = trimmed.slice(colonIdx + 1).trim();
-        current[key] = value;
+      const match = trimmed.match(/^([^:]+):(.*)$/);
+      if (match) {
+        current[match[1].trim()] = match[2].trim();
       }
     }
   }

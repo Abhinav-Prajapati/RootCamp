@@ -163,11 +163,7 @@ function createSvgElement({
         "http://www.w3.org/2000/svg",
         "path"
       );
-      pathEl.style.fill = p.style.fill;
-      pathEl.style.stroke = p.style.stroke;
-      pathEl.style.strokeWidth = p.style.strokeWidth;
-      pathEl.style.vectorEffect = "non-scaling-stroke";
-      pathEl.style.shapeRendering = "geometricPrecision";
+      pathEl.style.cssText = `fill: ${p.style.fill}; stroke: ${p.style.stroke}; stroke-width: ${p.style.strokeWidth}; vector-effect: non-scaling-stroke; shape-rendering: geometricPrecision;`;
       el.appendChild(pathEl);
     });
 

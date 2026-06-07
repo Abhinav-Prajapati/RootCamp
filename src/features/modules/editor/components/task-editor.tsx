@@ -68,25 +68,33 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
     requestAnimationFrame(() => { isScrollingSynced.current = null; });
   }, []);
 
+  const handleTaskEditorScrollRef = useRef(handleTaskEditorScroll);
+  handleTaskEditorScrollRef.current = handleTaskEditorScroll;
+  const handleTaskPreviewScrollRef = useRef(handleTaskPreviewScroll);
+  handleTaskPreviewScrollRef.current = handleTaskPreviewScroll;
+
   useEffect(() => {
     const editorEl = taskEditorScrollRef.current;
     const previewEl = taskPreviewScrollRef.current;
-    if (editorEl) editorEl.addEventListener('scroll', handleTaskEditorScroll, { passive: true });
-    if (previewEl) previewEl.addEventListener('scroll', handleTaskPreviewScroll, { passive: true });
+    const onEditorScroll = () => handleTaskEditorScrollRef.current();
+    const onPreviewScroll = () => handleTaskPreviewScrollRef.current();
+
+    if (editorEl) editorEl.addEventListener('scroll', onEditorScroll, { passive: true });
+    if (previewEl) previewEl.addEventListener('scroll', onPreviewScroll, { passive: true });
     return () => {
-      if (editorEl) editorEl.removeEventListener('scroll', handleTaskEditorScroll);
-      if (previewEl) previewEl.removeEventListener('scroll', handleTaskPreviewScroll);
+      if (editorEl) editorEl.removeEventListener('scroll', onEditorScroll);
+      if (previewEl) previewEl.removeEventListener('scroll', onPreviewScroll);
     };
-  }, [handleTaskEditorScroll, handleTaskPreviewScroll]);
+  }, []);
 
   // Debounced task description logic
   const [localDesc, setLocalDesc] = useState(task.description ?? '');
-  const [prevPropDesc, setPrevPropDesc] = useState(task.description ?? '');
+  const prevPropDesc = useRef(task.description ?? '');
   const latestDescRef = useRef(task.description ?? '');
   const descTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  if (task.description !== prevPropDesc) {
-    setPrevPropDesc(task.description ?? '');
+  if (task.description !== prevPropDesc.current) {
+    prevPropDesc.current = task.description ?? '';
     if (task.description !== latestDescRef.current) {
       setLocalDesc(task.description ?? '');
       latestDescRef.current = task.description ?? '';

@@ -67,10 +67,10 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
   }, [toaster]);
 
-  const [prevTopicIndex, setPrevTopicIndex] = useState(activeTopicIndex);
+  const prevTopicIndex = useRef(activeTopicIndex);
 
-  if (activeTopicIndex !== prevTopicIndex) {
-    setPrevTopicIndex(activeTopicIndex);
+  if (activeTopicIndex !== prevTopicIndex.current) {
+    prevTopicIndex.current = activeTopicIndex;
     setOpenTasks([]);
   }
 
