@@ -71,17 +71,16 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     setOpenTasks([]);
   }, [activeTopicIndex]);
 
+  const topicIdToComplete = activeTopic?.id;
   useEffect(() => {
-    if (activeTopic) {
-      const topicIdToComplete = activeTopic.id;
-
+    if (topicIdToComplete) {
       // Will be sent when effect cleans up (user leaves topic).
       // The DB validates whether all tasks are passed before marking complete.
       return () => {
         completeTopic({ topicId: topicIdToComplete });
       };
     }
-  }, [activeTopic?.id, completeTopic]);
+  }, [topicIdToComplete, completeTopic]);
 
   const handleTerminalToggle = useCallback(() => {
     isRunning ? stopEmulator() : startEmulator();

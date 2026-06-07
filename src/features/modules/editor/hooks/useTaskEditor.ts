@@ -4,7 +4,7 @@
  * duplicate ID detection, CodeMirror config, and ID change handling.
  */
 
-import { useMemo } from 'react';
+import { useMemo, useCallback } from 'react';
 import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
 import { StreamLanguage } from '@codemirror/language';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
@@ -24,7 +24,7 @@ export function useTaskEditor({
   task,
 }: UseTaskEditorOptions) {
   // Custom Auto-Complete Logic for Bash and Grader Injection
-  const customCompletions = (context: CompletionContext) => {
+  const customCompletions = useCallback((context: CompletionContext) => {
     const word = context.matchBefore(/\w*/);
     if (!word || (word.from === word.to && !context.explicit)) return null;
 
@@ -53,12 +53,12 @@ export function useTaskEditor({
         { label: "mkdir", type: "function" },
       ]
     };
-  };
+  }, [task.id]);
 
   const editorExtensions = useMemo(() => [
     StreamLanguage.define(shell),
     autocompletion({ override: [customCompletions] })
-  ], [task.id]);
+  ], [customCompletions]);
 
   const markdownEditorExtensions = useMemo(() => [
     markdown({ base: markdownLanguage, codeLanguages: languages }),
