@@ -72,15 +72,15 @@ function renderDirective(language: string, content: string): React.ReactNode | n
 
 const markdownComponents: Components = {
   // Give main headings the Orbitron sci-fi font
-  h1: ({ node, ...props }: any) => <h1 className="text-3xl font-orbitron font-semibold text-white mt-6 mb-4 tracking-wide" {...props} />,
-  h2: ({ node, ...props }: any) => <h2 className="text-2xl font-orbitron font-semibold text-cyan-50 mt-5 mb-3 tracking-wide" {...props} />,
-  h3: ({ node, ...props }: any) => <h3 className="text-xl font-orbitron font-semibold text-cyan-100 mt-4 mb-2" {...props} />,
-  h4: ({ node, ...props }: any) => <h4 className="text-lg font-orbitron font-semibold text-cyan-100 mt-3 mb-2" {...props} />,
-  h5: ({ node, ...props }: any) => <h5 className="text-base font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props} />,
-  h6: ({ node, ...props }: any) => <h6 className="text-sm font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props} />,
-  p: ({ node, ...props }: any) => <p className="font-dm-sans text-[16px] text-cyan-100/80 leading-relaxed mb-4" {...props} />,
-  strong: ({ node, ...props }: any) => <strong className="font-semibold text-cyan-50" {...props} />,
-  em: ({ node, ...props }: any) => <em className="italic text-cyan-100/70" {...props} />,
+  h1: ({ node, children, ...props }: any) => <h1 className="text-3xl font-orbitron font-semibold text-white mt-6 mb-4 tracking-wide" {...props}>{children}</h1>,
+  h2: ({ node, children, ...props }: any) => <h2 className="text-2xl font-orbitron font-semibold text-cyan-50 mt-5 mb-3 tracking-wide" {...props}>{children}</h2>,
+  h3: ({ node, children, ...props }: any) => <h3 className="text-xl font-orbitron font-semibold text-cyan-100 mt-4 mb-2" {...props}>{children}</h3>,
+  h4: ({ node, children, ...props }: any) => <h4 className="text-lg font-orbitron font-semibold text-cyan-100 mt-3 mb-2" {...props}>{children}</h4>,
+  h5: ({ node, children, ...props }: any) => <h5 className="text-base font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props}>{children}</h5>,
+  h6: ({ node, children, ...props }: any) => <h6 className="text-sm font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props}>{children}</h6>,
+  p: ({ node, children, ...props }: any) => <p className="font-dm-sans text-[16px] text-cyan-100/80 leading-relaxed mb-4" {...props}>{children}</p>,
+  strong: ({ node, children, ...props }: any) => <strong className="font-semibold text-cyan-50" {...props}>{children}</strong>,
+  em: ({ node, children, ...props }: any) => <em className="italic text-cyan-100/70" {...props}>{children}</em>,
 
   pre: ({ children }: any) => (
     <div className="">
@@ -127,13 +127,13 @@ const markdownComponents: Components = {
     );
   },
 
-  ul: ({ node, ...props }: any) => <ul className="font-dm-sans list-disc list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props} />,
-  ol: ({ node, ...props }: any) => <ol className="font-dm-sans list-decimal list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props} />,
-  li: ({ node, ...props }: any) => <li className="font-dm-sans text-[16px] text-cyan-100/80 marker:text-cyan-600 [&>p]:inline" {...props} />,
-  blockquote: ({ node, ...props }: any) => (
-    <blockquote className="font-dm-sans text-[16px] border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props} />
+  ul: ({ node, children, ...props }: any) => <ul className="font-dm-sans list-disc list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props}>{children}</ul>,
+  ol: ({ node, children, ...props }: any) => <ol className="font-dm-sans list-decimal list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props}>{children}</ol>,
+  li: ({ node, children, ...props }: any) => <li className="font-dm-sans text-[16px] text-cyan-100/80 marker:text-cyan-600 [&>p]:inline" {...props}>{children}</li>,
+  blockquote: ({ node, children, ...props }: any) => (
+    <blockquote className="font-dm-sans text-[16px] border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props}>{children}</blockquote>
   ),
-  a: ({ node, ...props }: any) => <a className="font-dm-sans text-[16px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2" {...props} />,
+  a: ({ node, children, ...props }: any) => <a className="font-dm-sans text-[16px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2" {...props}>{children}</a>,
   hr: () => <hr className="my-6 border-cyan-900/50" />,
   table: ({ node, ...props }: any) => <div className="overflow-x-auto my-4"><table className="w-full text-left border-collapse" {...props} /></div>,
   thead: ({ node, ...props }: any) => <thead className="bg-cyan-950/50 border-b border-cyan-800/50" {...props} />,

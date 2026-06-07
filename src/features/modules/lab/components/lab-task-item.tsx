@@ -68,9 +68,10 @@ export function LabTaskItem({
         <div className="mt-4">
           {task.is_ctf && !isPassed && (
             <div className="flex flex-col gap-2 mb-4">
-              <label className="text-cyan-300 text-sm font-semibold">Submit Flag</label>
+              <label htmlFor={`flag-input-${task.id}`} className="text-cyan-300 text-sm font-semibold">Submit Flag</label>
               <div className="flex gap-2">
                 <Input
+                  id={`flag-input-${task.id}`}
                   placeholder="e.g. ROOT{...}"
                   value={flagInput}
                   onChange={(e) => setFlagInput(e.target.value)}

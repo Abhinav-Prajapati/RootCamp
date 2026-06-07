@@ -79,7 +79,7 @@ export function ContentArea({
             <span className="text-[11px] font-mono text-cyan-500/70">{activeTopicIndex + 1} / {totalTopics}</span>
             <div className="flex items-center gap-1.5">
               {Array.from({ length: totalTopics }, (_, i) => (
-                <button type="button" key={i} onClick={() => onNavigateTopic(i)} className={`rounded-full transition-all duration-200 cursor-pointer ${i === activeTopicIndex ? 'w-2 h-2 bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.4)]' : 'w-1.5 h-1.5 bg-cyan-700/30 hover:bg-cyan-600/40'}`} />
+                <button aria-label={`Navigate to topic ${i + 1}`} type="button" key={i} onClick={() => onNavigateTopic(i)} className={`rounded-full transition-all duration-200 cursor-pointer ${i === activeTopicIndex ? 'w-2 h-2 bg-cyan-400 shadow-[0_0_6px_rgba(6,182,212,0.4)]' : 'w-1.5 h-1.5 bg-cyan-700/30 hover:bg-cyan-600/40'}`} />
               ))}
             </div>
           </div>

@@ -47,24 +47,27 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
 
         <div className="grid grid-cols-2 gap-6 pt-2">
           <div className="col-span-2">
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Mission Title</label>
+            <label htmlFor="mod-title" className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Mission Title</label>
             <Input
+              id="mod-title"
               value={mod.title}
               onChange={(e) => setMod({ ...mod, title: e.target.value })}
               className="bg-background/50 border-primary/30 font-medium text-lg rounded-none focus-visible:ring-primary/50 shadow-inner"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">URL Slug</label>
+            <label htmlFor="mod-slug" className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">URL Slug</label>
             <Input
+              id="mod-slug"
               value={mod.slug}
               onChange={(e) => setMod({ ...mod, slug: e.target.value })}
               className="bg-background/50 border-primary/30 font-mono text-sm rounded-none focus-visible:ring-primary/50 text-muted-foreground"
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Category</label>
+            <label htmlFor="mod-category" className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Category</label>
             <Input
+              id="mod-category"
               value={mod.category || ""}
               onChange={(e) => setMod({ ...mod, category: e.target.value })}
               placeholder="e.g., File System"
@@ -72,7 +75,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
             />
           </div>
           <div>
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Difficulty</label>
+            <div className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Difficulty</div>
             <Select value={mod.difficulty || "Easy"} onValueChange={(value) => setMod({ ...mod, difficulty: value })}>
               <SelectTrigger className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50 uppercase tracking-wider">
                 <SelectValue />
@@ -85,7 +88,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
             </Select>
           </div>
           <div>
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Type</label>
+            <div className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Type</div>
             <Select value={mod.type || "GUIDED"} onValueChange={(value) => setMod({ ...mod, type: value })}>
               <SelectTrigger className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50 uppercase tracking-wider">
                 <SelectValue />
@@ -97,9 +100,10 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
             </Select>
           </div>
           <div className="col-span-2">
-            <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Tags</label>
+            <label htmlFor="mod-tags" className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Tags</label>
             <div className="space-y-3">
               <Input
+                id="mod-tags"
                 placeholder="TYPE TAG AND PRESS ENTER..."
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') {

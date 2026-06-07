@@ -99,10 +99,11 @@ export function TopicEditor({
         <div className="flex items-end justify-between border-b border-primary/20 pb-6 relative">
           <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
           <div className="flex-1 mr-6">
-            <label className="font-bold text-primary/70 uppercase tracking-widest block mb-2">
+            <label htmlFor={`topic-title-${index}`} className="font-bold text-primary/70 uppercase tracking-widest block mb-2">
               Topic Title
             </label>
             <Input
+              id={`topic-title-${index}`}
               value={topic.title}
               onChange={(e) => updateTopic(index, 'title', e.target.value)}
               className="bg-transparent border-none text-3xl font-bold text-foreground px-0 h-auto shadow-none focus-visible:ring-0 placeholder:text-muted/50 uppercase drop-shadow-sm tracking-wide"
@@ -137,9 +138,9 @@ export function TopicEditor({
         {/* ── Side-by-side Editor + Preview ── */}
         <div>
           <div className="flex items-center justify-between mb-3">
-            <label className="font-bold text-primary/70 uppercase tracking-widest">
+            <div className="font-bold text-primary/70 uppercase tracking-widest">
               Content Markdown
-            </label>
+            </div>
           </div>
 
           {/* Snippet toolbar */}

@@ -92,6 +92,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
                   )}
                 </div>
                 <input
+                  aria-label="Profile Picture Upload"
                   ref={fileInputRef}
                   type="file"
                   accept="image/*"

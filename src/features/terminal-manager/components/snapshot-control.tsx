@@ -35,6 +35,7 @@ export const SnapshotControl: React.FC<SnapshotControlProps> = ({ onSaveState, o
         </h3>
         
         <input
+          aria-label="Load State"
           type="file"
           ref={fileInputRef}
           className="hidden"
