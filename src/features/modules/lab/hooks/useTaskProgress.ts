@@ -1,31 +1,31 @@
-import { useState, useEffect, useMemo } from 'react';
+import { useState, useMemo } from 'react';
 import { useUserProgress, useSaveUserProgress } from '../../api';
 
 export function useTaskProgress(userId: string | undefined) {
   const { data: progressData, isLoading: progressLoading } = useUserProgress({ userId });
 
-  const [permanentlyPassed, setPermanentlyPassed] = useState<Set<string>>(new Set());
+  const [sessionPassed, setSessionPassed] = useState<Set<string>>(new Set());
   const [optimisticProgress, setOptimisticProgress] = useState<Record<string, 'pending' | 'passed' | 'failed'>>({});
 
   const saveProgress = useSaveUserProgress({
     mutationConfig: {
       onSuccess: (_, variables) => {
         if (variables.status === 'passed') {
-          setPermanentlyPassed(prev => new Set(prev).add(variables.taskId));
+          setSessionPassed(prev => new Set(prev).add(variables.taskId));
         }
       }
     }
   });
 
-  useEffect(() => {
+  const permanentlyPassed = useMemo(() => {
+    const passedSet = new Set(sessionPassed);
     if (progressData) {
-      const passedSet = new Set<string>();
       Object.entries(progressData).forEach(([taskId, status]) => {
         if (status === 'passed') passedSet.add(taskId);
       });
-      setPermanentlyPassed(passedSet);
     }
-  }, [progressData]);
+    return passedSet;
+  }, [progressData, sessionPassed]);
 
   const combinedProgress = useMemo(() => {
     return { ...progressData, ...optimisticProgress };
