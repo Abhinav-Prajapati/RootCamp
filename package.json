@@ -16,7 +16,10 @@
     "supabase:pull": "supabase db pull",
     "supabase:push": "supabase db push",
     "supabase:types": "supabase gen types typescript --linked > src/types/database.types.ts",
-    "doctor": "npx react-doctor@latest"
+    "doctor": "npx react-doctor@latest",
+    "doctor:diff": "npx react-doctor@latest --verbose --diff",
+    "doctor:verbose": "npx react-doctor@latest --verbose",
+    "doctor:score": "npx react-doctor@latest --score"
   },
   "dependencies": {
     "@ark-ui/react": "^5.36.2",
