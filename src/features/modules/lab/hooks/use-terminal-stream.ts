@@ -2,7 +2,7 @@
  * Hook that subscribes to a V86 serial stream (serial0 or serial1) and
  * provides a `write` function to send data back to that stream.
  */
-import { useEffect, useCallback } from 'react';
+import { useEffect, useCallback, useRef } from 'react';
 import { useEmulator } from '@/providers/emulator-context';
 
 type StreamType = 'serial0' | 'serial1';

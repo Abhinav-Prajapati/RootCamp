@@ -1,16 +1,15 @@
-import { useEffect, useImperativeHandle } from 'react';
+import { useImperativeHandle } from 'react';
 import { Activity, Play, Square } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { V86Terminal } from '@/components/terminal/V86Terminal';
 import { useEmulator } from '@/providers/emulator-context';
-import { type Stats } from '@/lib/emulator-manager';
+
 import { TerminalFrame } from '@/features/modules/lab/components/lab-frame';
 
 interface TerminalViewProps {
   port: 0 | 1;
   title: string;
   subtitle: string;
-  onStatsUpdate?: (stats: Stats) => void;
 }
 
 export interface TerminalViewHandle {
@@ -18,7 +17,7 @@ export interface TerminalViewHandle {
   stop: () => void;
 }
 
-export const TerminalView = ({ port, title, subtitle, onStatsUpdate, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
+export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
     const { isRunning, stats, start, stop } = useEmulator();
 
     useImperativeHandle(ref, () => ({
@@ -26,9 +25,7 @@ export const TerminalView = ({ port, title, subtitle, onStatsUpdate, ref }: Term
       stop,
     }));
 
-    useEffect(() => {
-      if (stats) onStatsUpdate?.(stats);
-    }, [stats, onStatsUpdate]);
+
 
     const isConnected = isRunning && Number(stats?.speed) > 0;
     const isConnecting = isRunning && !isConnected;
