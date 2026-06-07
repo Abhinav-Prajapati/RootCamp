@@ -1,8 +1,3 @@
-/**
- * React context that owns the singleton LinuxEmulatorManager instance.
- * Exposes `isRunning`, `stats`, `start`, `stop`, and the raw `manager`
- * so any component in the tree can interact with the emulator.
- */
 import React, { createContext, use, useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 
@@ -17,26 +12,28 @@ interface EmulatorContextValue {
 const EmulatorContext = createContext<EmulatorContextValue | null>(null);
 
 export function EmulatorProvider({ children }: { children: React.ReactNode }) {
-  const [manager] = useState<LinuxEmulatorManager>(() => new LinuxEmulatorManager('/worker.js'));
+  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
   const [isRunning, setIsRunning] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
-
-  // When true, stale stats from the worker are ignored (prevents UI flicker on stop)
   const stoppedRef = useRef(false);
 
   useEffect(() => {
+    const newManager = new LinuxEmulatorManager('/worker.js');
+    setManager(newManager);
+
     const handleStats = (newStats: Stats) => {
       if (stoppedRef.current) return;
       setStats(newStats);
     };
 
-    manager.on('stats', handleStats);
+    newManager.on('stats', handleStats);
 
     return () => {
-      manager.off('stats', handleStats);
-      manager.terminate();
+      newManager.off('stats', handleStats);
+      newManager.terminate(); 
+      setManager(null); 
     };
-  }, [manager]);
+  }, []);
 
   const start = useCallback(() => {
     stoppedRef.current = false;
