@@ -1,5 +1,4 @@
 import { useNavigate } from 'react-router-dom';
-import { logoutUser } from '../api/auth-api';
 import { useAuth } from '@/providers/auth';
 import { useUserProfile } from '@/features/profile/api';
 import { Button } from '@/components/ui/button';
@@ -12,18 +11,19 @@ import {
 } from '@/components/ui/menu';
 import { User, LogOut, Shield, UserCircle, ChevronDown } from 'lucide-react';
 
-const handleLogout = async (logoutUser: () => Promise<void>) => {
-  try {
-    await logoutUser();
-  } catch (error) {
-    console.error("Failed to log out:", error);
-  }
-};
-
 export const ProfileMenu = () => {
   const { user, logoutUser } = useAuth();
-  const { data: profile } = useUserProfile({ userId: user?.id || '' });
   const navigate = useNavigate();
+  const { data: profile } = useUserProfile({ userId: user?.id || '' });
+
+  const handleLogout = async () => {
+    try {
+      await logoutUser();
+      navigate('/auth/login');
+    } catch (error) {
+      console.error("Failed to log out:", error);
+    }
+  };
 
   const displayName = profile?.name || user?.email?.split('@')[0] || 'User';
 
@@ -73,7 +73,7 @@ export const ProfileMenu = () => {
           </MenuItem>
           <MenuItem
             value="logout"
-            onClick={() => handleLogout(logoutUser)}
+            onClick={handleLogout}
           >
             <LogOut className="size-4 me-2.5" /> Logout
           </MenuItem>

@@ -3,6 +3,7 @@ import type { User, Session } from '@supabase/supabase-js';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
 import { jwtDecode } from 'jwt-decode';
+import { logoutUser as logoutUserAPI } from '@/features/auth/api/auth-api';
 
 export type UserRole = Database['public']['Enums']['user_role'] | null;
 
@@ -11,6 +12,7 @@ interface AuthContextType {
   user: User | null;
   role: UserRole;
   loading: boolean;
+  logoutUser: () => Promise<void>;
 }
 
 const AuthContext = createContext<AuthContextType>({
@@ -18,6 +20,7 @@ const AuthContext = createContext<AuthContextType>({
   user: null,
   role: null,
   loading: true,
+  logoutUser: async () => {},
 });
 
 interface SupabaseJwt {
@@ -73,7 +76,7 @@ export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
     return () => subscription.unsubscribe();
   }, []);
 
-  const value = useMemo(() => ({ session, user, role, loading }), [session, user, role, loading]);
+  const value = useMemo(() => ({ session, user, role, loading, logoutUser: logoutUserAPI }), [session, user, role, loading]);
 
   return (
     <AuthContext.Provider value={value}>
