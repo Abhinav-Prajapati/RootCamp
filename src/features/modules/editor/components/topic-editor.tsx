@@ -69,8 +69,8 @@ export function TopicEditor({
     const editorEl = editorScrollRef.current;
     const previewEl = previewScrollRef.current;
 
-    if (editorEl) editorEl.addEventListener('scroll', handleEditorScroll);
-    if (previewEl) previewEl.addEventListener('scroll', handlePreviewScroll);
+    if (editorEl) editorEl.addEventListener('scroll', handleEditorScroll, { passive: true });
+    if (previewEl) previewEl.addEventListener('scroll', handlePreviewScroll, { passive: true });
 
     return () => {
       if (editorEl) editorEl.removeEventListener('scroll', handleEditorScroll);

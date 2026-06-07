@@ -71,8 +71,8 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
   useEffect(() => {
     const editorEl = taskEditorScrollRef.current;
     const previewEl = taskPreviewScrollRef.current;
-    if (editorEl) editorEl.addEventListener('scroll', handleTaskEditorScroll);
-    if (previewEl) previewEl.addEventListener('scroll', handleTaskPreviewScroll);
+    if (editorEl) editorEl.addEventListener('scroll', handleTaskEditorScroll, { passive: true });
+    if (previewEl) previewEl.addEventListener('scroll', handleTaskPreviewScroll, { passive: true });
     return () => {
       if (editorEl) editorEl.removeEventListener('scroll', handleTaskEditorScroll);
       if (previewEl) previewEl.removeEventListener('scroll', handleTaskPreviewScroll);
