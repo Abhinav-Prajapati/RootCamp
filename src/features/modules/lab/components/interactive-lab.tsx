@@ -154,11 +154,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 <LabTaskItem
                   key={task.id}
                   task={task}
-                  isPassed={task.status === 'passed'}
-                  isFailed={task.status === 'failed'}
-                  allTasksPassed={allTasksPassed}
-                  hasNextTopic={hasNextTopic}
-                  isLastTask={task.id === tasks[tasks.length - 1].id}
+                    taskContext={{
+                      isPassed: task.status === 'passed',
+                      isFailed: task.status === 'failed',
+                      allTasksPassed: allTasksPassed,
+                      hasNextTopic: hasNextTopic,
+                      isLastTask: task.id === tasks[tasks.length - 1].id
+                    }}
                   runSetup={runSetup}
                   runTest={runTest}
                   runCleanup={runCleanup}

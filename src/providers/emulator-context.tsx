@@ -3,7 +3,7 @@
  * Exposes `isRunning`, `stats`, `start`, `stop`, and the raw `manager`
  * so any component in the tree can interact with the emulator.
  */
-import React, { createContext, useContext, useEffect, useState, useRef, useMemo, useCallback } from 'react';
+import React, { createContext, use, useEffect, useState, useRef, useMemo, useCallback } from 'react';
 import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 
 interface EmulatorContextValue {
@@ -61,7 +61,7 @@ export function EmulatorProvider({ children }: { children: React.ReactNode }) {
 }
 
 export function useEmulator() {
-  const context = useContext(EmulatorContext);
+  const context = use(EmulatorContext);
   if (!context) {
     throw new Error('useEmulator must be used within an EmulatorProvider');
   }

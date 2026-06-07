@@ -1,4 +1,4 @@
-import { useCallback, useRef, useState, useImperativeHandle, forwardRef } from 'react';
+import { useCallback, useRef, useState, useImperativeHandle } from 'react';
 import { Activity, Play, Square } from 'lucide-react';
 import { Button } from "@/components/ui/button";
 import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
@@ -18,8 +18,7 @@ export interface TerminalViewHandle {
   stop: () => void;
 }
 
-export const TerminalView = forwardRef<TerminalViewHandle, TerminalViewProps>(
-  ({ manager, port, title, subtitle, onStatsUpdate }, ref) => {
+export const TerminalView = ({ manager, port, title, subtitle, onStatsUpdate, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
     const terminalRef = useRef<V86TerminalHandle>(null);
     const [isRunning, setIsRunning] = useState(false);
     const [stats, setStats] = useState<Stats | null>(null);
@@ -113,7 +112,6 @@ export const TerminalView = forwardRef<TerminalViewHandle, TerminalViewProps>(
         </div>
       </TerminalFrame>
     );
-  }
-);
+  };
 
 TerminalView.displayName = 'TerminalView';

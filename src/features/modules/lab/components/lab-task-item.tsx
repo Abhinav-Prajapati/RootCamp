@@ -7,11 +7,13 @@ import { AccordionItem, AccordionTrigger, AccordionContent } from '@/components/
 
 interface LabTaskItemProps {
   task: any;
-  isPassed: boolean;
-  isFailed: boolean;
-  allTasksPassed: boolean;
-  hasNextTopic: boolean;
-  isLastTask: boolean;
+  taskContext: {
+    isPassed: boolean;
+    isFailed: boolean;
+    allTasksPassed: boolean;
+    hasNextTopic: boolean;
+    isLastTask: boolean;
+  };
   runSetup: (task: any) => void;
   runTest: (task: any) => void;
   runCleanup: (task: any) => void;
@@ -22,11 +24,7 @@ interface LabTaskItemProps {
 
 export function LabTaskItem({
   task,
-  isPassed,
-  isFailed,
-  allTasksPassed,
-  hasNextTopic,
-  isLastTask,
+  taskContext,
   runSetup,
   runTest,
   runCleanup,
@@ -35,6 +33,8 @@ export function LabTaskItem({
   toaster
 }: LabTaskItemProps) {
   const [flagInput, setFlagInput] = useState("");
+
+  const { isPassed, isFailed, allTasksPassed, hasNextTopic, isLastTask } = taskContext;
 
   const handleFlagSubmit = () => {
     if (flagInput.trim() === task.ctf_flag) {

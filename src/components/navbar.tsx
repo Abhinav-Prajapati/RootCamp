@@ -13,16 +13,16 @@ import {
   NAVBAR_FAR_RIGHT_PATHS
 } from '@/components/ui/navbar-paths';
 
+const protectedLinks = [
+  { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
+  { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
+  { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
+];
+
 export function Navbar() {
   const { role, user } = useAuth();
   const location = useLocation();
   const isAuthenticated = !!user;
-
-  const protectedLinks = [
-    { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-    { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
-    { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
-  ];
 
   return (
     <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50 font-orbitron">

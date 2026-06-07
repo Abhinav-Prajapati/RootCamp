@@ -19,7 +19,7 @@ import type { Paths } from '@/utils/frame';
 
 interface ConceptRowProps {
   content: string;
-  renderMarkdown?: (md: string) => React.ReactNode;
+  parseMarkdown?: (md: string) => React.ReactNode;
 }
 
 const COLOR_MAP: Record<string, { text: string }> = {
@@ -49,7 +49,7 @@ const conceptFramePaths: Paths = [
   }
 ];
 
-export const ConceptRow = React.memo(function ConceptRow({ content, renderMarkdown }: ConceptRowProps) {
+export const ConceptRow = React.memo(function ConceptRow({ content, parseMarkdown }: ConceptRowProps) {
   const items = parseList(content);
 
   if (items.length === 0) return null;
@@ -113,7 +113,7 @@ export const ConceptRow = React.memo(function ConceptRow({ content, renderMarkdo
               )}
               {item.text && (
                 <div className="font-dm-sans text-[16px] text-cyan-300/45 leading-relaxed [&>p:last-child]:mb-0 [&>p]:mb-2">
-                  {renderMarkdown ? renderMarkdown(item.text) : item.text}
+                  {parseMarkdown ? parseMarkdown(item.text) : item.text}
                 </div>
               )}
             </div>

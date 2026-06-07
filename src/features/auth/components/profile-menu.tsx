@@ -12,18 +12,18 @@ import {
 } from '@/components/ui/menu';
 import { User, LogOut, Shield, UserCircle, ChevronDown } from 'lucide-react';
 
+const handleLogout = async (logoutUser: () => Promise<void>) => {
+  try {
+    await logoutUser();
+  } catch (error) {
+    console.error("Failed to log out:", error);
+  }
+};
+
 export const ProfileMenu = () => {
-  const { user } = useAuth();
+  const { user, logoutUser } = useAuth();
   const { data: profile } = useUserProfile({ userId: user?.id || '' });
   const navigate = useNavigate();
-
-  const handleLogout = async () => {
-    try {
-      await logoutUser();
-    } catch (error) {
-      console.error("Failed to log out:", error);
-    }
-  };
 
   const displayName = profile?.name || user?.email?.split('@')[0] || 'User';
 
@@ -73,7 +73,7 @@ export const ProfileMenu = () => {
           </MenuItem>
           <MenuItem
             value="logout"
-            onClick={handleLogout}
+            onClick={() => handleLogout(logoutUser)}
           >
             <LogOut className="size-4 me-2.5" /> Logout
           </MenuItem>

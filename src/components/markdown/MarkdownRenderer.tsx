@@ -56,15 +56,15 @@ const renderMarkdownCallback = (md: string) => <MarkdownRenderer content={md} />
 function renderDirective(language: string, content: string): React.ReactNode | null {
   switch (language) {
     case 'cards':
-      return <CardGrid content={content} renderMarkdown={renderMarkdownCallback} />;
+      return <CardGrid content={content} parseMarkdown={renderMarkdownCallback} />;
     case 'concepts':
-      return <ConceptRow content={content} renderMarkdown={renderMarkdownCallback} />;
+      return <ConceptRow content={content} parseMarkdown={renderMarkdownCallback} />;
     case 'callout':
-      return <Callout content={content} renderMarkdown={renderMarkdownCallback} />;
+      return <Callout content={content} parseMarkdown={renderMarkdownCallback} />;
     case 'image':
       return <CustomImage content={content} />;
     case 'layout':
-      return <LayoutGrid content={content} renderMarkdown={renderMarkdownCallback} />;
+      return <LayoutGrid content={content} parseMarkdown={renderMarkdownCallback} />;
     default:
       return null;
   }

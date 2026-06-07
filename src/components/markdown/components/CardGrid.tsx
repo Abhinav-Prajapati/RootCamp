@@ -19,7 +19,7 @@ import type { Paths } from '@/utils/frame';
 
 interface CardGridProps {
   content: string;
-  renderMarkdown?: (md: string) => React.ReactNode;
+  parseMarkdown?: (md: string) => React.ReactNode;
 }
 
 const COLOR_MAP: Record<string, { bg: string, border: string, text: string }> = {
@@ -69,7 +69,7 @@ const cardFramePaths: Paths = [
   }
 ];
 
-export const CardGrid = React.memo(function CardGrid({ content, renderMarkdown }: CardGridProps) {
+export const CardGrid = React.memo(function CardGrid({ content, parseMarkdown }: CardGridProps) {
   const items = parseList(content);
 
   if (items.length === 0) return null;
@@ -133,7 +133,7 @@ export const CardGrid = React.memo(function CardGrid({ content, renderMarkdown }
               {/* Description */}
               {item.text && (
                 <div className="font-dm-sans text-[16px] text-cyan-300/50 leading-relaxed [&>p:last-child]:mb-0 [&>p]:mb-2">
-                  {renderMarkdown ? renderMarkdown(item.text) : item.text}
+                  {parseMarkdown ? parseMarkdown(item.text) : item.text}
                 </div>
               )}
             </div>

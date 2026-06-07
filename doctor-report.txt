@@ -1,0 +1,5 @@
+React Doctor v0.4.2
+
+[?25l? Choose what to scan › - Use arrow-keys. Return to submit.
+❯   Full codebase - Scan every source file
+    Uncommitted changes (13)

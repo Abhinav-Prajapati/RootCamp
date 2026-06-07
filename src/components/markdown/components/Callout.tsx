@@ -24,7 +24,7 @@ import { ResolvedIcon } from '../icon-resolver';
 
 interface CalloutProps {
   content: string;
-  renderMarkdown?: (md: string) => React.ReactNode;
+  parseMarkdown?: (md: string) => React.ReactNode;
 }
 
 interface CalloutStyle {
@@ -94,7 +94,7 @@ const CALLOUT_STYLES: Record<string, CalloutStyle> = {
   },
 };
 
-export const Callout = React.memo(function Callout({ content, renderMarkdown }: CalloutProps) {
+export const Callout = React.memo(function Callout({ content, parseMarkdown }: CalloutProps) {
   const meta = parseMeta(content);
 
   const type = meta.type || 'tip';
@@ -121,7 +121,7 @@ export const Callout = React.memo(function Callout({ content, renderMarkdown }: 
             </div>
           )}
           <div className={`font-dm-sans text-[16px] leading-relaxed [&>p:last-child]:mb-0 [&>p]:mb-2 ${style.textColor}`}>
-            {renderMarkdown ? renderMarkdown(body) : body}
+            {parseMarkdown ? parseMarkdown(body) : body}
           </div>
         </div>
       </div>
