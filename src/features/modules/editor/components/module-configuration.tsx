@@ -118,6 +118,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
                   <div key={idx} className="bg-primary/10 text-primary border border-primary/30 px-3 py-1.5 rounded-none text-xs font-bold tracking-widest flex items-center gap-2 shadow-[0_0_8px_rgba(var(--color-primary),0.1)]">
                     {tag}
                     <button
+                      type="button"
                       onClick={() => setMod({ ...mod, tags: mod.tags?.filter((_, i) => i !== idx) || [] })}
                       className="hover:text-destructive transition-colors ml-1"
                     >

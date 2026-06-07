@@ -116,10 +116,10 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
                   </Button>
 
                   <div className="flex-col hidden group-hover:flex mr-1 shrink-0">
-                    <button onClick={() => moveTopic(index, 'up')} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
+                    <button type="button" onClick={() => moveTopic(index, 'up')} disabled={index === 0} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
                       <ChevronUp className="w-3 h-3" />
                     </button>
-                    <button onClick={() => moveTopic(index, 'down')} disabled={index === (mod.topics?.length || 0) - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
+                    <button type="button" onClick={() => moveTopic(index, 'down')} disabled={index === (mod.topics?.length || 0) - 1} className="text-muted-foreground hover:text-foreground disabled:opacity-30 p-0.5">
                       <ChevronDown className="w-3 h-3" />
                     </button>
                   </div>

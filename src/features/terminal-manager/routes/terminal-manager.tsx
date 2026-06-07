@@ -7,14 +7,11 @@ import { SnapshotControl } from '../components/snapshot-control';
 import { TerminalView } from '../components/terminal-view';
 
 export const TerminalManagerPage = () => {
-  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
+  const [manager] = useState<LinuxEmulatorManager>(() => new LinuxEmulatorManager('/worker.js'));
   const [stats, setStats] = useState<Stats | null>(null);
 
   useEffect(() => {
-    const managerInstance = new LinuxEmulatorManager('/worker.js');
-    setManager(managerInstance);
-
-    managerInstance.on('state_saved', (data: ArrayBuffer | Uint8Array) => {
+    manager.on('state_saved', (data: ArrayBuffer | Uint8Array) => {
       const blob = new Blob([data as BlobPart], { type: 'application/octet-stream' });
       const a = document.createElement('a');
       a.download = 'v86state.bin';
@@ -26,14 +23,14 @@ export const TerminalManagerPage = () => {
       setTimeout(() => window.URL.revokeObjectURL(downloadUrl), 1000);
     });
 
-    managerInstance.on('error', (msg: string) => {
+    manager.on('error', (msg: string) => {
       alert(msg);
     });
 
     return () => {
-      managerInstance.terminate();
+      manager.terminate();
     };
-  }, []);
+  }, [manager]);
 
   const handleSaveState = useCallback(() => {
     manager?.saveState();

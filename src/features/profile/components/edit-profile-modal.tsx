@@ -69,7 +69,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
   return (
     <DialogRoot open={isOpen} onOpenChange={(details) => setIsOpen(details.open)}>
       <DialogTrigger asChild>
-        <button className="absolute bottom-0 right-0 w-8 h-8 rounded-full border border-primary bg-background flex items-center justify-center text-primary hover:bg-primary hover:text-background transition-colors cursor-pointer z-20">
+        <button type="button" className="absolute bottom-0 right-0 w-8 h-8 rounded-full border border-primary bg-background flex items-center justify-center text-primary hover:bg-primary hover:text-background transition-colors cursor-pointer z-20">
           <Edit2 className="w-4 h-4" />
         </button>
       </DialogTrigger>

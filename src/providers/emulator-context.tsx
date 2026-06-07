@@ -17,7 +17,7 @@ interface EmulatorContextValue {
 const EmulatorContext = createContext<EmulatorContextValue | null>(null);
 
 export function EmulatorProvider({ children }: { children: React.ReactNode }) {
-  const [manager, setManager] = useState<LinuxEmulatorManager | null>(null);
+  const [manager] = useState<LinuxEmulatorManager>(() => new LinuxEmulatorManager('/worker.js'));
   const [isRunning, setIsRunning] = useState(false);
   const [stats, setStats] = useState<Stats | null>(null);
 
@@ -25,22 +25,18 @@ export function EmulatorProvider({ children }: { children: React.ReactNode }) {
   const stoppedRef = useRef(false);
 
   useEffect(() => {
-    const newManager = new LinuxEmulatorManager('/worker.js');
-    setManager(newManager);
-
     const handleStats = (newStats: Stats) => {
       if (stoppedRef.current) return;
       setStats(newStats);
     };
 
-    newManager.on('stats', handleStats);
+    manager.on('stats', handleStats);
 
     return () => {
-      newManager.off('stats', handleStats);
-      newManager.terminate();
-      setManager(null);
+      manager.off('stats', handleStats);
+      manager.terminate();
     };
-  }, []);
+  }, [manager]);
 
   const start = useCallback(() => {
     stoppedRef.current = false;

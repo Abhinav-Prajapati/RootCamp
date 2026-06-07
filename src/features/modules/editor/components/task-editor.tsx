@@ -81,15 +81,17 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
   // Debounced task description logic
   const [localDesc, setLocalDesc] = useState(task.description ?? '');
+  const [prevPropDesc, setPrevPropDesc] = useState(task.description ?? '');
   const latestDescRef = useRef(task.description ?? '');
   const descTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  if (task.description !== prevPropDesc) {
+    setPrevPropDesc(task.description ?? '');
     if (task.description !== latestDescRef.current) {
       setLocalDesc(task.description ?? '');
       latestDescRef.current = task.description ?? '';
     }
-  }, [task.description]);
+  }
 
   const handleDescChange = (value: string) => {
     setLocalDesc(value);

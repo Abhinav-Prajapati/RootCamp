@@ -74,6 +74,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 
               return (
                 <button
+                  type="button"
                   key={topic.id}
                   onClick={() => onSelectTopic(index)}
                   className={`relative w-full text-left px-3 h-14 flex items-center transition-all duration-200 group outline-none

@@ -43,15 +43,17 @@ export function TopicEditor({
 
   // Debounced content logic
   const [localContent, setLocalContent] = useState(topic.content ?? '');
+  const [prevPropContent, setPrevPropContent] = useState(topic.content ?? '');
   const latestLocalRef = useRef(topic.content ?? '');
   const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
-  useEffect(() => {
+  if (topic.content !== prevPropContent) {
+    setPrevPropContent(topic.content ?? '');
     if (topic.content !== latestLocalRef.current) {
       setLocalContent(topic.content ?? '');
       latestLocalRef.current = topic.content ?? '';
     }
-  }, [topic.content]);
+  }
 
   const handleEditorChange = (value: string) => {
     setLocalContent(value);

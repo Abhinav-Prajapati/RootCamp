@@ -50,6 +50,7 @@ function Button({
   }) {
   return (
     <button
+      type="button"
       {...props}
       className={twMerge(buttonVariants({ variant, shape, className }))}
     >
