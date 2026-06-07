@@ -1,12 +1,12 @@
-import { useCallback, useRef, useState, useImperativeHandle } from 'react';
+import { useEffect, useImperativeHandle } from 'react';
 import { Activity, Play, Square } from 'lucide-react';
 import { Button } from "@/components/ui/button";
-import { V86Terminal, type V86TerminalHandle } from '@/components/terminal/V86Terminal';
-import { type LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
+import { V86Terminal } from '@/components/terminal/V86Terminal';
+import { useEmulator } from '@/providers/emulator-context';
+import { type Stats } from '@/lib/emulator-manager';
 import { TerminalFrame } from '@/features/modules/lab/components/lab-frame';
 
 interface TerminalViewProps {
-  manager: LinuxEmulatorManager;
   port: 0 | 1;
   title: string;
   subtitle: string;
@@ -18,25 +18,17 @@ export interface TerminalViewHandle {
   stop: () => void;
 }
 
-export const TerminalView = ({ manager, port, title, subtitle, onStatsUpdate, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
-    const terminalRef = useRef<V86TerminalHandle>(null);
-    const [isRunning, setIsRunning] = useState(false);
-    const [stats, setStats] = useState<Stats | null>(null);
+export const TerminalView = ({ port, title, subtitle, onStatsUpdate, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
+    const { isRunning, stats, start, stop } = useEmulator();
 
     useImperativeHandle(ref, () => ({
-      start: () => terminalRef.current?.start(),
-      stop: () => terminalRef.current?.stop(),
+      start,
+      stop,
     }));
 
-    const handleStats = useCallback((s: Stats) => {
-      setStats(s);
-      onStatsUpdate?.(s);
-    }, [onStatsUpdate]);
-
-    const handleRunningChange = useCallback((r: boolean) => {
-      setIsRunning(r);
-      if (!r) setStats(null);
-    }, []);
+    useEffect(() => {
+      if (stats) onStatsUpdate?.(stats);
+    }, [stats, onStatsUpdate]);
 
     const isConnected = isRunning && Number(stats?.speed) > 0;
     const isConnecting = isRunning && !isConnected;
@@ -56,7 +48,7 @@ export const TerminalView = ({ manager, port, title, subtitle, onStatsUpdate, re
               <div className="flex items-center gap-2">
                 {!isRunning ? (
                   <Button
-                    onClick={() => terminalRef.current?.start()}
+                    onClick={start}
                     variant="default"
                     shape="simple"
                   >
@@ -64,7 +56,7 @@ export const TerminalView = ({ manager, port, title, subtitle, onStatsUpdate, re
                   </Button>
                 ) : (
                   <Button
-                    onClick={() => terminalRef.current?.stop()}
+                    onClick={stop}
                     variant="secondary"
                     shape="simple"
                   >
@@ -101,11 +93,7 @@ export const TerminalView = ({ manager, port, title, subtitle, onStatsUpdate, re
 
           <div className="flex-1 overflow-hidden p-3 relative z-10">
             <V86Terminal
-              ref={terminalRef}
-              manager={manager}
               port={port}
-              onStats={handleStats}
-              onRunningChange={handleRunningChange}
               className="w-full h-full"
             />
           </div>

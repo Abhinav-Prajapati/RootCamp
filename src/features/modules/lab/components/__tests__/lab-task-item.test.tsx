@@ -27,11 +27,13 @@ const mockToaster = {
 };
 
 const defaultProps = {
-  isPassed: false,
-  isFailed: false,
-  allTasksPassed: false,
-  hasNextTopic: false,
-  isLastTask: false,
+  taskContext: {
+    isPassed: false,
+    isFailed: false,
+    allTasksPassed: false,
+    hasNextTopic: false,
+    isLastTask: false,
+  },
   runSetup: vi.fn(),
   runTest: vi.fn(),
   runCleanup: vi.fn(),
