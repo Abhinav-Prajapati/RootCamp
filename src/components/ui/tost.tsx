@@ -2,7 +2,7 @@ import { Button } from "@/components/ui/button";
 import { X } from "lucide-react";
 import { Frame } from "@/components/ui/frame";
 import { twMerge } from "tailwind-merge";
-import { Toast, Toaster, createToaster } from "@ark-ui/react/toast";
+import { Toast, Toaster } from "@ark-ui/react/toast";
 import { Portal } from "@ark-ui/react/portal";
 
 function ToasterRoot({
