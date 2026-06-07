@@ -26,7 +26,7 @@ function Frame({
 
       return () => instance.destroy();
     }
-  }, [paths]);
+  }, [paths, enableBackdropBlur, enableViewBox]);
 
   return (
     <svg
