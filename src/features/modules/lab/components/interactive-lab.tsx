@@ -3,7 +3,7 @@
  * task accordion with setup/cleanup lifecycle, terminal, and grading.
  */
 import { Navigate } from 'react-router-dom';
-import { useMemo, useState, useEffect, useCallback } from 'react';
+import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2, SquareCheck } from 'lucide-react';
 
 import { ModuleSidebar } from './module-sidebar';
