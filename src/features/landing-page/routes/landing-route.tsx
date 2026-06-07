@@ -1,4 +1,4 @@
-import { createContext, useState } from "react";
+import { createContext, useState, useMemo } from "react";
 import { useNavigate } from "react-router-dom";
 import { twMerge } from "tailwind-merge";
 import { Navbar } from "@/components/navbar";
@@ -18,8 +18,10 @@ export default function App() {
   const [showMenu, setShowMenu] = useState(false);
   const navigate = useNavigate();
 
+  const menuContextValue = useMemo(() => ({ showMenu, setShowMenu }), [showMenu, setShowMenu]);
+
   return (
-    <MobileMenuContext.Provider value={{ showMenu, setShowMenu }}>
+    <MobileMenuContext.Provider value={menuContextValue}>
       <div
         className={twMerge([
           "min-h-screen text-white font-sans font-orbitron overflow-x-hidden",
