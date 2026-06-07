@@ -67,9 +67,12 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
   }, [toaster]);
 
-  useEffect(() => {
+  const [prevTopicIndex, setPrevTopicIndex] = useState(activeTopicIndex);
+
+  if (activeTopicIndex !== prevTopicIndex) {
+    setPrevTopicIndex(activeTopicIndex);
     setOpenTasks([]);
-  }, [activeTopicIndex]);
+  }
 
   const topicIdToComplete = activeTopic?.id;
   useEffect(() => {
