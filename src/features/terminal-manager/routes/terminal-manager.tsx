@@ -10,7 +10,27 @@ function TerminalManagerContent() {
   const { manager, stats } = useEmulator();
 
   const handleSaveState = useCallback(() => {
-    manager?.saveState();
+    if (!manager) return;
+    
+    // Listen for the state_saved event
+    const handleStateSaved = (state: ArrayBuffer) => {
+      // Create a blob and download it
+      const blob = new Blob([state], { type: 'application/octet-stream' });
+      const url = URL.createObjectURL(blob);
+      const link = document.createElement('a');
+      link.href = url;
+      link.download = `emulator-state-${Date.now()}.bin`;
+      document.body.appendChild(link);
+      link.click();
+      document.body.removeChild(link);
+      URL.revokeObjectURL(url);
+      
+      // Remove the listener after handling
+      manager.off('state_saved', handleStateSaved);
+    };
+    
+    manager.on('state_saved', handleStateSaved);
+    manager.saveState();
   }, [manager]);
 
   const handleLoadState = useCallback((buffer: ArrayBuffer) => {
