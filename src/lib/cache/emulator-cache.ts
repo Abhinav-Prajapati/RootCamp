@@ -55,6 +55,7 @@ export const fetchAndCacheEmulatorState = async (
     compressedBuffer = await response.arrayBuffer();
     onProgress?.({ phase: 'downloading', percent: 100 });
   }
+  
   onProgress?.({ phase: 'decompressing', percent: 100 });
 
   const compressedArray = new Uint8Array(compressedBuffer);
@@ -65,7 +66,15 @@ export const fetchAndCacheEmulatorState = async (
     decompressedArray.byteOffset + decompressedArray.byteLength,
   ) as ArrayBuffer;
 
-  await cache.put(url, new Response(exactBuffer));
+  await cache.put(
+    url,
+    new Response(exactBuffer, {
+      headers: {
+        'Content-Length': exactBuffer.byteLength.toString(),
+        'Content-Type': 'application/octet-stream',
+      },
+    }),
+  );
 
   onProgress?.({ phase: 'done', percent: 100 });
   return exactBuffer;
