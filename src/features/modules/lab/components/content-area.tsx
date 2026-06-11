@@ -3,7 +3,7 @@
  * an optional terminal on the right, and topic navigation at the bottom.
  */
 import React from 'react';
-import { ChevronLeft, ChevronRight, Power, Activity } from 'lucide-react';
+import { ChevronLeft, ChevronRight, Power, Activity, Loader2 } from 'lucide-react';
 import { SidebarFrame } from './lab-frame';
 import { Button } from '@/components/ui/button';
 import { useEmulator } from '@/providers/emulator-context';
@@ -29,10 +29,15 @@ export function ContentArea({
   onNavigateTopic,
   onTerminalConnect,
 }: ContentAreaProps) {
-  const { isRunning, stats: termStats } = useEmulator();
+  const { isRunning, isStarting, downloadProgress, stats: termStats } = useEmulator();
   const hasPrev = activeTopicIndex > 0;
   const hasNext = activeTopicIndex < totalTopics - 1;
   const showTerminal = hasTasks;
+
+  const showProgress = downloadProgress && downloadProgress.phase !== 'done';
+  const progressLabel = downloadProgress?.phase === 'decompressing'
+    ? 'Decompressing state…'
+    : `Downloading state… ${downloadProgress?.percent ?? 0}%`;
 
   return (
     <SidebarFrame className={`min-w-0 ${showTerminal ? 'flex-1' : 'w-[60%] mx-auto'}`}>
@@ -62,6 +67,26 @@ export function ContentArea({
                   <div className={`w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-emerald-400 shadow-[0_0_4px_rgba(52,211,153,0.5)]' : 'bg-cyan-700/40'}`} />
                 </div>
               </div>
+              {showProgress && (
+                <div className="shrink-0 px-4 py-1.5 bg-cyan-950/30 border-b border-cyan-800/20">
+                  <div className="flex items-center justify-between mb-1">
+                    <span className="text-[10px] font-mono text-cyan-400/80 tracking-wide">{progressLabel}</span>
+                    {downloadProgress?.phase === 'decompressing' && (
+                      <Loader2 className="w-3 h-3 text-cyan-400 animate-spin" />
+                    )}
+                  </div>
+                  <div className="w-full h-1 bg-cyan-900/40 rounded-full overflow-hidden">
+                    <div
+                      className="h-full bg-gradient-to-r from-cyan-500 to-cyan-300 rounded-full transition-all duration-200 ease-out"
+                      style={{
+                        width: downloadProgress?.phase === 'decompressing'
+                          ? '100%'
+                          : `${downloadProgress?.percent ?? 0}%`,
+                      }}
+                    />
+                  </div>
+                </div>
+              )}
               <div className="flex-1 relative overflow-hidden p-2">{terminalSlot}</div>
             </div>
           )}
@@ -85,8 +110,12 @@ export function ContentArea({
           </div>
           <div className="flex items-center gap-2">
             {showTerminal && (
-              <Button variant={isRunning ? 'destructive' : 'success'} shape="simple" onClick={onTerminalConnect} className="!px-4 !py-1 text-[12px] !mb-0 shadow-[0_0_15px_rgba(0,0,0,0.2)]">
-                <Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}
+              <Button variant={isRunning ? 'destructive' : 'success'} shape="simple" onClick={onTerminalConnect} disabled={isStarting} className="!px-4 !py-1 text-[12px] !mb-0 shadow-[0_0_15px_rgba(0,0,0,0.2)]">
+                {isStarting ? (
+                  <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Starting...</>
+                ) : (
+                  <><Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}</>
+                )}
               </Button>
             )}
           </div>

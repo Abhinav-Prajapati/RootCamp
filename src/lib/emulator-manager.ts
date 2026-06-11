@@ -46,8 +46,15 @@ export class LinuxEmulatorManager {
     this.listeners.clear();
   }
 
-  start() {
-    this.worker.postMessage({ type: 'boot' });
+  start(stateBuffer?: ArrayBuffer) {
+    if (stateBuffer) {
+      this.worker.postMessage(
+        { type: 'boot', payload: stateBuffer },
+        [stateBuffer],
+      );
+    } else {
+      this.worker.postMessage({ type: 'boot', payload: null });
+    }
   }
 
   stop() {

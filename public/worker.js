@@ -34,7 +34,6 @@ function update_info() {
   let now = Date.now();
   let instruction_counter = emulator.get_instruction_counter();
 
-  // V86 counter is uint32 — handle overflow wraparound
   if (instruction_counter < last_instr_counter) last_instr_counter -= 0x100000000;
 
   let last_ips = instruction_counter - last_instr_counter;
@@ -79,16 +78,26 @@ self.onmessage = function (e) {
         if (!flushInterval) flushInterval = setInterval(flushBuffers, 16);
         return;
       }
-      emulator = new V86({
+
+      var config = {
         wasm_path: "vendor/v86.wasm",
-        memory_size: 128 * 1024 * 1024,
+        memory_size: 64 * 1024 * 1024,
         bios: { url: "vendor/seabios.bin" },
-        hda: { url: "alpine-3.23.4-v86.img" },
-        initial_state: { url: "state/alpine-state-0.3.bin" },
+        acpi: true,
         autostart: true,
         disable_jit: false,
         uart1: true
-      });
+      };
+
+      if (payload && payload instanceof ArrayBuffer && payload.byteLength > 0) {
+        config.initial_state = { buffer: payload };
+      } else {
+        console.error('[Worker] No valid state buffer received. Cannot boot emulator.');
+        self.postMessage({ type: 'error', payload: 'No valid state buffer received. Cannot boot emulator.' });
+        return;
+      }
+
+      emulator = new V86(config);
 
       emulator.add_listener("serial0-output-byte", function (byte) {
         serial0Buffer += String.fromCharCode(byte);
@@ -101,7 +110,7 @@ self.onmessage = function (e) {
       emulator.add_listener("emulator-started", () => {
         last_tick = Date.now();
         statsInterval = setInterval(update_info, 1000);
-        flushInterval = setInterval(flushBuffers, 16); // ~60fps to batch serial output
+        flushInterval = setInterval(flushBuffers, 16);
       });
 
       emulator.add_listener("emulator-stopped", () => {

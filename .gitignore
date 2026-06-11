@@ -36,3 +36,5 @@ public/*.img
 .env
 
 *.xml
+
+*.zst
