@@ -12,6 +12,7 @@ interface ModuleCardProps {
   xp: number
   progress?: number
   icon: "file" | "code" | "server" | "shield" | "database" | "network"
+  creatorName?: string | null
 }
 
 const typeBadgeVariants: Record<string, "default" | "secondary" | "destructive"> = {
@@ -27,6 +28,7 @@ export function ModuleCard({
   tags,
   xp,
   progress = 0,
+  creatorName,
 }: ModuleCardProps) {
   const isCompleted = progress === 100
   const badgeVariant = typeBadgeVariants[type] || "default"
@@ -70,7 +72,7 @@ export function ModuleCard({
         <div className="mt-auto" />
 
         {/* Footer: category + progress */}
-        <div className="pt-3 border-t border-border/20">
+        <div className="pt-3 border-t border-border/20 space-y-2">
           <div className="flex items-center justify-between mb-2">
             <span className="text-[10px] tracking-widest text-muted-foreground uppercase">
               {category}
@@ -84,6 +86,16 @@ export function ModuleCard({
               <span className="text-[10px] text-muted-foreground font-mono">{progress}%</span>
             )}
           </div>
+
+          {/* Creator info */}
+          {creatorName && (
+            <div className="flex items-center gap-1">
+              <span className="text-[10px] text-muted-foreground/60">by</span>
+              <span className="text-[10px] text-muted-foreground/80 font-medium truncate max-w-[120px]">
+                {creatorName}
+              </span>
+            </div>
+          )}
 
           {/* Linear progress bar */}
           <div className="h-1 w-full rounded-full bg-muted/50 overflow-hidden">

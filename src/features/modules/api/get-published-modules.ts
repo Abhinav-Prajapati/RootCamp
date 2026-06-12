@@ -3,15 +3,22 @@ import { supabase } from '@/lib/supabase';
 import type { QueryConfig } from '@/lib/react-query';
 import type { ModuleData } from '../types';
 
-export const getPublishedModules = async (): Promise<ModuleData[]> => {
+export type ModuleWithCreator = ModuleData & {
+  creator_profile?: {
+    name: string | null;
+    avatar_url: string | null;
+  } | null;
+};
+
+export const getPublishedModules = async (): Promise<ModuleWithCreator[]> => {
   const { data, error } = await supabase
     .from('modules')
-    .select('*, topics(tasks(id))')
+    .select('*, topics(tasks(id)), creator_profile:profiles!created_by(name, avatar_url)')
     .eq('is_published', true)
     .order('created_at', { ascending: true });
 
   if (error) throw error;
-  return (data || []) as unknown as ModuleData[];
+  return (data || []) as unknown as ModuleWithCreator[];
 };
 
 export const getPublishedModulesQueryOptions = () => {

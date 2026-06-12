@@ -1,6 +1,6 @@
 import { useState, useMemo } from "react";
 import { useAuth } from "@/providers/auth";
-import { usePublishedModules, useUserProgress } from "../../api";
+import { usePublishedModules, useUserProgress, type ModuleWithCreator } from "../../api";
 
 export function useModulesList() {
   const [searchQuery, setSearchQuery] = useState("");
@@ -12,10 +12,10 @@ export function useModulesList() {
   const { data: userProgress = {} } = useUserProgress({ userId: user?.id });
 
   const allModules = useMemo(() => {
-    return dbModules.map(mod => {
+    return dbModules.map((mod: ModuleWithCreator) => {
       let completedTasks = 0;
       let totalTasks = 0;
-      
+
       if (mod.topics) {
         mod.topics.forEach((topic: any) => {
           if (topic.tasks) {
@@ -31,6 +31,8 @@ export function useModulesList() {
 
       const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
+      const creatorName = mod.creator_profile?.name || null;
+
       return {
         ...mod,
         title: mod.title,
@@ -43,7 +45,8 @@ export function useModulesList() {
         icon: (mod.icon || (mod.category?.toLowerCase() === 'networking' ? 'network'
           : mod.category?.toLowerCase() === 'databases' ? 'database'
             : 'code')) as any,
-        section: (mod.section || mod.category || "THE SHELL").toUpperCase()
+        section: (mod.section || mod.category || "THE SHELL").toUpperCase(),
+        creatorName,
       };
     });
   }, [dbModules, userProgress]);
@@ -66,13 +69,13 @@ export function useModulesList() {
 
   const dynamicSections = useMemo(() => {
     const sectionsMap = new Map<string, { name: string, modules: typeof filteredModules, totalXp: number }>();
-    
+
     // First pass: aggregate totalXp per section from allModules
     const totalXpMap = new Map<string, number>();
     for (const m of allModules) {
       totalXpMap.set(m.section, (totalXpMap.get(m.section) || 0) + m.xp);
     }
-    
+
     // Second pass: group filteredModules by section
     for (const m of filteredModules) {
       if (!sectionsMap.has(m.section)) {
@@ -84,7 +87,7 @@ export function useModulesList() {
       }
       sectionsMap.get(m.section)!.modules.push(m);
     }
-    
+
     return Array.from(sectionsMap.values());
   }, [allModules, filteredModules]);
 
