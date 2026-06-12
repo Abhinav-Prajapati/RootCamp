@@ -11,6 +11,8 @@ import {
 import { Link } from "react-router-dom";
 import { ModuleCard } from './module-card';
 import { useModulesList } from '../hooks/use-modules-list';
+import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
+import { BlurFade } from "@/components/ui/blur-fade";
 
 export const ModulesList = () => {
   const {
@@ -27,8 +29,8 @@ export const ModulesList = () => {
   if (loading) {
     return (
       <div className="flex flex-col justify-center items-center py-32 gap-4">
-        <Loader2 className="w-10 h-10 animate-spin text-primary drop-shadow-primary" />
-        <p className="text-primary/70 font-mono tracking-widest text-sm uppercase">Initializing Modules...</p>
+        <Loader2 className="w-10 h-10 animate-spin text-muted-foreground" />
+        <p className="text-muted-foreground font-mono tracking-widest text-sm uppercase">Initializing Modules...</p>
       </div>
     );
   }
@@ -39,19 +41,19 @@ export const ModulesList = () => {
       <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between p-4">
         <div className="flex flex-1 flex-col gap-4 sm:flex-row sm:items-center">
           <div className="relative max-w-md flex-1">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-primary/50" />
+            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
             <Input
-              placeholder="Query database..."
+              placeholder="Search modules..."
               value={searchQuery}
               onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 bg-transparent border-primary/30 focus-visible:ring-primary/50 text-primary placeholder:text-primary/30"
+              className="pl-9 bg-transparent border-border focus-visible:ring-ring text-foreground placeholder:text-muted-foreground"
             />
           </div>
 
           <MenuRoot>
             <MenuTrigger>
               {difficultyFilter}
-              <ChevronDown className="ml-2 h-4 w-4 text-primary/70" />
+              <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground" />
             </MenuTrigger>
             <MenuPositioner>
               <MenuContent>
@@ -72,7 +74,7 @@ export const ModulesList = () => {
         <MenuRoot>
           <MenuTrigger>
             {statusFilter}
-            <ChevronDown className="ml-2 h-4 w-4 text-primary/70" />
+            <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground" />
           </MenuTrigger>
           <MenuPositioner>
             <MenuContent>
@@ -92,44 +94,55 @@ export const ModulesList = () => {
 
       {/* Modules Grid */}
       <div className="space-y-12">
-        {dynamicSections.map((section) => (
-          <section key={section.name} className="relative">
-            <div className="mb-6 flex items-center justify-between border-b border-primary/10 pb-4">
-              <div className="flex items-center gap-3">
-                <div className="h-5 w-1 rounded-full bg-primary shadow-[0_0_10px_var(--color-primary)]" />
-                <h2 className="text-sm font-bold tracking-[0.2em] text-primary text-shadow-sm text-shadow-primary uppercase">
-                  {section.name}
-                </h2>
+        {dynamicSections.map((section, sectionIdx) => (
+          <BlurFade key={section.name} delay={0.1 + sectionIdx * 0.1}>
+            <section className="relative">
+              <div className="mb-6 flex items-center justify-between border-b border-border/30 pb-4 relative overflow-hidden">
+                <div className="absolute inset-0 -z-10 opacity-15">
+                  <AnimatedGridPattern
+                    numSquares={30}
+                    maxOpacity={0.2}
+                    duration={3}
+                    repeatDelay={0.5}
+                    className="fill-muted stroke-border/20"
+                  />
+                </div>
+                <div className="flex items-center gap-3">
+                  <div className="h-5 w-1 rounded-full bg-foreground/70" />
+                  <h2 className="text-sm font-bold tracking-[0.2em] text-foreground uppercase">
+                    {section.name}
+                  </h2>
+                </div>
+                <div className="flex items-center gap-6 text-sm font-mono">
+                  <span className="text-muted-foreground">
+                    {section.modules.length} BLOCKS
+                  </span>
+                  <span className="flex items-center gap-1.5 text-foreground/70">
+                    <Zap className="h-4 w-4" />
+                    {section.totalXp} XP
+                  </span>
+                </div>
               </div>
-              <div className="flex items-center gap-6 text-sm font-mono">
-                <span className="text-foreground/50">
-                  {section.modules.length} BLOCKS
-                </span>
-                <span className="flex items-center gap-1.5 text-accent text-shadow-sm text-shadow-accent">
-                  <Zap className="h-4 w-4 fill-accent/20" />
-                  {section.totalXp} XP
-                </span>
-              </div>
-            </div>
 
-            <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
-              {section.modules.map((module) => (
-                <Link key={module.id} to={`/module/${module.slug}`} className="group block transition-transform hover:-translate-y-1">
-                  <ModuleCard {...module} />
-                </Link>
-              ))}
-            </div>
-          </section>
+              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+                {section.modules.map((module) => (
+                  <Link key={module.id} to={`/module/${module.slug}`} className="group block">
+                    <ModuleCard {...module} />
+                  </Link>
+                ))}
+              </div>
+            </section>
+          </BlurFade>
         ))}
       </div>
 
       {!loading && dynamicSections.length === 0 && (
         <div className="flex flex-col items-center justify-center py-32">
-          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-primary/5 border border-primary/20 shadow-[0_0_20px_rgba(var(--color-primary),0.1)]">
-            <Search className="h-8 w-8 text-primary/50" />
+          <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted border border-border">
+            <Search className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="mb-2 text-xl font-bold tracking-widest text-primary uppercase">System Empty</h3>
-          <p className="text-sm font-mono text-foreground/50">
+          <h3 className="mb-2 text-xl font-bold tracking-widest text-foreground uppercase">No Results</h3>
+          <p className="text-sm font-mono text-muted-foreground">
             No query targets matched your parameters.
           </p>
         </div>

@@ -1,17 +1,10 @@
 import { Link, useLocation } from 'react-router-dom';
-import { Terminal as TerminalIcon, LayoutTemplate, Activity, Zap } from 'lucide-react';
+import { Terminal as TerminalIcon, LayoutTemplate, Activity, Menu, X } from 'lucide-react';
 import { ProfileMenu } from "@/features/auth";
 import { useAuth } from "@/providers/auth";
-import { Frame } from "@/components/ui/frame";
 import { Button } from "@/components/ui/button";
 import { cn } from '@/lib/utils';
-import { twMerge } from 'tailwind-merge';
-import {
-  NAVBAR_LEFT_WING_PATHS,
-  NAVBAR_CENTER_PATHS,
-  NAVBAR_RIGHT_ACTION_PATHS,
-  NAVBAR_FAR_RIGHT_PATHS
-} from '@/components/ui/navbar-paths';
+import { useState } from 'react';
 
 const protectedLinks = [
   { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
@@ -23,60 +16,104 @@ export function Navbar() {
   const { role, user } = useAuth();
   const location = useLocation();
   const isAuthenticated = !!user;
+  const [mobileOpen, setMobileOpen] = useState(false);
 
   return (
-    <header className="h-18 mt-2 mx-2 lg:-mt-px lg:-mx-px flex fixed top-0 inset-x-0 z-50 font-orbitron">
-      <div
-        className={twMerge([
-          "size-full relative -mr-[11px] hidden lg:block",
-          "[--color-frame-1-stroke:var(--color-primary)]/90",
-          "[--color-frame-1-fill:var(--color-primary)]/8",
-          "[--color-frame-2-stroke:var(--color-primary)]/23",
-          "[--color-frame-2-fill:transparent]",
-        ])}
-      >
-        <Frame
-          className="drop-shadow-2xl drop-shadow-primary"
-          paths={NAVBAR_LEFT_WING_PATHS}
-        />
-      </div>
-
-      <div className="flex lg:container h-full relative flex-none w-full">
+    <header className="fixed top-0 inset-x-0 z-50">
+      <div className="mx-auto px-4 sm:px-6">
         <div
-          className={twMerge([
-            "flex-none h-full px-8 lg:px-14 relative w-full lg:w-auto",
-            "[--color-frame-1-stroke:var(--color-primary)]",
-            "[--color-frame-1-fill:var(--color-primary)]/20",
-            "[--color-frame-2-stroke:var(--color-primary)]/57",
-            "[--color-frame-2-fill:transparent]",
-            "[--color-frame-3-stroke:var(--color-primary)]/23",
-            "[--color-frame-3-fill:transparent]",
-          ])}
+          className={cn(
+            "mt-3 rounded-2xl border border-border/50",
+            "bg-background/70 backdrop-blur-xl",
+            "shadow-lg shadow-black/10",
+            "px-6 h-14 flex items-center justify-between",
+            "transition-all duration-300"
+          )}
         >
-          <Frame
-            enableBackdropBlur
-            className="drop-shadow-2xl drop-shadow-primary/40"
-            paths={NAVBAR_CENTER_PATHS}
-          />
-          <div className="flex items-center mt-4.5 relative">
-            {isAuthenticated ? (
-              <Link to="/" className="flex items-center gap-2 me-10 lg:me-16">
-                <TerminalIcon className="h-5 w-5 text-primary drop-shadow-primary" />
-                <span className="font-bold text-shadow-lg text-shadow-primary tracking-widest uppercase">
-                  RootCamp
-                </span>
-              </Link>
-            ) : (
-              <Link
-                to="/"
-                className="me-12 flex items-center gap-2 font-bold tracking-widest text-shadow-lg text-shadow-primary uppercase"
-              >
-                <TerminalIcon className="size-5 text-primary drop-shadow-primary" />
-                <span>ROOT</span><span>@</span><span>CAMP</span>
-              </Link>
-            )}
+          {/* Logo */}
+          <Link
+            to="/"
+            className="flex items-center gap-2 font-bold tracking-widest text-foreground hover:text-foreground/80 transition-colors"
+          >
+            <TerminalIcon className="size-5" />
+            <span className="text-sm uppercase">Root<span className="text-muted-foreground">@</span>Camp</span>
+          </Link>
 
-            <nav className={cn("hidden lg:flex font-medium", isAuthenticated ? "gap-6" : "gap-8 text-sm [&>a]:transition-all")}>
+          {/* Desktop Nav */}
+          <nav className={cn("hidden lg:flex items-center gap-1 text-sm font-medium")}>
+            {isAuthenticated ? (
+              protectedLinks.map((link) => {
+                if (link.adminOnly && role !== 'admin') return null;
+                const isActive = location.pathname === link.href;
+                const Icon = link.icon;
+
+                return (
+                  <Link
+                    key={link.label}
+                    to={link.href}
+                    className={cn(
+                      "flex items-center gap-1.5 px-3 py-1.5 rounded-lg transition-all duration-200",
+                      isActive
+                        ? "bg-muted text-foreground"
+                        : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
+                    )}
+                  >
+                    <Icon className="h-3.5 w-3.5" />
+                    {link.label}
+                  </Link>
+                );
+              })
+            ) : (
+              <>
+                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/">
+                  Home
+                </Link>
+                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/modules">
+                  Modules
+                </Link>
+                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/community">
+                  Community
+                </Link>
+                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/about">
+                  About
+                </Link>
+              </>
+            )}
+          </nav>
+
+          {/* Right side */}
+          <div className="flex items-center gap-3">
+            {/* Desktop auth */}
+            <div className="hidden lg:flex items-center">
+              {isAuthenticated ? (
+                <ProfileMenu />
+              ) : (
+                <Link to="/auth/login">
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="font-medium text-xs"
+                  >
+                    Login
+                  </Button>
+                </Link>
+              )}
+            </div>
+
+            {/* Mobile hamburger */}
+            <button
+              onClick={() => setMobileOpen(!mobileOpen)}
+              className="lg:hidden p-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all"
+            >
+              {mobileOpen ? <X className="size-5" /> : <Menu className="size-5" />}
+            </button>
+          </div>
+        </div>
+
+        {/* Mobile Menu */}
+        {mobileOpen && (
+          <div className="lg:hidden mt-2 rounded-2xl border border-border/50 bg-background/90 backdrop-blur-xl shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
+            <nav className="flex flex-col gap-1 text-sm font-medium">
               {isAuthenticated ? (
                 protectedLinks.map((link) => {
                   if (link.adminOnly && role !== 'admin') return null;
@@ -87,90 +124,41 @@ export function Navbar() {
                     <Link
                       key={link.label}
                       to={link.href}
+                      onClick={() => setMobileOpen(false)}
                       className={cn(
-                        "flex items-center gap-1.5 transition-all duration-300",
+                        "flex items-center gap-2 px-3 py-2 rounded-lg transition-all",
                         isActive
-                          ? "text-primary"
-                          : "text-foreground/70 hover:text-foreground hover:text-shadow-lg hover:text-shadow-primary/50"
+                          ? "bg-muted text-foreground"
+                          : "text-muted-foreground hover:text-foreground hover:bg-muted/50"
                       )}
                     >
-                      <Icon className="h-3.5 w-3.5" />
+                      <Icon className="h-4 w-4" />
                       {link.label}
                     </Link>
                   );
                 })
               ) : (
                 <>
-                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/">
-                    Home
-                  </Link>
-                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/lab">
-                    Labs
-                  </Link>
-                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/community">
-                    Community
-                  </Link>
-                  <Link className="text-white/80 hover:text-white hover:text-shadow-lg hover:text-shadow-primary/50" to="/about">
-                    About
-                  </Link>
+                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/">Home</Link>
+                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/modules">Modules</Link>
+                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/community">Community</Link>
+                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/about">About</Link>
                 </>
               )}
+              <div className="mt-2 pt-2 border-t border-border/30">
+                {isAuthenticated ? (
+                  <ProfileMenu />
+                ) : (
+                  <Link to="/auth/login" onClick={() => setMobileOpen(false)}>
+                    <Button variant="default" size="sm" className="w-full font-medium text-xs">
+                      Login
+                    </Button>
+                  </Link>
+                )}
+              </div>
             </nav>
-
-            <div
-              className="cursor-pointer ms-auto flex items-center gap-2 lg:hidden font-medium text-primary hover:text-shadow-lg hover:text-shadow-primary/50"
-            >
-              <Zap className="size-4" />
-              Menu
-            </div>
           </div>
-        </div>
-
-        <div
-          className={twMerge([
-            "w-full relative -ml-[25px] lg:flex justify-end pe-8 hidden items-center",
-            "[--color-frame-1-stroke:var(--color-primary)]",
-            "[--color-frame-1-fill:var(--color-primary)]/10",
-            "[--color-frame-2-stroke:var(--color-primary)]/23",
-            "[--color-frame-2-fill:transparent]",
-          ])}
-        >
-          <Frame
-            enableBackdropBlur
-            className="drop-shadow-2xl drop-shadow-primary/40"
-            paths={NAVBAR_RIGHT_ACTION_PATHS}
-          />
-          <div className="flex items-center -mt-3.5 z-10 mr-4">
-            {isAuthenticated ? (
-              <ProfileMenu />
-            ) : (
-              <Link to="/auth/login">
-                <Button
-                  shape="flat"
-                  className="font-medium px-8 py-[0.45rem] text-xs text-white [--color-frame-1-stroke:var(--color-primary)]/80 [--color-frame-1-fill:var(--color-primary)]/20 hover:[--color-frame-1-fill:var(--color-primary)]/40 transition-all"
-                >
-                  <div className="flex items-center gap-2">
-                    Login
-                  </div>
-                </Button>
-              </Link>
-            )}
-          </div>
-        </div>
-      </div>
-
-      <div
-        className={twMerge([
-          "size-full relative -ml-[18px] hidden lg:block",
-          "[--color-frame-1-stroke:var(--color-primary)]/90",
-          "[--color-frame-1-fill:var(--color-primary)]/8",
-          "[--color-frame-2-stroke:var(--color-primary)]/23",
-          "[--color-frame-2-fill:transparent]",
-        ])}
-      >
-        <Frame
-          paths={NAVBAR_FAR_RIGHT_PATHS}
-        />
+        )}
       </div>
     </header>
   );

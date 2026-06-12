@@ -1,8 +1,9 @@
 import { CheckCircle2 } from "lucide-react"
 import { Badge } from "@/components/ui/badge"
-import { Frame } from "@/components/ui/frame"
+import { BorderBeam } from "@/components/ui/border-beam"
+import { MagicCard } from "@/components/ui/magic-card"
+import { AnimatedCircularProgressBar } from "@/components/ui/animated-circular-progress-bar"
 import { cn } from "@/lib/utils"
-import { twMerge } from "tailwind-merge"
 
 interface ModuleCardProps {
   title: string
@@ -32,60 +33,35 @@ export function ModuleCard({
   const badgeVariant = typeBadgeVariants[type] || "default"
 
   return (
-    <div className="font-orbitron group relative flex h-full min-h-70 w-full flex-col transition-all duration-300 hover:-translate-y-1">
-
-      {/* BACKGROUND COSMIC FRAME */}
-      <div
-        className={twMerge([
-          "absolute inset-0 z-0 size-full transition-all duration-500",
-          "group-hover:drop-shadow-[0_0_20px_rgba(var(--color-primary),0.15)]",
-          "[--color-frame-1-stroke:var(--color-primary)]/50",
-          "group-hover:[--color-frame-1-stroke:var(--color-primary)]/80",
-          "[--color-frame-1-fill:transparent]",
-        ])}
-      >
-        <Frame
-          className="w-full h-full"
-          paths={JSON.parse(`[
-            {
-              "show":true,
-              "style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},
-              "path":[
-                ["M","24","0"],
-                ["L","120","0"],
-                ["L","136","16"],
-                ["L","100% - 16","16"],
-                ["L","100%","32"],
-                ["L","100%","100% - 24"],
-                ["L","100% - 24","100%"],
-                ["L","24","100%"],
-                ["L","0","100% - 24"],
-                ["L","0","24"],
-                ["L","24","0"]
-              ]
-            }
-          ]`)}
+    <MagicCard
+      className={cn(
+        "h-full min-h-70 rounded-xl cursor-pointer",
+        "transition-all duration-300 hover:-translate-y-1",
+      )}
+      gradientColor="rgba(255,255,255,0.03)"
+      gradientOpacity={0.8}
+    >
+      {/* Border Beam on hover */}
+      <div className="absolute inset-0 opacity-0 group-hover:opacity-100 transition-opacity duration-500 z-50 pointer-events-none rounded-xl overflow-hidden">
+        <BorderBeam
+          size={100}
+          duration={8}
+          colorFrom="#9E7AFF"
+          colorTo="#FE8BBB"
+          borderWidth={1.5}
         />
-
-        {/* Decorative HUD accents */}
-        <div className="absolute top-6 right-10 flex gap-1 opacity-50 group-hover:opacity-100 transition-opacity">
-          <div className="h-1 w-4 bg-primary/60 skew-x-[-45deg]" />
-          <div className="h-1 w-1 bg-primary/60 skew-x-[-45deg]" />
-          <div className="h-1 w-1 bg-primary/60 skew-x-[-45deg]" />
-        </div>
       </div>
 
-      {/* FOREGROUND CONTENT */}
-      {/* Reduced padding from p-10 pt-12 to p-6 pt-8 */}
-      <div className="relative z-10 flex h-full flex-col p-6 pt-8">
+      {/* Card content */}
+      <div className="relative flex h-full flex-col p-6 pt-8">
 
         {/* Header Badge */}
         <div className="mb-6">
           <Badge variant={badgeVariant}>{type}</Badge>
         </div>
 
-        {/* Title: Reduced text size from text-2xl/3xl to text-xl */}
-        <h3 className="mb-5 text-xl font-orbitron font-medium tracking-wide text-white group-hover:text-primary transition-colors duration-300 drop-shadow-md">
+        {/* Title */}
+        <h3 className="mb-5 text-xl font-medium tracking-wide text-foreground group-hover:text-foreground/80 transition-colors duration-300">
           {title}
         </h3>
 
@@ -99,31 +75,24 @@ export function ModuleCard({
         </div>
 
         {/* Bottom Section Divider */}
-        <div className="my-5 h-px w-full bg-linear-to-r from-primary/10 via-primary/30 to-primary/10 relative">
-          <div className="absolute left-1/2 top-1/2 -translate-x-1/2 -translate-y-1/2 w-10 h-0.5 bg-primary/50" />
-        </div>
+        <div className="my-5 h-px w-full bg-gradient-to-r from-transparent via-border to-transparent" />
 
         {/* Footer Area */}
         <div className="flex items-end justify-between">
 
           {/* Category & Progress Bar */}
           <div className="flex flex-col gap-2 w-1/2">
-            <span className="text-[10px] font-orbitron tracking-[0.3em] text-foreground/60 uppercase">
+            <span className="text-[10px] tracking-[0.3em] text-muted-foreground uppercase">
               {category}
             </span>
 
-            {progress !== undefined && (
-              <div className="h-0.5 w-full max-w-30 bg-primary/10 relative overflow-hidden mt-1">
-                <div
-                  className={cn(
-                    "absolute top-0 left-0 h-full transition-all duration-1000",
-                    isCompleted
-                      ? "bg-green-500 shadow-[0_0_10px_rgba(34,197,94,1)]" // TODO : turn this into to progress bar
-                      : "bg-primary shadow-[0_0_10px_rgba(var(--color-primary),1)]"
-                  )}
-                  style={{ width: `${progress}%` }}
-                />
-              </div>
+            {progress !== undefined && !isCompleted && (
+              <AnimatedCircularProgressBar
+                value={progress}
+                gaugePrimaryColor="rgba(255,255,255,0.8)"
+                gaugeSecondaryColor="rgba(255,255,255,0.1)"
+                className="size-14 text-sm [&>span]:text-xs"
+              />
             )}
           </div>
 
@@ -131,22 +100,20 @@ export function ModuleCard({
           <div className="flex items-center gap-1.5">
             {isCompleted ? (
               <>
-                <CheckCircle2 className="h-4 w-4 text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]" />
-                <span className="text-sm font-orbitron font-bold tracking-widest text-green-500 drop-shadow-[0_0_8px_rgba(34,197,94,0.8)]">
+                <CheckCircle2 className="h-4 w-4 text-green-500" />
+                <span className="text-sm font-bold tracking-widest text-green-500">
                   COMPLETED
                 </span>
               </>
             ) : (
-              <>
-                <span className="text-sm font-orbitron font-bold tracking-widest text-primary drop-shadow-[0_0_8px_rgba(var(--color-primary),0.8)]">
-                  {progress}%
-                </span>
-              </>
+              <span className="text-sm font-bold tracking-widest text-muted-foreground">
+                {progress}%
+              </span>
             )}
           </div>
 
         </div>
       </div>
-    </div>
+    </MagicCard>
   )
 }

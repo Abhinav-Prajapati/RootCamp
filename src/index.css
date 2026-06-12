@@ -1,27 +1,29 @@
 @import "tailwindcss";
 @import "tw-animate-css";
 
+@custom-variant dark (&:is(.dark *));
+
 @theme {
   --background-image-temper: url("assets/images/temper.svg");
   --background-image-noise: url("assets/images/noise.png");
 
-  --color-primary: rgb(20, 160, 230);
-  /* --color-primary: var(--color-sky-400); */
-  --color-primary-foreground: rgb(255, 255, 255);
-  --color-accent: rgb(202, 65, 34);
-  --color-accent-foreground: rgb(255, 255, 255);
-  --color-secondary: --alpha(color-mix(in oklab, var(--color-primary), var(--color-white) 50%) / 60%);
-  --color-secondary-foreground: color-mix(in oklab,
-      var(--color-primary),
-      var(--color-white) 70%);
-  --color-destructive: var(--color-rose-500);
-  --color-destructive-foreground: rgb(255, 255, 255);
+  --color-primary: oklch(0.922 0.0 0);
+  --color-primary-foreground: oklch(0.205 0.0 0);
+  --color-accent: oklch(0.269 0.0 0);
+  --color-accent-foreground: oklch(0.922 0.0 0);
+  --color-secondary: oklch(0.269 0.0 0);
+  --color-secondary-foreground: oklch(0.922 0.0 0);
+  --color-destructive: oklch(0.704 0.191 22.216);
+  --color-destructive-foreground: oklch(0.922 0.0 0);
   --color-success: var(--color-teal-500);
   --color-success-foreground: rgb(255, 255, 255);
-  --color-background: color-mix(in oklab,
-      var(--color-primary),
-      var(--color-black) 80%);
-  --color-foreground: var(--color-white);
+  --color-background: oklch(0.145 0.0 0);
+  --color-foreground: oklch(0.922 0.0 0);
+  --color-muted: oklch(0.269 0.0 0);
+  --color-muted-foreground: oklch(0.708 0.0 0);
+  --color-border: oklch(1 0 0 / 10%);
+  --color-input: oklch(0.269 0.0 0);
+  --color-ring: oklch(0.556 0.0 0);
 
   --font-orbitron: "Orbitron", sans-serif;
   --font-dm-sans: "DM Sans", sans-serif;
@@ -91,17 +93,7 @@
 }
 
 body {
-  @apply bg-background overflow-x-hidden bg-fixed antialiased text-sm font-orbitron text-foreground tracking-wider;
-  background-image: repeating-linear-gradient(0deg,
-      --alpha(var(--color-foreground) / 5%) 0,
-      --alpha(var(--color-foreground) / 5%) 1px,
-      transparent 1px,
-      transparent 35rem),
-    repeating-linear-gradient(90deg,
-      --alpha(var(--color-foreground) / 5%) 0,
-      --alpha(var(--color-foreground) / 5%) 1px,
-      transparent 1px,
-      transparent 35rem);
+  @apply bg-background overflow-x-hidden bg-fixed antialiased text-sm text-foreground;
 }
 
 .typing-container {
@@ -150,12 +142,12 @@ body {
   }
 }
 
-/* ─── Custom Scrollbars (Cosmic / Sci-Fi Theme) ─────────────────────────── */
+/* ─── Custom Scrollbars ─────────────────────────────────────────────────── */
 
-/* Global: thin scrollbars with dark track + cyan-tinted thumb */
+/* Global: thin scrollbars with neutral thumb */
 * {
   scrollbar-width: thin;
-  scrollbar-color: rgba(6, 182, 212, 0.2) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.12) transparent;
 }
 
 *::-webkit-scrollbar {
@@ -168,12 +160,12 @@ body {
 }
 
 *::-webkit-scrollbar-thumb {
-  background: rgba(6, 182, 212, 0.2);
+  background: rgba(255, 255, 255, 0.12);
   border-radius: 3px;
 }
 
 *::-webkit-scrollbar-thumb:hover {
-  background: rgba(6, 182, 212, 0.35);
+  background: rgba(255, 255, 255, 0.2);
 }
 
 *::-webkit-scrollbar-corner {
@@ -183,7 +175,7 @@ body {
 /* Lab content pane scrollbar — even more subtle */
 .lab-scrollbar {
   scrollbar-width: thin;
-  scrollbar-color: rgba(6, 182, 212, 0.15) transparent;
+  scrollbar-color: rgba(255, 255, 255, 0.1) transparent;
 }
 
 .lab-scrollbar::-webkit-scrollbar {
@@ -195,12 +187,12 @@ body {
 }
 
 .lab-scrollbar::-webkit-scrollbar-thumb {
-  background: rgba(6, 182, 212, 0.15);
+  background: rgba(255, 255, 255, 0.1);
   border-radius: 3px;
 }
 
 .lab-scrollbar::-webkit-scrollbar-thumb:hover {
-  background: rgba(6, 182, 212, 0.3);
+  background: rgba(255, 255, 255, 0.18);
 }
 
 /* ─── CodeMirror Font Overrides ─────────────────────────────────────────── */
@@ -219,3 +211,59 @@ body {
     scroll-behavior: auto !important;
   }
 }
+
+@theme inline {
+  --animate-shimmer-slide: shimmer-slide var(--speed) ease-in-out infinite alternate;
+  --animate-spin-around: spin-around calc(var(--speed) * 2) infinite linear;
+  @keyframes shimmer-slide {
+  to {
+    transform: translate(calc(100cqw - 100%), 0);
+    }
+  }
+  @keyframes spin-around {
+  0% {
+    transform: translateZ(0) rotate(0);
+    }
+  15%, 35% {
+    transform: translateZ(0) rotate(90deg);
+    }
+  65%, 85% {
+    transform: translateZ(0) rotate(270deg);
+    }
+  100% {
+    transform: translateZ(0) rotate(360deg);
+    }
+  }
+  --animate-shiny-text: shiny-text 8s infinite
+;
+  @keyframes shiny-text {
+  0%, 90%, 100% {
+    background-position: calc(-100% - var(--shiny-width)) 0;
+    }
+  30%, 60% {
+    background-position: calc(100% + var(--shiny-width)) 0;
+    }
+  }
+  --animate-meteor: meteor 5s linear infinite;
+  @keyframes meteor {
+  0% {
+    transform: rotate(var(--angle)) translateX(0);
+    opacity: 1;
+    }
+  70% {
+    opacity: 1;
+    }
+  100% {
+    transform: rotate(var(--angle)) translateX(-500px);
+    opacity: 0;
+    }
+  }
+  --animate-blink-cursor: blink-cursor 1.2s step-end infinite;
+  @keyframes blink-cursor {
+  0%, 49% {
+    opacity: 1;
+    }
+  50%, 100% {
+    opacity: 0;
+    }
+  }}
