@@ -11,7 +11,6 @@ import { ProfilePage } from "@/features/profile";
 import ModulesRoute from "@/features/modules/routes/modules-route";
 import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
 import CourseEditorRoute from "@/features/modules/routes/course-editor-route";
-import MarkdownShowcaseRoute from "@/features/modules/routes/markdown-showcase-route";
 
 export const createAppRouter = () =>
   createBrowserRouter([
@@ -63,10 +62,6 @@ export const createAppRouter = () =>
           <CourseEditorRoute />
         </ProtectedRoute>
       ),
-    },
-    {
-      path: "/markdown-showcase",
-      element: <MarkdownShowcaseRoute />,
     },
     {
       path: "*",
