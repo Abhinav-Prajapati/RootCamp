@@ -61,7 +61,7 @@ export default function RootCampLanding() {
           <div className="flex justify-center mb-10">
             <InteractiveHoverButton
               onClick={() => navigate('/modules')}
-              className="px-6 py-2 text-lg font-medium rounded-xl"
+              className="px-6 py-2 text-lg font-medium"
             >
               Get Started
             </InteractiveHoverButton>
