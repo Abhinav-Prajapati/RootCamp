@@ -2,12 +2,12 @@
 import { Search, ChevronDown, Zap, Loader2 } from "lucide-react";
 import { Input } from "@/components/ui/input";
 import {
-  MenuRoot,
-  MenuTrigger,
-  MenuPositioner,
-  MenuContent,
-  MenuItem
-} from "@/components/ui/menu";
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from "@/components/ui/dropdown-menu";
+import { Button } from "@/components/ui/button";
 import { Link } from "react-router-dom";
 import { ModuleCard } from './module-card';
 import { useModulesList } from '../hooks/use-modules-list';
@@ -50,46 +50,44 @@ export const ModulesList = () => {
             />
           </div>
 
-          <MenuRoot>
-            <MenuTrigger>
-              {difficultyFilter}
-              <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground" />
-            </MenuTrigger>
-            <MenuPositioner>
-              <MenuContent>
-                {["All Difficulty", "Easy", "Medium", "Hard"].map((option) => (
-                  <MenuItem
-                    key={option}
-                    value={option}
-                    onClick={() => setDifficultyFilter(option)}
-                  >
-                    {option}
-                  </MenuItem>
-                ))}
-              </MenuContent>
-            </MenuPositioner>
-          </MenuRoot>
-        </div>
-
-        <MenuRoot>
-          <MenuTrigger>
-            {statusFilter}
-            <ChevronDown className="ml-2 h-4 w-4 text-muted-foreground" />
-          </MenuTrigger>
-          <MenuPositioner>
-            <MenuContent>
-              {["All Status", "Completed", "In Progress", "Not Started"].map((option) => (
-                <MenuItem
+          <DropdownMenu>
+            <DropdownMenuTrigger asChild>
+              <Button variant="outline" className="gap-2">
+                {difficultyFilter}
+                <ChevronDown className="h-4 w-4 text-muted-foreground" />
+              </Button>
+            </DropdownMenuTrigger>
+            <DropdownMenuContent>
+              {["All Difficulty", "Easy", "Medium", "Hard"].map((option) => (
+                <DropdownMenuItem
                   key={option}
-                  value={option}
-                  onClick={() => setStatusFilter(option)}
+                  onClick={() => setDifficultyFilter(option)}
                 >
                   {option}
-                </MenuItem>
+                </DropdownMenuItem>
               ))}
-            </MenuContent>
-          </MenuPositioner>
-        </MenuRoot>
+            </DropdownMenuContent>
+          </DropdownMenu>
+        </div>
+
+        <DropdownMenu>
+          <DropdownMenuTrigger asChild>
+            <Button variant="outline" className="gap-2">
+              {statusFilter}
+              <ChevronDown className="h-4 w-4 text-muted-foreground" />
+            </Button>
+          </DropdownMenuTrigger>
+          <DropdownMenuContent>
+            {["All Status", "Completed", "In Progress", "Not Started"].map((option) => (
+              <DropdownMenuItem
+                key={option}
+                onClick={() => setStatusFilter(option)}
+              >
+                {option}
+              </DropdownMenuItem>
+            ))}
+          </DropdownMenuContent>
+        </DropdownMenu>
       </div>
 
       {/* Modules Grid */}

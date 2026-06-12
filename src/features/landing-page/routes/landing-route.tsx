@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/navbar";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { Meteors } from "@/components/ui/meteors";
-import { ShimmerButton } from "@/components/ui/shimmer-button";
+import { Button } from "@/components/ui/button";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -59,16 +59,14 @@ export default function RootCampLanding() {
         {/* CTA Button */}
         <BlurFade delay={0.4}>
           <div className="flex justify-center mb-10">
-            <ShimmerButton
+            <Button
               onClick={() => navigate('/modules')}
-              shimmerColor="rgba(255,255,255,0.15)"
-              background="rgba(255,255,255,0.05)"
-              borderRadius="12px"
-              className="px-8 py-3 text-sm font-medium"
+              size="lg"
+              className="px-8 py-6 text-base font-medium rounded-xl"
             >
               Get Started
-              <ArrowRight className="ml-2 size-4" />
-            </ShimmerButton>
+              <ArrowRight className="ml-2 size-5" />
+            </Button>
           </div>
         </BlurFade>
 
