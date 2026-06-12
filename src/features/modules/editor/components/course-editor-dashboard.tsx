@@ -41,7 +41,7 @@ export const CourseEditorDashboard = () => {
         <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
         <div>
           <h1 className="text-3xl font-bold tracking-widest text-foreground uppercase drop-shadow-md">
-            Course Editor
+            Module Editor
           </h1>
           <p className="text-primary/70 mt-2 text-sm tracking-widest font-mono">
             CREATE AND MANAGE ROOTCAMP CURRICULUM
@@ -51,7 +51,7 @@ export const CourseEditorDashboard = () => {
           <Button
             shape="simple"
             onClick={handleCreateModule}>
-            <Plus className="w-4 h-4 mr-2" /> NEW MISSION
+            <Plus className="w-4 h-4 mr-2" /> Create Module
           </Button>
         </div>
       </div>
