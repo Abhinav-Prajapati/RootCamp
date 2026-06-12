@@ -3,12 +3,12 @@ import { useAuth } from '@/providers/auth';
 import { useUserProfile } from '@/features/profile/api';
 import { Button } from '@/components/ui/button';
 import {
-  MenuRoot,
-  MenuTrigger,
-  MenuPositioner,
-  MenuContent,
-  MenuItem,
-} from '@/components/ui/menu';
+  DropdownMenu,
+  DropdownMenuTrigger,
+  DropdownMenuContent,
+  DropdownMenuItem,
+} from '@/components/ui/dropdown-menu';
+import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import { User, LogOut, Shield, UserCircle, ChevronDown } from 'lucide-react';
 
 export const ProfileMenu = () => {
@@ -41,44 +41,33 @@ export const ProfileMenu = () => {
   }
 
   return (
-    <MenuRoot>
-      <div className="h-9 gap-2 px-3 text-gray-300 flex items-center cursor-pointer rounded-none relative group">
-        {/* Minimal Frame Background */}
-
-        <MenuTrigger asChild>
-          <Button shape="flat" className="gap-2 pl-3 pr-4 py-0.5">
-            <div className="w-10 h-10 mx-2 flex items-center justify-center overflow-hidden shrink-0 rounded bg-background/50 border border-primary/20">
-              {profile?.avatar_url ? (
-                <img src={profile.avatar_url} alt={displayName} className="w-full h-full object-cover" />
-              ) : (
-                <User className="w-5 h-5 text-blue-400" />
-              )}
-            </div>
-            <div className="flex items-center gap-1.5">
-              <span className="text-xs font-medium uppercase tracking-wider">
-                {displayName}
-              </span>
-              <ChevronDown className="w-3.5 h-3.5 opacity-70" />
-            </div>
-          </Button>
-        </MenuTrigger>
-      </div>
-      <MenuPositioner>
-        <MenuContent>
-          <MenuItem
-            value="profile"
-            onClick={() => navigate('/profile')}
-          >
-            <UserCircle className="size-4 me-2.5" /> Profile
-          </MenuItem>
-          <MenuItem
-            value="logout"
-            onClick={handleLogout}
-          >
-            <LogOut className="size-4 me-2.5" /> Logout
-          </MenuItem>
-        </MenuContent>
-      </MenuPositioner>
-    </MenuRoot>
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <Button variant="ghost" className="gap-2 px-2 py-1.5 h-auto hover:bg-background/50 focus-visible:ring-0">
+          <Avatar className="h-8 w-8 border border-primary/20">
+            <AvatarImage src={profile?.avatar_url || ''} alt={displayName} />
+            <AvatarFallback className="bg-background/50">
+              <User className="w-4 h-4 text-primary" />
+            </AvatarFallback>
+          </Avatar>
+          <div className="flex items-center gap-1.5">
+            <span className="text-sm font-medium tracking-wide">
+              {displayName}
+            </span>
+            <ChevronDown className="w-4 h-4 opacity-70" />
+          </div>
+        </Button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="end" className="w-48">
+        <DropdownMenuItem onClick={() => navigate('/profile')} className="cursor-pointer">
+          <UserCircle className="size-4 mr-2" />
+          <span>Profile</span>
+        </DropdownMenuItem>
+        <DropdownMenuItem onClick={handleLogout} className="cursor-pointer text-destructive focus:bg-destructive/10 focus:text-destructive">
+          <LogOut className="size-4 mr-2" />
+          <span>Logout</span>
+        </DropdownMenuItem>
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 };
