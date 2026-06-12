@@ -113,11 +113,7 @@ export const ModulesList = () => {
                 </div>
                 <div className="flex items-center gap-6 text-sm font-mono">
                   <span className="text-muted-foreground">
-                    {section.modules.length} BLOCKS
-                  </span>
-                  <span className="flex items-center gap-1.5 text-foreground/70">
-                    <Zap className="h-4 w-4" />
-                    {section.totalXp} XP
+                    {section.modules.length} Modules
                   </span>
                 </div>
               </div>

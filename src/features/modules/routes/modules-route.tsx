@@ -1,20 +1,10 @@
 import { Navbar } from "@/components/navbar";
 import { ModulesList } from "../list/components/modules-list";
-import { FlickeringGrid } from "@/components/ui/flickering-grid";
 import { DotPattern } from "@/components/ui/dot-pattern";
 
 export default function ModulesRoute() {
   return (
     <div className="min-h-screen text-foreground font-sans flex flex-col transition-colors duration-300 relative">
-      {/* Background layers — Magic UI only */}
-      <FlickeringGrid
-        className="fixed inset-0 z-0 opacity-15"
-        squareSize={4}
-        gridGap={6}
-        flickerChance={0.08}
-        color="rgb(120, 120, 120)"
-        maxOpacity={0.3}
-      />
       <DotPattern
         className="fixed inset-0 z-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
         width={24}

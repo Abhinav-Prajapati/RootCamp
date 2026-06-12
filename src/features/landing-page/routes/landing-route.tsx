@@ -2,7 +2,7 @@ import { useNavigate } from "react-router-dom";
 import { Navbar } from "@/components/navbar";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { Meteors } from "@/components/ui/meteors";
-import { Button } from "@/components/ui/button";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { BorderBeam } from "@/components/ui/border-beam";
@@ -59,20 +59,18 @@ export default function RootCampLanding() {
         {/* CTA Button */}
         <BlurFade delay={0.4}>
           <div className="flex justify-center mb-10">
-            <Button
+            <InteractiveHoverButton
               onClick={() => navigate('/modules')}
-              size="lg"
-              className="px-8 py-6 text-base font-medium rounded-xl"
+              className="px-6 py-2 text-lg font-medium rounded-xl"
             >
               Get Started
-              <ArrowRight className="ml-2 size-5" />
-            </Button>
+            </InteractiveHoverButton>
           </div>
         </BlurFade>
 
         {/* Terminal Window */}
         <BlurFade delay={0.5}>
-          <div className="w-full max-w-4xl relative">
+          <div className="w-[50vw] relative">
             <div
               className={cn(
                 "w-full relative overflow-hidden rounded-xl",
@@ -145,15 +143,13 @@ export default function RootCampLanding() {
         <BlurFade delay={0.6}>
           <div className="text-center text-muted-foreground mt-24 text-sm tracking-wide">
             Powered by WASM & v86 ∙ Deployed by{" "}
-            <span className="font-medium text-foreground/80">Abhinav</span>{" "}
-            ∙ Signal traceable on{" "}
             <a
-              href="https://github.com"
+              href="https://github.com/Abhinav-Prajapati"
               target="_blank"
               rel="noreferrer"
               className="font-medium text-foreground/80 hover:text-foreground transition-colors underline underline-offset-4"
             >
-              GitHub
+              Abhinav
             </a>
             .
           </div>
