@@ -1,9 +1,5 @@
-/**
- * Xterm.js terminal component wired to the V86 emulator via serial port.
- * Handles connect/disconnect lifecycle and auto-sends a newline on first boot
- * to trigger the shell prompt.
- */
-import { useEffect, useRef } from 'react';
+/** Xterm.js terminal wired to V86 serial port with guest terminal size sync. */
+import { useEffect, useRef, useCallback } from 'react';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
 import 'xterm/css/xterm.css';
@@ -24,17 +20,34 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
   const prevRunning = useRef(isRunning);
   const wakeupPending = useRef(false);
   const hasBooted = useRef(false);
+  const muteRef = useRef(false);
 
   const streamType = port === 0 ? 'serial0' : 'serial1';
   const { write } = useTerminalStream(streamType, (char) => {
-    termRef.current?.write(char);
+    if (!muteRef.current) {
+      termRef.current?.write(char);
+    }
   });
+
+  /** Sends `stty` to the guest to sync dimensions. Mutes output to hide the echoed command. */
+  const syncGuestTerminalSize = useCallback(
+    (cols: number, rows: number) => {
+      if (!hasBooted.current) return;
+
+      muteRef.current = true;
+      write(`stty cols ${cols} rows ${rows} 2>/dev/null; kill -WINCH $$ 2>/dev/null\n`);
+
+      setTimeout(() => {
+        muteRef.current = false;
+      }, 200);
+    },
+    [write],
+  );
 
   useEffect(() => {
     if (!containerRef.current) return;
 
     const term = new Terminal({
-      convertEol: true,
       theme: {
         background: 'transparent',
         foreground: '#b8c4d0',
@@ -56,12 +69,15 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
 
     setTimeout(() => fitAddon.fit(), 50);
 
-    term.writeln('\x1b[38;5;240m[System] Offline. Click Connect to boot instance.\x1b[0m');
+    term.writeln('\x1b[38;5;240mClick Connect to boot instance.\x1b[0m');
     termRef.current = term;
 
     const ro = new ResizeObserver(() => {
       requestAnimationFrame(() => {
-        try { fitAddon.fit(); } catch { }
+        try {
+          fitAddon.fit();
+          syncGuestTerminalSize(term.cols, term.rows);
+        } catch { }
       });
     });
     ro.observe(containerRef.current);
@@ -73,7 +89,7 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
       onDataDisposable.dispose();
       term.dispose();
     };
-  }, [write]);
+  }, [write, syncGuestTerminalSize]);
 
   useEffect(() => {
     if (!termRef.current) return;
@@ -101,10 +117,16 @@ export const V86Terminal = ({ port = 0, className = '' }: V86TerminalProps) => {
         write('\n');
         hasBooted.current = true;
         wakeupPending.current = false;
+
+        if (termRef.current) {
+          setTimeout(() => {
+            syncGuestTerminalSize(termRef.current!.cols, termRef.current!.rows);
+          }, 500);
+        }
       }, 300);
       return () => clearTimeout(timer);
     }
-  }, [stats, write]);
+  }, [stats, write, syncGuestTerminalSize]);
 
   return (
     <div className={`w-full h-full overflow-hidden ${className}`}>
