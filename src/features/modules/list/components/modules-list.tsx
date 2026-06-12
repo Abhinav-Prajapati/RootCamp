@@ -30,7 +30,7 @@ export const ModulesList = () => {
     return (
       <div className="flex flex-col justify-center items-center py-32 gap-4">
         <Loader2 className="w-10 h-10 animate-spin text-muted-foreground" />
-        <p className="text-muted-foreground font-mono tracking-widest text-sm uppercase">Initializing Modules...</p>
+        <p className="text-sm font-medium text-muted-foreground tracking-wide">Initializing Modules...</p>
       </div>
     );
   }
@@ -107,11 +107,11 @@ export const ModulesList = () => {
                 </div>
                 <div className="flex items-center gap-3">
                   <div className="h-5 w-1 rounded-full bg-foreground/70" />
-                  <h2 className="text-sm font-bold tracking-[0.2em] text-foreground uppercase">
+                  <h2 className="text-sm font-medium tracking-[0.2em] text-foreground uppercase">
                     {section.name}
                   </h2>
                 </div>
-                <div className="flex items-center gap-6 text-sm font-mono">
+                <div className="flex items-center gap-6 text-sm font-normal">
                   <span className="text-muted-foreground">
                     {section.modules.length} Modules
                   </span>
@@ -135,8 +135,8 @@ export const ModulesList = () => {
           <div className="mb-6 flex h-20 w-20 items-center justify-center rounded-full bg-muted border border-border">
             <Search className="h-8 w-8 text-muted-foreground" />
           </div>
-          <h3 className="mb-2 text-xl font-bold tracking-widest text-foreground uppercase">No Results</h3>
-          <p className="text-sm font-mono text-muted-foreground">
+          <h3 className="mb-2 text-2xl font-semibold text-foreground">No Results</h3>
+          <p className="text-sm font-normal text-muted-foreground">
             No query targets matched your parameters.
           </p>
         </div>

@@ -48,7 +48,7 @@ export function ModuleCard({
         {/* Header: Badge + XP */}
         <div className="flex items-center justify-between mb-4">
           <Badge variant={badgeVariant}>{type}</Badge>
-          <span className="text-xs text-muted-foreground font-mono">{xp} XP</span>
+          <span className="text-xs text-muted-foreground font-normal">{xp} XP</span>
         </div>
 
         {/* Title */}
@@ -61,7 +61,7 @@ export function ModuleCard({
           {tags.map((tag) => (
             <span
               key={tag}
-              className="text-[10px] text-muted-foreground/70 bg-muted/30 border border-border/40 rounded px-1.5 py-0.5"
+              className="text-xs text-muted-foreground/70 bg-muted/30 border border-border/40 rounded px-1.5 py-0.5"
             >
               {tag}
             </span>
@@ -74,24 +74,24 @@ export function ModuleCard({
         {/* Footer: category + progress */}
         <div className="pt-3 border-t border-border/20 space-y-2">
           <div className="flex items-center justify-between mb-2">
-            <span className="text-[10px] tracking-widest text-muted-foreground uppercase">
+            <span className="text-xs font-normal text-muted-foreground uppercase">
               {category}
             </span>
             {isCompleted ? (
               <div className="flex items-center gap-1">
                 <Check className="size-3 text-emerald-400" />
-                <span className="text-[10px] tracking-wider text-emerald-400 font-medium">Done</span>
+                <span className="text-xs tracking-wider text-emerald-400 font-medium">Done</span>
               </div>
             ) : (
-              <span className="text-[10px] text-muted-foreground font-mono">{progress}%</span>
+              <span className="text-xs text-muted-foreground font-normal">{progress}%</span>
             )}
           </div>
 
           {/* Creator info */}
           {creatorName && (
             <div className="flex items-center gap-1">
-              <span className="text-[10px] text-muted-foreground/60">by</span>
-              <span className="text-[10px] text-muted-foreground/80 font-medium truncate max-w-[120px]">
+              <span className="text-xs text-muted-foreground/60">by</span>
+              <span className="text-xs text-muted-foreground/80 font-medium truncate max-w-[120px]">
                 {creatorName}
               </span>
             </div>
