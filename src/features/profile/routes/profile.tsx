@@ -1,9 +1,9 @@
-import { Calendar, Flag, LayoutGrid, Loader2, Mail, User,Zap } from 'lucide-react';
+import { Calendar, Flag, LayoutGrid, Loader2, Mail, User, Zap } from 'lucide-react';
 
 import { Navbar } from '@/components/navbar';
 import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
 import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Particles } from '@/components/ui/particles';
+import { DotPattern } from '@/components/ui/dot-pattern';
 import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/providers/auth';
 
@@ -28,31 +28,31 @@ export const ProfilePage = () => {
 
   return (
     <div className="min-h-screen bg-background text-foreground relative overflow-hidden flex flex-col">
-      {/* Background Magic UI Particles */}
-      <Particles
-        className="absolute inset-0 z-0 pointer-events-none"
-        quantity={100}
-        ease={80}
-        color="#ffffff"
-        refresh
+      <DotPattern
+        className="fixed inset-0 z-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,black_30%,transparent_80%)]"
+        width={24}
+        height={24}
+        cr={0.8}
       />
 
-      <div className="relative z-10 flex-1">
+      <div className="fixed inset-x-0 top-0 h-60 bg-gradient-to-b from-background via-background/60 to-transparent z-[1] pointer-events-none" />
+
+      <div className="relative z-[2] flex-1">
         <Navbar />
 
         {/* Main Content */}
-        <main className="container mx-auto px-6 pt-28 pb-16 flex flex-col items-center">
+        <main className="container mx-auto px-6 pt-28 pb-14 flex flex-col items-center">
           <div className="w-full max-w-4xl space-y-8">
-            
+
             {/* USER PROFILE CARD */}
-            <Card className="bg-background/60 backdrop-blur-md border-border/50 shadow-xl overflow-visible">
+            <Card className="bg-background/60 pb-2 backdrop-blur-md border-border/50 shadow-xl overflow-visible">
               <CardHeader>
                 <CardTitle className="text-primary text-2xl font-semibold">
                   User Profile
                 </CardTitle>
               </CardHeader>
               <CardContent className="flex flex-col md:flex-row items-center md:items-start gap-8 pt-4">
-                
+
                 {/* Avatar Section */}
                 <div className="relative group shrink-0">
                   <Avatar className="w-32 h-32 border-2 border-primary/20 shadow-lg shadow-primary/10">
@@ -61,7 +61,7 @@ export const ProfilePage = () => {
                       <User className="w-12 h-12 text-primary/40" />
                     </AvatarFallback>
                   </Avatar>
-                  
+
                   {/* Edit Button overlaps the avatar slightly */}
                   <div className="absolute -bottom-2 -right-2 z-20 transition-transform hover:scale-110">
                     {profile && <EditProfileModal profile={profile} onSuccess={() => refetch()} />}
@@ -73,7 +73,7 @@ export const ProfilePage = () => {
                   <h1 className="text-4xl font-bold text-foreground">
                     {profile?.name || 'User'}
                   </h1>
-                  
+
                   <div className="flex flex-col space-y-2 mt-4 text-muted-foreground">
                     <div className="flex items-center justify-center md:justify-start gap-3">
                       <Mail className="w-5 h-5 text-primary" />
@@ -105,7 +105,7 @@ export const ProfilePage = () => {
               </CardHeader>
               <CardContent>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-8 py-4">
-                  
+
                   {/* Role */}
                   <div className="flex flex-col items-center md:items-start gap-2">
                     <div className="flex items-center gap-2 mb-1">
