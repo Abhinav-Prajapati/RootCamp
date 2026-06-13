@@ -63,11 +63,11 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
   return (
     <Card className="relative mb-6 shadow-sm border-primary/20 bg-background/50">
-      <CardContent className="p-6">
+      <CardContent className="px-6 py-4">
         {/* Header */}
-      <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/10">
+      <div className="flex items-center justify-between mb-4 pb-3 border-b border-primary/10">
         <div className="flex items-center gap-3">
-          <span className="font-bold text-foreground uppercase tracking-widest">TASK {taskIndex + 1}</span>
+          <span className="font-bold text-foreground uppercase tracking-widest">{task.title || `TASK ${taskIndex + 1}`}</span>
           <Badge variant="outline" className="font-mono text-xs text-muted-foreground bg-background/50 border-primary/20" title="Task IDs are auto-generated and immutable">
             {task.id}
           </Badge>
@@ -97,13 +97,13 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
         <TabsContent value="task-content" className="mt-0">
           {/* Title & XP */}
-          <div className="grid grid-cols-2 gap-5 mb-5 mt-2">
-            <div>
-              <label htmlFor={`task-title-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">UI Label (Title)</label>
-              <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} />
+          <div className="grid grid-cols-2 gap-8 mb-5 mt-2">
+            <div className="flex items-center gap-3">
+              <label htmlFor={`task-title-${taskIndex}`} className="text-xs font-bold text-foreground/70 whitespace-nowrap">UI Label (Title)</label>
+              <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="h-8" />
             </div>
-            <div>
-              <label htmlFor={`task-xp-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">XP Reward</label>
+            <div className="flex items-center gap-3">
+              <label htmlFor={`task-xp-${taskIndex}`} className="text-xs font-bold text-foreground/70 whitespace-nowrap">XP Reward</label>
               <Input
                 id={`task-xp-${taskIndex}`}
                 type="number"
@@ -126,7 +126,28 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
                     updateTask(topicIndex, taskIndex, 'xp', 0);
                   }
                 }}
+                className="h-8"
               />
+            </div>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 px-1 mb-6 pb-5 border-b border-primary/10">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`setup-toggle-${taskIndex}`}
+                checked={task.has_setup || false}
+                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'has_setup', checked === true)}
+              />
+              <label htmlFor={`setup-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Require Lifecycle Scripts</label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`ctf-toggle-${taskIndex}`}
+                checked={task.is_ctf || false}
+                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'is_ctf', checked === true)}
+              />
+              <label htmlFor={`ctf-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Capture The Flag (CTF) Mode</label>
             </div>
           </div>
 
@@ -163,38 +184,21 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
               </TabsContent>
             </Tabs>
           </div>
-
-          <div className="flex flex-wrap items-center gap-6 px-1 mt-6 pt-5 border-t border-primary/10">
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id={`setup-toggle-${taskIndex}`}
-                checked={task.has_setup || false}
-                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'has_setup', checked === true)}
-              />
-              <label htmlFor={`setup-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Require Lifecycle Scripts</label>
-            </div>
-
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id={`ctf-toggle-${taskIndex}`}
-                checked={task.is_ctf || false}
-                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'is_ctf', checked === true)}
-              />
-              <label htmlFor={`ctf-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Capture The Flag (CTF) Mode</label>
-            </div>
-          </div>
         </TabsContent>
 
         <TabsContent value="validation" className="mt-0 pt-2 space-y-4">
           {task.is_ctf ? (
             <div>
-              <label htmlFor={`task-flag-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">Expected CTF Flag</label>
-              <Input 
-                id={`task-flag-${taskIndex}`}
-                value={task.ctf_flag || ''} 
-                onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
-                placeholder="e.g. ROOT{fl4g_h3r3}"
-              />
+              <div className="flex items-center gap-3 max-w-xl">
+                <label htmlFor={`task-flag-${taskIndex}`} className="text-xs font-bold text-foreground/70 whitespace-nowrap">Expected CTF Flag</label>
+                <Input 
+                  id={`task-flag-${taskIndex}`}
+                  value={task.ctf_flag || ''} 
+                  onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
+                  placeholder="e.g. ROOT{fl4g_h3r3}"
+                  className="h-8"
+                />
+              </div>
               <p className="text-[11px] text-muted-foreground mt-2 font-sans tracking-wide">
                 The user will see an input field to enter this flag. The task passes when they enter it correctly.
               </p>

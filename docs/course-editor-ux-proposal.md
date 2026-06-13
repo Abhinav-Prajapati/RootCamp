@@ -237,3 +237,8 @@ The main theme: **reduce visual noise, use standard patterns, preserve functiona
 3. **Consolidate** accordion sections and script editors
 4. **Standardize** on shadcn components and Geist typography
 5. **Reveal** hidden controls (reorder arrows) and add keyboard shortcuts
+
+
+updte he side bar button 
+so i can reorder reorder tpics in place of clicking up or down butotn 
+it showd be like drag and drop for the redoring 

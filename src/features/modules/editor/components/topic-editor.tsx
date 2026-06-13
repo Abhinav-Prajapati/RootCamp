@@ -1,5 +1,5 @@
 import CodeMirror from '@uiw/react-codemirror';
-import { Plus, Terminal, Trash2 } from 'lucide-react';
+import { Plus, Terminal, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
 import { useEffect, useRef, useState } from 'react';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
@@ -122,9 +122,16 @@ export function TopicEditor({
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex items-center justify-between mb-6">
             <TabsList>
-              <TabsTrigger value="topic-content">Module Content</TabsTrigger>
+              <TabsTrigger value="topic-content">
+                <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
+              </TabsTrigger>
               {(topic.tasks || []).map((task, tIdx) => (
                 <TabsTrigger key={tIdx} value={`task-${tIdx}`}>
+                  {task.is_ctf ? (
+                    <Flag className="w-4 h-4 mr-2 opacity-70" />
+                  ) : (
+                    <ListTodo className="w-4 h-4 mr-2 opacity-70" />
+                  )}
                   {task.title || `Task ${tIdx + 1}`}
                 </TabsTrigger>
               ))}
