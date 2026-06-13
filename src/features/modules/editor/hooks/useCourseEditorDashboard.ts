@@ -42,14 +42,7 @@ export function useCourseEditorDashboard() {
     }
   }, [slug, modules, editingModule, setEditingModule, navigate]);
 
-  const createDraftModule = useCreateDraftModule({
-    mutationConfig: {
-      onSuccess: (data) => {
-        setEditingModule(data);
-        navigate(`/admin-dashboard/courses/edit/${data.slug}`);
-      }
-    }
-  });
+  const createDraftModule = useCreateDraftModule();
   const deleteModule = useDeleteModule();
 
   const handleCreateModule = () => {
@@ -57,13 +50,10 @@ export function useCourseEditorDashboard() {
     createDraftModule.mutate(user.id);
   };
 
-  const handleDeleteModule = (id: string, title: string) => {
-    if (confirm(`Are you sure you want to permanently delete the mission "${title}"? This cannot be undone.`)) {
-      deleteModule.mutate(id);
-      // If we are currently editing the deleted module, navigate away
-      if (editingModule?.id === id) {
-        navigate('/admin-dashboard/courses');
-      }
+  const confirmDeleteModule = (id: string) => {
+    deleteModule.mutate(id);
+    if (editingModule?.id === id) {
+      navigate('/admin-dashboard/courses');
     }
   };
 
@@ -88,7 +78,7 @@ export function useCourseEditorDashboard() {
     modules,
     loading,
     handleCreateModule,
-    handleDeleteModule,
+    confirmDeleteModule,
     startEditing,
     handleSave,
     handleCancelEdit,

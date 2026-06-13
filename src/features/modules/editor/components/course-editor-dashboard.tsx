@@ -5,9 +5,19 @@
  */
 
 import { Globe, LayoutTemplate, Loader2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+import { useState } from 'react';
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+} from "@/components/ui/dialog";
+import { Input } from "@/components/ui/input";
 import { MagicCard } from "@/components/ui/magic-card";
 import { cn } from "@/lib/utils";
 
@@ -20,11 +30,14 @@ export const CourseEditorDashboard = () => {
     modules,
     loading,
     handleCreateModule,
-    handleDeleteModule,
+    confirmDeleteModule,
     startEditing,
     handleSave,
     handleCancelEdit,
   } = useCourseEditorDashboard();
+
+  const [moduleToDelete, setModuleToDelete] = useState<{ id: string, title: string } | null>(null);
+  const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
   if (editingModule) {
     return (
@@ -111,7 +124,7 @@ export const CourseEditorDashboard = () => {
                       variant="destructive"
                       size="sm"
                       className={cn("px-4")}
-                      onClick={() => handleDeleteModule(mod.id, mod.title)}
+                      onClick={() => setModuleToDelete({ id: mod.id, title: mod.title })}
                     >
                       <Trash2 className="w-4 h-4 mr-2" /> Delete
                     </Button>
@@ -142,6 +155,54 @@ export const CourseEditorDashboard = () => {
           )}
         </div>
       )}
+
+      {/* Delete Confirmation Modal */}
+      <Dialog open={!!moduleToDelete} onOpenChange={(open) => {
+        if (!open) {
+          setModuleToDelete(null);
+          setDeleteConfirmText("");
+        }
+      }}>
+        <DialogContent className="sm:max-w-[425px] p-6 sm:p-8 bg-black/60 backdrop-blur-xl border border-white/10">
+          <DialogHeader className="mb-2">
+            <DialogTitle className="text-xl">Delete Module</DialogTitle>
+            <DialogDescription className="text-base pt-2 text-zinc-400">
+              This action cannot be undone. This will permanently delete the mission 
+              <strong className="text-foreground ml-1">{moduleToDelete?.title}</strong>.
+            </DialogDescription>
+          </DialogHeader>
+          <div className="py-4 space-y-4">
+            <p className="text-sm font-medium">
+              Please type <span className="font-mono bg-white/5 px-1.5 py-0.5 rounded text-red-400">{moduleToDelete?.title}</span> to confirm.
+            </p>
+            <Input 
+              value={deleteConfirmText} 
+              onChange={(e) => setDeleteConfirmText(e.target.value)} 
+              placeholder="Type module name..."
+              className="h-10 bg-white/5 border-white/10"
+            />
+          </div>
+          <DialogFooter className="bg-transparent border-t-0 p-0 m-0 grid grid-cols-2 w-full gap-3 mt-4">
+            <Button variant="outline" className="w-full bg-transparent border-white/10 hover:bg-white/10" onClick={() => {
+              setModuleToDelete(null);
+              setDeleteConfirmText("");
+            }}>Cancel</Button>
+            <Button 
+              className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold transition-colors"
+              disabled={deleteConfirmText !== moduleToDelete?.title}
+              onClick={() => {
+                if (moduleToDelete) {
+                  confirmDeleteModule(moduleToDelete.id);
+                  setModuleToDelete(null);
+                  setDeleteConfirmText("");
+                }
+              }}
+            >
+              Delete
+            </Button>
+          </DialogFooter>
+        </DialogContent>
+      </Dialog>
     </div>
   );
 };

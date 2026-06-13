@@ -38,10 +38,17 @@ export const useCreateDraftModule = ({ mutationConfig }: UseCreateDraftModuleOpt
 
   return useMutation({
     mutationFn: createDraftModule,
-    onSuccess: (...args) => {
+    onSuccess: (data, ...args) => {
+      const queryKey = getModulesQueryOptions().queryKey;
+      const existing = queryClient.getQueryData(queryKey) as any[];
+      if (existing) {
+        queryClient.setQueryData(queryKey, [data, ...existing]);
+      } else {
+        queryClient.setQueryData(queryKey, [data]);
+      }
       // Invalidate the generic modules list
-      queryClient.invalidateQueries({ queryKey: getModulesQueryOptions().queryKey });
-      onSuccess?.(...args);
+      queryClient.invalidateQueries({ queryKey });
+      onSuccess?.(data, ...args);
     },
     ...restConfig,
   });
