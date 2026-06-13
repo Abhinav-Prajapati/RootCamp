@@ -1,7 +1,8 @@
-import { useParams, Navigate } from 'react-router-dom';
-import { InteractiveLab } from "@/features/modules";
 import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
+import { Navigate,useParams } from 'react-router-dom';
+
 import { DotPattern } from "@/components/ui/dot-pattern";
+import { InteractiveLab } from "@/features/modules";
 
 export default function InteractiveLabRoute() {
   const { slug } = useParams<{ slug: string }>();

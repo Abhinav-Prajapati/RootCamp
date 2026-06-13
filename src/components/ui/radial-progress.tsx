@@ -1,5 +1,6 @@
-import { cn } from '@/lib/utils';
 import { CheckCircle2 } from 'lucide-react';
+
+import { cn } from '@/lib/utils';
 
 interface RadialProgressProps {
   /** Progress value from 0 to 100 */

@@ -1,9 +1,11 @@
+import { Lock,Mail } from 'lucide-react';
 import { useState } from 'react';
 import { Link } from 'react-router-dom';
-import { registerWithEmail } from '../api/auth-api';
+
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Mail, Lock } from 'lucide-react';
+
+import { registerWithEmail } from '../api/auth-api';
 
 export const RegisterForm = () => {
   const [email, setEmail] = useState('');

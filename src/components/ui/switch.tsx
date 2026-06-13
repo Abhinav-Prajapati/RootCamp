@@ -1,6 +1,7 @@
-import { Frame } from "@/components/ui/frame";
-import { twMerge } from "tailwind-merge";
 import { Switch } from "@ark-ui/react/switch";
+import { twMerge } from "tailwind-merge";
+
+import { Frame } from "@/components/ui/frame";
 
 function SwitchRoot({
   className,
@@ -89,9 +90,9 @@ function SwitchLabel({
 }
 
 export {
-  SwitchRoot,
-  SwitchHiddenInput,
   SwitchControl,
-  SwitchThumb,
+  SwitchHiddenInput,
   SwitchLabel,
+  SwitchRoot,
+  SwitchThumb,
 };

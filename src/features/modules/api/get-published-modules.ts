@@ -1,6 +1,8 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { QueryConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
+
 import type { ModuleData } from '../types';
 
 export type ModuleWithCreator = ModuleData & {

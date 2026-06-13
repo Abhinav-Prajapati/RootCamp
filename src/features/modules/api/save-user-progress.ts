@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { MutationConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
+
 import { getUserProgressQueryOptions } from './get-user-progress';
 
 export type SaveUserProgressDTO = {

@@ -4,12 +4,13 @@
  * duplicate ID detection, CodeMirror config, and ID change handling.
  */
 
-import { useMemo, useCallback } from 'react';
 import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
-import { StreamLanguage } from '@codemirror/language';
-import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
+import { StreamLanguage } from '@codemirror/language';
 import { languages } from '@codemirror/language-data';
+import { shell } from '@codemirror/legacy-modes/mode/shell';
+import { useCallback,useMemo } from 'react';
+
 import type { Task } from '../../types';
 
 interface UseTaskEditorOptions {

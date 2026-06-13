@@ -1,14 +1,14 @@
 import { useNavigate } from "react-router-dom";
+
 import { Navbar } from "@/components/navbar";
-import { DotPattern } from "@/components/ui/dot-pattern";
-import { Meteors } from "@/components/ui/meteors";
-import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { BlurFade } from "@/components/ui/blur-fade";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
+import { BlurFade } from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
+import { DotPattern } from "@/components/ui/dot-pattern";
+import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
+import { Meteors } from "@/components/ui/meteors";
 import { TypingAnimation } from "@/components/ui/typing-animation";
 import { cn } from "@/lib/utils";
-import { ArrowRight } from "lucide-react";
 
 export default function RootCampLanding() {
   const navigate = useNavigate();

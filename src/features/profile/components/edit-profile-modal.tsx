@@ -1,18 +1,20 @@
-import { useState, useRef } from 'react';
+import { Edit2,Loader2, Upload } from 'lucide-react';
+import { useRef,useState } from 'react';
+
+import { Avatar, AvatarFallback,AvatarImage } from '@/components/ui/avatar';
+import { Button } from '@/components/ui/button';
 import {
   Dialog,
-  DialogTrigger,
+  DialogClose,
   DialogContent,
   DialogHeader,
   DialogTitle,
-  DialogClose,
+  DialogTrigger,
 } from '@/components/ui/dialog';
-import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Loader2, Upload, Edit2 } from 'lucide-react';
+
 import { useUpdateProfileName } from '../api/update-profile-name';
 import { useUploadProfilePicture } from '../api/upload-profile-picture';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
 import type { UserProfile } from '../types';
 
 interface EditProfileModalProps {

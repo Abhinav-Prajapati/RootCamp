@@ -1,10 +1,11 @@
-import { Link, useLocation } from 'react-router-dom';
-import { Terminal as TerminalIcon, LayoutTemplate, Activity, Menu, X } from 'lucide-react';
-import { ProfileMenu } from "@/features/auth";
-import { useAuth } from "@/providers/auth";
-import { Button } from "@/components/ui/button";
-import { cn } from '@/lib/utils';
+import { Activity, LayoutTemplate, Menu, Terminal as TerminalIcon, X } from 'lucide-react';
 import { useState } from 'react';
+import { Link, useLocation } from 'react-router-dom';
+
+import { Button } from "@/components/ui/button";
+import { ProfileMenu } from "@/features/auth";
+import { cn } from '@/lib/utils';
+import { useAuth } from "@/providers/auth";
 
 const protectedLinks = [
   { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },

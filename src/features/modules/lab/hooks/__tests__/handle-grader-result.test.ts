@@ -1,6 +1,8 @@
-import { describe, it, expect, vi } from 'vitest';
-import { handleGraderResult } from '../handle-grader-result';
+import { describe, expect, it, vi } from 'vitest';
+
 import type { GraderResult } from '@/utils/headless-grader';
+
+import { handleGraderResult } from '../handle-grader-result';
 
 function makeTask(overrides = {}) {
   return {

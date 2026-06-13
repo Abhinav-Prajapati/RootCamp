@@ -1,11 +1,10 @@
 import {
-  QueryClient,
-  QueryCache,
+  type DefaultOptions,
   MutationCache,
-  type UseQueryOptions,
+  QueryCache,
+  QueryClient,
   type UseMutationOptions,
-  type DefaultOptions
-} from '@tanstack/react-query';
+  type UseQueryOptions} from '@tanstack/react-query';
 
 // Centralized error handler (replace console.error with your toast library e.g., Sonner, toast)
 const handleGlobalError = (error: Error) => {

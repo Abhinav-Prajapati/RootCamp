@@ -1,10 +1,10 @@
-import { useImperativeHandle } from 'react';
 import { Activity, Play, Square } from 'lucide-react';
-import { Button } from "@/components/ui/button";
-import { V86Terminal } from '@/components/terminal/V86Terminal';
-import { useEmulator } from '@/providers/emulator-context';
+import { useImperativeHandle } from 'react';
 
+import { V86Terminal } from '@/components/terminal/V86Terminal';
+import { Button } from "@/components/ui/button";
 import { TerminalFrame } from '@/features/modules/lab/components/lab-frame';
+import { useEmulator } from '@/providers/emulator-context';
 
 interface TerminalViewProps {
   port: 0 | 1;

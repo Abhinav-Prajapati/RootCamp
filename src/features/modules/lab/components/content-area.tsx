@@ -3,6 +3,7 @@
  * an optional terminal on the right, and topic navigation at the bottom.
  */
 import { ChevronLeft, ChevronRight } from 'lucide-react';
+
 import { Button } from '@/components/ui/button';
 
 interface ContentAreaProps {

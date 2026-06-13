@@ -26,7 +26,7 @@ export class HeadlessGrader {
           const match = line.match(/@@GRADER@@({.*})/);
           if (!match || !match[1]) continue;
 
-          let jsonString = match[1].trim()
+          const jsonString = match[1].trim()
             .replace(/\x1b\[[0-9;]*m/g, '')
             .replace(/\[.*?[a-zA-Z]/g, '')
             .replace(/\\"/g, '"');

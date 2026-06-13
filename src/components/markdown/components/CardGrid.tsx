@@ -12,10 +12,12 @@
  */
 
 import React from 'react';
-import { parseList } from '../directive-parser';
-import { ResolvedIcon } from '../icon-resolver';
+
 import { Frame } from '@/components/ui/frame';
 import type { Paths } from '@/utils/frame';
+
+import { parseList } from '../directive-parser';
+import { ResolvedIcon } from '../icon-resolver';
 
 interface CardGridProps {
   content: string;

@@ -4,24 +4,25 @@
  * All logic is delegated to useTaskEditor hook.
  */
 
-import { useRef, useEffect, useCallback, useState } from 'react';
-import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import CodeMirror from '@uiw/react-codemirror';
-import { useTaskEditor } from '../hooks/useTaskEditor';
-import { EDITOR_DEBOUNCE_MS } from '@/config';
-import type { Task } from '../../types';
+import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
+import { useCallback, useEffect, useRef, useState } from 'react';
 
+import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Button } from "@/components/ui/button";
+import { Input } from "@/components/ui/input";
 import {
-  SwitchRoot,
-  SwitchHiddenInput,
   SwitchControl,
+  SwitchHiddenInput,
   SwitchLabel,
+  SwitchRoot,
   SwitchThumb,
 } from "@/components/ui/switch";
+import { EDITOR_DEBOUNCE_MS } from '@/config';
+
+import type { Task } from '../../types';
+import { useTaskEditor } from '../hooks/useTaskEditor';
 
 
 interface TaskEditorProps {

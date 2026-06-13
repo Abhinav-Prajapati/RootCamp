@@ -3,7 +3,9 @@
  * Calls `onResult` whenever a @@GRADER@@ result is parsed.
  */
 import { useEffect, useRef } from 'react';
-import { HeadlessGrader, type GraderResult } from '@/utils/headless-grader';
+
+import { type GraderResult,HeadlessGrader } from '@/utils/headless-grader';
+
 import { useTerminalStream } from './use-terminal-stream';
 
 export function useGrader(onResult: (result: GraderResult) => void) {

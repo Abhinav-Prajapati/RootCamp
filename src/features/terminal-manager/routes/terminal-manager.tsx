@@ -1,10 +1,12 @@
 import { useCallback } from 'react';
+
 import { Navbar } from '@/components/navbar';
 import { SidebarFrame } from '@/features/modules/lab/components/lab-frame';
-import { StatsPanel } from '../components/stats-panel';
-import { SnapshotControl } from '../components/snapshot-control';
-import { TerminalView } from '../components/terminal-view';
 import { EmulatorProvider, useEmulator } from '@/providers/emulator-context';
+
+import { SnapshotControl } from '../components/snapshot-control';
+import { StatsPanel } from '../components/stats-panel';
+import { TerminalView } from '../components/terminal-view';
 
 function TerminalManagerContent() {
   const { manager, stats } = useEmulator();

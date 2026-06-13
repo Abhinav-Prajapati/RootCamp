@@ -4,8 +4,9 @@
  * the user-facing terminal (serial0).
  */
 import { useCallback } from 'react';
-import { useTerminalStream } from './use-terminal-stream';
+
 import type { Task } from '../../types';
+import { useTerminalStream } from './use-terminal-stream';
 
 export function useTaskRunner() {
   const { write } = useTerminalStream('serial1');

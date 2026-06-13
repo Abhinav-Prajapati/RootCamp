@@ -1,5 +1,5 @@
+import { ArrowLeft,CheckCircle2, Circle } from 'lucide-react';
 import React from 'react';
-import { CheckCircle2, Circle, ArrowLeft } from 'lucide-react';
 import { Link } from 'react-router-dom';
 
 interface ModuleSidebarProps {

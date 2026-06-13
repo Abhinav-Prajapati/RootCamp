@@ -1,10 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { MutationConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
+
 import type { ModuleData } from '../types';
+import { getModuleBySlugQueryOptions } from './get-module-by-slug';
 import { getModulesQueryOptions } from './get-modules';
 import { getPublishedModulesQueryOptions } from './get-published-modules';
-import { getModuleBySlugQueryOptions } from './get-module-by-slug';
 
 export type SaveModuleDTO = {
   mod: ModuleData;

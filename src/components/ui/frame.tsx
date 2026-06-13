@@ -1,5 +1,6 @@
-import { useRef, useEffect } from "react";
+import { useEffect,useRef } from "react";
 import { twMerge } from "tailwind-merge";
+
 import { type Paths, setupSvgRenderer } from "../../utils/frame";
 
 function Frame({

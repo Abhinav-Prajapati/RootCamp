@@ -1,10 +1,11 @@
+import { ChevronRight, Flag,Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
-import { Play, ChevronRight, RotateCcw, Flag } from 'lucide-react';
+import { toast } from 'sonner';
+
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { AccordionContent,AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { AccordionItem, AccordionTrigger, AccordionContent } from '@/components/ui/accordion';
-import { toast } from 'sonner';
 
 interface LabTaskItemProps {
   task: any;

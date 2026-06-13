@@ -4,14 +4,15 @@
  * All logic is delegated to useCourseEditorDashboard hook.
  */
 
-import { Plus, LayoutTemplate, Loader2, Globe, Lock, Pencil, Trash2 } from 'lucide-react';
-import { Button } from "@/components/ui/button";
+import { Globe, LayoutTemplate, Loader2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
+
 import { Badge } from "@/components/ui/badge";
-import { Card } from "@/components/ui/card";
+import { Button } from "@/components/ui/button";
 import { MagicCard } from "@/components/ui/magic-card";
 import { cn } from "@/lib/utils";
-import { ModuleEditor } from './module-editor';
+
 import { useCourseEditorDashboard } from '../hooks/useCourseEditorDashboard';
+import { ModuleEditor } from './module-editor';
 
 export const CourseEditorDashboard = () => {
   const {

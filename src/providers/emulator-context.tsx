@@ -1,7 +1,8 @@
-import React, { createContext, use, useEffect, useState, useRef, useMemo, useCallback } from 'react';
-import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
-import { fetchAndCacheEmulatorState, type DownloadProgress } from '@/lib/cache/emulator-cache';
+import React, { createContext, use, useCallback,useEffect, useMemo, useRef, useState } from 'react';
+
 import { getEmulatorStateUrl } from '@/features/modules/api/get-emulator-state-url';
+import { type DownloadProgress,fetchAndCacheEmulatorState } from '@/lib/cache/emulator-cache';
+import { LinuxEmulatorManager, type Stats } from '@/lib/emulator-manager';
 
 interface EmulatorContextValue {
   manager: LinuxEmulatorManager | null;

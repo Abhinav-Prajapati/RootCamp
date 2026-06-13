@@ -4,9 +4,10 @@
  * Provides synchronized scroll handling between editor and preview panes.
  */
 
-import { useRef, useMemo, useCallback } from 'react';
 import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { languages } from '@codemirror/language-data';
+import { useCallback,useMemo, useRef } from 'react';
+
 import type { Topic } from '../../types';
 
 export function useTopicEditor(_topic: Topic) {

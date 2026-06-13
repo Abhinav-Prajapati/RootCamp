@@ -1,6 +1,8 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { MutationConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
+
 import { getModulesQueryOptions } from './get-modules';
 
 // 1. Mutator function

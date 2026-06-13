@@ -1,12 +1,14 @@
+import { Calendar, Flag, LayoutGrid, Loader2, Mail, User,Zap } from 'lucide-react';
+
+import { Navbar } from '@/components/navbar';
+import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
+import { Particles } from '@/components/ui/particles';
+import { Separator } from '@/components/ui/separator';
 import { useAuth } from '@/providers/auth';
+
 import { useUserProfile } from '../api/get-user-profile';
 import { EditProfileModal } from '../components/edit-profile-modal';
-import { Navbar } from '@/components/navbar';
-import { Particles } from '@/components/ui/particles';
-import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
-import { Separator } from '@/components/ui/separator';
-import { Avatar, AvatarFallback, AvatarImage } from '@/components/ui/avatar';
-import { Loader2, Mail, Calendar, Flag, LayoutGrid, Zap, User } from 'lucide-react';
 
 export const ProfilePage = () => {
   const { user } = useAuth();

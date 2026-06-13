@@ -1,10 +1,11 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { act,renderHook } from '@testing-library/react';
 import React from 'react';
-import { EmulatorProvider } from '@/providers/emulator-context';
-import { useTerminalStream } from '../use-terminal-stream';
+import { beforeEach,describe, expect, it, vi } from 'vitest';
 
+import { EmulatorProvider } from '@/providers/emulator-context';
 import { getLastMockWorker } from '@/test/setup';
+
+import { useTerminalStream } from '../use-terminal-stream';
 
 function createWrapper() {
   return ({ children }: { children: React.ReactNode }) =>

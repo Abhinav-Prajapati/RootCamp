@@ -1,4 +1,5 @@
 import { useMemo } from 'react';
+
 import { useModuleBySlug } from '../../api';
 import type { UIModuleData } from './useLabModuleData';
 

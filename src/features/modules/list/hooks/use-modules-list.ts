@@ -1,6 +1,8 @@
-import { useState, useMemo } from "react";
+import { useMemo,useState } from "react";
+
 import { useAuth } from "@/providers/auth";
-import { usePublishedModules, useUserProgress, type ModuleWithCreator } from "../../api";
+
+import { type ModuleWithCreator,usePublishedModules, useUserProgress } from "../../api";
 
 export function useModulesList() {
   const [searchQuery, setSearchQuery] = useState("");

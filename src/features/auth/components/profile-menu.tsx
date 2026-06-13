@@ -1,15 +1,16 @@
+import { ChevronDown,LogOut, Shield, User, UserCircle } from 'lucide-react';
 import { useNavigate } from 'react-router-dom';
-import { useAuth } from '@/providers/auth';
-import { useUserProfile } from '@/features/profile/api';
+
+import { Avatar, AvatarFallback,AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
 import {
   DropdownMenu,
-  DropdownMenuTrigger,
   DropdownMenuContent,
   DropdownMenuItem,
+  DropdownMenuTrigger,
 } from '@/components/ui/dropdown-menu';
-import { Avatar, AvatarImage, AvatarFallback } from '@/components/ui/avatar';
-import { User, LogOut, Shield, UserCircle, ChevronDown } from 'lucide-react';
+import { useUserProfile } from '@/features/profile/api';
+import { useAuth } from '@/providers/auth';
 
 export const ProfileMenu = () => {
   const { user, logoutUser } = useAuth();

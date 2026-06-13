@@ -1,7 +1,8 @@
-import React from 'react';
 import { Activity } from 'lucide-react';
-import { type Stats } from '@/lib/emulator-manager';
+import React from 'react';
+
 import { ObjectiveFrame } from '@/features/modules/lab/components/lab-frame';
+import { type Stats } from '@/lib/emulator-manager';
 
 interface StatsPanelProps {
   stats: Stats | null;

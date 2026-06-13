@@ -2,27 +2,27 @@
  * Main lab page component. Orchestrates the module sidebar, content/markdown,
  * task accordion with setup/cleanup lifecycle, terminal, and grading.
  */
+import { Activity, Loader2, Power } from 'lucide-react';
+import { parseAsInteger,useQueryState } from 'nuqs';
+import { useCallback, useEffect, useRef,useState } from 'react';
 import { Navigate } from 'react-router-dom';
-import { useQueryState, parseAsInteger } from 'nuqs';
-import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { Loader2, SquareCheck, Activity, Power } from 'lucide-react';
-
-import { ModuleSidebar } from './module-sidebar';
-import { TerminalPanel } from './terminal-panel';
-import { ContentArea } from './content-area';
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { Accordion } from '@/components/ui/accordion';
-import { Terminal } from '@/components/ui/terminal';
-import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
+import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { Accordion } from '@/components/ui/accordion';
+import { Button } from '@/components/ui/button';
+import { Terminal } from '@/components/ui/terminal';
+import { useEmulator } from '@/providers/emulator-context';
+
+import { useCompleteTopic } from '../../api/complete-topic';
+import { handleGraderResult } from '../hooks/handle-grader-result';
+import { useGrader } from '../hooks/use-grader';
+import { useTaskRunner } from '../hooks/use-task-runner';
 import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore } from '../store/lab-ui-store';
-import { useEmulator } from '@/providers/emulator-context';
-import { useTaskRunner } from '../hooks/use-task-runner';
-import { useGrader } from '../hooks/use-grader';
-import { handleGraderResult } from '../hooks/handle-grader-result';
-import { useCompleteTopic } from '../../api/complete-topic';
+import { ContentArea } from './content-area';
+import { ModuleSidebar } from './module-sidebar';
+import { TerminalPanel } from './terminal-panel';
 
 interface InteractiveLabProps {
   slug: string;
@@ -136,7 +136,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
               className="w-full mt-2"
               value={openTasks}
               onValueChange={(value) => {
-                const newOpenTasks = value as string[];
+                const newOpenTasks = value;
                 const newTaskId = newOpenTasks.length > 0 ? newOpenTasks[newOpenTasks.length - 1] : null;
                 const previousTaskId = openTasks.length > 0 ? openTasks[openTasks.length - 1] : null;
 

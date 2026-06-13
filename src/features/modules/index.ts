@@ -1,5 +1,4 @@
-export { ModulesList } from './list/components/modules-list';
-export { InteractiveLab } from './lab/components/interactive-lab';
 export { CourseEditorDashboard } from './editor/components/course-editor-dashboard';
-
-export type { ModuleData, Topic, Task, UserProgress } from './types';
+export { InteractiveLab } from './lab/components/interactive-lab';
+export { ModulesList } from './list/components/modules-list';
+export type { ModuleData, Task, Topic, UserProgress } from './types';

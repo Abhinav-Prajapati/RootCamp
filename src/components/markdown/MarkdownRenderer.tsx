@@ -1,17 +1,16 @@
+import { StreamLanguage } from '@codemirror/language';
+import { javascript } from '@codemirror/legacy-modes/mode/javascript';
+import { python } from '@codemirror/legacy-modes/mode/python';
+import { shell } from '@codemirror/legacy-modes/mode/shell';
+import type { Extension } from '@codemirror/state';
+import CodeMirror from '@uiw/react-codemirror';
 import React from 'react';
 import ReactMarkdown, { type Components } from 'react-markdown';
 import remarkGfm from 'remark-gfm';
-import CodeMirror from '@uiw/react-codemirror';
-import { StreamLanguage } from '@codemirror/language';
-import type { Extension } from '@codemirror/state';
 
-import { shell } from '@codemirror/legacy-modes/mode/shell';
-import { javascript } from '@codemirror/legacy-modes/mode/javascript';
-import { python } from '@codemirror/legacy-modes/mode/python';
-
+import { Callout } from './components/Callout';
 import { CardGrid } from './components/CardGrid';
 import { ConceptRow } from './components/ConceptRow';
-import { Callout } from './components/Callout';
 import { CustomImage } from './components/CustomImage';
 import { LayoutGrid } from './components/LayoutGrid';
 

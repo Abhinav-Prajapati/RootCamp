@@ -4,15 +4,16 @@
  * All logic is delegated to useModuleEditor hook.
  */
 
+import { ArrowLeft, BookOpen, ChevronDown, ChevronUp, Download,Loader2, Plus, Save, Settings } from 'lucide-react';
 import { useEffect } from 'react';
-import { Save, ArrowLeft, Loader2, Plus, Settings, BookOpen, ChevronUp, ChevronDown, Download } from 'lucide-react';
-import { Button } from "@/components/ui/button";
-import type { ModuleData } from '../../types';
 
+import { Button } from "@/components/ui/button";
+
+import type { ModuleData } from '../../types';
+import { useExportCourseData } from '../hooks/useExportCourseData';
+import { useModuleEditor } from '../hooks/useModuleEditor';
 import { ModuleConfiguration } from './module-configuration';
 import { TopicEditor } from './topic-editor';
-import { useModuleEditor } from '../hooks/useModuleEditor';
-import { useExportCourseData } from '../hooks/useExportCourseData';
 
 interface ModuleEditorProps {
   module: ModuleData;

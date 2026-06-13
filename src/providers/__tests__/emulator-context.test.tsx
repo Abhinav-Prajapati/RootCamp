@@ -1,9 +1,10 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { renderHook, act } from '@testing-library/react';
+import { act,renderHook } from '@testing-library/react';
 import React from 'react';
-import { EmulatorProvider, useEmulator } from '../emulator-context';
+import { beforeEach,describe, expect, it, vi } from 'vitest';
 
 import { getLastMockWorker } from '@/test/setup';
+
+import { EmulatorProvider, useEmulator } from '../emulator-context';
 
 function createWrapper() {
   return ({ children }: { children: React.ReactNode }) =>

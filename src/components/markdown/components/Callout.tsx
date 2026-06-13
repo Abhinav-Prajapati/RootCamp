@@ -19,6 +19,7 @@
  */
 
 import React from 'react';
+
 import { parseMeta } from '../directive-parser';
 import { ResolvedIcon } from '../icon-resolver';
 

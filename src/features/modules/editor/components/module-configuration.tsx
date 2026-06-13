@@ -5,9 +5,10 @@
  */
 
 import { Globe, Lock } from 'lucide-react';
-import { Input } from "@/components/ui/input";
+
 import { Button } from "@/components/ui/button";
 import { Frame } from "@/components/ui/frame";
+import { Input } from "@/components/ui/input";
 import {
   Select,
   SelectContent,
@@ -15,6 +16,7 @@ import {
   SelectTrigger,
   SelectValue,
 } from "@/components/ui/select";
+
 import type { ModuleData } from '../../types';
 
 interface ModuleConfigurationProps {

@@ -1,8 +1,8 @@
-import { Navbar } from "@/components/navbar";
-import { CourseEditorDashboard } from "@/features/modules";
 import { useParams } from "react-router-dom";
 
+import { Navbar } from "@/components/navbar";
 import { DotPattern } from "@/components/ui/dot-pattern";
+import { CourseEditorDashboard } from "@/features/modules";
 
 export default function CourseEditorRoute() {
   const { slug } = useParams();

@@ -1,6 +1,7 @@
 import { Navbar } from "@/components/navbar";
-import { ModulesList } from "../list/components/modules-list";
 import { DotPattern } from "@/components/ui/dot-pattern";
+
+import { ModulesList } from "../list/components/modules-list";
 
 export default function ModulesRoute() {
   return (

@@ -1,7 +1,8 @@
-import { describe, it, expect, vi, beforeEach } from 'vitest';
-import { LinuxEmulatorManager } from '../emulator-manager';
+import { beforeEach,describe, expect, it, vi } from 'vitest';
 
 import { getLastMockWorker } from '@/test/setup';
+
+import { LinuxEmulatorManager } from '../emulator-manager';
 
 describe('LinuxEmulatorManager', () => {
   let manager: LinuxEmulatorManager;

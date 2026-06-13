@@ -1,16 +1,14 @@
 import { createBrowserRouter, Navigate } from "react-router-dom";
-import { ProtectedRoute } from "@/features/auth";
 
+import { ProtectedRoute } from "@/features/auth";
 import { LoginRoute } from "@/features/auth/routes/login";
 import { RegisterRoute } from "@/features/auth/routes/register";
-
 import RootCampLanding from "@/features/landing-page/routes/landing-route";
-import { TerminalManagerPage } from "@/features/terminal-manager";
-import { ProfilePage } from "@/features/profile";
-
-import ModulesRoute from "@/features/modules/routes/modules-route";
-import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
 import CourseEditorRoute from "@/features/modules/routes/course-editor-route";
+import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
+import ModulesRoute from "@/features/modules/routes/modules-route";
+import { ProfilePage } from "@/features/profile";
+import { TerminalManagerPage } from "@/features/terminal-manager";
 
 export const createAppRouter = () =>
   createBrowserRouter([

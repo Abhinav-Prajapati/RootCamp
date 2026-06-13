@@ -4,6 +4,7 @@
  * so the logic is independently testable.
  */
 import type { GraderResult } from '@/utils/headless-grader';
+
 import type { UITask } from './useLabModuleData';
 
 interface HandleGraderResultDeps {

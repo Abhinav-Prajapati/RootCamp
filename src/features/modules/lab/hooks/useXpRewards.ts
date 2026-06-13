@@ -1,4 +1,4 @@
-import { useIncrementUserXp, useCheckModuleCompletion } from '@/features/profile/api';
+import { useCheckModuleCompletion,useIncrementUserXp } from '@/features/profile/api';
 
 export function useXpRewards(userId: string | undefined, moduleId: string | undefined) {
   const incrementXpMutation = useIncrementUserXp();

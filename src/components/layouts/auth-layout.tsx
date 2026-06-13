@@ -1,4 +1,5 @@
 import React from 'react';
+
 import { ContentFrame } from '@/features/modules/lab/components/lab-frame';
 
 type AuthLayoutProps = {

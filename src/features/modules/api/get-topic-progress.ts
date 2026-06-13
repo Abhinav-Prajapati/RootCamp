@@ -1,6 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { QueryConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
 
 export const getTopicProgress = async (userId: string) => {
   const { data, error } = await supabase

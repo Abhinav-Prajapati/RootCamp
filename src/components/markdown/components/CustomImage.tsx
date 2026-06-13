@@ -14,6 +14,7 @@
  */
 
 import React from 'react';
+
 import { parseMeta } from '../directive-parser';
 
 interface CustomImageProps {

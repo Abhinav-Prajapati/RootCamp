@@ -1,4 +1,5 @@
 import { Check } from "lucide-react"
+
 import { Badge } from "@/components/ui/badge"
 import { MagicCard } from "@/components/ui/magic-card"
 import { cn } from "@/lib/utils"

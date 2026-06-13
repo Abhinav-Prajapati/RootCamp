@@ -1,10 +1,10 @@
-import React, { useCallback, useEffect, useMemo, useRef, useState } from "react"
 import {
   motion,
   useMotionTemplate,
   useMotionValue,
   useSpring,
 } from "motion/react"
+import React, { useCallback, useEffect, useRef } from "react"
 
 import { cn } from "@/lib/utils"
 

@@ -1,18 +1,20 @@
 
-import { Search, ChevronDown, Zap, Loader2 } from "lucide-react";
-import { Input } from "@/components/ui/input";
-import {
-  DropdownMenu,
-  DropdownMenuTrigger,
-  DropdownMenuContent,
-  DropdownMenuItem,
-} from "@/components/ui/dropdown-menu";
-import { Button } from "@/components/ui/button";
+import { ChevronDown, Loader2,Search } from "lucide-react";
 import { Link } from "react-router-dom";
-import { ModuleCard } from './module-card';
-import { useModulesList } from '../hooks/use-modules-list';
+
 import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
 import { BlurFade } from "@/components/ui/blur-fade";
+import { Button } from "@/components/ui/button";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuTrigger,
+} from "@/components/ui/dropdown-menu";
+import { Input } from "@/components/ui/input";
+
+import { useModulesList } from '../hooks/use-modules-list';
+import { ModuleCard } from './module-card';
 
 export const ModulesList = () => {
   const {

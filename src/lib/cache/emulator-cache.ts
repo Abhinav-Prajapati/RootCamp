@@ -50,7 +50,7 @@ export const fetchAndCacheEmulatorState = async (
       merged.set(chunk, offset);
       offset += chunk.length;
     }
-    compressedBuffer = merged.buffer as ArrayBuffer;
+    compressedBuffer = merged.buffer;
   } else {
     compressedBuffer = await response.arrayBuffer();
     onProgress?.({ phase: 'downloading', percent: 100 });

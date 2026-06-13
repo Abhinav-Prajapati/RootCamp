@@ -1,21 +1,23 @@
-import { useEffect, useState, useRef } from 'react';
-import { Trash2, Terminal, Plus } from 'lucide-react';
+import CodeMirror from '@uiw/react-codemirror';
+import { Plus,Terminal, Trash2 } from 'lucide-react';
+import { useEffect, useRef,useState } from 'react';
+
+import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { Button } from "@/components/ui/button";
+import { Frame } from '@/components/ui/frame';
+import { Input } from "@/components/ui/input";
 import {
-  SwitchRoot,
-  SwitchHiddenInput,
   SwitchControl,
+  SwitchHiddenInput,
   SwitchLabel,
+  SwitchRoot,
   SwitchThumb,
 } from '@/components/ui/switch';
-import { Input } from "@/components/ui/input";
-import { Button } from "@/components/ui/button";
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { Frame } from '@/components/ui/frame';
-import { TaskEditor } from './task-editor';
-import { useTopicEditor } from '../hooks/useTopicEditor';
 import { EDITOR_DEBOUNCE_MS } from '@/config';
-import type { Topic, Task } from '../../types';
-import CodeMirror from '@uiw/react-codemirror';
+
+import type { Task,Topic } from '../../types';
+import { useTopicEditor } from '../hooks/useTopicEditor';
+import { TaskEditor } from './task-editor';
 
 interface TopicEditorProps {
   topic: Topic;

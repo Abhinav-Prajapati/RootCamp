@@ -1,10 +1,12 @@
 /** Xterm.js terminal wired to V86 serial port with guest terminal size sync. */
-import { useEffect, useRef, useCallback } from 'react';
+import 'xterm/css/xterm.css';
+
+import { useCallback,useEffect, useRef } from 'react';
 import { Terminal } from 'xterm';
 import { FitAddon } from 'xterm-addon-fit';
-import 'xterm/css/xterm.css';
-import { useEmulator } from '@/providers/emulator-context';
+
 import { useTerminalStream } from '@/features/modules/lab/hooks/use-terminal-stream';
+import { useEmulator } from '@/providers/emulator-context';
 
 interface V86TerminalProps {
   port?: 0 | 1;

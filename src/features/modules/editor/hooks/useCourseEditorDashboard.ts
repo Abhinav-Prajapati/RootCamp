@@ -6,10 +6,12 @@
 
 import { useEffect } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
+
 import { useAuth } from '@/providers/auth';
-import { useModules, useCreateDraftModule, useDeleteModule } from '../../api';
-import { useEditorUIStore } from '../store/editor-ui-store';
+
+import { useCreateDraftModule, useDeleteModule,useModules } from '../../api';
 import type { ModuleData } from '../../types';
+import { useEditorUIStore } from '../store/editor-ui-store';
 
 export function useCourseEditorDashboard() {
   const { user } = useAuth();

@@ -1,19 +1,18 @@
 import {
+  type DOMMotionComponents,
+  type HTMLMotionProps,
+  motion,
+  type MotionProps,
+  useInView,
+} from "motion/react"
+import {
+  type ComponentType,
+  type RefAttributes,
   useEffect,
   useMemo,
   useRef,
   useState,
-  type ComponentType,
-  type RefAttributes,
-  type RefObject,
 } from "react"
-import {
-  motion,
-  useInView,
-  type DOMMotionComponents,
-  type HTMLMotionProps,
-  type MotionProps,
-} from "motion/react"
 
 import { cn } from "@/lib/utils"
 
@@ -83,7 +82,7 @@ export function TypingAnimation({
   const [currentCharIndex, setCurrentCharIndex] = useState(0)
   const [phase, setPhase] = useState<"typing" | "pause" | "deleting">("typing")
   const elementRef = useRef<HTMLElement | null>(null)
-  const isInView = useInView(elementRef as RefObject<Element>, {
+  const isInView = useInView(elementRef, {
     amount: 0.3,
     once: true,
   })

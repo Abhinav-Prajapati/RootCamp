@@ -1,6 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+
 import type { MutationConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
 
 export type IncrementUserXpDTO = {
   userId: string;
@@ -15,7 +16,7 @@ export const incrementUserXp = async ({ userId, taskId }: IncrementUserXpDTO) =>
 
   if (error) throw error;
   // Returns boolean - true if XP was awarded, false if already awarded
-  return data as boolean;
+  return data;
 };
 
 type UseIncrementUserXpOptions = {

@@ -1,9 +1,10 @@
-import React, { createContext, use, useEffect, useState, useMemo } from 'react';
-import type { User, Session } from '@supabase/supabase-js';
+import type { Session,User } from '@supabase/supabase-js';
+import { jwtDecode } from 'jwt-decode';
+import React, { createContext, use, useEffect, useMemo,useState } from 'react';
+
+import { logoutUser as logoutUserAPI } from '@/features/auth/api/auth-api';
 import { supabase } from '@/lib/supabase';
 import type { Database } from '@/types/database.types';
-import { jwtDecode } from 'jwt-decode';
-import { logoutUser as logoutUserAPI } from '@/features/auth/api/auth-api';
 
 export type UserRole = Database['public']['Enums']['user_role'] | null;
 

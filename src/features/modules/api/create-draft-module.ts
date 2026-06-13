@@ -1,7 +1,9 @@
-import { nanoid } from 'nanoid';
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { supabase } from '@/lib/supabase';
+import { nanoid } from 'nanoid';
+
 import type { MutationConfig } from '@/lib/react-query';
+import { supabase } from '@/lib/supabase';
+
 import { getModulesQueryOptions } from './get-modules';
 
 export const createDraftModule = async (userId: string) => {
