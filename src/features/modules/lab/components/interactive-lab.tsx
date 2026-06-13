@@ -10,9 +10,8 @@ import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { AccordionRoot } from '@/components/ui/accordion';
-import { Toaster, ToastRoot, ToastTitle, ToastDescription, ToastCloseTrigger } from '@/components/ui/tost';
-import { createToaster } from '@/components/ui/create-toaster';
+import { Accordion } from '@/components/ui/accordion';
+import { toast } from 'sonner';
 
 import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore } from '../store/lab-ui-store';
@@ -53,20 +52,17 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   const { mutate: completeTopic } = useCompleteTopic();
 
-  const toaster = useMemo(() => createToaster({ overlap: true, placement: "bottom-end", max: 3 }), []);
-
   useEffect(() => {
     const handleTaskCompleted = (event: Event) => {
       const customEvent = event as CustomEvent<{ taskId: string; xp: number }>;
-      toaster.create({
-        title: <><SquareCheck className="mr-2 inline-block" /> Success! Task has been completed!</>,
+      toast.success("Success! Task has been completed!", {
         description: `You earned ${customEvent.detail.xp} XP!`,
         duration: 3000,
       });
     };
     window.addEventListener('taskCompleted', handleTaskCompleted);
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
-  }, [toaster]);
+  }, []);
 
   const prevTopicIndex = useRef(activeTopicIndex);
 
@@ -96,16 +92,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }
 
   return (
-    <div className="h-screen w-screen bg-background overflow-hidden flex flex-col">
-      <Toaster toaster={toaster}>
-        {(toast) => (
-          <ToastRoot key={toast.id}>
-            <ToastTitle>{toast.title}</ToastTitle>
-            <ToastDescription>{toast.description}</ToastDescription>
-            <ToastCloseTrigger />
-          </ToastRoot>
-        )}
-      </Toaster>
+    <div className="h-screen w-screen bg-transparent overflow-hidden flex flex-col">
 
       <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
         <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
@@ -128,12 +115,14 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             <div className="mb-6"><p className="text-cyan-400 font-bold tracking-widest uppercase">Topic {activeTopicIndex + 1}</p></div>
             <MarkdownRenderer content={activeTopic.content ?? ''} />
 
-            <AccordionRoot
+            <Accordion
+              type="multiple"
               className="w-full mt-2"
               value={openTasks}
-              onValueChange={(details) => {
-                const newTaskId = details.value.length > 0 ? details.value[0] : null;
-                const previousTaskId = openTasks.length > 0 ? openTasks[0] : null;
+              onValueChange={(value) => {
+                const newOpenTasks = value as string[];
+                const newTaskId = newOpenTasks.length > 0 ? newOpenTasks[newOpenTasks.length - 1] : null;
+                const previousTaskId = openTasks.length > 0 ? openTasks[openTasks.length - 1] : null;
 
                 if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
                   const previousTask = tasks.find(t => t.id === previousTaskId);
@@ -148,7 +137,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   if (closedTask && closedTask.cleanup_script) runCleanup(closedTask);
                 }
 
-                setOpenTasks(details.value);
+                setOpenTasks(newOpenTasks);
               }}
             >
               {tasks.map(task => (
@@ -167,10 +156,9 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   runCleanup={runCleanup}
                   updateTaskStatus={updateTaskStatus}
                   setActiveTopicIndex={setActiveTopicIndex}
-                  toaster={toaster}
                 />
               ))}
-            </AccordionRoot>
+            </Accordion>
           </div>
         </ContentArea>
       </div>

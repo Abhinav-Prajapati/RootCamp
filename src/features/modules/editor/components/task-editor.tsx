@@ -8,7 +8,7 @@ import { useRef, useEffect, useCallback, useState } from 'react';
 import { ChevronUp, ChevronDown, Trash2 } from 'lucide-react';
 import { Input } from "@/components/ui/input";
 import { Button } from "@/components/ui/button";
-import { AccordionRoot, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import CodeMirror from '@uiw/react-codemirror';
 import { useTaskEditor } from '../hooks/useTaskEditor';
@@ -223,7 +223,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       {/* Scripts */}
       <div className="space-y-4">
-        <AccordionRoot multiple>
+        <Accordion type="multiple" className="w-full">
           <AccordionItem value="validation">
             <AccordionTrigger>
               {task.is_ctf ? 'CTF Flag (Validation)' : 'Validation Command (Bash)'}
@@ -280,7 +280,7 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
               </AccordionItem>
             </>
           )}
-        </AccordionRoot>
+        </Accordion>
 
         <div className="flex flex-wrap items-center gap-6 px-1">
           <SwitchRoot
