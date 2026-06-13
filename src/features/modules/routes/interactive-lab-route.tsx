@@ -1,5 +1,6 @@
 import { useParams, Navigate } from 'react-router-dom';
 import { InteractiveLab } from "@/features/modules";
+import { NuqsAdapter } from "nuqs/adapters/react-router/v7";
 import { DotPattern } from "@/components/ui/dot-pattern";
 
 export default function InteractiveLabRoute() {
@@ -21,7 +22,9 @@ export default function InteractiveLabRoute() {
       <div className="fixed inset-x-0 top-0 h-60 bg-gradient-to-b from-background via-background/60 to-transparent z-[1] pointer-events-none" />
 
       <div className="relative z-[2] flex flex-col flex-1">
-        <InteractiveLab slug={slug} />
+        <NuqsAdapter>
+          <InteractiveLab slug={slug} />
+        </NuqsAdapter>
       </div>
     </div>
   );

@@ -3,6 +3,7 @@
  * task accordion with setup/cleanup lifecycle, terminal, and grading.
  */
 import { Navigate } from 'react-router-dom';
+import { useQueryState, parseAsInteger } from 'nuqs';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
 import { Loader2, SquareCheck, Activity, Power } from 'lucide-react';
 
@@ -32,6 +33,24 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
   const [openTasks, setOpenTasks] = useState<string[]>([]);
+  const [topicQuery, setTopicQuery] = useQueryState(
+    'topic',
+    parseAsInteger.withDefault(1).withOptions({ history: 'replace', clearOnDefault: false })
+  );
+
+  useEffect(() => {
+    const newIndex = Math.max(0, topicQuery - 1);
+    if (newIndex !== activeTopicIndex) {
+      setActiveTopicIndex(newIndex);
+    }
+  }, [topicQuery, setActiveTopicIndex]);
+
+  useEffect(() => {
+    const expectedQuery = activeTopicIndex + 1;
+    if (expectedQuery !== topicQuery) {
+      setTopicQuery(expectedQuery);
+    }
+  }, [activeTopicIndex, topicQuery, setTopicQuery]);
 
   const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulator();
   const { runSetup, runCleanup, runTest } = useTaskRunner();
@@ -76,8 +95,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const topicIdToComplete = activeTopic?.id;
   useEffect(() => {
     if (topicIdToComplete) {
-      // Will be sent when effect cleans up (user leaves topic).
-      // The DB validates whether all tasks are passed before marking complete.
       return () => {
         completeTopic({ topicId: topicIdToComplete });
       };
@@ -143,13 +160,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 <LabTaskItem
                   key={task.id}
                   task={task}
-                    taskContext={{
-                      isPassed: task.status === 'passed',
-                      isFailed: task.status === 'failed',
-                      allTasksPassed: allTasksPassed,
-                      hasNextTopic: hasNextTopic,
-                      isLastTask: task.id === tasks[tasks.length - 1].id
-                    }}
+                  taskContext={{
+                    isPassed: task.status === 'passed',
+                    isFailed: task.status === 'failed',
+                    allTasksPassed: allTasksPassed,
+                    hasNextTopic: hasNextTopic,
+                    isLastTask: task.id === tasks[tasks.length - 1].id
+                  }}
                   runSetup={runSetup}
                   runTest={runTest}
                   runCleanup={runCleanup}
@@ -162,7 +179,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         </ContentArea>
 
         {showTerminal && (
-          <Terminal 
+          <Terminal
             className="hidden lg:flex w-1/3 xl:w-[40%] bg-white/[0.03] backdrop-blur-2xl border-white/10 rounded-xl overflow-hidden shadow-2xl flex-col"
             sequence={false}
             asPre={false}
@@ -198,7 +215,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 </div>
               </div>
             )}
-            
+
             <div className="flex-1 relative overflow-hidden p-2 min-h-0"><TerminalPanel /></div>
 
             {/* Footer Connect Button matching mockup */}
