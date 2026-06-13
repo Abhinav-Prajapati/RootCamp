@@ -41,7 +41,7 @@ export function ContentArea({
             <Button variant="secondary" size="sm" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={!hasPrev ? 'opacity-50 cursor-not-allowed' : ''}>
               <ChevronLeft className="w-4 h-4 mr-1" /> Previous Topic
             </Button>
-            <Button variant="default" size="sm" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0 ${!hasNext ? 'opacity-50 cursor-not-allowed' : ''}`}>
+            <Button variant="default" size="sm" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white border-0 ${!hasNext ? 'opacity-50 cursor-not-allowed' : ''}`}>
               Next Topic <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
           </div>

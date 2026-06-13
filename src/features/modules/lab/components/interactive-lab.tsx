@@ -94,7 +94,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }
 
   return (
-    <div className="h-screen w-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-zinc-950 to-black overflow-hidden flex flex-col">
+    <div className="h-screen w-screen bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(161,161,170,0.15),transparent),radial-gradient(ellipse_at_bottom_right,rgba(113,113,122,0.08),transparent)] bg-black overflow-hidden flex flex-col">
 
       <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
         <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
@@ -203,7 +203,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
             {/* Footer Connect Button matching mockup */}
             <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
-              <Button variant={isRunning ? 'destructive' : 'default'} size="sm" onClick={handleTerminalToggle} disabled={isStarting} className={`shadow-md ${!isRunning ? 'bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0' : ''}`}>
+              <Button variant={isRunning ? 'destructive' : 'default'} size="sm" onClick={handleTerminalToggle} disabled={isStarting} className={`shadow-md ${!isRunning ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white border-0' : ''}`}>
                 {isStarting ? (
                   <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Starting...</>
                 ) : (
