@@ -102,6 +102,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             topics={moduleData.topics}
             activeTopicIndex={activeTopicIndex}
             onSelectTopic={setActiveTopicIndex}
+            moduleTitle={moduleData.title}
           />
         </div>
 

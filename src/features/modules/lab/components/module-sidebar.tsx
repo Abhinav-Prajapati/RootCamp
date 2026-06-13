@@ -5,6 +5,7 @@ interface ModuleSidebarProps {
   topics: any[];
   activeTopicIndex: number;
   onSelectTopic: (index: number) => void;
+  moduleTitle?: string;
 }
 
 /**
@@ -21,7 +22,7 @@ function getTopicProgress(topic: any): number {
 }
 
 export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
-  topics, activeTopicIndex, onSelectTopic,
+  topics, activeTopicIndex, onSelectTopic, moduleTitle
 }) => {
   const totalTopics = topics.length;
   const overallProgress = totalTopics === 0
@@ -34,7 +35,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       <div className="flex-1 min-h-0 bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col">
         <div className="flex flex-col h-full w-full px-4 pt-5 pb-3">
           <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-4 px-2">
-            Topics
+            {moduleTitle || "Topics"}
           </p>
 
           <div className="flex-1 overflow-y-auto flex flex-col gap-1 lab-scrollbar pr-1">
@@ -50,9 +51,14 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   type="button"
                   key={topic.id}
                   onClick={() => onSelectTopic(index)}
-                  className={`relative w-full text-left px-3 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 outline-none
+                  className={`relative w-full text-left px-3 py-3 rounded-lg flex items-center justify-between gap-3 transition-all duration-200 outline-none
                     ${isActive ? 'bg-indigo-500/10 border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.1)]' : 'hover:bg-muted/50 border border-transparent'}`}
                 >
+                  <span className={`text-sm font-medium leading-snug truncate block w-full
+                    ${isActive ? 'text-indigo-50' : 'text-muted-foreground group-hover:text-foreground'}`}
+                  >
+                    {topic.title}
+                  </span>
                   {isCompleted ? (
                     <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
                   ) : isActive ? (
@@ -60,11 +66,6 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   ) : (
                     <Circle className="w-4 h-4 text-muted-foreground/50 shrink-0" />
                   )}
-                  <span className={`text-sm font-medium leading-snug truncate block w-full
-                    ${isActive ? 'text-indigo-50' : 'text-muted-foreground group-hover:text-foreground'}`}
-                  >
-                    {topic.title}
-                  </span>
                 </button>
               );
             })}
