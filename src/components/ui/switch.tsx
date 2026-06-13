@@ -1,98 +1,31 @@
-import { Switch } from "@ark-ui/react/switch";
-import { twMerge } from "tailwind-merge";
+import * as React from "react"
+import { Switch as SwitchPrimitive } from "radix-ui"
 
-import { Frame } from "@/components/ui/frame";
+import { cn } from "@/lib/utils"
 
-function SwitchRoot({
+function Switch({
   className,
-  children,
-  ...rest
-}: React.ComponentProps<typeof Switch.Root>) {
+  size = "default",
+  ...props
+}: React.ComponentProps<typeof SwitchPrimitive.Root> & {
+  size?: "sm" | "default"
+}) {
   return (
-    <Switch.Root
-      className={twMerge(["flex items-center gap-4", className])}
-      {...rest}
+    <SwitchPrimitive.Root
+      data-slot="switch"
+      data-size={size}
+      className={cn(
+        "peer group/switch relative inline-flex shrink-0 items-center rounded-full border border-transparent transition-all outline-none after:absolute after:-inset-x-3 after:-inset-y-2 focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50 aria-invalid:border-destructive aria-invalid:ring-3 aria-invalid:ring-destructive/20 data-[size=default]:h-[18.4px] data-[size=default]:w-[32px] data-[size=sm]:h-[14px] data-[size=sm]:w-[24px] dark:aria-invalid:border-destructive/50 dark:aria-invalid:ring-destructive/40 data-checked:bg-primary data-unchecked:bg-input dark:data-unchecked:bg-input/80 data-disabled:cursor-not-allowed data-disabled:opacity-50",
+        className
+      )}
+      {...props}
     >
-      {children}
-    </Switch.Root>
-  );
-}
-
-function SwitchHiddenInput() {
-  return <Switch.HiddenInput />;
-}
-
-function SwitchControl({
-  className,
-  children,
-  ...rest
-}: React.ComponentProps<typeof Switch.Control>) {
-  return (
-    <Switch.Control
-      className={twMerge([
-        "group relative w-14 h-6 flex items-center p-1 cursor-pointer",
-        "[--color-frame-1-stroke:var(--color-primary)]/70",
-        "[--color-frame-1-fill:var(--color-primary)]/10",
-        "data-[state=checked]:[--color-frame-1-stroke:var(--color-primary)]",
-        "data-[state=checked]:[--color-frame-1-fill:var(--color-primary)]/20",
-        className,
-      ])}
-      {...rest}
-    >
-      <div className="absolute inset-0 z-[-1]">
-        <Frame
-          paths={JSON.parse(
-            '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","11","0"],["L","100% + 0","0"],["L","100% + 0","100% + 0"],["L","0","100% + 0"],["L","0","0% + 12"],["L","11","0"]]}]'
-          )}
-        />
-      </div>
-      {children}
-    </Switch.Control>
-  );
-}
-
-function SwitchThumb({
-  className,
-  ...rest
-}: React.ComponentProps<typeof Switch.Thumb>) {
-  return (
-    <Switch.Thumb
-      className={twMerge([
-        "relative w-1/2 h-3.5 z-[-1] -mb-px transition-all ms-0.5",
-        "[--color-frame-1-stroke:var(--color-primary)]/80",
-        "[--color-frame-1-fill:var(--color-primary)]/20",
-        "group-data-[state=checked]:[--color-frame-1-stroke:var(--color-primary)]",
-        "group-data-[state=checked]:[--color-frame-1-fill:var(--color-primary)]/30",
-        "group-data-[state=checked]:ms-[47%] group-data-[state=checked]:drop-shadow-[0_0px_20px_var(--color-primary)]",
-        className,
-      ])}
-      {...rest}
-    >
-      <Frame
-        paths={JSON.parse(
-          '[{"show":true,"style":{"strokeWidth":"1","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","7","0"],["L","100% + 0","0"],["L","100% + 0","100% + 0"],["L","0","100% + 0"],["L","0","0% + 7"],["L","7","0"]]}]'
-        )}
+      <SwitchPrimitive.Thumb
+        data-slot="switch-thumb"
+        className="pointer-events-none block rounded-full bg-background ring-0 transition-transform group-data-[size=default]/switch:size-4 group-data-[size=sm]/switch:size-3 group-data-[size=default]/switch:data-checked:translate-x-[calc(100%-2px)] group-data-[size=sm]/switch:data-checked:translate-x-[calc(100%-2px)] dark:data-checked:bg-primary-foreground group-data-[size=default]/switch:data-unchecked:translate-x-0 group-data-[size=sm]/switch:data-unchecked:translate-x-0 dark:data-unchecked:bg-foreground"
       />
-    </Switch.Thumb>
-  );
+    </SwitchPrimitive.Root>
+  )
 }
 
-function SwitchLabel({
-  className,
-  children,
-  ...rest
-}: React.ComponentProps<typeof Switch.Label>) {
-  return (
-    <Switch.Label className={className} {...rest}>
-      {children}
-    </Switch.Label>
-  );
-}
-
-export {
-  SwitchControl,
-  SwitchHiddenInput,
-  SwitchLabel,
-  SwitchRoot,
-  SwitchThumb,
-};
+export { Switch }

@@ -4,14 +4,9 @@ import { useEffect, useRef,useState } from 'react';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import {
-  SwitchControl,
-  SwitchHiddenInput,
-  SwitchLabel,
-  SwitchRoot,
-  SwitchThumb,
-} from '@/components/ui/switch';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
@@ -67,36 +62,36 @@ export function TopicEditor({
 
 
   return (
-    <div className="relative group bg-background/50 border border-primary/20 rounded-none mb-8 shadow-sm">
-      <div className="relative z-10 flex flex-col p-6 space-y-6">
+    <Card className="mb-8 shadow-sm border-primary/20">
+      <CardContent className="p-6 space-y-6">
         {/* ── Header row: title + action buttons ── */}
-        <div className="flex items-end justify-between border-b border-primary/20 pb-4 relative">
+        <div className="flex items-end justify-between border-b border-primary/10 pb-4 relative">
           <div className="flex-1 mr-6">
-            <label htmlFor={`topic-title-${index}`} className="font-bold text-primary/70 uppercase tracking-widest block mb-2">
+            <label htmlFor={`topic-title-${index}`} className="text-xs font-bold text-foreground/70 mb-2 block">
               Topic Title
             </label>
             <Input
               id={`topic-title-${index}`}
               value={topic.title}
               onChange={(e) => updateTopic(index, 'title', e.target.value)}
-              className="bg-transparent border-none text-3xl font-bold text-foreground px-0 h-auto shadow-none focus-visible:ring-0 placeholder:text-muted/50 uppercase drop-shadow-sm tracking-wide"
-              placeholder="ENTER TOPIC TITLE..."
+              className="text-2xl font-bold px-3 py-6 h-auto"
+              placeholder="Enter Topic Title..."
             />
           </div>
 
           {/* Right-side buttons */}
           <div className="flex items-center gap-3 shrink-0">
-            {/* Terminal-by-default switch */}
-            <SwitchRoot
-              checked={terminalByDefault}
-              onCheckedChange={(details) => updateTopic(index, 'add_terminal_by_default', details.checked)}
-            >
-              <SwitchControl>
-                <SwitchThumb />
-              </SwitchControl>
-              <SwitchLabel>Terminal by Default</SwitchLabel>
-              <SwitchHiddenInput />
-            </SwitchRoot>
+            {/* Terminal-by-default checkbox */}
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`terminal-default-${index}`}
+                checked={terminalByDefault}
+                onCheckedChange={(checked) => updateTopic(index, 'add_terminal_by_default', checked === true)}
+              />
+              <label htmlFor={`terminal-default-${index}`} className="text-sm font-medium leading-none cursor-pointer">
+                Terminal by Default
+              </label>
+            </div>
 
             <Button
               onClick={() => deleteTopic(index)}
@@ -208,7 +203,7 @@ export function TopicEditor({
             )}
           </div>
         </div>
-      </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }

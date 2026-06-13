@@ -12,14 +12,9 @@ import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
+import { Card, CardContent } from "@/components/ui/card";
+import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
-import {
-  SwitchControl,
-  SwitchHiddenInput,
-  SwitchLabel,
-  SwitchRoot,
-  SwitchThumb,
-} from "@/components/ui/switch";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
@@ -68,8 +63,9 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
   };
 
   return (
-    <div className={`p-6 bg-background/50 border shadow-sm transition-colors relative border-primary/20 rounded-md`}>
-      {/* Header */}
+    <Card className="relative mb-6 shadow-sm border-primary/20 bg-background/50">
+      <CardContent className="p-6">
+        {/* Header */}
       <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/10">
         <div className="flex items-center gap-3">
           <span className="font-bold text-foreground uppercase tracking-widest">TASK {taskIndex + 1}</span>
@@ -94,11 +90,11 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
       {/* Title & XP */}
       <div className="grid grid-cols-2 gap-5 mb-5">
         <div>
-          <label htmlFor={`task-title-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
-          <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
+          <label htmlFor={`task-title-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">UI Label (Title)</label>
+          <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} />
         </div>
         <div>
-          <label htmlFor={`task-xp-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">XP Reward</label>
+          <label htmlFor={`task-xp-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">XP Reward</label>
           <Input
             id={`task-xp-${taskIndex}`}
             type="number"
@@ -223,30 +219,27 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           )}
         </Accordion>
 
-        <div className="flex flex-wrap items-center gap-6 px-1">
-          <SwitchRoot
-            checked={task.has_setup || false}
-            onCheckedChange={(details) => updateTask(topicIndex, taskIndex, 'has_setup', details.checked)}
-          >
-            <SwitchControl>
-              <SwitchThumb />
-            </SwitchControl>
-            <SwitchLabel>Require Lifecycle Scripts</SwitchLabel>
-            <SwitchHiddenInput />
-          </SwitchRoot>
+        <div className="flex flex-wrap items-center gap-6 px-1 mt-6">
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id={`setup-toggle-${taskIndex}`}
+              checked={task.has_setup || false}
+              onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'has_setup', checked === true)}
+            />
+            <label htmlFor={`setup-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer">Require Lifecycle Scripts</label>
+          </div>
 
-          <SwitchRoot
-            checked={task.is_ctf || false}
-            onCheckedChange={(details) => updateTask(topicIndex, taskIndex, 'is_ctf', details.checked)}
-          >
-            <SwitchControl>
-              <SwitchThumb />
-            </SwitchControl>
-            <SwitchLabel>Capture The Flag (CTF) Mode</SwitchLabel>
-            <SwitchHiddenInput />
-          </SwitchRoot>
+          <div className="flex items-center space-x-2">
+            <Checkbox
+              id={`ctf-toggle-${taskIndex}`}
+              checked={task.is_ctf || false}
+              onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'is_ctf', checked === true)}
+            />
+            <label htmlFor={`ctf-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer">Capture The Flag (CTF) Mode</label>
+          </div>
         </div>
       </div>
-    </div>
+      </CardContent>
+    </Card>
   );
 }
