@@ -47,7 +47,7 @@ export const ProfilePage = () => {
             {/* USER PROFILE CARD */}
             <Card className="bg-background/60 backdrop-blur-md border-border/50 shadow-xl overflow-visible">
               <CardHeader>
-                <CardTitle className="text-primary font-bold tracking-widest uppercase text-lg">
+                <CardTitle className="text-primary text-2xl font-semibold">
                   User Profile
                 </CardTitle>
               </CardHeader>
@@ -70,7 +70,7 @@ export const ProfilePage = () => {
 
                 {/* User Info Section */}
                 <div className="space-y-4 text-center md:text-left flex-1 mt-2">
-                  <h1 className="text-3xl md:text-4xl font-bold text-foreground tracking-wide">
+                  <h1 className="text-4xl font-bold text-foreground">
                     {profile?.name || 'User'}
                   </h1>
                   
@@ -99,7 +99,7 @@ export const ProfilePage = () => {
             {/* ACCOUNT OVERVIEW CARD */}
             <Card className="bg-background/60 backdrop-blur-md border-border/50 shadow-xl">
               <CardHeader>
-                <CardTitle className="text-primary font-bold tracking-widest uppercase text-lg">
+                <CardTitle className="text-primary text-2xl font-semibold">
                   Account Overview
                 </CardTitle>
               </CardHeader>
@@ -110,9 +110,9 @@ export const ProfilePage = () => {
                   <div className="flex flex-col items-center md:items-start gap-2">
                     <div className="flex items-center gap-2 mb-1">
                       <Flag className="w-6 h-6 text-primary" />
-                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Role</p>
+                      <p className="text-sm font-medium text-muted-foreground">Role</p>
                     </div>
-                    <p className="text-3xl font-semibold text-foreground tracking-wide">
+                    <p className="text-3xl font-semibold text-foreground">
                       {profile?.role === 'admin' ? 'Admin' : 'Student'}
                     </p>
                   </div>
@@ -127,9 +127,9 @@ export const ProfilePage = () => {
                     </div>
                     <div className="flex items-center gap-2 mb-1">
                       <LayoutGrid className="w-6 h-6 text-primary" />
-                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Modules Completed</p>
+                      <p className="text-sm font-medium text-muted-foreground">Modules Completed</p>
                     </div>
-                    <p className="text-3xl font-semibold text-foreground tracking-wide">
+                    <p className="text-3xl font-semibold text-foreground">
                       {profile?.modules_completed ?? 0}
                     </p>
                   </div>
@@ -144,9 +144,9 @@ export const ProfilePage = () => {
                     </div>
                     <div className="flex items-center gap-2 mb-1">
                       <Zap className="w-6 h-6 text-primary" />
-                      <p className="text-sm font-bold text-muted-foreground uppercase tracking-widest">Total XP</p>
+                      <p className="text-sm font-medium text-muted-foreground">Total XP</p>
                     </div>
-                    <p className="text-3xl font-semibold text-foreground tracking-wide">
+                    <p className="text-3xl font-semibold text-foreground">
                       {profile?.total_xp ?? 0} XP
                     </p>
                   </div>

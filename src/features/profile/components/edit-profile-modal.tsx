@@ -78,7 +78,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
       
       <DialogContent className="sm:max-w-md bg-background/80 backdrop-blur-xl border-primary/20 shadow-2xl shadow-primary/10">
         <DialogHeader>
-          <DialogTitle className="text-2xl font-bold tracking-wide text-foreground mb-4">
+          <DialogTitle className="text-2xl font-semibold mb-4">
             Edit Profile
           </DialogTitle>
         </DialogHeader>
@@ -120,7 +120,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
 
           {/* Name Section */}
           <div className="space-y-2">
-            <label htmlFor="edit-profile-name" className="text-sm font-bold text-muted-foreground uppercase tracking-widest">
+            <label htmlFor="edit-profile-name" className="text-sm font-medium text-muted-foreground">
               Display Name
             </label>
             <Input
@@ -138,7 +138,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
           <DialogClose asChild>
             <Button
               variant="ghost"
-              className="flex-1 w-full tracking-wider"
+              className="flex-1 w-full text-sm font-medium"
               disabled={isLoading}
             >
               Cancel
@@ -148,7 +148,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
           <Button
             onClick={handleSave}
             disabled={isLoading}
-            className="flex-1 w-full gap-2 tracking-wider"
+            className="flex-1 w-full gap-2 text-sm font-medium"
           >
             {isLoading ? (
               <>
