@@ -71,16 +71,15 @@ function renderDirective(language: string, content: string): React.ReactNode | n
 }
 
 const markdownComponents: Components = {
-  // Give main headings the Orbitron sci-fi font
-  h1: ({ node, children, ...props }: any) => <h1 className="text-3xl font-orbitron font-semibold text-white mt-6 mb-4 tracking-wide" {...props}>{children}</h1>,
-  h2: ({ node, children, ...props }: any) => <h2 className="text-2xl font-orbitron font-semibold text-cyan-50 mt-5 mb-3 tracking-wide" {...props}>{children}</h2>,
-  h3: ({ node, children, ...props }: any) => <h3 className="text-xl font-orbitron font-semibold text-cyan-100 mt-4 mb-2" {...props}>{children}</h3>,
-  h4: ({ node, children, ...props }: any) => <h4 className="text-lg font-orbitron font-semibold text-cyan-100 mt-3 mb-2" {...props}>{children}</h4>,
-  h5: ({ node, children, ...props }: any) => <h5 className="text-base font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props}>{children}</h5>,
-  h6: ({ node, children, ...props }: any) => <h6 className="text-sm font-orbitron font-semibold text-cyan-200 mt-2 mb-1" {...props}>{children}</h6>,
-  p: ({ node, children, ...props }: any) => <p className="font-dm-sans text-[16px] text-cyan-100/80 leading-relaxed mb-4" {...props}>{children}</p>,
-  strong: ({ node, children, ...props }: any) => <strong className="font-semibold text-cyan-50" {...props}>{children}</strong>,
-  em: ({ node, children, ...props }: any) => <em className="italic text-cyan-100/70" {...props}>{children}</em>,
+  h1: ({ node, children, ...props }: any) => <h1 className="text-3xl font-bold text-foreground mt-6 mb-4 tracking-wide" {...props}>{children}</h1>,
+  h2: ({ node, children, ...props }: any) => <h2 className="text-2xl font-bold text-foreground mt-5 mb-3 tracking-wide" {...props}>{children}</h2>,
+  h3: ({ node, children, ...props }: any) => <h3 className="text-xl font-semibold text-foreground mt-4 mb-2" {...props}>{children}</h3>,
+  h4: ({ node, children, ...props }: any) => <h4 className="text-lg font-semibold text-foreground mt-3 mb-2" {...props}>{children}</h4>,
+  h5: ({ node, children, ...props }: any) => <h5 className="text-base font-semibold text-foreground mt-2 mb-1" {...props}>{children}</h5>,
+  h6: ({ node, children, ...props }: any) => <h6 className="text-sm font-semibold text-foreground mt-2 mb-1" {...props}>{children}</h6>,
+  p: ({ node, children, ...props }: any) => <p className="text-base text-muted-foreground leading-relaxed mb-4" {...props}>{children}</p>,
+  strong: ({ node, children, ...props }: any) => <strong className="font-semibold text-foreground" {...props}>{children}</strong>,
+  em: ({ node, children, ...props }: any) => <em className="italic text-muted-foreground" {...props}>{children}</em>,
 
   pre: ({ children }: any) => (
     <div className="">
@@ -101,46 +100,40 @@ const markdownComponents: Components = {
     // If it's a block code snippet
     if (!inline && match) {
       return (
-        <div className=" border border-cyan-900/50 overflow-hidden bg-[#0a0e17] my-4">
+        <div className="border border-border/40 overflow-hidden bg-card/50 rounded-lg my-4 shadow-sm">
           <CodeMirror
             value={rawContent}
             theme="dark"
             extensions={getLanguageExtension(language)}
             editable={false}
             basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: false }}
-            // Apply JetBrains Mono to CodeMirror
-            style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
+            style={{ fontSize: '14px' }}
           />
         </div>
       );
     }
 
-    // Use the tailwind font-mono class mapped to JetBrains
-    return inline ? (
-      <code className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-1.5 py-0.5 rounded-none text-[16px]" {...props}>
-        {children}
-      </code>
-    ) : (
-      <code className="font-mono text-emerald-400 bg-emerald-950/40 border border-emerald-800/30 px-1.5 py-0.5 rounded-none text-[16px]" {...props}>
+    return (
+      <code className="font-mono text-sm text-foreground bg-muted border border-border/40 px-1.5 py-0.5 rounded-md" {...props}>
         {children}
       </code>
     );
   },
 
-  ul: ({ node, children, ...props }: any) => <ul className="font-dm-sans list-disc list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props}>{children}</ul>,
-  ol: ({ node, children, ...props }: any) => <ol className="font-dm-sans list-decimal list-outside mb-4 space-y-1.5 ml-5 text-[16px]" {...props}>{children}</ol>,
-  li: ({ node, children, ...props }: any) => <li className="font-dm-sans text-[16px] text-cyan-100/80 marker:text-cyan-600 [&>p]:inline" {...props}>{children}</li>,
+  ul: ({ node, children, ...props }: any) => <ul className="list-disc list-outside mb-4 space-y-1.5 ml-5 text-base text-muted-foreground" {...props}>{children}</ul>,
+  ol: ({ node, children, ...props }: any) => <ol className="list-decimal list-outside mb-4 space-y-1.5 ml-5 text-base text-muted-foreground" {...props}>{children}</ol>,
+  li: ({ node, children, ...props }: any) => <li className="text-base text-muted-foreground marker:text-muted-foreground [&>p]:inline" {...props}>{children}</li>,
   blockquote: ({ node, children, ...props }: any) => (
-    <blockquote className="font-dm-sans text-[16px] border-l-4 border-cyan-600 pl-4 italic text-cyan-100/60 my-4 bg-cyan-950/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props}>{children}</blockquote>
+    <blockquote className="text-base border-l-4 border-primary pl-4 italic text-muted-foreground my-4 bg-muted/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props}>{children}</blockquote>
   ),
-  a: ({ node, children, ...props }: any) => <a className="font-dm-sans text-[16px] text-cyan-400 hover:text-cyan-300 underline underline-offset-2" {...props}>{children}</a>,
-  hr: () => <hr className="my-6 border-cyan-900/50" />,
+  a: ({ node, children, ...props }: any) => <a className="text-base text-primary hover:text-primary/80 underline underline-offset-2" {...props}>{children}</a>,
+  hr: () => <hr className="my-6 border-border/40" />,
   table: ({ node, ...props }: any) => <div className="overflow-x-auto my-4"><table className="w-full text-left border-collapse" {...props} /></div>,
-  thead: ({ node, ...props }: any) => <thead className="bg-cyan-950/50 border-b border-cyan-800/50" {...props} />,
-  tbody: ({ node, ...props }: any) => <tbody className="divide-y divide-cyan-900/30" {...props} />,
-  tr: ({ node, ...props }: any) => <tr className="hover:bg-cyan-950/20 transition-colors" {...props} />,
-  th: ({ node, ...props }: any) => <th className="font-dm-sans px-4 py-3 font-semibold text-cyan-50 text-[16px]" {...props} />,
-  td: ({ node, ...props }: any) => <td className="font-dm-sans px-4 py-3 text-cyan-100/80 text-[16px]" {...props} />,
+  thead: ({ node, ...props }: any) => <thead className="bg-muted/50 border-b border-border/50" {...props} />,
+  tbody: ({ node, ...props }: any) => <tbody className="divide-y divide-border/30" {...props} />,
+  tr: ({ node, ...props }: any) => <tr className="hover:bg-muted/20 transition-colors" {...props} />,
+  th: ({ node, ...props }: any) => <th className="px-4 py-3 font-semibold text-foreground text-base" {...props} />,
+  td: ({ node, ...props }: any) => <td className="px-4 py-3 text-muted-foreground text-base" {...props} />,
 };
 
 const remarkPluginsList = [remarkGfm];
