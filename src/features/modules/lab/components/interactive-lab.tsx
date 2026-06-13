@@ -4,13 +4,15 @@
  */
 import { Navigate } from 'react-router-dom';
 import { useMemo, useState, useEffect, useCallback, useRef } from 'react';
-import { Loader2, SquareCheck } from 'lucide-react';
+import { Loader2, SquareCheck, Activity, Power } from 'lucide-react';
 
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
 import { ContentArea } from './content-area';
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Accordion } from '@/components/ui/accordion';
+import { Terminal } from '@/components/ui/terminal';
+import { Button } from '@/components/ui/button';
 import { toast } from 'sonner';
 
 import { useLabModuleData } from '../hooks/useLabModuleData';
@@ -31,7 +33,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
   const [openTasks, setOpenTasks] = useState<string[]>([]);
 
-  const { isRunning, start: startEmulator, stop: stopEmulator } = useEmulator();
+  const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulator();
   const { runSetup, runCleanup, runTest } = useTaskRunner();
 
   useGrader((result) => {
@@ -92,7 +94,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }
 
   return (
-    <div className="h-screen w-screen bg-transparent overflow-hidden flex flex-col">
+    <div className="h-screen w-screen bg-[radial-gradient(ellipse_at_top,_var(--tw-gradient-stops))] from-indigo-950/40 via-zinc-950 to-black overflow-hidden flex flex-col">
 
       <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
         <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
@@ -104,15 +106,11 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         </div>
 
         <ContentArea
-          hasTasks={showTerminal}
           activeTopicIndex={activeTopicIndex}
           totalTopics={moduleData.topics.length}
           onNavigateTopic={setActiveTopicIndex}
-          onTerminalConnect={handleTerminalToggle}
-          terminalSlot={showTerminal ? <TerminalPanel /> : undefined}
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
-            <div className="mb-6"><p className="text-cyan-400 font-bold tracking-widest uppercase">Topic {activeTopicIndex + 1}</p></div>
             <MarkdownRenderer content={activeTopic.content ?? ''} />
 
             <Accordion
@@ -161,6 +159,59 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             </Accordion>
           </div>
         </ContentArea>
+
+        {showTerminal && (
+          <Terminal 
+            className="hidden lg:flex w-1/3 xl:w-[40%] bg-white/[0.03] backdrop-blur-2xl border-white/10 rounded-xl overflow-hidden shadow-2xl flex-col"
+            sequence={false}
+            asPre={false}
+            startOnView={false}
+            title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
+            action={
+              <div className="flex items-center gap-3">
+                {isRunning && termStats?.speed && (
+                  <div className="text-xs font-mono text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
+                    <Activity className="w-3 h-3" />
+                    {termStats.speed} mIPS
+                  </div>
+                )}
+                <div className={`w-2 h-2 rounded-full ${isRunning ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-muted-foreground/40'}`} />
+              </div>
+            }
+          >
+            {downloadProgress && downloadProgress.phase !== 'done' && (
+              <div className="shrink-0 px-4 py-2 bg-muted/20 border-b border-border/30">
+                <div className="flex items-center justify-between mb-1.5">
+                  <span className="text-xs font-mono text-muted-foreground tracking-wide">
+                    {downloadProgress?.phase === 'decompressing' ? 'Decompressing state…' : `Downloading state… ${downloadProgress?.percent ?? 0}%`}
+                  </span>
+                  {downloadProgress?.phase === 'decompressing' && (
+                    <Loader2 className="w-3.5 h-3.5 text-muted-foreground animate-spin" />
+                  )}
+                </div>
+                <div className="w-full h-1.5 bg-muted/50 rounded-full overflow-hidden">
+                  <div
+                    className="h-full bg-foreground/80 rounded-full transition-all duration-200 ease-out"
+                    style={{ width: downloadProgress?.phase === 'decompressing' ? '100%' : `${downloadProgress?.percent ?? 0}%` }}
+                  />
+                </div>
+              </div>
+            )}
+            
+            <div className="flex-1 relative overflow-hidden p-2 min-h-0"><TerminalPanel /></div>
+
+            {/* Footer Connect Button matching mockup */}
+            <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
+              <Button variant={isRunning ? 'destructive' : 'default'} size="sm" onClick={handleTerminalToggle} disabled={isStarting} className={`shadow-md ${!isRunning ? 'bg-gradient-to-r from-indigo-500 to-purple-500 hover:from-indigo-600 hover:to-purple-600 text-white border-0' : ''}`}>
+                {isStarting ? (
+                  <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Starting...</>
+                ) : (
+                  <><Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}</>
+                )}
+              </Button>
+            </div>
+          </Terminal>
+        )}
       </div>
     </div>
   );

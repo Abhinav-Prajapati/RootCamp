@@ -100,7 +100,7 @@ const markdownComponents: Components = {
     // If it's a block code snippet
     if (!inline && match) {
       return (
-        <div className="border border-border/40 overflow-hidden bg-card/50 rounded-lg my-4 shadow-sm">
+        <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)]">
           <CodeMirror
             value={rawContent}
             theme="dark"
@@ -114,7 +114,7 @@ const markdownComponents: Components = {
     }
 
     return (
-      <code className="font-mono text-sm text-foreground bg-muted border border-border/40 px-1.5 py-0.5 rounded-md" {...props}>
+      <code className="font-mono text-sm text-indigo-300 bg-indigo-500/10 border border-indigo-500/20 px-1.5 py-0.5 rounded-md" {...props}>
         {children}
       </code>
     );
@@ -124,7 +124,7 @@ const markdownComponents: Components = {
   ol: ({ node, children, ...props }: any) => <ol className="list-decimal list-outside mb-4 space-y-1.5 ml-5 text-base text-muted-foreground" {...props}>{children}</ol>,
   li: ({ node, children, ...props }: any) => <li className="text-base text-muted-foreground marker:text-muted-foreground [&>p]:inline" {...props}>{children}</li>,
   blockquote: ({ node, children, ...props }: any) => (
-    <blockquote className="text-base border-l-4 border-primary pl-4 italic text-muted-foreground my-4 bg-muted/20 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props}>{children}</blockquote>
+    <blockquote className="text-base border-l-4 border-indigo-500 pl-4 italic text-muted-foreground my-4 bg-indigo-500/5 py-3 pr-4 rounded-r [&>p:last-child]:mb-0" {...props}>{children}</blockquote>
   ),
   a: ({ node, children, ...props }: any) => <a className="text-base text-primary hover:text-primary/80 underline underline-offset-2" {...props}>{children}</a>,
   hr: () => <hr className="my-6 border-border/40" />,

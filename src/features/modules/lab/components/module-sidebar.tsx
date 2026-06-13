@@ -1,5 +1,5 @@
 import React from 'react';
-import { Check, ListTodo } from 'lucide-react';
+import { CheckCircle2, Circle } from 'lucide-react';
 
 interface ModuleSidebarProps {
   topics: any[];
@@ -31,7 +31,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 
   return (
     <>
-      <div className="flex-1 min-h-0 bg-card/50 backdrop-blur-xl border border-border/40 rounded-xl overflow-hidden shadow-lg flex flex-col">
+      <div className="flex-1 min-h-0 bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col">
         <div className="flex flex-col h-full w-full px-4 pt-5 pb-3">
           <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold mb-4 px-2">
             Topics
@@ -50,26 +50,21 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
                   type="button"
                   key={topic.id}
                   onClick={() => onSelectTopic(index)}
-                  className={`relative w-full text-left px-3 py-3 rounded-lg flex flex-col gap-1 transition-all duration-200 outline-none
-                    ${isActive ? 'bg-primary/10 border border-primary/20 shadow-sm' : 'hover:bg-muted/50 border border-transparent'}`}
+                  className={`relative w-full text-left px-3 py-3 rounded-lg flex items-center gap-3 transition-all duration-200 outline-none
+                    ${isActive ? 'bg-indigo-500/10 border border-indigo-500/30 shadow-[0_0_15px_rgba(99,102,241,0.1)]' : 'hover:bg-muted/50 border border-transparent'}`}
                 >
-                  <div className="flex items-center justify-between w-full">
-                    <span className={`text-sm font-medium leading-snug truncate block w-full pr-2
-                      ${isActive ? 'text-foreground' : 'text-muted-foreground group-hover:text-foreground'}`}
-                    >
-                      {topic.title}
-                    </span>
-                    {isCompleted ? (
-                      <Check className="w-4 h-4 text-emerald-500 shrink-0" />
-                    ) : totalTasks > 0 ? (
-                      <div className="flex items-center gap-1 text-xs font-mono text-muted-foreground shrink-0">
-                        <ListTodo className="w-3.5 h-3.5" />
-                        <span>{passedTasks}/{totalTasks}</span>
-                      </div>
-                    ) : (
-                      <span className="text-xs font-mono text-muted-foreground shrink-0">{topicProgress}%</span>
-                    )}
-                  </div>
+                  {isCompleted ? (
+                    <CheckCircle2 className="w-4 h-4 text-emerald-500 shrink-0" />
+                  ) : isActive ? (
+                    <div className="w-4 h-4 rounded-full border-2 border-indigo-400 shrink-0" />
+                  ) : (
+                    <Circle className="w-4 h-4 text-muted-foreground/50 shrink-0" />
+                  )}
+                  <span className={`text-sm font-medium leading-snug truncate block w-full
+                    ${isActive ? 'text-indigo-50' : 'text-muted-foreground group-hover:text-foreground'}`}
+                  >
+                    {topic.title}
+                  </span>
                 </button>
               );
             })}
@@ -77,7 +72,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
         </div>
       </div>
 
-      <div className="h-32 shrink-0 bg-card/50 backdrop-blur-xl border border-border/40 rounded-xl overflow-hidden shadow-lg flex flex-col justify-center px-5">
+      <div className="h-32 shrink-0 bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col justify-center px-5">
         <div className="flex flex-col w-full gap-2">
           <div className="flex items-center justify-between">
             <p className="text-xs uppercase tracking-wider text-muted-foreground font-semibold">
@@ -90,9 +85,9 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
             {completedTopics} / {totalTopics} topics completed
           </span>
 
-          <div className="h-px w-full mt-2 bg-muted overflow-hidden">
+          <div className="h-1.5 w-full mt-2 rounded-full bg-muted overflow-hidden">
             <div
-              className="h-full bg-primary transition-all duration-500"
+              className="h-full bg-gradient-to-r from-indigo-500 to-purple-500 transition-all duration-500"
               style={{ width: `${overallProgress}%` }}
             />
           </div>
