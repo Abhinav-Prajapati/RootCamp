@@ -2,9 +2,9 @@
  * Main content area layout for the lab view. Renders markdown on the left,
  * an optional terminal on the right, and topic navigation at the bottom.
  */
-import React from 'react';
 import { ChevronLeft, ChevronRight, Power, Activity, Loader2 } from 'lucide-react';
 import { Button } from '@/components/ui/button';
+import { Terminal } from '@/components/ui/terminal';
 import { useEmulator } from '@/providers/emulator-context';
 
 interface ContentAreaProps {
@@ -46,16 +46,13 @@ export function ContentArea({
             <div className="flex-1 overflow-y-auto lab-scrollbar p-6">{children}</div>
           </div>
           {showTerminal && (
-            <div className="w-1/2 border-l border-border/40 bg-black/80 flex flex-col min-w-0 relative">
-              <div className="h-10 border-b border-border/40 flex items-center justify-between px-4 bg-zinc-950/80 shrink-0">
-                <div className="flex items-center gap-3">
-                  <div className="flex gap-1.5">
-                    <div className="w-3 h-3 rounded-full bg-red-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/80" />
-                    <div className="w-3 h-3 rounded-full bg-green-500/80" />
-                  </div>
-                  <span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>
-                </div>
+            <Terminal 
+              className="w-1/2 border-l border-t-0 border-r-0 border-b-0 rounded-none bg-black/80 flex flex-col min-w-0"
+              sequence={false}
+              asPre={false}
+              startOnView={false}
+              title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
+              action={
                 <div className="flex items-center gap-3">
                   {isRunning && termStats?.speed && (
                     <div className="text-xs font-mono text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
@@ -65,7 +62,8 @@ export function ContentArea({
                   )}
                   <div className={`w-2 h-2 rounded-full ${isRunning ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-muted-foreground/40'}`} />
                 </div>
-              </div>
+              }
+            >
               {showProgress && (
                 <div className="shrink-0 px-4 py-2 bg-muted/20 border-b border-border/30">
                   <div className="flex items-center justify-between mb-1.5">
@@ -86,8 +84,8 @@ export function ContentArea({
                   </div>
                 </div>
               )}
-              <div className="flex-1 relative overflow-hidden p-2">{terminalSlot}</div>
-            </div>
+              <div className="flex-1 relative overflow-hidden p-2 min-h-0">{terminalSlot}</div>
+            </Terminal>
           )}
         </div>
         <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
