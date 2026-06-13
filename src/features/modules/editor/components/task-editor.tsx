@@ -9,7 +9,6 @@ import { ChevronDown, ChevronUp, Trash2 } from 'lucide-react';
 import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -80,165 +79,167 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="ghost" size="icon">
             <ChevronDown className="w-4 h-4" />
           </Button>
-          <div className="w-[1px] h-4 bg-primary/30 mx-1" />
-          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10">
-            <Trash2 className="w-4 h-4" />
+          <div className="w-[1px] h-4 bg-primary/30 mx-2" />
+          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="ghost" size="sm" className="text-destructive hover:text-destructive hover:bg-destructive/10 px-2 font-bold tracking-widest text-[10px]">
+            <Trash2 className="w-4 h-4 mr-1.5" /> DELETE TASK
           </Button>
         </div>
       </div>
 
-      {/* Title & XP */}
-      <div className="grid grid-cols-2 gap-5 mb-5">
-        <div>
-          <label htmlFor={`task-title-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">UI Label (Title)</label>
-          <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} />
-        </div>
-        <div>
-          <label htmlFor={`task-xp-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">XP Reward</label>
-          <Input
-            id={`task-xp-${taskIndex}`}
-            type="number"
-            min="0"
-            value={task.xp === null || task.xp === undefined ? '' : String(task.xp)}
-            onChange={(e) => {
-              const inputValue = e.target.value;
-              if (inputValue === '' || inputValue === '-') {
-                updateTask(topicIndex, taskIndex, 'xp', '');
-                return;
-              }
-              const numValue = parseInt(inputValue, 10);
-              if (!isNaN(numValue) && numValue >= 0) {
-                updateTask(topicIndex, taskIndex, 'xp', numValue);
-              }
-            }}
-            onBlur={(e) => {
-              const inputValue = e.target.value.trim();
-              if (inputValue === '' || inputValue === '-') {
-                updateTask(topicIndex, taskIndex, 'xp', 0);
-              }
-            }}
-            className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50"
-          />
-        </div>
+      {/* Main Task Tabs */}
+      <Tabs defaultValue="task-content" className="w-full">
+        <TabsList className="mb-4">
+          <TabsTrigger value="task-content">Task Content</TabsTrigger>
+          <TabsTrigger value="validation">{task.is_ctf ? 'CTF Validation' : 'Eval Script'}</TabsTrigger>
+          {task.has_setup && <TabsTrigger value="setup">Setup Script</TabsTrigger>}
+          {task.has_setup && <TabsTrigger value="cleanup">Cleanup Script</TabsTrigger>}
+        </TabsList>
 
-      </div>
-
-      {/* Description — Tabbed Edit + Live Preview */}
-      <div className="mb-6">
-        <Tabs defaultValue="editor" className="w-full">
-          <div className="flex justify-between items-center mb-2">
-            <div className="font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</div>
-            <TabsList className="bg-background/50 border border-primary/20">
-              <TabsTrigger value="editor">Editor</TabsTrigger>
-              <TabsTrigger value="preview">Preview</TabsTrigger>
-            </TabsList>
-          </div>
-
-          <TabsContent value="editor" className="mt-0">
-            <div className="border border-primary/20 bg-[#0a0e17]">
-              <CodeMirror
-                value={localDesc}
-                theme="dark"
-                extensions={markdownEditorExtensions}
-                onChange={handleDescChange}
-                basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
-                style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
-                className="min-h-[200px]"
-                placeholder="Write task instructions in Markdown..."
+        <TabsContent value="task-content" className="mt-0">
+          {/* Title & XP */}
+          <div className="grid grid-cols-2 gap-5 mb-5 mt-2">
+            <div>
+              <label htmlFor={`task-title-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">UI Label (Title)</label>
+              <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} />
+            </div>
+            <div>
+              <label htmlFor={`task-xp-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">XP Reward</label>
+              <Input
+                id={`task-xp-${taskIndex}`}
+                type="number"
+                min="0"
+                value={task.xp === null || task.xp === undefined ? '' : String(task.xp)}
+                onChange={(e) => {
+                  const inputValue = e.target.value;
+                  if (inputValue === '' || inputValue === '-') {
+                    updateTask(topicIndex, taskIndex, 'xp', '');
+                    return;
+                  }
+                  const numValue = parseInt(inputValue, 10);
+                  if (!isNaN(numValue) && numValue >= 0) {
+                    updateTask(topicIndex, taskIndex, 'xp', numValue);
+                  }
+                }}
+                onBlur={(e) => {
+                  const inputValue = e.target.value.trim();
+                  if (inputValue === '' || inputValue === '-') {
+                    updateTask(topicIndex, taskIndex, 'xp', 0);
+                  }
+                }}
               />
             </div>
-          </TabsContent>
+          </div>
 
-          <TabsContent value="preview" className="mt-0">
-            <div className="border border-primary/20 bg-[#060a12] p-4 font-sans min-h-[200px]">
-              <MarkdownRenderer content={task.description || '*No instructions...*'} />
+          {/* Description — Tabbed Edit + Live Preview */}
+          <div className="mb-6">
+            <Tabs defaultValue="editor" className="w-full">
+              <div className="flex justify-between items-center mb-2">
+                <div className="text-xs font-bold text-foreground/70 block">Instructions (Markdown)</div>
+                <TabsList className="h-8">
+                  <TabsTrigger value="editor" className="text-xs">Edit</TabsTrigger>
+                  <TabsTrigger value="preview" className="text-xs">Preview</TabsTrigger>
+                </TabsList>
+              </div>
+
+              <TabsContent value="editor" className="mt-0">
+                <div className="border border-primary/20 bg-[#0a0e17]">
+                  <CodeMirror
+                    value={localDesc}
+                    theme="dark"
+                    extensions={markdownEditorExtensions}
+                    onChange={handleDescChange}
+                    basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
+                    style={{ fontSize: '14px', fontFamily: '"JetBrains Mono", monospace' }}
+                    className="min-h-[200px]"
+                    placeholder="Write task instructions in Markdown..."
+                  />
+                </div>
+              </TabsContent>
+
+              <TabsContent value="preview" className="mt-0">
+                <div className="border border-primary/20 bg-[#060a12] p-4 font-sans min-h-[200px]">
+                  <MarkdownRenderer content={task.description || '*No instructions...*'} />
+                </div>
+              </TabsContent>
+            </Tabs>
+          </div>
+
+          <div className="flex flex-wrap items-center gap-6 px-1 mt-6 pt-5 border-t border-primary/10">
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`setup-toggle-${taskIndex}`}
+                checked={task.has_setup || false}
+                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'has_setup', checked === true)}
+              />
+              <label htmlFor={`setup-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Require Lifecycle Scripts</label>
+            </div>
+
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id={`ctf-toggle-${taskIndex}`}
+                checked={task.is_ctf || false}
+                onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'is_ctf', checked === true)}
+              />
+              <label htmlFor={`ctf-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer text-foreground/80">Capture The Flag (CTF) Mode</label>
+            </div>
+          </div>
+        </TabsContent>
+
+        <TabsContent value="validation" className="mt-0 pt-2 space-y-4">
+          {task.is_ctf ? (
+            <div>
+              <label htmlFor={`task-flag-${taskIndex}`} className="text-xs font-bold text-foreground/70 mb-2 block">Expected CTF Flag</label>
+              <Input 
+                id={`task-flag-${taskIndex}`}
+                value={task.ctf_flag || ''} 
+                onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
+                placeholder="e.g. ROOT{fl4g_h3r3}"
+              />
+              <p className="text-[11px] text-muted-foreground mt-2 font-sans tracking-wide">
+                The user will see an input field to enter this flag. The task passes when they enter it correctly.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div>
+                <label className="text-xs font-bold text-foreground/70 mb-2 block">Eval Script (Bash)</label>
+                <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                  <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+                </div>
+                <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1.5 font-sans tracking-wide">
+                  <span>Type</span>
+                  <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">apply-pass</code>
+                  <span>or</span>
+                  <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded border border-rose-500/20">apply-fail</code>
+                  <span>and press Enter to auto-complete the payload.</span>
+                </p>
+              </div>
+            </>
+          )}
+        </TabsContent>
+
+        {task.has_setup && (
+          <TabsContent value="setup" className="mt-0 pt-2 space-y-4">
+            <div>
+              <label className="text-xs font-bold text-foreground/70 mb-2 block">Setup Script (Bash)</label>
+              <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+              </div>
             </div>
           </TabsContent>
-        </Tabs>
-      </div>
+        )}
 
-      {/* Scripts */}
-      <div className="space-y-4">
-        <Accordion type="multiple" className="w-full">
-          <AccordionItem value="validation">
-            <AccordionTrigger>
-              {task.is_ctf ? 'CTF Flag (Validation)' : 'Validation Command (Bash)'}
-            </AccordionTrigger>
-            <AccordionContent>
-              {task.is_ctf ? (
-                <div className="pt-2">
-                  <label htmlFor={`task-flag-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Expected Flag</label>
-                  <Input 
-                    id={`task-flag-${taskIndex}`}
-                    value={task.ctf_flag || ''} 
-                    onChange={(e) => updateTask(topicIndex, taskIndex, 'ctf_flag', e.target.value)} 
-                    placeholder="e.g. ROOT{fl4g_h3r3}"
-                    className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" 
-                  />
-                  <p className="text-[10px] text-primary/70 mt-2 font-sans tracking-wide">
-                    The user will see an input field to enter this flag. The task passes when they enter it correctly.
-                  </p>
-                </div>
-              ) : (
-                <>
-                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                    <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
-                  </div>
-                  <p className="text-[10px] text-primary/70 mt-2 flex items-center gap-1.5 font-sans tracking-wide">
-                    <span>Type</span>
-                    <code className="text-emerald-500 font-bold bg-emerald-500/10 px-1 py-0.5 rounded border border-emerald-500/20">apply-pass</code>
-                    <span>or</span>
-                    <code className="text-rose-500 font-bold bg-rose-500/10 px-1 py-0.5 rounded border border-rose-500/20">apply-fail</code>
-                    <span>and press Enter to auto-complete the payload.</span>
-                  </p>
-                </>
-              )}
-            </AccordionContent>
-          </AccordionItem>
-
-          {task.has_setup && (
-            <AccordionItem value="lifecycle">
-              <AccordionTrigger>Lifecycle Scripts (Setup & Cleanup)</AccordionTrigger>
-              <AccordionContent>
-                <div className="space-y-4 pt-2">
-                  <div>
-                    <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Setup Script</label>
-                    <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                      <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
-                    </div>
-                  </div>
-                  <div>
-                    <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Cleanup Script</label>
-                    <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                      <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
-                    </div>
-                  </div>
-                </div>
-              </AccordionContent>
-            </AccordionItem>
-          )}
-        </Accordion>
-
-        <div className="flex flex-wrap items-center gap-6 px-1 mt-6">
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id={`setup-toggle-${taskIndex}`}
-              checked={task.has_setup || false}
-              onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'has_setup', checked === true)}
-            />
-            <label htmlFor={`setup-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer">Require Lifecycle Scripts</label>
-          </div>
-
-          <div className="flex items-center space-x-2">
-            <Checkbox
-              id={`ctf-toggle-${taskIndex}`}
-              checked={task.is_ctf || false}
-              onCheckedChange={(checked) => updateTask(topicIndex, taskIndex, 'is_ctf', checked === true)}
-            />
-            <label htmlFor={`ctf-toggle-${taskIndex}`} className="text-sm font-medium leading-none cursor-pointer">Capture The Flag (CTF) Mode</label>
-          </div>
-        </div>
-      </div>
+        {task.has_setup && (
+          <TabsContent value="cleanup" className="mt-0 pt-2 space-y-4">
+            <div>
+              <label className="text-xs font-bold text-foreground/70 mb-2 block">Cleanup Script (Bash)</label>
+              <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+              </div>
+            </div>
+          </TabsContent>
+        )}
+      </Tabs>
       </CardContent>
     </Card>
   );

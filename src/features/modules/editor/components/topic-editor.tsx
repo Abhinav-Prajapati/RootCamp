@@ -1,6 +1,6 @@
 import CodeMirror from '@uiw/react-codemirror';
-import { Plus,Terminal, Trash2 } from 'lucide-react';
-import { useEffect, useRef,useState } from 'react';
+import { Plus, Terminal, Trash2 } from 'lucide-react';
+import { useEffect, useRef, useState } from 'react';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Button } from "@/components/ui/button";
@@ -10,7 +10,7 @@ import { Input } from "@/components/ui/input";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
-import type { Task,Topic } from '../../types';
+import type { Task, Topic } from '../../types';
 import { useTopicEditor } from '../hooks/useTopicEditor';
 import { TaskEditor } from './task-editor';
 
@@ -59,150 +59,137 @@ export function TopicEditor({
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
 
+  const [activeTab, setActiveTab] = useState<string>('topic-content');
 
+  const handleAddTask = () => {
+    addTaskToTopic(index);
+    const newIdx = (topic.tasks || []).length;
+    setActiveTab(`task-${newIdx}`);
+  };
+
+  const handleRemoveTask = (tIdx: number) => {
+    removeTask(index, tIdx);
+    if (activeTab === `task-${tIdx}`) {
+      setActiveTab('topic-content');
+    }
+  };
 
   return (
-    <Card className="mb-8 shadow-sm border-primary/20">
-      <CardContent className="p-6 space-y-6">
+    <Card className="mb-6 shadow-sm border-primary/20">
+      <CardContent className="p-4 space-y-5">
         {/* ── Header row: title + action buttons ── */}
-        <div className="flex items-end justify-between border-b border-primary/10 pb-4 relative">
-          <div className="flex-1 mr-6">
-            <label htmlFor={`topic-title-${index}`} className="text-xs font-bold text-foreground/70 mb-2 block">
-              Topic Title
-            </label>
-            <Input
-              id={`topic-title-${index}`}
-              value={topic.title}
-              onChange={(e) => updateTopic(index, 'title', e.target.value)}
-              className="text-2xl font-bold px-3 py-6 h-auto"
-              placeholder="Enter Topic Title..."
-            />
-          </div>
-
-          {/* Right-side buttons */}
-          <div className="flex items-center gap-3 shrink-0">
-            {/* Terminal-by-default checkbox */}
-            <div className="flex items-center space-x-2">
-              <Checkbox
-                id={`terminal-default-${index}`}
-                checked={terminalByDefault}
-                onCheckedChange={(checked) => updateTopic(index, 'add_terminal_by_default', checked === true)}
+        <div className="flex flex-col gap-3 border-b border-primary/10 pb-4 relative">
+          <h2 className="text-xl font-bold text-foreground truncate">
+            {topic.title || `Topic ${index + 1}`}
+          </h2>
+          
+          <div className="flex items-center gap-4">
+            <div className="flex-1 max-w-sm">
+              <Input
+                id={`topic-title-${index}`}
+                value={topic.title}
+                onChange={(e) => updateTopic(index, 'title', e.target.value)}
+                className="h-9 font-medium"
+                placeholder="Rename Topic..."
               />
-              <label htmlFor={`terminal-default-${index}`} className="text-sm font-medium leading-none cursor-pointer">
-                Terminal by Default
-              </label>
             </div>
 
-            <Button
-              onClick={() => deleteTopic(index)}
-              variant="destructive"
-            >
-              <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
-            </Button>
+            {/* Right-side actions */}
+            <div className="flex items-center gap-5 ml-auto">
+              <div className="flex items-center space-x-2">
+                <Checkbox
+                  id={`terminal-default-${index}`}
+                  checked={terminalByDefault}
+                  onCheckedChange={(checked) => updateTopic(index, 'add_terminal_by_default', checked === true)}
+                />
+                <label htmlFor={`terminal-default-${index}`} className="text-sm font-medium leading-none cursor-pointer">
+                  Terminal by Default
+                </label>
+              </div>
+
+              <Button
+                onClick={() => deleteTopic(index)}
+                variant="destructive"
+                size="sm"
+              >
+                <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
+              </Button>
+            </div>
           </div>
         </div>
 
-        {/* ── Side-by-side Editor + Preview ── */}
-        <div>
-          <Tabs defaultValue="editor" className="w-full">
-            <div className="flex items-center justify-between mb-3">
-              <div className="font-bold text-primary/70 uppercase tracking-widest">
-                Content Markdown
-              </div>
-              <TabsList className="bg-background/50 border border-primary/20">
-                <TabsTrigger value="editor">Editor</TabsTrigger>
-                <TabsTrigger value="preview">Preview</TabsTrigger>
-              </TabsList>
-            </div>
-
-            {/* Snippet toolbar */}
-            <div className="flex items-center gap-2 mb-3 flex-wrap">
-              <span className="text-[10px] text-primary/40 uppercase tracking-widest mr-1 font-bold">Insert:</span>
-              {[
-                { label: '📋 Cards', snippet: '```cards\n- icon: rocket\n  title: Card Title\n  text: Card description here.\n- icon: shield\n  title: Another Card\n  text: Another description.\n```' },
-                { label: '📌 Concepts', snippet: '```concepts\n- icon: file\n  title: Concept Title\n  text: Brief explanation.\n- icon: terminal\n  title: Another Concept\n  text: Another explanation.\n```' },
-                { label: '💡 Callout', snippet: '```callout\ntype: tip\nThe terminal is not just for experts — it\'s for anyone who wants more control.\n```' },
-                { label: '⭐ Takeaway', snippet: '```callout\ntype: key-takeaway\nicon: star\ntitle: Key Takeaway\nYour key insight goes here.\n```' },
-                { label: '🖼 Image', snippet: '```image\nsrc: https://example.com/image.png\nalt: Image description\ncaption: Optional caption\naspect: 16/9\nwidth: 320\n```' },
-                { label: '🔲 Layout', snippet: '````layout\n:::col{7}\nLeft column content here.\n:::col{5}\nRight column content here.\n````' },
-              ].map(({ label, snippet }) => (
-                <Button
-                  key={label}
-                  type="button"
-                  variant="outline"
-                  size="sm"
-                  className="h-6 px-2 text-[11px] font-mono text-primary/70"
-                  onClick={() => {
-                    const current = localContent ?? '';
-                    const separator = current && !current.endsWith('\n') ? '\n\n' : current ? '\n' : '';
-                    handleEditorChange(current + separator + snippet + '\n');
-                  }}
-                >
-                  {label}
-                </Button>
-              ))}
-            </div>
-
-            <TabsContent value="editor" className="mt-0">
-              <div className="border border-primary/20 bg-[#0a0e17]">
-                <CodeMirror
-                  value={localContent}
-                  theme="dark"
-                  extensions={markdownEditorExtensions}
-                  onChange={handleEditorChange}
-                  basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
-                  style={{ fontSize: '16px', fontFamily: '"JetBrains Mono", monospace' }}
-                  className="min-h-[400px]"
-                  placeholder="Write your guide using Markdown..."
-                />
-              </div>
-            </TabsContent>
-
-            <TabsContent value="preview" className="mt-0">
-              <div className="border border-primary/20 bg-[#060a12] p-6 min-h-[400px] font-sans">
-                <MarkdownRenderer content={topic.content || '*No content provided...*'} />
-              </div>
-            </TabsContent>
-          </Tabs>
-        </div>
-
-        {/* ── Action Items (Tasks) ── */}
-        <div className="pt-6 border-t border-primary/20 relative">
+        {/* ── Main Tab Layout ── */}
+        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-bold text-foreground flex items-center gap-2 tracking-widest uppercase drop-shadow-sm">
-              <Terminal className="w-5 h-5 text-primary opacity-70" />
-              ACTION ITEMS ({(topic.tasks || []).length})
-            </h3>
+            <TabsList>
+              <TabsTrigger value="topic-content">Module Content</TabsTrigger>
+              {(topic.tasks || []).map((task, tIdx) => (
+                <TabsTrigger key={tIdx} value={`task-${tIdx}`}>
+                  {task.title || `Task ${tIdx + 1}`}
+                </TabsTrigger>
+              ))}
+            </TabsList>
             <Button
               variant="outline"
-              onClick={() => addTaskToTopic(index)}
+              size="sm"
+              onClick={handleAddTask}
             >
               <Plus className="w-4 h-4 mr-2" /> ADD TASK
             </Button>
           </div>
 
-          <div className="space-y-6">
-            {(topic.tasks || []).length === 0 ? (
-              <div className="text-center py-12 border border-dashed border-primary/30 bg-primary/5 rounded-none text-primary/70 text-sm font-bold tracking-widest uppercase">
-                NO TASKS ADDED YET. ADD A TASK TO CREATE OBJECTIVES FOR THIS TOPIC.
-              </div>
-            ) : (
-              (topic.tasks || []).map((task, tIdx) => (
-                <TaskEditor
-                  key={(task as any)._ui_key || task.created_at || tIdx}
-                  task={task}
-                  topicIndex={index}
-                  taskIndex={tIdx}
-                  totalTasks={(topic.tasks || []).length}
-                  allModuleTaskIds={allModuleTaskIds}
-                  updateTask={updateTask}
-                  removeTask={removeTask}
-                  moveTask={moveTask}
-                />
-              ))
-            )}
-          </div>
-        </div>
+          <TabsContent value="topic-content">
+            {/* ── Nested Editor + Preview ── */}
+            <div>
+              <Tabs defaultValue="editor" className="w-full">
+                <div className="flex items-center justify-between mb-3">
+                  <div className="font-bold text-primary/70 uppercase tracking-widest text-sm">
+                    Topic Content Markdown
+                  </div>
+                  <TabsList>
+                    <TabsTrigger value="editor">Edit</TabsTrigger>
+                    <TabsTrigger value="preview">Preview</TabsTrigger>
+                  </TabsList>
+                </div>
+
+
+                <TabsContent value="editor" className="mt-0">
+                  <div className="border border-primary/20 bg-[#0a0e17]">
+                    <CodeMirror
+                      value={localContent}
+                      theme="dark"
+                      extensions={markdownEditorExtensions}
+                      onChange={handleEditorChange}
+                      className="text-[14px]"
+                      placeholder="Write your guide using Markdown..."
+                    />
+                  </div>
+                </TabsContent>
+
+                <TabsContent value="preview" className="mt-0">
+                  <div className="border border-primary/20 bg-[#060a12] p-6 min-h-[400px] font-sans">
+                    <MarkdownRenderer content={topic.content || '*No content provided...*'} />
+                  </div>
+                </TabsContent>
+              </Tabs>
+            </div>
+          </TabsContent>
+
+          {(topic.tasks || []).map((task, tIdx) => (
+            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="mt-0 pt-4">
+              <TaskEditor
+                task={task}
+                topicIndex={index}
+                taskIndex={tIdx}
+                totalTasks={(topic.tasks || []).length}
+                allModuleTaskIds={allModuleTaskIds}
+                updateTask={updateTask}
+                removeTask={(topicIdx, taskIdx) => handleRemoveTask(taskIdx)}
+                moveTask={moveTask}
+              />
+            </TabsContent>
+          ))}
+        </Tabs>
       </CardContent>
     </Card>
   );
