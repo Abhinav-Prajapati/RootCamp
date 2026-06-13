@@ -7,7 +7,6 @@
 import { Globe, Lock } from 'lucide-react';
 
 import { Button } from "@/components/ui/button";
-import { Frame } from "@/components/ui/frame";
 import { Input } from "@/components/ui/input";
 import {
   Select,
@@ -26,21 +25,15 @@ interface ModuleConfigurationProps {
 
 export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
   return (
-    <div className="relative font-orbitron group">
-      <div className="absolute inset-0 z-0 size-full transition-all duration-500 [--color-frame-1-stroke:var(--color-primary)]/40 [--color-frame-1-fill:transparent]">
-        <Frame className="w-full h-full" paths={JSON.parse(`[{"show":true,"style":{"strokeWidth":"1.5","stroke":"var(--color-frame-1-stroke)","fill":"var(--color-frame-1-fill)"},"path":[["M","16","0"],["L","100% - 16","0"],["L","100%","16"],["L","100%","100% - 16"],["L","100% - 16","100%"],["L","16","100%"],["L","0","100% - 16"],["L","0","16"],["L","16","0"]]}]`)} />
-      </div>
-
-      <div className="relative z-10 flex flex-col p-8">
-        <div className="flex flex-row items-center justify-between border-b border-primary/20 pb-4 mb-6 relative">
-          <div className="absolute left-0 bottom-0 w-24 h-[1px] bg-primary/60 shadow-[0_0_8px_rgba(var(--color-primary),0.8)]" />
-          <h2 className="text-xl font-bold text-foreground tracking-widest drop-shadow-sm uppercase">Mission Config</h2>
+    <div className="relative group bg-background/50 border border-primary/20 p-8 shadow-sm">
+      <div className="flex flex-col">
+        <div className="flex flex-row items-center justify-between border-b border-primary/20 pb-4 mb-6">
+          <h2 className="text-xl font-bold text-foreground">Mission Config</h2>
           <div className="flex items-center gap-3">
             <span className="text-xs font-bold text-primary/70 uppercase tracking-widest">VISIBILITY:</span>
             <Button
-              shape="simple"
               onClick={() => setMod({ ...mod, is_published: !mod.is_published })}
-              variant={mod.is_published ? "success" : "secondary"}
+              variant={mod.is_published ? "default" : "secondary"}
             >
               {mod.is_published ? <><Globe className="w-3.5 h-3.5 mr-2" /> ONLINE</> : <><Lock className="w-3.5 h-3.5 mr-2" /> OFFLINE</>}
             </Button>
@@ -82,7 +75,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
               <SelectTrigger className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50 uppercase tracking-wider">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-none border-primary/30 font-orbitron uppercase tracking-wider">
+              <SelectContent className="rounded-none border-primary/30 uppercase tracking-wider">
                 <SelectItem value="Easy">EASY</SelectItem>
                 <SelectItem value="Medium">MEDIUM</SelectItem>
                 <SelectItem value="Hard">HARD</SelectItem>
@@ -95,7 +88,7 @@ export function ModuleConfiguration({ mod, setMod }: ModuleConfigurationProps) {
               <SelectTrigger className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50 uppercase tracking-wider">
                 <SelectValue />
               </SelectTrigger>
-              <SelectContent className="rounded-none border-primary/30 font-orbitron uppercase tracking-wider">
+              <SelectContent className="rounded-none border-primary/30 uppercase tracking-wider">
                 <SelectItem value="GUIDED">GUIDED</SelectItem>
                 <SelectItem value="CHALLENGE">CHALLENGE</SelectItem>
               </SelectContent>

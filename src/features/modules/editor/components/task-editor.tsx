@@ -10,6 +10,7 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Accordion, AccordionContent, AccordionItem, AccordionTrigger } from "@/components/ui/accordion";
+import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import {
@@ -19,6 +20,7 @@ import {
   SwitchRoot,
   SwitchThumb,
 } from "@/components/ui/switch";
+import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
 import type { Task } from '../../types';
@@ -41,52 +43,6 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
     editorExtensions,
     markdownEditorExtensions,
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
-
-  // Scroll sync for task description panes
-  const taskEditorScrollRef = useRef<HTMLDivElement>(null);
-  const taskPreviewScrollRef = useRef<HTMLDivElement>(null);
-  const isScrollingSynced = useRef<'editor' | 'preview' | null>(null);
-
-  const handleTaskEditorScroll = useCallback(() => {
-    if (isScrollingSynced.current === 'preview') return;
-    isScrollingSynced.current = 'editor';
-    const editorEl = taskEditorScrollRef.current;
-    const previewEl = taskPreviewScrollRef.current;
-    if (!editorEl || !previewEl) return;
-    const ratio = editorEl.scrollTop / (editorEl.scrollHeight - editorEl.clientHeight || 1);
-    previewEl.scrollTop = ratio * (previewEl.scrollHeight - previewEl.clientHeight);
-    requestAnimationFrame(() => { isScrollingSynced.current = null; });
-  }, []);
-
-  const handleTaskPreviewScroll = useCallback(() => {
-    if (isScrollingSynced.current === 'editor') return;
-    isScrollingSynced.current = 'preview';
-    const editorEl = taskEditorScrollRef.current;
-    const previewEl = taskPreviewScrollRef.current;
-    if (!editorEl || !previewEl) return;
-    const ratio = previewEl.scrollTop / (previewEl.scrollHeight - previewEl.clientHeight || 1);
-    editorEl.scrollTop = ratio * (editorEl.scrollHeight - editorEl.clientHeight);
-    requestAnimationFrame(() => { isScrollingSynced.current = null; });
-  }, []);
-
-  const handleTaskEditorScrollRef = useRef(handleTaskEditorScroll);
-  handleTaskEditorScrollRef.current = handleTaskEditorScroll;
-  const handleTaskPreviewScrollRef = useRef(handleTaskPreviewScroll);
-  handleTaskPreviewScrollRef.current = handleTaskPreviewScroll;
-
-  useEffect(() => {
-    const editorEl = taskEditorScrollRef.current;
-    const previewEl = taskPreviewScrollRef.current;
-    const onEditorScroll = () => handleTaskEditorScrollRef.current();
-    const onPreviewScroll = () => handleTaskPreviewScrollRef.current();
-
-    if (editorEl) editorEl.addEventListener('scroll', onEditorScroll, { passive: true });
-    if (previewEl) previewEl.addEventListener('scroll', onPreviewScroll, { passive: true });
-    return () => {
-      if (editorEl) editorEl.removeEventListener('scroll', onEditorScroll);
-      if (previewEl) previewEl.removeEventListener('scroll', onPreviewScroll);
-    };
-  }, []);
 
   // Debounced task description logic
   const [localDesc, setLocalDesc] = useState(task.description ?? '');
@@ -112,34 +68,31 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
   };
 
   return (
-    <div className={`p-6 rounded-none bg-background/50 border shadow-sm transition-colors font-orbitron relative border-primary/30 shadow-[0_0_10px_rgba(var(--color-primary),0.05)]`}>
-      {/* Decorative top-left accent */}
-      <div className={`absolute top-0 left-0 w-8 h-[1px] bg-primary`} />
-      <div className={`absolute top-0 left-0 w-[1px] h-8 bg-primary`} />
-
+    <div className={`p-6 bg-background/50 border shadow-sm transition-colors relative border-primary/20 rounded-md`}>
       {/* Header */}
-      <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/20">
-        <span className="font-bold text-primary/80 uppercase tracking-[0.2em]">TASK {taskIndex + 1}</span>
+      <div className="flex items-center justify-between mb-5 pb-3 border-b border-primary/10">
+        <div className="flex items-center gap-3">
+          <span className="font-bold text-foreground uppercase tracking-widest">TASK {taskIndex + 1}</span>
+          <Badge variant="outline" className="font-mono text-xs text-muted-foreground bg-background/50 border-primary/20" title="Task IDs are auto-generated and immutable">
+            {task.id}
+          </Badge>
+        </div>
         <div className="flex items-center gap-1">
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="secondary" shape="simple">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'up')} disabled={taskIndex === 0} variant="ghost" size="icon">
             <ChevronUp className="w-4 h-4" />
           </Button>
-          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="secondary" shape="simple">
+          <Button onClick={() => moveTask(topicIndex, taskIndex, 'down')} disabled={taskIndex === totalTasks - 1} variant="ghost" size="icon">
             <ChevronDown className="w-4 h-4" />
           </Button>
           <div className="w-[1px] h-4 bg-primary/30 mx-1" />
-          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="destructive" shape="simple">
+          <Button onClick={() => removeTask(topicIndex, taskIndex)} variant="ghost" size="icon" className="text-destructive hover:text-destructive hover:bg-destructive/10">
             <Trash2 className="w-4 h-4" />
           </Button>
         </div>
       </div>
 
-      {/* ID & Title */}
-      <div className="grid grid-cols-3 gap-5 mb-5">
-        <div>
-          <label htmlFor={`task-id-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">Task ID</label>
-          <Input id={`task-id-${taskIndex}`} readOnly value={task.id} className="bg-background/20 font-mono text-sm rounded-none tracking-wider border-primary/20 text-muted-foreground focus-visible:ring-0 cursor-default select-all" title="Task IDs are auto-generated and immutable" />
-        </div>
+      {/* Title & XP */}
+      <div className="grid grid-cols-2 gap-5 mb-5">
         <div>
           <label htmlFor={`task-title-${taskIndex}`} className="font-bold text-primary/70 uppercase tracking-widest mb-2 block">UI Label (Title)</label>
           <Input id={`task-title-${taskIndex}`} value={task.title} onChange={(e) => updateTask(topicIndex, taskIndex, 'title', e.target.value)} className="bg-background/50 border-primary/30 rounded-none focus-visible:ring-primary/50" />
@@ -174,24 +127,19 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
 
       </div>
 
-      {/* Description — Side-by-side Edit + Live Preview */}
+      {/* Description — Tabbed Edit + Live Preview */}
       <div className="mb-6">
-        <div className="flex justify-between items-center mb-2">
-          <div className="font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</div>
-        </div>
+        <Tabs defaultValue="editor" className="w-full">
+          <div className="flex justify-between items-center mb-2">
+            <div className="font-bold text-primary/70 uppercase tracking-widest block">Instructions (Markdown)</div>
+            <TabsList className="bg-background/50 border border-primary/20">
+              <TabsTrigger value="editor">Editor</TabsTrigger>
+              <TabsTrigger value="preview">Preview</TabsTrigger>
+            </TabsList>
+          </div>
 
-        <div className="grid grid-cols-2 gap-0 border border-primary/20 rounded-none overflow-hidden">
-          {/* Editor Pane */}
-          <div className="relative border-r border-primary/20">
-            <div className="bg-[#0a0e17] border-b border-primary/20 px-3 py-1 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-cyan-500/60 rounded-full" />
-              <span className="text-[9px] font-bold text-primary/60 uppercase tracking-[0.2em]">Edit</span>
-            </div>
-            <div
-              ref={taskEditorScrollRef}
-              className="overflow-y-auto"
-              style={{ maxHeight: '240px' }}
-            >
+          <TabsContent value="editor" className="mt-0">
+            <div className="border border-primary/20 bg-[#0a0e17]">
               <CodeMirror
                 value={localDesc}
                 theme="dark"
@@ -203,23 +151,14 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
                 placeholder="Write task instructions in Markdown..."
               />
             </div>
-          </div>
+          </TabsContent>
 
-          {/* Preview Pane */}
-          <div className="relative bg-[#060a12]">
-            <div className="bg-[#0a0e17] border-b border-primary/20 px-3 py-1 flex items-center gap-2">
-              <span className="w-1.5 h-1.5 bg-emerald-500/60 rounded-full" />
-              <span className="text-[9px] font-bold text-primary/60 uppercase tracking-[0.2em]">Preview</span>
-            </div>
-            <div
-              ref={taskPreviewScrollRef}
-              className="overflow-y-auto p-4 font-sans"
-              style={{ maxHeight: '240px' }}
-            >
+          <TabsContent value="preview" className="mt-0">
+            <div className="border border-primary/20 bg-[#060a12] p-4 font-sans min-h-[200px]">
               <MarkdownRenderer content={task.description || '*No instructions...*'} />
             </div>
-          </div>
-        </div>
+          </TabsContent>
+        </Tabs>
       </div>
 
       {/* Scripts */}
@@ -262,24 +201,25 @@ export function TaskEditor({ task, topicIndex, taskIndex, totalTasks, allModuleT
           </AccordionItem>
 
           {task.has_setup && (
-            <>
-              <AccordionItem value="setup">
-                <AccordionTrigger>Setup Script</AccordionTrigger>
-                <AccordionContent>
-                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                    <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
+            <AccordionItem value="lifecycle">
+              <AccordionTrigger>Lifecycle Scripts (Setup & Cleanup)</AccordionTrigger>
+              <AccordionContent>
+                <div className="space-y-4 pt-2">
+                  <div>
+                    <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Setup Script</label>
+                    <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                      <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
+                    </div>
                   </div>
-                </AccordionContent>
-              </AccordionItem>
-              <AccordionItem value="cleanup">
-                <AccordionTrigger>Cleanup Script</AccordionTrigger>
-                <AccordionContent>
-                  <div className="rounded-none border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                    <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
+                  <div>
+                    <label className="text-xs font-bold text-primary/70 uppercase tracking-widest mb-2 block">Cleanup Script</label>
+                    <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
+                      <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[100px]" />
+                    </div>
                   </div>
-                </AccordionContent>
-              </AccordionItem>
-            </>
+                </div>
+              </AccordionContent>
+            </AccordionItem>
           )}
         </Accordion>
 
