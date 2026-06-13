@@ -9,6 +9,7 @@ import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { PuckRenderer } from '@/components/puck/PuckRenderer';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/terminal';
@@ -129,7 +130,45 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           onNavigateTopic={setActiveTopicIndex}
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
-            <MarkdownRenderer content={activeTopic.content ?? ''} />
+            {(() => {
+              let puckData = null;
+              
+              const sanitizePuckData = (data: any) => {
+                if (!data) return data;
+                if (Array.isArray(data.content)) {
+                  data.content.forEach((item: any, i: number) => {
+                    if (!item.props) item.props = {};
+                    if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
+                  });
+                }
+                if (data.zones) {
+                  Object.keys(data.zones).forEach(zoneKey => {
+                    if (Array.isArray(data.zones[zoneKey])) {
+                      data.zones[zoneKey].forEach((item: any, i: number) => {
+                        if (!item.props) item.props = {};
+                        if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
+                      });
+                    }
+                  });
+                }
+                return data;
+              };
+
+              if (activeTopic.content) {
+                try {
+                  const parsed = JSON.parse(activeTopic.content);
+                  if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
+                    puckData = sanitizePuckData(parsed);
+                  }
+                } catch {
+                  // Not valid JSON, will fallback to MarkdownRenderer
+                }
+              }
+              if (puckData) {
+                return <PuckRenderer data={puckData} />;
+              }
+              return <MarkdownRenderer content={activeTopic.content ?? ''} />;
+            })()}
 
             <Accordion
               type="multiple"

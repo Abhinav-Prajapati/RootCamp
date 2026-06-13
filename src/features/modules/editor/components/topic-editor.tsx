@@ -1,8 +1,9 @@
+import { Puck } from '@measured/puck';
 import CodeMirror from '@uiw/react-codemirror';
-import { Plus, Terminal, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { config } from '@/components/puck/config';
+import '@/components/puck/puck.css';
+import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
+import { useRef, useState } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -148,37 +149,83 @@ export function TopicEditor({
           <TabsContent value="topic-content">
             {/* ── Nested Editor + Preview ── */}
             <div>
-              <Tabs defaultValue="editor" className="w-full">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="font-bold text-primary/70 uppercase tracking-widest text-sm">
-                    Topic Content Markdown
-                  </div>
-                  <TabsList>
-                    <TabsTrigger value="editor">Edit</TabsTrigger>
-                    <TabsTrigger value="preview">Preview</TabsTrigger>
-                  </TabsList>
-                </div>
+              {(() => {
+                let puckData: any = { content: [], root: { props: { title: topic.title || "Topic" } }, zones: {} };
+                let isLegacy = false;
 
+                const sanitizePuckData = (data: any) => {
+                  if (!data) return data;
+                  if (Array.isArray(data.content)) {
+                    data.content.forEach((item: any, i: number) => {
+                      if (!item.props) item.props = {};
+                      if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
+                    });
+                  }
+                  if (data.zones) {
+                    Object.keys(data.zones).forEach(zoneKey => {
+                      if (Array.isArray(data.zones[zoneKey])) {
+                        data.zones[zoneKey].forEach((item: any, i: number) => {
+                          if (!item.props) item.props = {};
+                          if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
+                        });
+                      }
+                    });
+                  }
+                  return data;
+                };
 
-                <TabsContent value="editor" className="mt-0">
-                  <div className="border border-primary/20 bg-[#0a0e17]">
-                    <CodeMirror
-                      value={localContent}
-                      theme="dark"
-                      extensions={markdownEditorExtensions}
-                      onChange={handleEditorChange}
-                      className="text-[14px]"
-                      placeholder="Write your guide using Markdown..."
-                    />
-                  </div>
-                </TabsContent>
+                if (localContent) {
+                  try {
+                    const parsed = JSON.parse(localContent);
+                    if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
+                      puckData = sanitizePuckData(parsed);
+                    } else {
+                      isLegacy = true;
+                    }
+                  } catch {
+                    isLegacy = true;
+                  }
+                }
 
-                <TabsContent value="preview" className="mt-0">
-                  <div className="border border-primary/20 bg-[#060a12] p-6 min-h-[400px] font-sans">
-                    <MarkdownRenderer content={topic.content || '*No content provided...*'} />
+                return (
+                  <div className="border border-primary/20 bg-[#0a0e17] min-h-[600px] flex flex-col relative">
+                    {isLegacy ? (
+                      <div className="p-4 flex flex-col h-full">
+                        <div className="mb-4 flex items-center justify-between">
+                          <span className="text-sm text-yellow-500/80 font-medium tracking-wide">Legacy Markdown Content Detected</span>
+                          <Button variant="outline" size="sm" onClick={() => {
+                            const newData = { 
+                              content: [{ type: "Paragraph", props: { text: localContent, id: `Paragraph-${Date.now()}` } }], 
+                              root: { props: { title: topic.title || "Topic" } }, 
+                              zones: {} 
+                            };
+                            handleEditorChange(JSON.stringify(newData));
+                          }}>
+                            Convert to Visual Editor
+                          </Button>
+                        </div>
+                        <CodeMirror
+                          value={localContent}
+                          theme="dark"
+                          extensions={markdownEditorExtensions}
+                          onChange={handleEditorChange}
+                          className="text-[14px] flex-1"
+                        />
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 overflow-hidden">
+                        <Puck
+                          config={config}
+                          data={puckData}
+                          onPublish={(data) => {
+                            handleEditorChange(JSON.stringify(data));
+                          }}
+                        />
+                      </div>
+                    )}
                   </div>
-                </TabsContent>
-              </Tabs>
+                );
+              })()}
             </div>
           </TabsContent>
 
@@ -191,7 +238,7 @@ export function TopicEditor({
                 totalTasks={(topic.tasks || []).length}
                 allModuleTaskIds={allModuleTaskIds}
                 updateTask={updateTask}
-                removeTask={(topicIdx, taskIdx) => handleRemoveTask(taskIdx)}
+                removeTask={(_, taskIdx) => handleRemoveTask(taskIdx)}
                 moveTask={moveTask}
               />
             </TabsContent>
