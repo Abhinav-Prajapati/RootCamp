@@ -98,6 +98,12 @@ export function TopicEditor({
             </TabsTrigger>
           ))}
         </TabsList>
+        <div className="ml-auto">
+          <Button size="sm" onClick={() => addTaskToTopic(index)} variant="secondary">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Task
+          </Button>
+        </div>
       </header>
 
       <div className="flex-1 overflow-y-auto p-4 md:p-6 animate-in fade-in slide-in-from-bottom-2 duration-300">

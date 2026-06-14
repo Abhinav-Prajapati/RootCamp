@@ -184,31 +184,37 @@ export function EditorSidebarRight({
             <AccordionContent className="px-4 pb-4 flex flex-col gap-6">
               {topic && typeof topicIndex === 'number' ? (
                 <>
-                  <div className="space-y-2">
-                    <Label htmlFor="topic-name" className="text-sm font-medium">Topic Name</Label>
+                  <div className="flex items-center justify-between gap-4">
+                    <Label htmlFor="topic-name" className="text-sm font-medium whitespace-nowrap">Title</Label>
                     <Input
                       id="topic-name"
                       value={topic.title || ""}
                       onChange={(e) => updateTopic?.(topicIndex, 'title', e.target.value)}
                       placeholder="Topic Title"
-                      className="h-9"
+                      className="h-9 flex-1"
                     />
                   </div>
 
-                  <div className="flex items-center space-x-2 bg-muted/30 p-3 rounded-md border border-sidebar-border">
+                  <div className="flex items-center space-x-2">
                     <Checkbox
                       id="terminal-default"
                       checked={topic.add_terminal_by_default ?? false}
                       onCheckedChange={(checked) => updateTopic?.(topicIndex, 'add_terminal_by_default', checked === true)}
                     />
-                    <div className="space-y-1 leading-none">
-                      <Label htmlFor="terminal-default" className="text-sm font-medium cursor-pointer">
-                        Terminal by Default
-                      </Label>
-                      <p className="text-[10px] text-muted-foreground mt-1">
-                        Show terminal when this topic is opened.
-                      </p>
-                    </div>
+                    <Label htmlFor="terminal-default" className="text-sm font-medium cursor-pointer">
+                      Default terminal
+                    </Label>
+                  </div>
+
+                  <div className="pt-2">
+                    <Button 
+                      variant="destructive" 
+                      className="w-full text-xs"
+                      onClick={() => deleteTopic?.(topicIndex)}
+                    >
+                      <Trash2 className="w-3.5 h-3.5 mr-2" />
+                      Delete Topic
+                    </Button>
                   </div>
                 </>
               ) : (
@@ -220,27 +226,6 @@ export function EditorSidebarRight({
           </AccordionItem>
         </Accordion>
       </SidebarContent>
-
-      {topic && typeof topicIndex === 'number' && (
-        <SidebarFooter className="p-4 border-t border-sidebar-border flex flex-col gap-2 shrink-0">
-          <Button 
-            variant="outline" 
-            className="w-full justify-start text-muted-foreground"
-            onClick={() => addTaskToTopic?.(topicIndex)}
-          >
-            <Plus className="w-4 h-4 mr-2" />
-            Add Task
-          </Button>
-          <Button 
-            variant="destructive" 
-            className="w-full justify-start"
-            onClick={() => deleteTopic?.(topicIndex)}
-          >
-            <Trash2 className="w-4 h-4 mr-2" />
-            Delete Topic
-          </Button>
-        </SidebarFooter>
-      )}
     </Sidebar>
   )
 }
