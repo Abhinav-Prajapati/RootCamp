@@ -42,17 +42,20 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   useEffect(() => {
     const newIndex = Math.max(0, topicQuery - 1);
-    if (newIndex !== activeTopicIndex) {
+    if (newIndex !== useLabUIStore.getState().activeTopicIndex) {
       setActiveTopicIndex(newIndex);
     }
   }, [topicQuery, setActiveTopicIndex]);
 
-  useEffect(() => {
-    const expectedQuery = activeTopicIndex + 1;
-    if (expectedQuery !== topicQuery) {
-      setTopicQuery(expectedQuery);
+  const handleNavigateTopic = useCallback((index: number | ((prev: number) => number)) => {
+    const newIndex = typeof index === 'function' ? index(useLabUIStore.getState().activeTopicIndex) : index;
+    if (newIndex + 1 !== topicQuery) {
+      setTopicQuery(newIndex + 1);
     }
-  }, [activeTopicIndex, topicQuery, setTopicQuery]);
+    if (newIndex !== useLabUIStore.getState().activeTopicIndex) {
+      setActiveTopicIndex(newIndex);
+    }
+  }, [setTopicQuery, setActiveTopicIndex, topicQuery]);
 
   const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulator();
   const { runSetup, runCleanup, runTest } = useTaskRunner();
@@ -120,7 +123,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           <ModuleSidebar
             topics={moduleData.topics}
             activeTopicIndex={activeTopicIndex}
-            onSelectTopic={setActiveTopicIndex}
+            onSelectTopic={handleNavigateTopic}
             moduleTitle={moduleData.title}
           />
         </div>
@@ -128,7 +131,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         <ContentArea
           activeTopicIndex={activeTopicIndex}
           totalTopics={moduleData.topics.length}
-          onNavigateTopic={setActiveTopicIndex}
+          onNavigateTopic={handleNavigateTopic}
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
             {(() => {
@@ -211,7 +214,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   runTest={runTest}
                   runCleanup={runCleanup}
                   updateTaskStatus={updateTaskStatus}
-                  setActiveTopicIndex={setActiveTopicIndex}
+                  setActiveTopicIndex={handleNavigateTopic}
                 />
               ))}
             </Accordion>
