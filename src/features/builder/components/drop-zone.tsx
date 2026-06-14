@@ -47,10 +47,10 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative w-full transition-all ${
+      className={`group relative w-full transition-all rounded-md outline-offset-[3px] ${
         isSelected
-          ? "ring-2 ring-primary ring-inset shadow-md bg-primary/5"
-          : "ring-1 ring-transparent hover:ring-border ring-inset"
+          ? "outline outline-2 outline-dashed outline-primary/70 bg-primary/5"
+          : "outline outline-1 outline-transparent hover:outline-border hover:outline-dashed"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -58,7 +58,7 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
       }}
     >
       <div
-        className={`absolute -top-3 right-2 z-10 flex items-center gap-1 rounded-md border border-border bg-card p-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 ${
+        className={`absolute -top-3 right-2 z-10 flex items-center gap-1 rounded-md border border-border bg-muted shadow-md p-0.5 opacity-0 transition-opacity group-hover:opacity-100 ${
           isSelected ? "opacity-100" : ""
         }`}
       >
