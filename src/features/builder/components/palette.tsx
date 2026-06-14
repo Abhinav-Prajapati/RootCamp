@@ -25,9 +25,9 @@ const PaletteItem: React.FC<{ type: string }> = ({ type }) => {
       style={style}
       {...listeners}
       {...attributes}
-      className="mb-2 flex cursor-grab items-center rounded-md border border-zinc-200 bg-white p-3 text-sm font-medium shadow-sm transition-colors hover:border-zinc-300 dark:border-zinc-800 dark:bg-zinc-950 dark:hover:border-zinc-700"
+      className="flex cursor-grab items-center rounded-md border border-border bg-card p-3 text-sm font-medium shadow-sm transition-colors hover:bg-accent hover:text-accent-foreground"
     >
-      <GripVertical className="mr-2 h-4 w-4 text-zinc-400" />
+      <GripVertical className="mr-2 h-4 w-4 text-muted-foreground" />
       {type}
     </div>
   );
@@ -37,15 +37,10 @@ export const Palette: React.FC<PaletteProps> = ({ config }) => {
   const componentKeys = Object.keys(config.components);
 
   return (
-    <div className="w-64 flex-shrink-0 border-r border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
-      <h2 className="mb-4 text-xs font-semibold uppercase tracking-wider text-zinc-500">
-        Components
-      </h2>
-      <div className="flex flex-col">
-        {componentKeys.map((type) => (
-          <PaletteItem key={type} type={type} />
-        ))}
-      </div>
+    <div className="flex flex-col gap-2 p-4">
+      {componentKeys.map((type) => (
+        <PaletteItem key={type} type={type} />
+      ))}
     </div>
   );
 };

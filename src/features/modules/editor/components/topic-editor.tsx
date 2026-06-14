@@ -1,8 +1,7 @@
-import { Puck } from '@measured/puck';
 import { createPortal } from 'react-dom';
 import CodeMirror from '@uiw/react-codemirror';
-import { config } from '@/components/puck/config';
-import '@/components/puck/puck.css';
+import { blocksConfig } from '@/features/builder/blocks.config';
+import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
 import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
@@ -169,8 +168,6 @@ export function TopicEditor({
                           <Button variant="outline" size="sm" onClick={() => {
                             const newData = { 
                               content: [{ type: "Paragraph", props: { text: localContent, id: `Paragraph-${Date.now()}` } }], 
-                              root: { props: { title: topic.title || "Topic" } }, 
-                              zones: {} 
                             };
                             handleEditorChange(JSON.stringify(newData));
                           }}>
@@ -186,18 +183,18 @@ export function TopicEditor({
                         />
                       </div>
                     ) : (
-                      <div className="absolute inset-0 overflow-hidden">
-                        <Puck
-                          config={config}
-                          data={puckData}
-                          onPublish={(data) => {
+                      <div className="absolute inset-0 overflow-hidden flex flex-col">
+                        <BuilderRoot
+                          config={blocksConfig}
+                          initialData={puckData}
+                          onChange={(data) => {
                             handleEditorChange(JSON.stringify(data));
                           }}
                         >
-                          <Puck.Preview />
-                          {componentsContainer && createPortal(<Puck.Components />, componentsContainer)}
-                          {fieldsContainer && createPortal(<Puck.Fields />, fieldsContainer)}
-                        </Puck>
+                          <Canvas config={blocksConfig} />
+                          {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
+                          {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
+                        </BuilderRoot>
                       </div>
                     )}
                   </div>

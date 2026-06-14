@@ -1,4 +1,4 @@
-import { Builder, useBuilderStore } from "../index";
+import { BuilderRoot, Canvas, Palette, PropertiesPanel } from "../index";
 import type { BuilderConfig } from "../index";
 
 const sampleConfig: BuilderConfig = {
@@ -106,19 +106,23 @@ const sampleConfig: BuilderConfig = {
 };
 
 export const BuilderTestRoute = () => {
-  const { getJSON } = useBuilderStore();
-  const jsonState = getJSON();
-
   return (
-    <div className="flex h-screen flex-col overflow-hidden">
-      <div className="flex-1">
-        <Builder config={sampleConfig} />
+    <div className="flex h-screen flex-col overflow-hidden bg-background">
+      <div className="flex h-14 items-center border-b px-4 font-semibold">
+        Builder Sandbox
       </div>
-      
-      {/* Footer to preview the generated JSON */}
-      <div className="h-64 border-t border-zinc-200 bg-zinc-950 p-4 font-mono text-sm text-green-400 overflow-y-auto">
-        <h3 className="mb-2 text-zinc-500">Generated JSON Output:</h3>
-        <pre>{JSON.stringify(jsonState, null, 2)}</pre>
+      <div className="flex flex-1 overflow-hidden">
+        <BuilderRoot config={sampleConfig}>
+          <div className="w-64 border-r overflow-y-auto">
+            <Palette config={sampleConfig} />
+          </div>
+          <div className="flex-1 overflow-y-auto">
+            <Canvas config={sampleConfig} />
+          </div>
+          <div className="w-80 border-l overflow-y-auto bg-card">
+            <PropertiesPanel config={sampleConfig} />
+          </div>
+        </BuilderRoot>
       </div>
     </div>
   );

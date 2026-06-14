@@ -1,18 +1,34 @@
 import React from "react";
 import { useBuilderStore } from "../store/use-builder-store";
 import type { BuilderConfig, FieldConfig } from "../types";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@/components/ui/select";
+
 
 export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config }) => {
   const { content, selectedId, updateBlockProps } = useBuilderStore();
 
-  const selectedItem = content.find((c) => c.id === selectedId);
+  const searchItem = (items: any[], id: string): any => {
+    for (const item of items) {
+      if (item.id === id) return item;
+      if (item.zones) {
+        for (const z in item.zones) {
+          const res = searchItem(item.zones[z], id);
+          if (res) return res;
+        }
+      }
+    }
+    return null;
+  };
+
+  const selectedItem = searchItem(content, selectedId || "");
 
   if (!selectedItem) {
     return (
-      <div className="w-80 flex-shrink-0 border-l border-zinc-200 bg-zinc-50 p-4 dark:border-zinc-800 dark:bg-zinc-900/50">
-        <div className="flex h-full items-center justify-center text-sm text-zinc-400">
-          Select an item to edit its properties
-        </div>
+      <div className="flex h-full items-center justify-center p-4 text-sm text-muted-foreground">
+        Select a component to edit its settings
       </div>
     );
   }
@@ -25,12 +41,10 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
   };
 
   return (
-    <div className="w-80 flex-shrink-0 overflow-y-auto border-l border-zinc-200 bg-white p-4 dark:border-zinc-800 dark:bg-zinc-950">
-      <div className="mb-6 border-b border-zinc-100 pb-4 dark:border-zinc-800">
-        <h2 className="text-sm font-semibold text-zinc-900 dark:text-zinc-100">
-          {selectedItem.type} Settings
-        </h2>
-        <p className="text-xs text-zinc-500">Edit properties for this component</p>
+    <div className="flex flex-col gap-6 p-4">
+      <div className="space-y-1">
+        <h3 className="font-semibold leading-none tracking-tight">{selectedItem.type} Settings</h3>
+        <p className="text-sm text-muted-foreground">Edit properties for this component.</p>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -39,17 +53,16 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
           const value = selectedItem.props[key] ?? fieldConfig.defaultValue ?? "";
 
           return (
-            <div key={key} className="flex flex-col gap-1.5">
-              <label className="text-xs font-medium text-zinc-700 dark:text-zinc-300">
-                {fieldConfig.label || key}
-              </label>
+            <div key={key} className="space-y-2">
+              {fieldConfig.type !== "boolean" && (
+                <Label>{fieldConfig.label || key}</Label>
+              )}
 
               {fieldConfig.type === "text" && (
-                <input
+                <Input
                   type="text"
                   value={value}
                   onChange={(e) => handlePropChange(key, e.target.value)}
-                  className="rounded-md border border-zinc-300 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-700 dark:focus:border-indigo-500"
                 />
               )}
 
@@ -58,35 +71,38 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                   value={value}
                   onChange={(e) => handlePropChange(key, e.target.value)}
                   rows={4}
-                  className="rounded-md border border-zinc-300 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-700 dark:focus:border-indigo-500"
+                  className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 />
               )}
 
               {fieldConfig.type === "boolean" && (
-                <label className="relative inline-flex cursor-pointer items-center">
-                  <input
-                    type="checkbox"
+                <div className="flex items-center space-x-2">
+                  <Checkbox
+                    id={key}
                     checked={!!value}
-                    onChange={(e) => handlePropChange(key, e.target.checked)}
-                    className="peer sr-only"
+                    onCheckedChange={(checked) => handlePropChange(key, checked === true)}
                   />
-                  <div className="peer h-6 w-11 rounded-full bg-zinc-200 after:absolute after:left-[2px] after:top-[2px] after:h-5 after:w-5 after:rounded-full after:border after:border-zinc-300 after:bg-white after:transition-all after:content-[''] peer-checked:bg-indigo-600 peer-checked:after:translate-x-full peer-checked:after:border-white peer-focus:outline-none peer-focus:ring-4 peer-focus:ring-indigo-300 dark:border-zinc-600 dark:bg-zinc-700 dark:peer-focus:ring-indigo-800"></div>
-                </label>
+                  <Label htmlFor={key} className="cursor-pointer">
+                    {fieldConfig.label || key}
+                  </Label>
+                </div>
               )}
 
               {fieldConfig.type === "select" && fieldConfig.options && (
-                <select
-                  value={value}
-                  onChange={(e) => handlePropChange(key, e.target.value)}
-                  className="rounded-md border border-zinc-300 bg-transparent px-3 py-1.5 text-sm outline-none focus:border-indigo-500 focus:ring-1 focus:ring-indigo-500 dark:border-zinc-700 dark:focus:border-indigo-500"
-                >
-                  {fieldConfig.options.map((opt) => (
-                    <option key={opt.value} value={opt.value}>
-                      {opt.label}
-                    </option>
-                  ))}
-                </select>
+                <Select value={value} onValueChange={(val) => handlePropChange(key, val)}>
+                  <SelectTrigger>
+                    <SelectValue />
+                  </SelectTrigger>
+                  <SelectContent>
+                    {fieldConfig.options.map((opt) => (
+                      <SelectItem key={opt.value} value={String(opt.value)}>
+                        {opt.label}
+                      </SelectItem>
+                    ))}
+                  </SelectContent>
+                </Select>
               )}
+
               {fieldConfig.type === "slider" && (
                 <div className="flex items-center gap-3">
                   <input
@@ -95,10 +111,10 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                     max={fieldConfig.max ?? 100}
                     step={fieldConfig.step ?? 1}
                     value={value}
-                    onChange={(e) => handlePropChange(key, Number(e.target.value))}
-                    className="w-full accent-indigo-600"
+                    onChange={(e: React.ChangeEvent<HTMLInputElement>) => handlePropChange(key, Number(e.target.value))}
+                    className="w-full accent-primary"
                   />
-                  <span className="w-8 text-right text-xs font-mono text-zinc-500">
+                  <span className="w-8 text-right text-xs font-mono text-muted-foreground">
                     {value}
                   </span>
                 </div>

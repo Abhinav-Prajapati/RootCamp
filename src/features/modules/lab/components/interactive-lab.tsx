@@ -9,7 +9,8 @@ import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { PuckRenderer } from '@/components/puck/PuckRenderer';
+import { Renderer } from '@/features/builder';
+import { blocksConfig } from '@/features/builder/blocks.config';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/terminal';
@@ -165,7 +166,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 }
               }
               if (puckData) {
-                return <PuckRenderer data={puckData} />;
+                return <Renderer data={puckData} config={blocksConfig} />;
               }
               return <MarkdownRenderer content={activeTopic.content ?? ''} />;
             })()}

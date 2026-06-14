@@ -1,33 +1,20 @@
-import type { Config } from "@measured/puck";
-import { DropZone } from "@measured/puck";
+import React from "react";
 import { AlertCircle, Terminal as TerminalIcon } from "lucide-react";
-
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
 import { MagicCard } from "@/components/ui/magic-card";
 import { RippleButton } from "@/components/ui/ripple-button";
+import type { BuilderConfig } from "./types";
 
-// Basic Types
-export type Props = {
-  HeadingBlock: { title: string; size: "h1" | "h2" | "h3" | "h4" | "h5" | "h6" };
-  Paragraph: { text: string };
-  AlertBlock: { title: string; description: string; variant: "default" | "destructive" };
-  CardBlock: { title: string; description: string; content: string };
-  MagicCardBlock: { title: string; description: string; content: string; gradientColor: string };
-  ButtonBlock: { label: string; variant: "default" | "destructive" | "outline" | "secondary" | "ghost" | "link" };
-  RippleButtonBlock: { label: string; rippleColor: string };
-  CodeBlock: { code: string; language: string };
-  Columns: { distribution: "auto" | "1-1" | "1-1-1" | "1-2" | "2-1" };
-};
-
-export const config: Config<Props> = {
+export const blocksConfig: BuilderConfig = {
   components: {
     HeadingBlock: {
       fields: {
-        title: { type: "text" },
+        title: { type: "text", label: "Title" },
         size: {
           type: "select",
+          label: "Size",
           options: [
             { label: "H1", value: "h1" },
             { label: "H2", value: "h2" },
@@ -43,21 +30,21 @@ export const config: Config<Props> = {
         size: "h2",
       },
       render: ({ title, size }) => {
-        const Tag = size;
-        const classes = {
-          h1: "text-3xl font-bold mt-6 mb-4",
-          h2: "text-2xl font-bold mt-5 mb-3",
-          h3: "text-xl font-semibold mt-4 mb-2",
-          h4: "text-lg font-semibold mt-3 mb-2",
-          h5: "text-base font-semibold mt-2 mb-1",
-          h6: "text-sm font-semibold mt-2 mb-1",
+        const Tag = size as React.ElementType;
+        const classes: Record<string, string> = {
+          h1: "text-3xl font-bold mt-6 mb-4 text-foreground",
+          h2: "text-2xl font-bold mt-5 mb-3 text-foreground",
+          h3: "text-xl font-semibold mt-4 mb-2 text-foreground",
+          h4: "text-lg font-semibold mt-3 mb-2 text-foreground",
+          h5: "text-base font-semibold mt-2 mb-1 text-foreground",
+          h6: "text-sm font-semibold mt-2 mb-1 text-foreground",
         };
-        return <Tag className={classes[size]}>{title}</Tag>;
+        return <Tag className={classes[size as string]}>{title}</Tag>;
       },
     },
     Paragraph: {
       fields: {
-        text: { type: "textarea" },
+        text: { type: "textarea", label: "Text" },
       },
       defaultProps: {
         text: "Write some text here...",
@@ -70,6 +57,7 @@ export const config: Config<Props> = {
       fields: {
         language: {
           type: "select",
+          label: "Language",
           options: [
             { label: "JavaScript/TypeScript", value: "javascript" },
             { label: "Python", value: "python" },
@@ -77,7 +65,7 @@ export const config: Config<Props> = {
             { label: "Plain Text", value: "text" },
           ],
         },
-        code: { type: "textarea" },
+        code: { type: "textarea", label: "Code" },
       },
       defaultProps: {
         language: "javascript",
@@ -99,10 +87,11 @@ export const config: Config<Props> = {
     },
     AlertBlock: {
       fields: {
-        title: { type: "text" },
-        description: { type: "textarea" },
+        title: { type: "text", label: "Title" },
+        description: { type: "textarea", label: "Description" },
         variant: {
           type: "select",
+          label: "Variant",
           options: [
             { label: "Default", value: "default" },
             { label: "Destructive", value: "destructive" },
@@ -116,7 +105,7 @@ export const config: Config<Props> = {
       },
       render: ({ title, description, variant }) => {
         return (
-          <Alert variant={variant} className="my-4">
+          <Alert variant={variant as any} className="my-4">
             <AlertCircle className="h-4 w-4" />
             <AlertTitle>{title}</AlertTitle>
             <AlertDescription>{description}</AlertDescription>
@@ -126,9 +115,9 @@ export const config: Config<Props> = {
     },
     CardBlock: {
       fields: {
-        title: { type: "text" },
-        description: { type: "textarea" },
-        content: { type: "textarea" },
+        title: { type: "text", label: "Title" },
+        description: { type: "textarea", label: "Description" },
+        content: { type: "textarea", label: "Content" },
       },
       defaultProps: {
         title: "Card Title",
@@ -151,10 +140,10 @@ export const config: Config<Props> = {
     },
     MagicCardBlock: {
       fields: {
-        title: { type: "text" },
-        description: { type: "textarea" },
-        content: { type: "textarea" },
-        gradientColor: { type: "text" },
+        title: { type: "text", label: "Title" },
+        description: { type: "textarea", label: "Description" },
+        content: { type: "textarea", label: "Content" },
+        gradientColor: { type: "text", label: "Gradient Color" },
       },
       defaultProps: {
         title: "Magic Features",
@@ -170,16 +159,17 @@ export const config: Config<Props> = {
           >
             <h3 className="text-xl font-semibold text-foreground mb-2">{title}</h3>
             <p className="text-sm text-muted-foreground mb-4">{description}</p>
-            <p className="text-base">{content}</p>
+            <p className="text-base text-foreground">{content}</p>
           </MagicCard>
         );
       },
     },
     ButtonBlock: {
       fields: {
-        label: { type: "text" },
+        label: { type: "text", label: "Label" },
         variant: {
           type: "select",
+          label: "Variant",
           options: [
             { label: "Default", value: "default" },
             { label: "Destructive", value: "destructive" },
@@ -195,13 +185,13 @@ export const config: Config<Props> = {
         variant: "default",
       },
       render: ({ label, variant }) => {
-        return <Button variant={variant} className="my-2">{label}</Button>;
+        return <Button variant={variant as any} className="my-2">{label}</Button>;
       },
     },
     RippleButtonBlock: {
       fields: {
-        label: { type: "text" },
-        rippleColor: { type: "text" },
+        label: { type: "text", label: "Label" },
+        rippleColor: { type: "text", label: "Ripple Color" },
       },
       defaultProps: {
         label: "Ripple Button",
@@ -215,6 +205,7 @@ export const config: Config<Props> = {
       fields: {
         distribution: {
           type: "select",
+          label: "Distribution",
           options: [
             { label: "Auto", value: "auto" },
             { label: "1-1", value: "1-1" },
@@ -227,8 +218,10 @@ export const config: Config<Props> = {
       defaultProps: {
         distribution: "1-1",
       },
-      render: ({ distribution }) => {
-        const gridClasses = {
+      render: ({ distribution }, renderZone) => {
+        if (!renderZone) return null;
+        
+        const gridClasses: Record<string, string> = {
           "auto": "grid-cols-1 md:grid-cols-auto-fit gap-4",
           "1-1": "grid-cols-1 md:grid-cols-2 gap-4",
           "1-1-1": "grid-cols-1 md:grid-cols-3 gap-4",
@@ -236,32 +229,31 @@ export const config: Config<Props> = {
           "2-1": "grid-cols-1 md:grid-cols-[2fr_1fr] gap-4",
         };
         return (
-          <div className={`grid ${gridClasses[distribution]} my-4`}>
-            {/* We render dropzones based on the distribution type */}
-            {distribution === "auto" && <PuckDropZone name="zone-1" />}
+          <div className={`grid ${gridClasses[distribution as string]} my-4 w-full`}>
+            {distribution === "auto" && renderZone("zone-1")}
             {distribution === "1-1" && (
               <>
-                <PuckDropZone name="left" />
-                <PuckDropZone name="right" />
+                {renderZone("left")}
+                {renderZone("right")}
               </>
             )}
             {distribution === "1-1-1" && (
               <>
-                <PuckDropZone name="col-1" />
-                <PuckDropZone name="col-2" />
-                <PuckDropZone name="col-3" />
+                {renderZone("col-1")}
+                {renderZone("col-2")}
+                {renderZone("col-3")}
               </>
             )}
             {distribution === "1-2" && (
               <>
-                <PuckDropZone name="left" />
-                <PuckDropZone name="right" />
+                {renderZone("left")}
+                {renderZone("right")}
               </>
             )}
             {distribution === "2-1" && (
               <>
-                <PuckDropZone name="left" />
-                <PuckDropZone name="right" />
+                {renderZone("left")}
+                {renderZone("right")}
               </>
             )}
           </div>
@@ -269,13 +261,4 @@ export const config: Config<Props> = {
       },
     },
   },
-};
-
-// Helper for dropzones
-const PuckDropZone = ({ name }: { name: string }) => {
-  return (
-    <div className="flex flex-col min-h-[100px] border border-dashed border-border/50 rounded-lg p-2">
-      <DropZone zone={name} />
-    </div>
-  );
 };
