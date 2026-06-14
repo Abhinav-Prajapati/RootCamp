@@ -67,12 +67,20 @@ export function TopicEditor({
   const [fieldsContainer, setFieldsContainer] = useState<HTMLElement | null>(null);
 
   useEffect(() => {
-    const timer = setTimeout(() => {
-      setComponentsContainer(document.getElementById('puck-components-target'));
-      setFieldsContainer(document.getElementById('puck-fields-target'));
-    }, 50);
-    return () => clearTimeout(timer);
-  }, [activeTab]);
+    const checkTargets = () => {
+      const compTarget = document.getElementById('puck-components-target');
+      const fieldsTarget = document.getElementById('puck-fields-target');
+      setComponentsContainer(prev => prev !== compTarget ? compTarget : prev);
+      setFieldsContainer(prev => prev !== fieldsTarget ? fieldsTarget : prev);
+    };
+
+    checkTargets();
+
+    const observer = new MutationObserver(checkTargets);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
 
   const prevTasksLength = useRef((topic.tasks || []).length);
   useEffect(() => {
