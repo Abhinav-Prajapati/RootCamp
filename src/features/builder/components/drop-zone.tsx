@@ -47,10 +47,10 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative rounded-lg border-2 bg-transparent transition-all ${
+      className={`group relative w-full transition-all ${
         isSelected
-          ? "border-primary shadow-md"
-          : "border-transparent hover:border-border"
+          ? "ring-2 ring-primary ring-inset shadow-md bg-primary/5"
+          : "ring-1 ring-transparent hover:ring-border ring-inset"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -58,7 +58,7 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
       }}
     >
       <div
-        className={`absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-md border border-border bg-card p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 ${
+        className={`absolute -top-3 right-2 z-10 flex items-center gap-1 rounded-md border border-border bg-card p-0.5 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 ${
           isSelected ? "opacity-100" : ""
         }`}
       >
@@ -67,7 +67,7 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
           {...listeners}
           className="cursor-grab rounded bg-transparent p-1 hover:bg-accent"
         >
-          <GripVertical className="h-4 w-4 text-muted-foreground" />
+          <GripVertical className="h-3.5 w-3.5 text-muted-foreground" />
         </button>
         <button
           onClick={(e) => {
@@ -76,11 +76,11 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
           }}
           className="cursor-pointer rounded bg-transparent p-1 text-destructive hover:bg-destructive/10"
         >
-          <Trash2 className="h-4 w-4" />
+          <Trash2 className="h-3.5 w-3.5" />
         </button>
       </div>
 
-      <div className="p-4 relative z-0">
+      <div className="relative z-0 w-full">
         {componentConfig.render(item.props, renderZone)}
       </div>
     </div>
@@ -116,19 +116,21 @@ export const DropZone: React.FC<DropZoneProps> = ({
   return (
     <div
       ref={setNodeRef}
-      className={`min-h-[100px] rounded-lg transition-colors ${
+      className={`w-full transition-colors ${
         isOver
-          ? "border-2 border-primary bg-primary/5"
-          : "border-2 border-dashed border-border bg-background/50"
+          ? "ring-2 ring-primary ring-inset bg-primary/5 rounded-lg min-h-[50px]"
+          : items.length === 0
+            ? "border-2 border-dashed border-border min-h-[80px] rounded-lg bg-background/50"
+            : ""
       } ${className || ""}`}
     >
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>
         {items.length === 0 ? (
-          <div className="flex h-full min-h-[100px] w-full items-center justify-center text-sm text-zinc-400">
+          <div className="flex h-full min-h-[80px] w-full items-center justify-center text-xs text-muted-foreground">
             {placeholder || "Drag components here"}
           </div>
         ) : (
-          <div className="flex flex-col p-2 gap-2">
+          <div className="flex flex-col w-full">
             {items.map((item) => (
               <CanvasItem key={item.id} item={item} config={config} />
             ))}
