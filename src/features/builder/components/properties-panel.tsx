@@ -42,9 +42,8 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
 
   return (
     <div className="flex flex-col gap-6 p-4">
-      <div className="space-y-1">
-        <h3 className="font-semibold leading-none tracking-tight">{selectedItem.type} Settings</h3>
-        <p className="text-sm text-muted-foreground">Edit properties for this component.</p>
+      <div className="space-y-1.5 border-b border-sidebar-border pb-4">
+        <h3 className="text-sm font-semibold text-foreground">{selectedItem.type}</h3>
       </div>
 
       <div className="flex flex-col gap-4">
@@ -55,7 +54,7 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
           return (
             <div key={key} className="space-y-2">
               {fieldConfig.type !== "boolean" && (
-                <Label>{fieldConfig.label || key}</Label>
+                <Label className="text-xs font-semibold text-muted-foreground">{fieldConfig.label || key}</Label>
               )}
 
               {fieldConfig.type === "text" && (
@@ -63,6 +62,7 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                   type="text"
                   value={value}
                   onChange={(e) => handlePropChange(key, e.target.value)}
+                  className="h-8 text-xs font-medium text-muted-foreground"
                 />
               )}
 
@@ -71,7 +71,7 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                   value={value}
                   onChange={(e) => handlePropChange(key, e.target.value)}
                   rows={4}
-                  className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-sm ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
+                  className="flex min-h-[80px] w-full rounded-md border border-input bg-background px-3 py-2 text-xs font-medium text-muted-foreground ring-offset-background placeholder:text-muted-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-offset-2 disabled:cursor-not-allowed disabled:opacity-50"
                 />
               )}
 
@@ -82,7 +82,7 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                     checked={!!value}
                     onCheckedChange={(checked) => handlePropChange(key, checked === true)}
                   />
-                  <Label htmlFor={key} className="cursor-pointer">
+                  <Label htmlFor={key} className="text-xs font-semibold text-muted-foreground cursor-pointer">
                     {fieldConfig.label || key}
                   </Label>
                 </div>
@@ -90,7 +90,7 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
 
               {fieldConfig.type === "select" && fieldConfig.options && (
                 <Select value={value} onValueChange={(val) => handlePropChange(key, val)}>
-                  <SelectTrigger>
+                  <SelectTrigger className="h-8 text-xs font-medium text-muted-foreground">
                     <SelectValue />
                   </SelectTrigger>
                   <SelectContent>

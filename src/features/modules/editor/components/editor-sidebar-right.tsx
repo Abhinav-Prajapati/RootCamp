@@ -90,7 +90,7 @@ export function EditorSidebarRight({
             <AccordionContent className="px-4 pb-4 flex flex-col gap-5">
               
               <div className="flex items-center justify-between">
-                <span className="text-sm font-medium">Visibility</span>
+                <span className="text-xs font-semibold text-muted-foreground">Visibility</span>
                 <Button
                   size="sm"
                   onClick={() => setMod({ ...mod, is_published: !mod.is_published })}
@@ -101,41 +101,41 @@ export function EditorSidebarRight({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mod-title" className="text-sm font-medium">Mission Title</Label>
+                <Label htmlFor="mod-title" className="text-xs font-semibold text-muted-foreground">Mission Title</Label>
                 <Input
                   id="mod-title"
                   value={mod.title}
                   onChange={(e) => setMod({ ...mod, title: e.target.value })}
-                  className="h-9 font-medium"
+                  className="h-8 text-xs font-medium text-muted-foreground"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mod-slug" className="text-sm font-medium">URL Slug</Label>
+                <Label htmlFor="mod-slug" className="text-xs font-semibold text-muted-foreground">URL Slug</Label>
                 <Input
                   id="mod-slug"
                   value={mod.slug}
                   onChange={(e) => setMod({ ...mod, slug: e.target.value })}
-                  className="h-9 font-mono text-xs"
+                  className="h-8 font-mono text-xs text-muted-foreground"
                 />
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mod-category" className="text-sm font-medium">Category</Label>
+                <Label htmlFor="mod-category" className="text-xs font-semibold text-muted-foreground">Category</Label>
                 <Input
                   id="mod-category"
                   value={mod.category || ""}
                   onChange={(e) => setMod({ ...mod, category: e.target.value })}
                   placeholder="e.g., File System"
-                  className="h-9"
+                  className="h-8 text-xs font-medium text-muted-foreground"
                 />
               </div>
 
               <div className="grid grid-cols-2 gap-4">
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Difficulty</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Difficulty</Label>
                   <Select value={mod.difficulty || "Easy"} onValueChange={(value) => setMod({ ...mod, difficulty: value })}>
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-8 text-xs font-medium text-muted-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -146,9 +146,9 @@ export function EditorSidebarRight({
                   </Select>
                 </div>
                 <div className="space-y-2">
-                  <Label className="text-sm font-medium">Type</Label>
+                  <Label className="text-xs font-semibold text-muted-foreground">Type</Label>
                   <Select value={mod.type || "GUIDED"} onValueChange={(value) => setMod({ ...mod, type: value })}>
-                    <SelectTrigger className="h-9">
+                    <SelectTrigger className="h-8 text-xs font-medium text-muted-foreground">
                       <SelectValue />
                     </SelectTrigger>
                     <SelectContent>
@@ -160,10 +160,10 @@ export function EditorSidebarRight({
               </div>
 
               <div className="space-y-2">
-                <Label htmlFor="mod-tags" className="text-sm font-medium">Tags</Label>
+                <Label htmlFor="mod-tags" className="text-xs font-semibold text-muted-foreground">Tags</Label>
                 <Input
                   id="mod-tags"
-                  className="h-9"
+                  className="h-8 text-xs font-medium text-muted-foreground"
                   placeholder="Type tag and press enter..."
                   onKeyDown={(e) => {
                     if (e.key === 'Enter') {
@@ -204,13 +204,13 @@ export function EditorSidebarRight({
               {topic && typeof topicIndex === 'number' ? (
                 <>
                   <div className="flex items-center justify-between gap-4">
-                    <Label htmlFor="topic-name" className="text-sm font-medium whitespace-nowrap">Title</Label>
+                    <Label htmlFor="topic-name" className="text-xs font-semibold text-muted-foreground whitespace-nowrap">Title</Label>
                     <Input
                       id="topic-name"
                       value={topic.title || ""}
                       onChange={(e) => updateTopic?.(topicIndex, 'title', e.target.value)}
                       placeholder="Topic Title"
-                      className="h-9 flex-1"
+                      className="h-8 text-xs font-medium text-muted-foreground flex-1"
                     />
                   </div>
 
@@ -220,7 +220,7 @@ export function EditorSidebarRight({
                       checked={topic.add_terminal_by_default ?? false}
                       onCheckedChange={(checked) => updateTopic?.(topicIndex, 'add_terminal_by_default', checked === true)}
                     />
-                    <Label htmlFor="terminal-default" className="text-sm font-medium cursor-pointer">
+                    <Label htmlFor="terminal-default" className="text-xs font-semibold text-muted-foreground cursor-pointer">
                       Default terminal
                     </Label>
                   </div>
