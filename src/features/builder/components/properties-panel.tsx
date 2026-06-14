@@ -87,6 +87,22 @@ export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config })
                   ))}
                 </select>
               )}
+              {fieldConfig.type === "slider" && (
+                <div className="flex items-center gap-3">
+                  <input
+                    type="range"
+                    min={fieldConfig.min ?? 0}
+                    max={fieldConfig.max ?? 100}
+                    step={fieldConfig.step ?? 1}
+                    value={value}
+                    onChange={(e) => handlePropChange(key, Number(e.target.value))}
+                    className="w-full accent-indigo-600"
+                  />
+                  <span className="w-8 text-right text-xs font-mono text-zinc-500">
+                    {value}
+                  </span>
+                </div>
+              )}
             </div>
           );
         })}
