@@ -4,7 +4,7 @@
  * All logic is delegated to useModuleEditor hook.
  */
 
-import { useEffect } from 'react';
+import { useEffect, useState } from 'react';
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 import type { ModuleData } from '../../types';
@@ -41,9 +41,15 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
 
   const { exportData, isExporting } = useExportCourseData();
 
+  const [activeTopicTab, setActiveTopicTab] = useState<string>('topic-content');
+
   useEffect(() => {
     setActiveTab(0);
   }, [initialModule.id, setActiveTab]);
+
+  useEffect(() => {
+    setActiveTopicTab('topic-content');
+  }, [activeTab]);
 
   return (
     <SidebarProvider>
@@ -84,6 +90,8 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               updateTask={updateTask}
               removeTask={removeTask}
               moveTask={moveTask}
+              activeTopicTab={activeTopicTab}
+              setActiveTopicTab={setActiveTopicTab}
             />
           )}
         </main>
@@ -94,8 +102,10 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           updateTopic={updateTopic}
           deleteTopic={deleteTopic}
           addTaskToTopic={addTaskToTopic}
+          updateTask={updateTask}
           mod={mod}
           setMod={setMod}
+          activeTopicTab={activeTopicTab}
         />
       </div>
     </SidebarProvider>
