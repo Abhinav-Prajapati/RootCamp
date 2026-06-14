@@ -40,19 +40,11 @@ export function ContentArea({
         <div className="h-14 border-t border-white/10 bg-white/[0.02] flex items-center justify-between px-6 shrink-0 relative z-20">
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={!hasPrev ? 'opacity-50 cursor-not-allowed' : ''}>
-              <ChevronLeft className="w-4 h-4 mr-1" /> Previous Topic
+              <ChevronLeft className="w-4 h-4 mr-1" /> Prev Topic
             </Button>
-            <Button variant="default" size="sm" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={`bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white border-0 ${!hasNext ? 'opacity-50 cursor-not-allowed' : ''}`}>
+            <Button variant="default" size="sm" onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)} disabled={!hasNext} className={!hasNext ? 'opacity-50 cursor-not-allowed' : ''}>
               Next Topic <ChevronRight className="w-4 h-4 ml-1" />
             </Button>
-          </div>
-          <div className="flex items-center gap-4">
-            <span className="text-xs font-mono text-muted-foreground">{activeTopicIndex + 1} / {totalTopics}</span>
-            <div className="flex items-center gap-1.5">
-              {Array.from({ length: totalTopics }, (_, i) => (
-                <button aria-label={`Navigate to topic ${i + 1}`} type="button" key={i} onClick={() => onNavigateTopic(i)} className={`rounded-full transition-all duration-200 cursor-pointer ${i === activeTopicIndex ? 'w-2 h-2 bg-foreground' : 'w-1.5 h-1.5 bg-muted-foreground/30 hover:bg-muted-foreground/50'}`} />
-              ))}
-            </div>
           </div>
         </div>
       </div>
