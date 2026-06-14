@@ -12,7 +12,6 @@ import { useExportCourseData } from '../hooks/useExportCourseData';
 import { useModuleEditor } from '../hooks/useModuleEditor';
 import { EditorSidebar } from './editor-sidebar';
 import { EditorSidebarRight } from './editor-sidebar-right';
-import { ModuleConfiguration } from './module-configuration';
 import { TopicEditor } from './topic-editor';
 
 interface ModuleEditorProps {
@@ -43,7 +42,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
   const { exportData, isExporting } = useExportCourseData();
 
   useEffect(() => {
-    setActiveTab('config');
+    setActiveTab(0);
   }, [initialModule.id, setActiveTab]);
 
   return (
@@ -63,15 +62,13 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
         />
 
         <main className="flex-1 min-w-0 w-full flex flex-col h-full max-h-screen">
-          {activeTab === 'config' && (
+          {typeof activeTab !== 'number' && (
             <>
               <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
                 <SidebarTrigger className="-ml-1" />
               </header>
-              <div className="flex-1 overflow-y-auto p-4 md:p-6">
-                <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-                  <ModuleConfiguration mod={mod} setMod={setMod} />
-                </div>
+              <div className="flex-1 overflow-y-auto p-4 flex items-center justify-center text-muted-foreground">
+                Select or create a topic to begin editing.
               </div>
             </>
           )}
@@ -97,6 +94,8 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           updateTopic={updateTopic}
           deleteTopic={deleteTopic}
           addTaskToTopic={addTaskToTopic}
+          mod={mod}
+          setMod={setMod}
         />
       </div>
     </SidebarProvider>

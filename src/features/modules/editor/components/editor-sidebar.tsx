@@ -121,17 +121,6 @@ export function EditorSidebar({
             <SidebarMenu>
               <SidebarMenuItem>
                 <SidebarMenuButton
-                  onClick={() => setActiveTab("config")}
-                  isActive={activeTab === "config"}
-                  tooltip="Module Settings"
-                  className="bg-transparent"
-                >
-                  <Settings className="text-muted-foreground" />
-                  <span>Module Settings</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
                   onClick={() => { void exportData(); }}
                   disabled={isExporting}
                   tooltip="Download JSON"
