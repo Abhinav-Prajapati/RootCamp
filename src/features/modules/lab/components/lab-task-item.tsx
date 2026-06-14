@@ -1,11 +1,13 @@
-import { ChevronRight, Flag,Play, RotateCcw } from 'lucide-react';
+import { ChevronRight, Flag, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
-import { AccordionContent,AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
+import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
+import { Renderer } from '@/features/builder';
+import { blocksConfig } from '@/features/builder/blocks.config';
 
 interface LabTaskItemProps {
   task: any;
@@ -49,6 +51,18 @@ export function LabTaskItem({
     }
   };
 
+  let puckData = null;
+  if (task.description) {
+    try {
+      const parsed = JSON.parse(task.description);
+      if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
+        puckData = parsed;
+      }
+    } catch {
+      // Not valid JSON, will fallback to MarkdownRenderer
+    }
+  }
+
   return (
     <AccordionItem
       value={task.id}
@@ -62,7 +76,11 @@ export function LabTaskItem({
         {isPassed ? `${task.title} — Completed` : `${task.is_ctf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
       </AccordionTrigger>
       <AccordionContent>
-        <MarkdownRenderer content={task.description ?? ''} />
+        {puckData ? (
+          <Renderer data={puckData} config={blocksConfig} />
+        ) : (
+          <MarkdownRenderer content={task.description ?? ''} />
+        )}
 
         <div className="mt-4">
           {task.is_ctf && !isPassed && (
