@@ -256,7 +256,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
               </div>
             )}
 
-            <div className="flex-1 relative overflow-hidden p-2 min-h-0"><TerminalPanel /></div>
+            <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black"><TerminalPanel /></div>
 
             {/* Footer Connect Button matching mockup */}
             <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
