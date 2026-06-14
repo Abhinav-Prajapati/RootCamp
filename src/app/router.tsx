@@ -9,6 +9,7 @@ import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route
 import ModulesRoute from "@/features/modules/routes/modules-route";
 import { ProfilePage } from "@/features/profile";
 import { TerminalManagerPage } from "@/features/terminal-manager";
+import BuilderTestRoute from "@/features/builder/routes/builder-test-route";
 
 export const createAppRouter = () =>
   createBrowserRouter([
@@ -35,6 +36,10 @@ export const createAppRouter = () =>
     {
       path: "/module/:slug",
       element: <InteractiveLabRoute />,
+    },
+    {
+      path: "/builder-test",
+      element: <BuilderTestRoute />,
     },
 
     {
