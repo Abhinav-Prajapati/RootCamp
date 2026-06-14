@@ -64,7 +64,7 @@ export function EditorSidebarRight({
       <SidebarContent className="overflow-y-auto lab-scrollbar">
         <Accordion type="multiple" defaultValue={["puck-components", "puck-fields", "module-config", "topic-settings"]} className="w-full">
           {/* Puck Components Accordion */}
-          <AccordionItem value="puck-components" className="border-none">
+          <AccordionItem value="puck-components" className="border-b border-sidebar-border">
             <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
               Components
             </AccordionTrigger>
@@ -74,7 +74,7 @@ export function EditorSidebarRight({
           </AccordionItem>
 
           {/* Puck Settings Accordion */}
-          <AccordionItem value="puck-fields" className="border-none">
+          <AccordionItem value="puck-fields" className="border-b border-sidebar-border">
             <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
               Component Settings
             </AccordionTrigger>
@@ -83,7 +83,7 @@ export function EditorSidebarRight({
             </AccordionContent>
           </AccordionItem>
           {/* Module Config Accordion */}
-          <AccordionItem value="module-config" className="border-none">
+          <AccordionItem value="module-config" className="border-b border-sidebar-border">
             <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
               Module Config
             </AccordionTrigger>
@@ -196,7 +196,7 @@ export function EditorSidebarRight({
           </AccordionItem>
 
           {/* Topic Settings Accordion */}
-          <AccordionItem value="topic-settings" className="border-none">
+          <AccordionItem value="topic-settings" className="border-b border-sidebar-border">
             <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
               Topic Settings
             </AccordionTrigger>
