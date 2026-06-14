@@ -47,10 +47,10 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
     <div
       ref={setNodeRef}
       style={style}
-      className={`group relative rounded-lg border-2 bg-white transition-all dark:bg-zinc-950 ${
+      className={`group relative rounded-lg border-2 bg-transparent transition-all ${
         isSelected
-          ? "border-indigo-500 shadow-md"
-          : "border-transparent hover:border-zinc-300 dark:hover:border-zinc-700"
+          ? "border-primary shadow-md"
+          : "border-transparent hover:border-border"
       }`}
       onClick={(e) => {
         e.stopPropagation();
@@ -58,23 +58,23 @@ export const CanvasItem: React.FC<CanvasItemProps> = ({ item, config }) => {
       }}
     >
       <div
-        className={`absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-md border border-zinc-200 bg-white p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 dark:border-zinc-800 dark:bg-zinc-900 ${
+        className={`absolute -top-3 right-4 z-10 flex items-center gap-1 rounded-md border border-border bg-card p-1 opacity-0 shadow-sm transition-opacity group-hover:opacity-100 ${
           isSelected ? "opacity-100" : ""
         }`}
       >
         <button
           {...attributes}
           {...listeners}
-          className="cursor-grab rounded bg-transparent p-1 hover:bg-zinc-100 dark:hover:bg-zinc-800"
+          className="cursor-grab rounded bg-transparent p-1 hover:bg-accent"
         >
-          <GripVertical className="h-4 w-4 text-zinc-500" />
+          <GripVertical className="h-4 w-4 text-muted-foreground" />
         </button>
         <button
           onClick={(e) => {
             e.stopPropagation();
             removeBlock(item.id);
           }}
-          className="cursor-pointer rounded bg-transparent p-1 text-red-500 hover:bg-red-50 dark:hover:bg-red-950/30"
+          className="cursor-pointer rounded bg-transparent p-1 text-destructive hover:bg-destructive/10"
         >
           <Trash2 className="h-4 w-4" />
         </button>
@@ -118,8 +118,8 @@ export const DropZone: React.FC<DropZoneProps> = ({
       ref={setNodeRef}
       className={`min-h-[100px] rounded-lg transition-colors ${
         isOver
-          ? "border-2 border-indigo-500 bg-indigo-50/50 dark:bg-indigo-950/20"
-          : "border-2 border-dashed border-zinc-200 bg-zinc-50/50 dark:border-zinc-800 dark:bg-zinc-900/20"
+          ? "border-2 border-primary bg-primary/5"
+          : "border-2 border-dashed border-border bg-background/50"
       } ${className || ""}`}
     >
       <SortableContext items={items.map((i) => i.id)} strategy={verticalListSortingStrategy}>

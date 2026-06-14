@@ -8,7 +8,7 @@ export const Canvas: React.FC<{ config: BuilderConfig }> = ({ config }) => {
 
   return (
     <div
-      className="flex flex-1 flex-col overflow-y-auto p-8"
+      className="flex flex-1 flex-col overflow-y-auto p-8 bg-transparent"
       onClick={() => selectBlock(null)}
     >
       <div className="mx-auto w-full max-w-4xl">
@@ -17,7 +17,7 @@ export const Canvas: React.FC<{ config: BuilderConfig }> = ({ config }) => {
           zoneName="main"
           items={content}
           config={config}
-          className="bg-white shadow-sm dark:bg-zinc-950"
+          className="border-none bg-transparent"
           placeholder="Drag components here to start building"
         />
       </div>
