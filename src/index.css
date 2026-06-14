@@ -33,6 +33,14 @@
   --font-dm-sans: "DM Sans", sans-serif;
   --font-roboto: "Roboto", sans-serif;
   --font-exo: "Exo 2", sans-serif;
+  --sidebar-background: 240 5.9% 10%;
+  --sidebar-foreground: 240 4.8% 95.9%;
+  --sidebar-primary: 0 0% 98%;
+  --sidebar-primary-foreground: 240 5.9% 10%;
+  --sidebar-accent: 240 3.7% 15.9%;
+  --sidebar-accent-foreground: 240 4.8% 95.9%;
+  --sidebar-border: 240 3.7% 15.9%;
+  --sidebar-ring: 217.2 91.2% 59.8%;
 
 }
 
@@ -241,17 +249,19 @@ body {
     }
   }
 
-  --animate-rippling: rippling var(--duration) ease-out
-;
+  --animate-rippling: rippling var(--duration) ease-out;
+
   @keyframes rippling {
-  0% {
-    opacity: 1;
-
-    }
-  100% {
-    transform: scale(2);
-    opacity: 0;
+    0% {
+      opacity: 1;
 
     }
 
-  }}
+    100% {
+      transform: scale(2);
+      opacity: 0;
+
+    }
+
+  }
+}
