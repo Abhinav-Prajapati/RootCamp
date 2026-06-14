@@ -42,8 +42,8 @@ export function EditorSidebar({
   ...props
 }: EditorSidebarProps) {
   return (
-    <Sidebar className="border-none" {...props}>
-      <SidebarHeader>
+    <Sidebar className="border-r border-sidebar-border" {...props}>
+      <SidebarHeader className="border-b border-sidebar-border h-[60px] justify-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton

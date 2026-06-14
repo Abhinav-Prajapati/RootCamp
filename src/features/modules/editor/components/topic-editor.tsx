@@ -8,6 +8,7 @@ import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
@@ -79,29 +80,29 @@ export function TopicEditor({
   };
 
   return (
-    <Card className="mb-6 shadow-sm border-primary/20">
-      <CardContent className="p-4 space-y-5">
-        {/* Topic Title is now managed in the right sidebar */}
+    <Tabs value={activeTab} onValueChange={setActiveTab} className="flex flex-col w-full h-full overflow-hidden">
+      <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
+        <SidebarTrigger className="-ml-1 mr-4" />
+        <TabsList className="bg-transparent h-auto p-0 m-0 gap-1">
+          <TabsTrigger value="topic-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
+            <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
+          </TabsTrigger>
+          {(topic.tasks || []).map((task, tIdx) => (
+            <TabsTrigger key={tIdx} value={`task-${tIdx}`} className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
+              {task.is_ctf ? (
+                <Flag className="w-4 h-4 mr-2 opacity-70" />
+              ) : (
+                <ListTodo className="w-4 h-4 mr-2 opacity-70" />
+              )}
+              {task.title || `Task ${tIdx + 1}`}
+            </TabsTrigger>
+          ))}
+        </TabsList>
+      </header>
 
-        {/* ── Main Tab Layout ── */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <div className="flex items-center justify-between mb-6">
-            <TabsList>
-              <TabsTrigger value="topic-content">
-                <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
-              </TabsTrigger>
-              {(topic.tasks || []).map((task, tIdx) => (
-                <TabsTrigger key={tIdx} value={`task-${tIdx}`}>
-                  {task.is_ctf ? (
-                    <Flag className="w-4 h-4 mr-2 opacity-70" />
-                  ) : (
-                    <ListTodo className="w-4 h-4 mr-2 opacity-70" />
-                  )}
-                  {task.title || `Task ${tIdx + 1}`}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-          </div>
+      <div className="flex-1 overflow-y-auto p-4 md:p-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <Card className="mb-6 shadow-sm border-primary/20">
+          <CardContent className="p-4 space-y-5">
 
           <TabsContent value="topic-content">
             {/* ── Nested Editor + Preview ── */}
@@ -200,8 +201,9 @@ export function TopicEditor({
               />
             </TabsContent>
           ))}
-        </Tabs>
-      </CardContent>
-    </Card>
+          </CardContent>
+        </Card>
+      </div>
+    </Tabs>
   );
 }

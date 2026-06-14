@@ -33,10 +33,10 @@ export function EditorSidebarRight({
     <Sidebar
       side="right"
       collapsible="none"
-      className="border-l border-border/50 sticky top-0 h-svh"
+      className="border-l border-sidebar-border sticky top-0 h-svh"
       {...props}
     >
-      <SidebarHeader className="border-b border-border/50 h-[60px] px-4 flex items-center justify-between flex-row shrink-0">
+      <SidebarHeader className="border-b border-sidebar-border h-[60px] px-4 flex items-center justify-between flex-row shrink-0">
         <div className="flex items-center gap-2">
           <Settings className="w-4 h-4 text-muted-foreground" />
           <span className="font-semibold text-sm">Topic Settings</span>
@@ -57,7 +57,7 @@ export function EditorSidebarRight({
               />
             </div>
 
-            <div className="flex items-center space-x-2 bg-muted/30 p-3 rounded-md border border-border/50">
+            <div className="flex items-center space-x-2 bg-muted/30 p-3 rounded-md border border-sidebar-border">
               <Checkbox
                 id="terminal-default"
                 checked={topic.add_terminal_by_default ?? false}
@@ -74,7 +74,7 @@ export function EditorSidebarRight({
             </div>
           </SidebarContent>
 
-          <SidebarFooter className="p-4 border-t border-border/50 flex flex-col gap-2">
+          <SidebarFooter className="p-4 border-t border-sidebar-border flex flex-col gap-2">
             <Button 
               variant="outline" 
               className="w-full justify-start text-muted-foreground"

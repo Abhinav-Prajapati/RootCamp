@@ -62,31 +62,32 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           addTopic={addTopic}
         />
 
-        <main className="flex-1 min-w-0 w-full p-4 md:p-6 overflow-y-auto max-h-screen">
-          <div className="flex items-center mb-6">
-            <SidebarTrigger className="mr-4" />
-          </div>
-
+        <main className="flex-1 min-w-0 w-full flex flex-col h-full max-h-screen">
           {activeTab === 'config' && (
-            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <ModuleConfiguration mod={mod} setMod={setMod} />
-            </div>
+            <>
+              <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
+                <SidebarTrigger className="-ml-1" />
+              </header>
+              <div className="flex-1 overflow-y-auto p-4 md:p-6">
+                <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
+                  <ModuleConfiguration mod={mod} setMod={setMod} />
+                </div>
+              </div>
+            </>
           )}
 
           {typeof activeTab === 'number' && mod.topics && mod.topics[activeTab] && (
-            <div className="animate-in fade-in slide-in-from-bottom-2 duration-300">
-              <TopicEditor
-                topic={mod.topics[activeTab]}
-                index={activeTab}
-                allModuleTaskIds={allModuleTaskIds}
-                updateTopic={updateTopic}
-                deleteTopic={deleteTopic}
-                addTaskToTopic={addTaskToTopic}
-                updateTask={updateTask}
-                removeTask={removeTask}
-                moveTask={moveTask}
-              />
-            </div>
+            <TopicEditor
+              topic={mod.topics[activeTab]}
+              index={activeTab}
+              allModuleTaskIds={allModuleTaskIds}
+              updateTopic={updateTopic}
+              deleteTopic={deleteTopic}
+              addTaskToTopic={addTaskToTopic}
+              updateTask={updateTask}
+              removeTask={removeTask}
+              moveTask={moveTask}
+            />
           )}
         </main>
 
