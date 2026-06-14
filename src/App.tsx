@@ -12,7 +12,7 @@ const App: React.FC = () => {
   return (
     <AppProvider>
       <RouterProvider router={router} />
-      <Toaster />
+      <Toaster position="top-center" duration={3000} />
     </AppProvider>
   );
 };

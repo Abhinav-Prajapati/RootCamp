@@ -1,12 +1,14 @@
+import { createPortal } from 'react-dom';
 import CodeMirror from '@uiw/react-codemirror';
-import { Plus, Terminal, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
-import { useEffect, useRef, useState } from 'react';
-
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { blocksConfig } from '@/features/builder/blocks.config';
+import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
+import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
+import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
+import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
@@ -24,11 +26,14 @@ interface TopicEditorProps {
   updateTask: (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => void;
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
+  activeTopicTab: string;
+  setActiveTopicTab: (val: string) => void;
 }
 
 export function TopicEditor({
   topic, index, allModuleTaskIds, updateTopic, deleteTopic,
-  addTaskToTopic, updateTask, removeTask, moveTask
+  addTaskToTopic, updateTask, removeTask, moveTask,
+  activeTopicTab, setActiveTopicTab
 }: TopicEditorProps) {
   const {
     markdownEditorExtensions,
@@ -59,131 +64,206 @@ export function TopicEditor({
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
 
-  const [activeTab, setActiveTab] = useState<string>('topic-content');
+  const [activeTaskSubTab, setActiveTaskSubTab] = useState<string>('task-content');
 
-  const handleAddTask = () => {
-    addTaskToTopic(index);
-    const newIdx = (topic.tasks || []).length;
-    setActiveTab(`task-${newIdx}`);
-  };
+  useEffect(() => {
+    setActiveTaskSubTab('task-content');
+  }, [activeTopicTab]);
+
+  const [componentsContainer, setComponentsContainer] = useState<HTMLElement | null>(null);
+  const [fieldsContainer, setFieldsContainer] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const checkTargets = () => {
+      const compTarget = document.getElementById('puck-components-target');
+      const fieldsTarget = document.getElementById('puck-fields-target');
+      setComponentsContainer(prev => prev !== compTarget ? compTarget : prev);
+      setFieldsContainer(prev => prev !== fieldsTarget ? fieldsTarget : prev);
+    };
+
+    checkTargets();
+
+    const observer = new MutationObserver(checkTargets);
+    observer.observe(document.body, { childList: true, subtree: true });
+
+    return () => observer.disconnect();
+  }, []);
+
+  const prevTasksLength = useRef((topic.tasks || []).length);
+  useEffect(() => {
+    const currentLength = (topic.tasks || []).length;
+    if (currentLength > prevTasksLength.current) {
+      setActiveTopicTab(`task-${currentLength - 1}`);
+    }
+    prevTasksLength.current = currentLength;
+  }, [(topic.tasks || []).length]);
+
+  useEffect(() => {
+    if (activeTopicTab.startsWith('task-')) {
+      const tIdx = parseInt(activeTopicTab.split('-')[1]);
+      const task = topic.tasks?.[tIdx];
+      if (task?.is_ctf && activeTaskSubTab === 'validation') {
+        setActiveTaskSubTab('task-content');
+      }
+    }
+  }, [activeTopicTab, topic.tasks, activeTaskSubTab, setActiveTaskSubTab]);
 
   const handleRemoveTask = (tIdx: number) => {
     removeTask(index, tIdx);
-    if (activeTab === `task-${tIdx}`) {
-      setActiveTab('topic-content');
+    if (activeTopicTab === `task-${tIdx}`) {
+      setActiveTopicTab('topic-content');
     }
   };
 
   return (
-    <Card className="mb-6 shadow-sm border-primary/20">
-      <CardContent className="p-4 space-y-5">
-        {/* ── Header row: title + action buttons ── */}
-        <div className="flex flex-col gap-3 border-b border-primary/10 pb-4 relative">
-          <h2 className="text-xl font-bold text-foreground truncate">
-            {topic.title || `Topic ${index + 1}`}
-          </h2>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex-1 max-w-sm">
-              <Input
-                id={`topic-title-${index}`}
-                value={topic.title}
-                onChange={(e) => updateTopic(index, 'title', e.target.value)}
-                className="h-9 font-medium"
-                placeholder="Rename Topic..."
-              />
-            </div>
+    <Tabs value={activeTopicTab} onValueChange={setActiveTopicTab} className="flex flex-col w-full h-full overflow-hidden">
+      <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
+        <SidebarTrigger className="-ml-1 mr-4" />
+        <TabsList className="bg-transparent h-auto p-0 m-0 gap-1">
+          <TabsTrigger value="topic-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
+            <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
+          </TabsTrigger>
+          {(topic.tasks || []).map((task, tIdx) => (
+            <TabsTrigger key={tIdx} value={`task-${tIdx}`} className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
+              {task.is_ctf ? (
+                <Flag className="w-4 h-4 mr-2 opacity-70" />
+              ) : (
+                <ListTodo className="w-4 h-4 mr-2 opacity-70" />
+              )}
+              {task.title || `Task ${tIdx + 1}`}
+            </TabsTrigger>
+          ))}
+        </TabsList>
 
-            {/* Right-side actions */}
-            <div className="flex items-center gap-5 ml-auto">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id={`terminal-default-${index}`}
-                  checked={terminalByDefault}
-                  onCheckedChange={(checked) => updateTopic(index, 'add_terminal_by_default', checked === true)}
-                />
-                <label htmlFor={`terminal-default-${index}`} className="text-sm font-medium leading-none cursor-pointer">
-                  Terminal by Default
-                </label>
-              </div>
-
-              <Button
-                onClick={() => deleteTopic(index)}
-                variant="destructive"
-                size="sm"
-              >
-                <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
-              </Button>
-            </div>
-          </div>
-        </div>
-
-        {/* ── Main Tab Layout ── */}
-        <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
-          <div className="flex items-center justify-between mb-6">
-            <TabsList>
-              <TabsTrigger value="topic-content">
-                <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
-              </TabsTrigger>
-              {(topic.tasks || []).map((task, tIdx) => (
-                <TabsTrigger key={tIdx} value={`task-${tIdx}`}>
-                  {task.is_ctf ? (
-                    <Flag className="w-4 h-4 mr-2 opacity-70" />
-                  ) : (
-                    <ListTodo className="w-4 h-4 mr-2 opacity-70" />
+        {activeTopicTab.startsWith('task-') && (() => {
+          const tIdx = parseInt(activeTopicTab.split('-')[1]);
+          const task = topic.tasks?.[tIdx];
+          if (!task) return null;
+          return (
+            <div className="flex items-center">
+              <div className="w-[1px] h-4 bg-border mx-2 shrink-0" />
+              <Tabs value={activeTaskSubTab} onValueChange={setActiveTaskSubTab} className="m-0 p-0 !flex-row">
+                <TabsList className="bg-transparent h-auto p-0 m-0 gap-1 flex items-center">
+                  <TabsTrigger value="task-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
+                    Task Content
+                  </TabsTrigger>
+                  {!task.is_ctf && (
+                    <TabsTrigger value="validation" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
+                      Eval Script
+                    </TabsTrigger>
                   )}
-                  {task.title || `Task ${tIdx + 1}`}
-                </TabsTrigger>
-              ))}
-            </TabsList>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleAddTask}
-            >
-              <Plus className="w-4 h-4 mr-2" /> ADD TASK
-            </Button>
-          </div>
-
-          <TabsContent value="topic-content">
-            {/* ── Nested Editor + Preview ── */}
-            <div>
-              <Tabs defaultValue="editor" className="w-full">
-                <div className="flex items-center justify-between mb-3">
-                  <div className="font-bold text-primary/70 uppercase tracking-widest text-sm">
-                    Topic Content Markdown
-                  </div>
-                  <TabsList>
-                    <TabsTrigger value="editor">Edit</TabsTrigger>
-                    <TabsTrigger value="preview">Preview</TabsTrigger>
-                  </TabsList>
-                </div>
-
-
-                <TabsContent value="editor" className="mt-0">
-                  <div className="border border-primary/20 bg-[#0a0e17]">
-                    <CodeMirror
-                      value={localContent}
-                      theme="dark"
-                      extensions={markdownEditorExtensions}
-                      onChange={handleEditorChange}
-                      className="text-[14px]"
-                      placeholder="Write your guide using Markdown..."
-                    />
-                  </div>
-                </TabsContent>
-
-                <TabsContent value="preview" className="mt-0">
-                  <div className="border border-primary/20 bg-[#060a12] p-6 min-h-[400px] font-sans">
-                    <MarkdownRenderer content={topic.content || '*No content provided...*'} />
-                  </div>
-                </TabsContent>
+                  {task.has_setup && (
+                    <TabsTrigger value="setup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
+                      Setup Script
+                    </TabsTrigger>
+                  )}
+                  {task.has_setup && (
+                    <TabsTrigger value="cleanup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
+                      Cleanup Script
+                    </TabsTrigger>
+                  )}
+                </TabsList>
               </Tabs>
             </div>
-          </TabsContent>
+          );
+        })()}
+
+        <div className="ml-auto">
+          <Button size="sm" onClick={() => addTaskToTopic(index)} variant="secondary">
+            <Plus className="w-4 h-4 mr-2" />
+            Add Task
+          </Button>
+        </div>
+      </header>
+
+      <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <TabsContent value="topic-content" className="flex-1 flex flex-col h-full w-full min-h-0 m-0 border-0 data-[state=inactive]:hidden">
+          {/* ── Nested Editor + Preview ── */}
+          <div className="flex-1 flex flex-col min-h-0 h-full relative">
+              {(() => {
+                let puckData: any = { content: [], root: { props: { title: topic.title || "Topic" } }, zones: {} };
+                let isLegacy = false;
+
+                const sanitizePuckData = (data: any) => {
+                  if (!data) return data;
+                  if (Array.isArray(data.content)) {
+                    data.content.forEach((item: any, i: number) => {
+                      if (!item.props) item.props = {};
+                      if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
+                    });
+                  }
+                  if (data.zones) {
+                    Object.keys(data.zones).forEach(zoneKey => {
+                      if (Array.isArray(data.zones[zoneKey])) {
+                        data.zones[zoneKey].forEach((item: any, i: number) => {
+                          if (!item.props) item.props = {};
+                          if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
+                        });
+                      }
+                    });
+                  }
+                  return data;
+                };
+
+                if (localContent) {
+                  try {
+                    const parsed = JSON.parse(localContent);
+                    if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
+                      puckData = sanitizePuckData(parsed);
+                    } else {
+                      isLegacy = true;
+                    }
+                  } catch {
+                    isLegacy = true;
+                  }
+                }
+
+                return (
+                  <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
+                    {isLegacy ? (
+                      <div className="p-4 flex flex-col h-full">
+                        <div className="mb-4 flex items-center justify-between">
+                          <span className="text-sm text-yellow-500/80 font-medium tracking-wide">Legacy Markdown Content Detected</span>
+                          <Button variant="outline" size="sm" onClick={() => {
+                            const newData = { 
+                              content: [{ type: "Paragraph", props: { text: localContent, id: `Paragraph-${Date.now()}` } }], 
+                            };
+                            handleEditorChange(JSON.stringify(newData));
+                          }}>
+                            Convert to Visual Editor
+                          </Button>
+                        </div>
+                        <CodeMirror
+                          value={localContent}
+                          theme="dark"
+                          extensions={markdownEditorExtensions}
+                          onChange={handleEditorChange}
+                          className="text-[14px] flex-1"
+                        />
+                      </div>
+                    ) : (
+                      <div className="absolute inset-0 overflow-hidden flex flex-col">
+                        <BuilderRoot
+                          config={blocksConfig}
+                          initialData={puckData}
+                          onChange={(data) => {
+                            handleEditorChange(JSON.stringify(data));
+                          }}
+                        >
+                          <Canvas config={blocksConfig} />
+                          {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
+                          {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
+                        </BuilderRoot>
+                      </div>
+                    )}
+                  </div>
+                );
+              })()}
+          </div>
+        </TabsContent>
 
           {(topic.tasks || []).map((task, tIdx) => (
-            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="mt-0 pt-4">
+            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="flex-1 overflow-y-auto p-4 md:p-6 m-0">
               <TaskEditor
                 task={task}
                 topicIndex={index}
@@ -191,13 +271,15 @@ export function TopicEditor({
                 totalTasks={(topic.tasks || []).length}
                 allModuleTaskIds={allModuleTaskIds}
                 updateTask={updateTask}
-                removeTask={(topicIdx, taskIdx) => handleRemoveTask(taskIdx)}
+                removeTask={(_, taskIdx) => handleRemoveTask(taskIdx)}
                 moveTask={moveTask}
+                activeTaskSubTab={activeTaskSubTab}
+                componentsContainer={componentsContainer}
+                fieldsContainer={fieldsContainer}
               />
             </TabsContent>
           ))}
-        </Tabs>
-      </CardContent>
-    </Card>
+      </div>
+    </Tabs>
   );
 }

@@ -9,6 +9,8 @@ import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
 import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
+import { Renderer } from '@/features/builder';
+import { blocksConfig } from '@/features/builder/blocks.config';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/terminal';
@@ -40,17 +42,20 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
   useEffect(() => {
     const newIndex = Math.max(0, topicQuery - 1);
-    if (newIndex !== activeTopicIndex) {
+    if (newIndex !== useLabUIStore.getState().activeTopicIndex) {
       setActiveTopicIndex(newIndex);
     }
   }, [topicQuery, setActiveTopicIndex]);
 
-  useEffect(() => {
-    const expectedQuery = activeTopicIndex + 1;
-    if (expectedQuery !== topicQuery) {
-      setTopicQuery(expectedQuery);
+  const handleNavigateTopic = useCallback((index: number | ((prev: number) => number)) => {
+    const newIndex = typeof index === 'function' ? index(useLabUIStore.getState().activeTopicIndex) : index;
+    if (newIndex + 1 !== topicQuery) {
+      setTopicQuery(newIndex + 1);
     }
-  }, [activeTopicIndex, topicQuery, setTopicQuery]);
+    if (newIndex !== useLabUIStore.getState().activeTopicIndex) {
+      setActiveTopicIndex(newIndex);
+    }
+  }, [setTopicQuery, setActiveTopicIndex, topicQuery]);
 
   const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulator();
   const { runSetup, runCleanup, runTest } = useTaskRunner();
@@ -118,7 +123,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           <ModuleSidebar
             topics={moduleData.topics}
             activeTopicIndex={activeTopicIndex}
-            onSelectTopic={setActiveTopicIndex}
+            onSelectTopic={handleNavigateTopic}
             moduleTitle={moduleData.title}
           />
         </div>
@@ -126,10 +131,48 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         <ContentArea
           activeTopicIndex={activeTopicIndex}
           totalTopics={moduleData.topics.length}
-          onNavigateTopic={setActiveTopicIndex}
+          onNavigateTopic={handleNavigateTopic}
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
-            <MarkdownRenderer content={activeTopic.content ?? ''} />
+            {(() => {
+              let puckData = null;
+              
+              const sanitizePuckData = (data: any) => {
+                if (!data) return data;
+                if (Array.isArray(data.content)) {
+                  data.content.forEach((item: any, i: number) => {
+                    if (!item.props) item.props = {};
+                    if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
+                  });
+                }
+                if (data.zones) {
+                  Object.keys(data.zones).forEach(zoneKey => {
+                    if (Array.isArray(data.zones[zoneKey])) {
+                      data.zones[zoneKey].forEach((item: any, i: number) => {
+                        if (!item.props) item.props = {};
+                        if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
+                      });
+                    }
+                  });
+                }
+                return data;
+              };
+
+              if (activeTopic.content) {
+                try {
+                  const parsed = JSON.parse(activeTopic.content);
+                  if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
+                    puckData = sanitizePuckData(parsed);
+                  }
+                } catch {
+                  // Not valid JSON, will fallback to MarkdownRenderer
+                }
+              }
+              if (puckData) {
+                return <Renderer data={puckData} config={blocksConfig} />;
+              }
+              return <MarkdownRenderer content={activeTopic.content ?? ''} />;
+            })()}
 
             <Accordion
               type="multiple"
@@ -171,7 +214,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                   runTest={runTest}
                   runCleanup={runCleanup}
                   updateTaskStatus={updateTaskStatus}
-                  setActiveTopicIndex={setActiveTopicIndex}
+                  setActiveTopicIndex={handleNavigateTopic}
                 />
               ))}
             </Accordion>
@@ -216,7 +259,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
               </div>
             )}
 
-            <div className="flex-1 relative overflow-hidden p-2 min-h-0"><TerminalPanel /></div>
+            <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black"><TerminalPanel /></div>
 
             {/* Footer Connect Button matching mockup */}
             <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
