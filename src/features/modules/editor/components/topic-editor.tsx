@@ -1,4 +1,5 @@
 import { Puck } from '@measured/puck';
+import { createPortal } from 'react-dom';
 import CodeMirror from '@uiw/react-codemirror';
 import { config } from '@/components/puck/config';
 import '@/components/puck/puck.css';
@@ -63,6 +64,17 @@ export function TopicEditor({
 
   const [activeTab, setActiveTab] = useState<string>('topic-content');
 
+  const [componentsContainer, setComponentsContainer] = useState<HTMLElement | null>(null);
+  const [fieldsContainer, setFieldsContainer] = useState<HTMLElement | null>(null);
+
+  useEffect(() => {
+    const timer = setTimeout(() => {
+      setComponentsContainer(document.getElementById('puck-components-target'));
+      setFieldsContainer(document.getElementById('puck-fields-target'));
+    }, 50);
+    return () => clearTimeout(timer);
+  }, [activeTab]);
+
   const prevTasksLength = useRef((topic.tasks || []).length);
   useEffect(() => {
     const currentLength = (topic.tasks || []).length;
@@ -106,13 +118,10 @@ export function TopicEditor({
         </div>
       </header>
 
-      <div className="flex-1 overflow-y-auto p-4 md:p-6 animate-in fade-in slide-in-from-bottom-2 duration-300">
-        <Card className="mb-6 shadow-sm border-primary/20">
-          <CardContent className="p-4 space-y-5">
-
-          <TabsContent value="topic-content">
-            {/* ── Nested Editor + Preview ── */}
-            <div>
+      <div className="flex-1 flex flex-col min-h-0 animate-in fade-in slide-in-from-bottom-2 duration-300">
+        <TabsContent value="topic-content" className="flex-1 flex flex-col h-full w-full min-h-0 m-0 border-0 data-[state=inactive]:hidden">
+          {/* ── Nested Editor + Preview ── */}
+          <div className="flex-1 flex flex-col min-h-0 h-full relative">
               {(() => {
                 let puckData: any = { content: [], root: { props: { title: topic.title || "Topic" } }, zones: {} };
                 let isLegacy = false;
@@ -152,7 +161,7 @@ export function TopicEditor({
                 }
 
                 return (
-                  <div className="border border-primary/20 bg-[#0a0e17] min-h-[600px] flex flex-col relative">
+                  <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
                     {isLegacy ? (
                       <div className="p-4 flex flex-col h-full">
                         <div className="mb-4 flex items-center justify-between">
@@ -184,17 +193,21 @@ export function TopicEditor({
                           onPublish={(data) => {
                             handleEditorChange(JSON.stringify(data));
                           }}
-                        />
+                        >
+                          <Puck.Preview />
+                          {componentsContainer && createPortal(<Puck.Components />, componentsContainer)}
+                          {fieldsContainer && createPortal(<Puck.Fields />, fieldsContainer)}
+                        </Puck>
                       </div>
                     )}
                   </div>
                 );
               })()}
-            </div>
-          </TabsContent>
+          </div>
+        </TabsContent>
 
           {(topic.tasks || []).map((task, tIdx) => (
-            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="mt-0 pt-4">
+            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="flex-1 overflow-y-auto p-4 md:p-6 m-0">
               <TaskEditor
                 task={task}
                 topicIndex={index}
@@ -207,8 +220,6 @@ export function TopicEditor({
               />
             </TabsContent>
           ))}
-          </CardContent>
-        </Card>
       </div>
     </Tabs>
   );

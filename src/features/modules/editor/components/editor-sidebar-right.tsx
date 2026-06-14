@@ -62,7 +62,26 @@ export function EditorSidebarRight({
       </SidebarHeader>
       
       <SidebarContent className="overflow-y-auto lab-scrollbar">
-        <Accordion type="multiple" defaultValue={["module-config", "topic-settings"]} className="w-full">
+        <Accordion type="multiple" defaultValue={["puck-components", "puck-fields", "module-config", "topic-settings"]} className="w-full">
+          {/* Puck Components Accordion */}
+          <AccordionItem value="puck-components" className="border-none">
+            <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
+              Components
+            </AccordionTrigger>
+            <AccordionContent className="px-0 pb-0">
+               <div id="puck-components-target" className="min-h-[100px]" />
+            </AccordionContent>
+          </AccordionItem>
+
+          {/* Puck Settings Accordion */}
+          <AccordionItem value="puck-fields" className="border-none">
+            <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
+              Component Settings
+            </AccordionTrigger>
+            <AccordionContent className="px-0 pb-0">
+               <div id="puck-fields-target" className="min-h-[100px]" />
+            </AccordionContent>
+          </AccordionItem>
           {/* Module Config Accordion */}
           <AccordionItem value="module-config" className="border-none">
             <AccordionTrigger className="px-4 py-3 hover:no-underline text-sm font-semibold">
