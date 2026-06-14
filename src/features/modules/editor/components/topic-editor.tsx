@@ -3,7 +3,7 @@ import CodeMirror from '@uiw/react-codemirror';
 import { config } from '@/components/puck/config';
 import '@/components/puck/puck.css';
 import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
-import { useRef, useState } from 'react';
+import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { Checkbox } from "@/components/ui/checkbox";
@@ -62,11 +62,14 @@ export function TopicEditor({
 
   const [activeTab, setActiveTab] = useState<string>('topic-content');
 
-  const handleAddTask = () => {
-    addTaskToTopic(index);
-    const newIdx = (topic.tasks || []).length;
-    setActiveTab(`task-${newIdx}`);
-  };
+  const prevTasksLength = useRef((topic.tasks || []).length);
+  useEffect(() => {
+    const currentLength = (topic.tasks || []).length;
+    if (currentLength > prevTasksLength.current) {
+      setActiveTab(`task-${currentLength - 1}`);
+    }
+    prevTasksLength.current = currentLength;
+  }, [(topic.tasks || []).length]);
 
   const handleRemoveTask = (tIdx: number) => {
     removeTask(index, tIdx);
@@ -78,46 +81,7 @@ export function TopicEditor({
   return (
     <Card className="mb-6 shadow-sm border-primary/20">
       <CardContent className="p-4 space-y-5">
-        {/* ── Header row: title + action buttons ── */}
-        <div className="flex flex-col gap-3 border-b border-primary/10 pb-4 relative">
-          <h2 className="text-xl font-bold text-foreground truncate">
-            {topic.title || `Topic ${index + 1}`}
-          </h2>
-          
-          <div className="flex items-center gap-4">
-            <div className="flex-1 max-w-sm">
-              <Input
-                id={`topic-title-${index}`}
-                value={topic.title}
-                onChange={(e) => updateTopic(index, 'title', e.target.value)}
-                className="h-9 font-medium"
-                placeholder="Rename Topic..."
-              />
-            </div>
-
-            {/* Right-side actions */}
-            <div className="flex items-center gap-5 ml-auto">
-              <div className="flex items-center space-x-2">
-                <Checkbox
-                  id={`terminal-default-${index}`}
-                  checked={terminalByDefault}
-                  onCheckedChange={(checked) => updateTopic(index, 'add_terminal_by_default', checked === true)}
-                />
-                <label htmlFor={`terminal-default-${index}`} className="text-sm font-medium leading-none cursor-pointer">
-                  Terminal by Default
-                </label>
-              </div>
-
-              <Button
-                onClick={() => deleteTopic(index)}
-                variant="destructive"
-                size="sm"
-              >
-                <Trash2 className="w-4 h-4 mr-2" /> DELETE TOPIC
-              </Button>
-            </div>
-          </div>
-        </div>
+        {/* Topic Title is now managed in the right sidebar */}
 
         {/* ── Main Tab Layout ── */}
         <Tabs value={activeTab} onValueChange={setActiveTab} className="w-full">
@@ -137,13 +101,6 @@ export function TopicEditor({
                 </TabsTrigger>
               ))}
             </TabsList>
-            <Button
-              variant="outline"
-              size="sm"
-              onClick={handleAddTask}
-            >
-              <Plus className="w-4 h-4 mr-2" /> ADD TASK
-            </Button>
           </div>
 
           <TabsContent value="topic-content">

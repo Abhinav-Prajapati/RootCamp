@@ -11,6 +11,7 @@ import type { ModuleData } from '../../types';
 import { useExportCourseData } from '../hooks/useExportCourseData';
 import { useModuleEditor } from '../hooks/useModuleEditor';
 import { EditorSidebar } from './editor-sidebar';
+import { EditorSidebarRight } from './editor-sidebar-right';
 import { ModuleConfiguration } from './module-configuration';
 import { TopicEditor } from './topic-editor';
 
@@ -47,7 +48,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
 
   return (
     <SidebarProvider>
-      <div className="text-foreground font-sans pb-32 transition-colors duration-300 flex w-full min-h-screen">
+      <div className="text-foreground font-sans transition-colors duration-300 flex w-full h-screen overflow-hidden bg-background">
         <EditorSidebar
           mod={mod}
           initialModule={initialModule}
@@ -88,6 +89,14 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
             </div>
           )}
         </main>
+
+        <EditorSidebarRight 
+          topic={typeof activeTab === 'number' ? mod.topics?.[activeTab] : undefined}
+          topicIndex={typeof activeTab === 'number' ? activeTab : undefined}
+          updateTopic={updateTopic}
+          deleteTopic={deleteTopic}
+          addTaskToTopic={addTaskToTopic}
+        />
       </div>
     </SidebarProvider>
   );
