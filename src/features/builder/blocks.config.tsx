@@ -190,7 +190,7 @@ export const blocksConfig: BuilderConfig = {
       },
       render: ({ title, description, content }) => {
         return (
-          <Card className="h-full flex flex-col bg-black/40 backdrop-blur-sm border-white/10 shadow-xl overflow-hidden">
+          <Card className="h-full flex flex-col bg-black/40 backdrop-blur-sm border border-white/10 shadow-xl overflow-hidden">
             <CardHeader>
               <CardTitle>{title}</CardTitle>
               <CardDescription>{description}</CardDescription>
