@@ -13,6 +13,7 @@ import { blocksConfig } from '@/features/builder/blocks.config';
 import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
 
 import type { Task } from '../../types';
+import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useTaskEditor } from '../hooks/useTaskEditor';
 
 interface TaskEditorProps {
@@ -39,11 +40,10 @@ export function TaskEditor({
     markdownEditorExtensions,
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
 
-  // Debounced task description logic
+  // Debounced task description logic — timer auto-cleans on unmount
   const [localDesc, setLocalDesc] = useState(task.description ?? '');
   const prevPropDesc = useRef(task.description ?? '');
   const latestDescRef = useRef(task.description ?? '');
-  const descTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (task.description !== prevPropDesc.current) {
     prevPropDesc.current = task.description ?? '';
@@ -53,13 +53,15 @@ export function TaskEditor({
     }
   }
 
+  const { debounced: debouncedUpdateDesc } = useDebouncedCallback(
+    (value: string) => updateTask(topicIndex, taskIndex, 'description', value),
+    EDITOR_DEBOUNCE_MS,
+  );
+
   const handleDescChange = (value: string) => {
     setLocalDesc(value);
     latestDescRef.current = value;
-    if (descTimerRef.current) clearTimeout(descTimerRef.current);
-    descTimerRef.current = setTimeout(() => {
-      updateTask(topicIndex, taskIndex, 'description', value);
-    }, EDITOR_DEBOUNCE_MS);
+    debouncedUpdateDesc(value);
   };
 
   if (activeTaskSubTab === 'task-content') {

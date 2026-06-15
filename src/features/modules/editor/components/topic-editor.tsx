@@ -13,6 +13,7 @@ import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
 import type { Task, Topic } from '../../types';
+import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
 import { useTopicEditor } from '../hooks/useTopicEditor';
 import { TaskEditor } from './task-editor';
 
@@ -39,11 +40,10 @@ export function TopicEditor({
     markdownEditorExtensions,
   } = useTopicEditor(topic);
 
-  // Debounced content logic
+  // Debounced content logic — timer auto-cleans on unmount
   const [localContent, setLocalContent] = useState(topic.content ?? '');
   const prevPropContent = useRef(topic.content ?? '');
   const latestLocalRef = useRef(topic.content ?? '');
-  const timerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   if (topic.content !== prevPropContent.current) {
     prevPropContent.current = topic.content ?? '';
@@ -53,13 +53,15 @@ export function TopicEditor({
     }
   }
 
+  const { debounced: debouncedUpdateTopic } = useDebouncedCallback(
+    (value: string) => updateTopic(index, 'content', value),
+    EDITOR_DEBOUNCE_MS,
+  );
+
   const handleEditorChange = (value: string) => {
     setLocalContent(value);
     latestLocalRef.current = value;
-    if (timerRef.current) clearTimeout(timerRef.current);
-    timerRef.current = setTimeout(() => {
-      updateTopic(index, 'content', value);
-    }, EDITOR_DEBOUNCE_MS);
+    debouncedUpdateTopic(value);
   };
 
   const terminalByDefault = topic.add_terminal_by_default ?? false;
