@@ -156,7 +156,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
     });
   };
 
-  const updateTopic = (index: number, field: keyof Topic, value: any) => {
+  const updateTopic = <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => {
     setMod((prev: ModuleData | null) => {
       if (!prev) return prev;
       const newTopics = [...(prev.topics || [])];
@@ -165,7 +165,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
     });
   };
 
-  const updateTask = (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => {
+  const updateTask = <K extends keyof Task>(topicIndex: number, taskIndex: number, field: K, value: Task[K]) => {
     setMod((prev: ModuleData | null) => {
       if (!prev) return prev;
       const newTopics = [...(prev.topics || [])];
@@ -173,7 +173,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
       const tasks = [...newTopics[topicIndex].tasks];
 
       if (field === 'id') {
-        tasks[taskIndex] = { ...tasks[taskIndex], id: value };
+        tasks[taskIndex] = { ...tasks[taskIndex], id: value as string };
         tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${value}\\"`) ?? null;
       }
       else {

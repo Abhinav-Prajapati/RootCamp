@@ -21,14 +21,14 @@ import { TaskSettingsPanel } from "./task-settings-panel";
 interface EditorSidebarRightProps extends React.ComponentProps<typeof Sidebar> {
   topic?: Topic;
   topicIndex?: number;
-  updateTopic?: (index: number, field: keyof Topic, value: any) => void;
+  updateTopic?: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
   deleteTopic?: (index: number) => void;
   addTaskToTopic?: (topicIndex: number) => void;
-  updateTask?: (
+  updateTask?: <K extends keyof Task>(
     topicIndex: number,
     taskIndex: number,
-    field: keyof Task,
-    value: any,
+    field: K,
+    value: Task[K],
   ) => void;
   mod: ModuleData;
   setMod: (mod: ModuleData) => void;

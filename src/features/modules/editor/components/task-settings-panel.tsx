@@ -12,11 +12,11 @@ interface TaskSettingsPanelProps {
   task: Task;
   topicIndex: number;
   taskIndex: number;
-  updateTask?: (
+  updateTask?: <K extends keyof Task>(
     topicIndex: number,
     taskIndex: number,
-    field: keyof Task,
-    value: any,
+    field: K,
+    value: Task[K],
   ) => void;
 }
 
@@ -68,7 +68,7 @@ export function TaskSettingsPanel({
             onChange={(e) => {
               const val = e.target.value;
               if (val === "" || val === "-") {
-                updateTask?.(topicIndex, taskIndex, "xp", "");
+                updateTask?.(topicIndex, taskIndex, "xp", 0);
               } else {
                 const num = parseInt(val, 10);
                 if (!isNaN(num) && num >= 0) {

@@ -13,7 +13,7 @@ import type { Topic } from "../../types";
 interface TopicSettingsPanelProps {
   topic?: Topic;
   topicIndex?: number;
-  updateTopic?: (index: number, field: keyof Topic, value: any) => void;
+  updateTopic?: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
   deleteTopic?: (index: number) => void;
 }
 

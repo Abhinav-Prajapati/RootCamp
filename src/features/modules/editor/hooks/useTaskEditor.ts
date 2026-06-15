@@ -16,7 +16,7 @@ interface UseTaskEditorOptions {
   topicIndex: number;
   taskIndex: number;
   allModuleTaskIds: string[];
-  updateTask: (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => void;
+  updateTask: <K extends keyof Task>(topicIndex: number, taskIndex: number, field: K, value: Task[K]) => void;
 }
 
 export function useTaskEditor({

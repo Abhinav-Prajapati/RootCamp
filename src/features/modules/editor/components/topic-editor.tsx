@@ -18,10 +18,10 @@ interface TopicEditorProps {
   topic: Topic;
   index: number;
   allModuleTaskIds: string[];
-  updateTopic: (index: number, field: keyof Topic, value: any) => void;
+  updateTopic: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
   deleteTopic: (index: number) => void;
   addTaskToTopic: (topicIndex: number) => void;
-  updateTask: (topicIndex: number, taskIndex: number, field: keyof Task, value: any) => void;
+  updateTask: <K extends keyof Task>(topicIndex: number, taskIndex: number, field: K, value: Task[K]) => void;
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
   activeTopicTab: string;
