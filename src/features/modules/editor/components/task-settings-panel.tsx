@@ -1,0 +1,140 @@
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import type { Task } from "../../types";
+
+interface TaskSettingsPanelProps {
+  task: Task;
+  topicIndex: number;
+  taskIndex: number;
+  updateTask?: (
+    topicIndex: number,
+    taskIndex: number,
+    field: keyof Task,
+    value: any,
+  ) => void;
+}
+
+export function TaskSettingsPanel({
+  task,
+  topicIndex,
+  taskIndex,
+  updateTask,
+}: TaskSettingsPanelProps) {
+  return (
+    <AccordionItem value="task-settings" className="border-none">
+      <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+        Task Settings
+      </AccordionTrigger>
+      <AccordionContent className="px-4 pb-4 flex flex-col gap-6">
+        <div className="space-y-2">
+          <Label
+            htmlFor="task-title"
+            className="text-xs font-semibold text-muted-foreground"
+          >
+            Title
+          </Label>
+          <Input
+            id="task-title"
+            value={task.title || ""}
+            onChange={(e) =>
+              updateTask?.(topicIndex, taskIndex, "title", e.target.value)
+            }
+            placeholder="Task Title"
+            className="h-8 text-xs font-medium text-muted-foreground"
+          />
+        </div>
+        <div className="space-y-2">
+          <Label
+            htmlFor="task-xp"
+            className="text-xs font-semibold text-muted-foreground"
+          >
+            XP Reward
+          </Label>
+          <Input
+            id="task-xp"
+            type="number"
+            min="0"
+            value={
+              task.xp === null || task.xp === undefined
+                ? ""
+                : String(task.xp)
+            }
+            onChange={(e) => {
+              const val = e.target.value;
+              if (val === "" || val === "-") {
+                updateTask?.(topicIndex, taskIndex, "xp", "");
+              } else {
+                const num = parseInt(val, 10);
+                if (!isNaN(num) && num >= 0) {
+                  updateTask?.(topicIndex, taskIndex, "xp", num);
+                }
+              }
+            }}
+            onBlur={(e) => {
+              const val = e.target.value.trim();
+              if (val === "" || val === "-") {
+                updateTask?.(topicIndex, taskIndex, "xp", 0);
+              }
+            }}
+            className="h-8 text-xs font-medium text-muted-foreground"
+          />
+        </div>
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="task-setup"
+            checked={task.has_setup || false}
+            onCheckedChange={(checked) =>
+              updateTask?.(topicIndex, taskIndex, "has_setup", checked === true)
+            }
+          />
+          <Label
+            htmlFor="task-setup"
+            className="text-xs font-semibold text-muted-foreground cursor-pointer"
+          >
+            Require Lifecycle Scripts
+          </Label>
+        </div>
+        <div className="flex items-center space-x-2">
+          <Checkbox
+            id="task-ctf"
+            checked={task.is_ctf || false}
+            onCheckedChange={(checked) =>
+              updateTask?.(topicIndex, taskIndex, "is_ctf", checked === true)
+            }
+          />
+          <Label
+            htmlFor="task-ctf"
+            className="text-xs font-semibold text-muted-foreground cursor-pointer"
+          >
+            Capture The Flag (CTF) Mode
+          </Label>
+        </div>
+        {task.is_ctf && (
+          <div className="space-y-2 pt-2 border-t border-sidebar-border mt-4">
+            <Label
+              htmlFor="task-ctf-flag"
+              className="text-xs font-semibold text-muted-foreground mt-4 block"
+            >
+              Expected CTF Flag
+            </Label>
+            <Input
+              id="task-ctf-flag"
+              value={task.ctf_flag || ""}
+              onChange={(e) =>
+                updateTask?.(topicIndex, taskIndex, "ctf_flag", e.target.value)
+              }
+              placeholder="e.g. ROOT{fl4g}"
+              className="h-8 text-xs font-medium text-muted-foreground"
+            />
+          </div>
+        )}
+      </AccordionContent>
+    </AccordionItem>
+  );
+}

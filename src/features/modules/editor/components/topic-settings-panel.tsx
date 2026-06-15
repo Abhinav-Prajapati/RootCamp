@@ -1,0 +1,88 @@
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
+import { Checkbox } from "@/components/ui/checkbox";
+import { Input } from "@/components/ui/input";
+import { Label } from "@/components/ui/label";
+import {
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import type { Topic } from "../../types";
+
+interface TopicSettingsPanelProps {
+  topic?: Topic;
+  topicIndex?: number;
+  updateTopic?: (index: number, field: keyof Topic, value: any) => void;
+  deleteTopic?: (index: number) => void;
+}
+
+export function TopicSettingsPanel({
+  topic,
+  topicIndex,
+  updateTopic,
+  deleteTopic,
+}: TopicSettingsPanelProps) {
+  return (
+    <AccordionItem value="topic-settings" className="border-none">
+      <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+        Topic Settings
+      </AccordionTrigger>
+      <AccordionContent className="px-4 pb-4 flex flex-col gap-6">
+        {topic && typeof topicIndex === "number" ? (
+          <>
+            <div className="flex items-center justify-between gap-4">
+              <Label
+                htmlFor="topic-name"
+                className="text-xs font-semibold text-muted-foreground whitespace-nowrap"
+              >
+                Title
+              </Label>
+              <Input
+                id="topic-name"
+                value={topic.title || ""}
+                onChange={(e) =>
+                  updateTopic?.(topicIndex, "title", e.target.value)
+                }
+                placeholder="Topic Title"
+                className="h-8 text-xs font-medium text-muted-foreground flex-1"
+              />
+            </div>
+            <div className="flex items-center space-x-2">
+              <Checkbox
+                id="terminal-default"
+                checked={topic.add_terminal_by_default ?? false}
+                onCheckedChange={(checked) =>
+                  updateTopic?.(
+                    topicIndex,
+                    "add_terminal_by_default",
+                    checked === true,
+                  )
+                }
+              />
+              <Label
+                htmlFor="terminal-default"
+                className="text-xs font-semibold text-muted-foreground cursor-pointer"
+              >
+                Default terminal
+              </Label>
+            </div>
+            <div className="pt-2">
+              <Button
+                variant="destructive"
+                className="w-full text-xs"
+                onClick={() => deleteTopic?.(topicIndex)}
+              >
+                <Trash2 className="w-3.5 h-3.5 mr-2" /> Delete Topic
+              </Button>
+            </div>
+          </>
+        ) : (
+          <div className="text-muted-foreground text-sm text-center py-4">
+            Select a topic to edit its settings.
+          </div>
+        )}
+      </AccordionContent>
+    </AccordionItem>
+  );
+}
