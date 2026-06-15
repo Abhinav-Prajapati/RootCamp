@@ -87,31 +87,31 @@ export function EditorSidebarRight({
             <Accordion
               type="multiple"
               defaultValue={[
-                "puck-components",
-                "puck-fields",
+                "builder-components",
+                "builder-fields",
                 "module-config",
                 "topic-settings",
                 "task-settings",
               ]}
               className="w-full"
             >
-              {/* Puck Components Accordion */}
-              <AccordionItem value="puck-components" className="border-none">
+              {/* Builder Components Accordion */}
+              <AccordionItem value="builder-components" className="border-none">
                 <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
                   Components
                 </AccordionTrigger>
                 <AccordionContent className="px-0 pb-0">
-                  <div id="puck-components-target" className="min-h-[100px]" />
+                  <div id="builder-components-target" className="min-h-[100px]" />
                 </AccordionContent>
               </AccordionItem>
 
-              {/* Puck Settings Accordion */}
-              <AccordionItem value="puck-fields" className="border-none">
+              {/* Builder Settings Accordion */}
+              <AccordionItem value="builder-fields" className="border-none">
                 <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
                   Component Settings
                 </AccordionTrigger>
                 <AccordionContent className="px-0 pb-0">
-                  <div id="puck-fields-target" className="min-h-[100px]" />
+                  <div id="builder-fields-target" className="min-h-[100px]" />
                 </AccordionContent>
               </AccordionItem>
 

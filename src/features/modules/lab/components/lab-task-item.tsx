@@ -51,12 +51,12 @@ export function LabTaskItem({
     }
   };
 
-  let puckData = null;
+  let builderData = null;
   if (task.description) {
     try {
       const parsed = JSON.parse(task.description);
       if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-        puckData = parsed;
+        builderData = parsed;
       }
     } catch {
       // Not valid JSON, will fallback to MarkdownRenderer
@@ -76,8 +76,8 @@ export function LabTaskItem({
         {isPassed ? `${task.title} — Completed` : `${task.is_ctf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
       </AccordionTrigger>
       <AccordionContent>
-        {puckData ? (
-          <Renderer data={puckData} config={blocksConfig} />
+        {builderData ? (
+          <Renderer data={builderData} config={blocksConfig} />
         ) : (
           <MarkdownRenderer content={task.description ?? ''} />
         )}

@@ -135,9 +135,9 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
             {(() => {
-              let puckData = null;
+              let builderData = null;
               
-              const sanitizePuckData = (data: any) => {
+              const sanitizeBuilderData = (data: any) => {
                 if (!data) return data;
                 if (Array.isArray(data.content)) {
                   data.content.forEach((item: any, i: number) => {
@@ -162,14 +162,14 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                 try {
                   const parsed = JSON.parse(activeTopic.content);
                   if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-                    puckData = sanitizePuckData(parsed);
+                    builderData = sanitizeBuilderData(parsed);
                   }
                 } catch {
                   // Not valid JSON, will fallback to MarkdownRenderer
                 }
               }
-              if (puckData) {
-                return <Renderer data={puckData} config={blocksConfig} />;
+              if (builderData) {
+                return <Renderer data={builderData} config={blocksConfig} />;
               }
               return <MarkdownRenderer content={activeTopic.content ?? ''} />;
             })()}

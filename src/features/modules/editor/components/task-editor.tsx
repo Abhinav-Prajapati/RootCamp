@@ -63,10 +63,10 @@ export function TaskEditor({
   };
 
   if (activeTaskSubTab === 'task-content') {
-    let puckData: any = { content: [], root: { props: { title: task.title || "Task" } }, zones: {} };
+    let builderData: any = { content: [], root: { props: { title: task.title || "Task" } }, zones: {} };
     let isLegacy = false;
 
-    const sanitizePuckData = (data: any) => {
+    const sanitizeBuilderData = (data: any) => {
       if (!data) return data;
       if (Array.isArray(data.content)) {
         data.content.forEach((item: any, i: number) => {
@@ -91,7 +91,7 @@ export function TaskEditor({
       try {
         const parsed = JSON.parse(localDesc);
         if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-          puckData = sanitizePuckData(parsed);
+          builderData = sanitizeBuilderData(parsed);
         } else {
           isLegacy = true;
         }
@@ -130,7 +130,7 @@ export function TaskEditor({
           <div className="absolute inset-0 overflow-hidden flex flex-col">
             <BuilderRoot
               config={blocksConfig}
-              initialData={puckData}
+              initialData={builderData}
               onChange={(data) => {
                 handleDescChange(JSON.stringify(data));
               }}
