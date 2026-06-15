@@ -5,8 +5,8 @@
  */
 import { useCallback } from 'react';
 
-import type { Task } from '../../types';
-import { useTerminalStream } from './use-terminal-stream';
+import type { Task } from '../modules/types';
+import { useTerminalStream } from '../terminal/hooks/use-terminal-stream';
 
 export function useTaskRunner() {
   const { write } = useTerminalStream('serial1');

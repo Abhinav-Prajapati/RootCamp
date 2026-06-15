@@ -4,7 +4,7 @@
  */
 import { Activity, Loader2, Power } from 'lucide-react';
 import { parseAsInteger,useQueryState } from 'nuqs';
-import { useCallback, useEffect, useRef,useState } from 'react';
+import { useCallback, useEffect, useRef, useId } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -12,18 +12,19 @@ import { Renderer } from '@/features/builder';
 import { blocksConfig } from '@/features/builder/blocks.config';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
-import { Terminal } from '@/components/ui/terminal';
-import { useEmulator } from '@/providers/emulator-context';
+import { Terminal } from '@/components/ui/animated-terminal';
+import { useEmulatorStore } from '@/features/emulator/store';
 
 import { useCompleteTopic } from '../../api/complete-topic';
-import { handleGraderResult } from '../hooks/handle-grader-result';
-import { useGrader } from '../hooks/use-grader';
-import { useTaskRunner } from '../hooks/use-task-runner';
+import { handleGraderResult } from '@/features/grader/handle-grader-result';
+import { useGrader } from '@/features/grader/use-grader';
+import { useTaskRunner } from '@/features/grader/use-task-runner';
 import { useLabModuleData } from '../hooks/useLabModuleData';
 import { useLabUIStore } from '../store/lab-ui-store';
 import { ContentArea } from './content-area';
 import { ModuleSidebar } from './module-sidebar';
 import { TerminalPanel } from './terminal-panel';
+import { useTaskLifecycle } from '../hooks/useTaskLifecycle';
 
 interface InteractiveLabProps {
   slug: string;
@@ -33,7 +34,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
   const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
-  const [openTasks, setOpenTasks] = useState<string[]>([]);
+  const stableIdPrefix = useId();
+
   const [topicQuery, setTopicQuery] = useQueryState(
     'topic',
     parseAsInteger.withDefault(1).withOptions({ history: 'replace', clearOnDefault: false })
@@ -56,7 +58,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     }
   }, [setTopicQuery, setActiveTopicIndex, topicQuery]);
 
-  const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulator();
+  const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulatorStore();
   const { runSetup, runCleanup, runTest } = useTaskRunner();
 
   useGrader((result) => {
@@ -75,6 +77,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;
 
+  const { openTasks, handleTaskAccordionChange } = useTaskLifecycle({
+    tasks,
+    activeTopicIndex,
+    runSetup,
+    runCleanup,
+  });
+
   const { mutate: completeTopic } = useCompleteTopic();
 
   useEffect(() => {
@@ -89,12 +98,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
   }, []);
 
-  const prevTopicIndex = useRef(activeTopicIndex);
 
-  if (activeTopicIndex !== prevTopicIndex.current) {
-    prevTopicIndex.current = activeTopicIndex;
-    setOpenTasks([]);
-  }
 
   const topicIdToComplete = activeTopic?.id;
   useEffect(() => {
@@ -135,13 +139,12 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
             {(() => {
               let builderData = null;
-              
               const sanitizeBuilderData = (data: any) => {
                 if (!data) return data;
                 if (Array.isArray(data.content)) {
                   data.content.forEach((item: any, i: number) => {
                     if (!item.props) item.props = {};
-                    if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
+                    if (!item.props.id) item.props.id = `item-${stableIdPrefix}-${i}`;
                   });
                 }
                 if (data.zones) {
@@ -149,7 +152,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     if (Array.isArray(data.zones[zoneKey])) {
                       data.zones[zoneKey].forEach((item: any, i: number) => {
                         if (!item.props) item.props = {};
-                        if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
+                        if (!item.props.id) item.props.id = `item-${stableIdPrefix}-${zoneKey}-${i}`;
                       });
                     }
                   });
@@ -177,26 +180,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
               type="multiple"
               className="w-full mt-2"
               value={openTasks}
-              onValueChange={(value) => {
-                const newOpenTasks = value;
-                const newTaskId = newOpenTasks.length > 0 ? newOpenTasks[newOpenTasks.length - 1] : null;
-                const previousTaskId = openTasks.length > 0 ? openTasks[openTasks.length - 1] : null;
-
-                if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
-                  const previousTask = tasks.find(t => t.id === previousTaskId);
-                  if (previousTask && previousTask.cleanup_script) runCleanup(previousTask);
-                  const newTask = tasks.find(t => t.id === newTaskId);
-                  if (newTask && newTask.status !== 'passed') runSetup(newTask);
-                } else if (newTaskId && !previousTaskId) {
-                  const newTask = tasks.find(t => t.id === newTaskId);
-                  if (newTask && newTask.status !== 'passed') runSetup(newTask);
-                } else if (!newTaskId && previousTaskId) {
-                  const closedTask = tasks.find(t => t.id === previousTaskId);
-                  if (closedTask && closedTask.cleanup_script) runCleanup(closedTask);
-                }
-
-                setOpenTasks(newOpenTasks);
-              }}
+              onValueChange={handleTaskAccordionChange}
             >
               {tasks.map(task => (
                 <LabTaskItem

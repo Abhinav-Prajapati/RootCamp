@@ -4,7 +4,7 @@
  */
 import { useCallback, useEffect, useRef } from 'react';
 
-import { useEmulator } from '@/providers/emulator-context';
+import { useEmulatorStore } from '@/features/emulator/store';
 
 type StreamType = 'serial0' | 'serial1';
 
@@ -12,7 +12,7 @@ export function useTerminalStream(
   streamType: StreamType,
   onData?: (data: string) => void
 ) {
-  const { manager } = useEmulator();
+  const { manager } = useEmulatorStore();
 
   const onDataRef = useRef(onData);
   onDataRef.current = onData;

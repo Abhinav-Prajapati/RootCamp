@@ -1,10 +1,11 @@
 import { Activity, Play, Square } from 'lucide-react';
-import { useImperativeHandle } from 'react';
+import { useImperativeHandle, useRef } from 'react';
 
-import { V86Terminal } from '@/components/terminal/V86Terminal';
+import { V86Terminal, type V86TerminalHandle } from '@/features/terminal/components/V86Terminal';
 import { Button } from "@/components/ui/button";
 import { TerminalFrame } from '@/features/modules/lab/components/lab-frame';
-import { useEmulator } from '@/providers/emulator-context';
+import { useEmulatorStore } from '@/features/emulator/store';
+import { useTerminalController } from '@/features/terminal/hooks/use-terminal-controller';
 
 interface TerminalViewProps {
   port: 0 | 1;
@@ -13,12 +14,14 @@ interface TerminalViewProps {
 }
 
 export interface TerminalViewHandle {
-  start: () => void;
+  start: () => Promise<void>;
   stop: () => void;
 }
 
 export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps & { ref?: React.Ref<TerminalViewHandle> }) => {
-    const { isRunning, stats, start, stop } = useEmulator();
+    const { isRunning, stats, start, stop } = useEmulatorStore();
+    const terminalRef = useRef<V86TerminalHandle>(null);
+    const { write, syncGuestTerminalSize } = useTerminalController(port, terminalRef);
 
     useImperativeHandle(ref, () => ({
       start,
@@ -88,7 +91,9 @@ export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps &
 
           <div className="flex-1 overflow-hidden p-3 relative z-10">
             <V86Terminal
-              port={port}
+              ref={terminalRef}
+              onInput={write}
+              onResize={syncGuestTerminalSize}
               className="w-full h-full"
             />
           </div>

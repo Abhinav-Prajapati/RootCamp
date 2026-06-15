@@ -1,23 +1,20 @@
 import { act,renderHook } from '@testing-library/react';
-import React from 'react';
+
 import { beforeEach,describe, expect, it, vi } from 'vitest';
 
-import { EmulatorProvider } from '@/providers/emulator-context';
+
 import { getLastMockWorker } from '@/test/setup';
 
 import { useGrader } from '../use-grader';
 
-function wrap() {
-  return ({ children }: { children: React.ReactNode }) =>
-    React.createElement(EmulatorProvider, null, children);
-}
+
 
 describe('useGrader', () => {
   beforeEach(() => vi.clearAllMocks());
 
   it('fires onResult when a grader message arrives on serial1', () => {
     const onResult = vi.fn();
-    renderHook(() => useGrader(onResult), { wrapper: wrap() });
+    renderHook(() => useGrader(onResult));
     const worker = getLastMockWorker();
 
     act(() => {
@@ -32,7 +29,7 @@ describe('useGrader', () => {
 
   it('does not fire onResult for non-grader serial1 output', () => {
     const onResult = vi.fn();
-    renderHook(() => useGrader(onResult), { wrapper: wrap() });
+    renderHook(() => useGrader(onResult));
     const worker = getLastMockWorker();
 
     act(() => {
@@ -47,7 +44,7 @@ describe('useGrader', () => {
 
   it('handles chunked grader output across multiple messages', () => {
     const onResult = vi.fn();
-    renderHook(() => useGrader(onResult), { wrapper: wrap() });
+    renderHook(() => useGrader(onResult));
     const worker = getLastMockWorker();
 
     act(() => {

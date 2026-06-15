@@ -2,14 +2,14 @@ import { useCallback } from 'react';
 
 import { Navbar } from '@/components/navbar';
 import { SidebarFrame } from '@/features/modules/lab/components/lab-frame';
-import { EmulatorProvider, useEmulator } from '@/providers/emulator-context';
+import { useEmulatorStore } from '@/features/emulator/store';
 
 import { SnapshotControl } from '../components/snapshot-control';
 import { StatsPanel } from '../components/stats-panel';
 import { TerminalView } from '../components/terminal-view';
 
 function TerminalManagerContent() {
-  const { manager, stats } = useEmulator();
+  const { manager, stats } = useEmulatorStore();
 
   const handleSaveState = useCallback(() => {
     if (!manager) return;
@@ -78,9 +78,5 @@ function TerminalManagerContent() {
 }
 
 export const TerminalManagerPage = () => {
-  return (
-    <EmulatorProvider>
-      <TerminalManagerContent />
-    </EmulatorProvider>
-  );
+  return <TerminalManagerContent />;
 };

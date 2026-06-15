@@ -1,6 +1,6 @@
 import { beforeEach,describe, expect, it, vi } from 'vitest';
 
-import { type GraderResult,HeadlessGrader } from '../headless-grader';
+import { type GraderResult, HeadlessGrader } from '../headless-grader';
 
 describe('HeadlessGrader', () => {
   let grader: HeadlessGrader;

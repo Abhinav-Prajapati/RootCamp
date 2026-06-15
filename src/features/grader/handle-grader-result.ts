@@ -3,9 +3,9 @@
  * runs cleanup when a task is passed. Extracted from InteractiveLab
  * so the logic is independently testable.
  */
-import type { GraderResult } from '@/utils/headless-grader';
+import type { GraderResult } from './headless-grader';
 
-import type { UITask } from './useLabModuleData';
+import type { UITask } from '../modules/lab/hooks/useLabModuleData';
 
 interface HandleGraderResultDeps {
   updateTaskStatus: (id: string, status: 'pending' | 'passed' | 'failed') => void;
