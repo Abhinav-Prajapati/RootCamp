@@ -2,14 +2,18 @@
  * @file useCourseEditorDashboard.ts
  * @description Encapsulates all business logic for the CourseEditorDashboard view:
  * editing state, API queries/mutations, and action handlers with URL routing.
+ *
+ * The "which module is being edited" question is answered by the URL slug
+ * combined with the fetched modules list — NOT by a separate store field.
+ * The store's `mod` field is the single working copy used by the editor.
  */
 
-import { useEffect } from 'react';
+import { useMemo } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 
 import { useAuth } from '@/providers/auth';
 
-import { useCreateDraftModule, useDeleteModule,useModules } from '../../api';
+import { useCreateDraftModule, useDeleteModule, useModules } from '../../api';
 import type { ModuleData } from '../../types';
 import { useEditorUIStore } from '../store/editor-ui-store';
 
@@ -18,29 +22,17 @@ export function useCourseEditorDashboard() {
   const navigate = useNavigate();
   const { slug } = useParams();
 
-  const editingModule = useEditorUIStore(s => s.editingModule);
-  const setEditingModule = useEditorUIStore(s => s.setEditingModule);
+  const mod = useEditorUIStore(s => s.mod);
+  const setMod = useEditorUIStore(s => s.setMod);
 
   const { data: modules = [], isLoading: loading } = useModules();
 
-  // Sync URL slug with local store
-  useEffect(() => {
-    if (slug && modules.length > 0) {
-      // If we have a slug and the store doesn't match, load the module into the store
-      if (!editingModule || editingModule.slug !== slug) {
-        const modFromUrl = modules.find(m => m.slug === slug);
-        if (modFromUrl) {
-          setEditingModule(modFromUrl);
-        } else {
-          // Slug not found, redirect to main dashboard
-          navigate('/admin-dashboard/courses', { replace: true });
-        }
-      }
-    } else if (!slug && editingModule) {
-      // Navigated back to dashboard, clear the store
-      setEditingModule(null);
-    }
-  }, [slug, modules, editingModule, setEditingModule, navigate]);
+  // Derive the module to edit from the URL slug + server data.
+  // This is the initial snapshot passed to <ModuleEditor> as its starting point.
+  const editingModule = useMemo(() => {
+    if (!slug || modules.length === 0) return null;
+    return modules.find(m => m.slug === slug) ?? null;
+  }, [slug, modules]);
 
   const createDraftModule = useCreateDraftModule();
   const deleteModule = useDeleteModule();
@@ -52,18 +44,19 @@ export function useCourseEditorDashboard() {
 
   const confirmDeleteModule = (id: string) => {
     deleteModule.mutate(id);
-    if (editingModule?.id === id) {
+    if (mod?.id === id) {
       navigate('/admin-dashboard/courses');
     }
   };
 
-  const startEditing = (mod: ModuleData) => {
-    navigate(`/admin-dashboard/courses/edit/${mod.slug}`);
+  const startEditing = (moduleData: ModuleData) => {
+    navigate(`/admin-dashboard/courses/edit/${moduleData.slug}`);
   };
 
   const handleSave = (updatedMod: ModuleData) => {
-    setEditingModule(updatedMod);
-    // In case the slug was changed during edit, update the URL without pushing a new history state
+    // Update the working copy in the store so the editor reflects saved state.
+    setMod(updatedMod);
+    // If the slug changed during edit, update the URL without pushing history.
     if (updatedMod.slug !== slug) {
       navigate(`/admin-dashboard/courses/edit/${updatedMod.slug}`, { replace: true });
     }
@@ -84,3 +77,4 @@ export function useCourseEditorDashboard() {
     handleCancelEdit,
   };
 }
+
