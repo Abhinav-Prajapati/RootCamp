@@ -2,10 +2,7 @@ import React from "react";
 import { AlertCircle, Terminal as TerminalIcon, Check, Copy } from "lucide-react";
 import { Tree } from "@/components/ui/file-tree";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
-import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
-import { MagicCard } from "@/components/ui/magic-card";
-import { RippleButton } from "@/components/ui/ripple-button";
 import type { BuilderConfig } from "./types";
 
 export const blocksConfig: BuilderConfig = {
@@ -134,10 +131,20 @@ export const blocksConfig: BuilderConfig = {
         } catch (e) {
           return <div className="text-red-500 text-sm p-4 border border-red-500/30 rounded bg-red-500/10 my-4">Invalid JSON for File Tree</div>;
         }
+
+        const getAllIds = (nodes: any[]): string[] => {
+          let ids: string[] = [];
+          for (const node of nodes) {
+            ids.push(node.id);
+            if (node.children) ids.push(...getAllIds(node.children));
+          }
+          return ids;
+        };
+        const expandedIds = getAllIds(parsedElements);
         
         return (
           <div className="relative flex min-h-[150px] w-full flex-col items-start justify-center overflow-hidden rounded-lg border border-white/10 bg-black/40 backdrop-blur-sm my-4 p-4 shadow-xl">
-            <Tree className="overflow-hidden bg-transparent" initialSelectedId="1" initialExpandedItems={["1", "3"]} elements={parsedElements} />
+            <Tree className="overflow-hidden bg-transparent" initialSelectedId="1" initialExpandedItems={expandedIds} elements={parsedElements} />
           </div>
         );
       }
@@ -183,81 +190,19 @@ export const blocksConfig: BuilderConfig = {
       },
       render: ({ title, description, content }) => {
         return (
-          <Card className="my-4">
+          <Card className="h-full flex flex-col bg-black/40 backdrop-blur-sm border-white/10 shadow-xl overflow-hidden">
             <CardHeader>
               <CardTitle>{title}</CardTitle>
               <CardDescription>{description}</CardDescription>
             </CardHeader>
-            <CardContent>
+            <CardContent className="flex-1">
               <p className="text-sm text-muted-foreground">{content}</p>
             </CardContent>
           </Card>
         );
       },
     },
-    MagicCardBlock: {
-      fields: {
-        title: { type: "text", label: "Title" },
-        description: { type: "textarea", label: "Description" },
-        content: { type: "textarea", label: "Content" },
-        gradientColor: { type: "text", label: "Gradient Color" },
-      },
-      defaultProps: {
-        title: "Magic Features",
-        description: "Hover over this card to see the effect.",
-        content: "This uses Magic UI components to create a stunning visual experience.",
-        gradientColor: "#262626",
-      },
-      render: ({ title, description, content, gradientColor }) => {
-        return (
-          <MagicCard
-            className="cursor-pointer flex-col p-6 shadow-2xl my-4 min-h-[200px]"
-            gradientColor={gradientColor}
-          >
-            <h3 className="text-xl font-semibold text-foreground mb-2">{title}</h3>
-            <p className="text-sm text-muted-foreground mb-4">{description}</p>
-            <p className="text-base text-foreground">{content}</p>
-          </MagicCard>
-        );
-      },
-    },
-    ButtonBlock: {
-      fields: {
-        label: { type: "text", label: "Label" },
-        variant: {
-          type: "select",
-          label: "Variant",
-          options: [
-            { label: "Default", value: "default" },
-            { label: "Destructive", value: "destructive" },
-            { label: "Outline", value: "outline" },
-            { label: "Secondary", value: "secondary" },
-            { label: "Ghost", value: "ghost" },
-            { label: "Link", value: "link" },
-          ],
-        },
-      },
-      defaultProps: {
-        label: "Click Me",
-        variant: "default",
-      },
-      render: ({ label, variant }) => {
-        return <Button variant={variant as any} className="my-2">{label}</Button>;
-      },
-    },
-    RippleButtonBlock: {
-      fields: {
-        label: { type: "text", label: "Label" },
-        rippleColor: { type: "text", label: "Ripple Color" },
-      },
-      defaultProps: {
-        label: "Ripple Button",
-        rippleColor: "#ffffff",
-      },
-      render: ({ label, rippleColor }) => {
-        return <RippleButton rippleColor={rippleColor} className="my-2">{label}</RippleButton>;
-      },
-    },
+
     Columns: {
       fields: {
         distribution: {
