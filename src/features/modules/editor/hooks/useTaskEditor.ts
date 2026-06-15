@@ -5,9 +5,7 @@
  */
 
 import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
-import { markdown, markdownLanguage } from '@codemirror/lang-markdown';
 import { StreamLanguage } from '@codemirror/language';
-import { languages } from '@codemirror/language-data';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
 import { useCallback,useMemo } from 'react';
 
@@ -61,12 +59,7 @@ export function useTaskEditor({
     autocompletion({ override: [customCompletions] })
   ], [customCompletions]);
 
-  const markdownEditorExtensions = useMemo(() => [
-    markdown({ base: markdownLanguage, codeLanguages: languages }),
-  ], []);
-
   return {
     editorExtensions,
-    markdownEditorExtensions,
   };
 }

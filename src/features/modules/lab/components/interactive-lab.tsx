@@ -8,7 +8,6 @@ import { useCallback, useEffect, useRef,useState } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { Renderer } from '@/features/builder';
 import { blocksConfig } from '@/features/builder/blocks.config';
 import { Accordion } from '@/components/ui/accordion';
@@ -165,13 +164,13 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     builderData = sanitizeBuilderData(parsed);
                   }
                 } catch {
-                  // Not valid JSON, will fallback to MarkdownRenderer
+                  // Fallback to empty if parsing fails
                 }
               }
               if (builderData) {
                 return <Renderer data={builderData} config={blocksConfig} />;
               }
-              return <MarkdownRenderer content={activeTopic.content ?? ''} />;
+              return null;
             })()}
 
             <Accordion

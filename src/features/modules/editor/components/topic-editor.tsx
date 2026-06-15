@@ -1,5 +1,4 @@
 import { createPortal } from 'react-dom';
-import CodeMirror from '@uiw/react-codemirror';
 import { blocksConfig } from '@/features/builder/blocks.config';
 import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
 import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
@@ -14,7 +13,6 @@ import { EDITOR_DEBOUNCE_MS } from '@/config';
 
 import type { Task, Topic } from '../../types';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
-import { useTopicEditor } from '../hooks/useTopicEditor';
 import { TaskEditor } from './task-editor';
 
 interface TopicEditorProps {
@@ -36,10 +34,6 @@ export function TopicEditor({
   addTaskToTopic, updateTask, removeTask, moveTask,
   activeTopicTab, setActiveTopicTab
 }: TopicEditorProps) {
-  const {
-    markdownEditorExtensions,
-  } = useTopicEditor(topic);
-
   // Debounced content logic — timer auto-cleans on unmount
   const [localContent, setLocalContent] = useState(topic.content ?? '');
   const prevPropContent = useRef(topic.content ?? '');
@@ -184,7 +178,6 @@ export function TopicEditor({
           <div className="flex-1 flex flex-col min-h-0 h-full relative">
               {(() => {
                 let builderData: any = { content: [], root: { props: { title: topic.title || "Topic" } }, zones: {} };
-                let isLegacy = false;
 
                 const sanitizeBuilderData = (data: any) => {
                   if (!data) return data;
@@ -212,52 +205,27 @@ export function TopicEditor({
                     const parsed = JSON.parse(localContent);
                     if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
                       builderData = sanitizeBuilderData(parsed);
-                    } else {
-                      isLegacy = true;
                     }
                   } catch {
-                    isLegacy = true;
+                    // Fall back to default builderData if parsing fails
                   }
                 }
 
                 return (
                   <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
-                    {isLegacy ? (
-                      <div className="p-4 flex flex-col h-full">
-                        <div className="mb-4 flex items-center justify-between">
-                          <span className="text-sm text-yellow-500/80 font-medium tracking-wide">Legacy Markdown Content Detected</span>
-                          <Button variant="outline" size="sm" onClick={() => {
-                            const newData = { 
-                              content: [{ type: "Paragraph", props: { text: localContent, id: `Paragraph-${Date.now()}` } }], 
-                            };
-                            handleEditorChange(JSON.stringify(newData));
-                          }}>
-                            Convert to Visual Editor
-                          </Button>
-                        </div>
-                        <CodeMirror
-                          value={localContent}
-                          theme="dark"
-                          extensions={markdownEditorExtensions}
-                          onChange={handleEditorChange}
-                          className="text-[14px] flex-1"
-                        />
-                      </div>
-                    ) : (
-                      <div className="absolute inset-0 overflow-hidden flex flex-col">
-                        <BuilderRoot
-                          config={blocksConfig}
-                          initialData={builderData}
-                          onChange={(data) => {
-                            handleEditorChange(JSON.stringify(data));
-                          }}
-                        >
-                          <Canvas config={blocksConfig} />
-                          {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
-                          {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
-                        </BuilderRoot>
-                      </div>
-                    )}
+                    <div className="absolute inset-0 overflow-hidden flex flex-col">
+                      <BuilderRoot
+                        config={blocksConfig}
+                        initialData={builderData}
+                        onChange={(data) => {
+                          handleEditorChange(JSON.stringify(data));
+                        }}
+                      >
+                        <Canvas config={blocksConfig} />
+                        {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
+                        {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
+                      </BuilderRoot>
+                    </div>
                   </div>
                 );
               })()}

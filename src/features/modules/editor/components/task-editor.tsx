@@ -37,7 +37,6 @@ export function TaskEditor({
 }: TaskEditorProps) {
   const {
     editorExtensions,
-    markdownEditorExtensions,
   } = useTaskEditor({ task, topicIndex, taskIndex, allModuleTaskIds, updateTask });
 
   // Debounced task description logic — timer auto-cleans on unmount
@@ -66,7 +65,6 @@ export function TaskEditor({
 
   if (activeTaskSubTab === 'task-content') {
     let builderData: any = { content: [], root: { props: { title: task.title || "Task" } }, zones: {} };
-    let isLegacy = false;
 
     const sanitizeBuilderData = (data: any) => {
       if (!data) return data;
@@ -94,55 +92,27 @@ export function TaskEditor({
         const parsed = JSON.parse(localDesc);
         if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
           builderData = sanitizeBuilderData(parsed);
-        } else {
-          isLegacy = true;
         }
       } catch {
-        isLegacy = true;
+        // Fall back to default builderData if parsing fails
       }
     }
 
     return (
       <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
-        {isLegacy ? (
-          <div className="p-4 flex flex-col h-full max-w-4xl mx-auto w-full">
-            <div className="mb-4 flex items-center justify-between">
-              <span className="text-sm text-yellow-500/80 font-medium tracking-wide">Legacy Markdown Content Detected</span>
-              <Button variant="outline" size="sm" onClick={() => {
-                const newData = { 
-                  content: [{ type: "Paragraph", props: { text: localDesc, id: `Paragraph-${Date.now()}` } }], 
-                };
-                handleDescChange(JSON.stringify(newData));
-              }}>
-                Convert to Visual Editor
-              </Button>
-            </div>
-            <div className="border border-primary/20 bg-[#0a0e17] flex-1 rounded-md overflow-hidden">
-              <CodeMirror
-                value={localDesc}
-                theme="dark"
-                extensions={markdownEditorExtensions}
-                onChange={handleDescChange}
-                className="text-[14px] h-full"
-                basicSetup={{ lineNumbers: true, foldGutter: true, highlightActiveLine: true }}
-              />
-            </div>
-          </div>
-        ) : (
-          <div className="absolute inset-0 overflow-hidden flex flex-col">
-            <BuilderRoot
-              config={blocksConfig}
-              initialData={builderData}
-              onChange={(data) => {
-                handleDescChange(JSON.stringify(data));
-              }}
-            >
-              <Canvas config={blocksConfig} />
-              {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
-              {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
-            </BuilderRoot>
-          </div>
-        )}
+        <div className="absolute inset-0 overflow-hidden flex flex-col">
+          <BuilderRoot
+            config={blocksConfig}
+            initialData={builderData}
+            onChange={(data) => {
+              handleDescChange(JSON.stringify(data));
+            }}
+          >
+            <Canvas config={blocksConfig} />
+            {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
+            {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
+          </BuilderRoot>
+        </div>
       </div>
     );
   }

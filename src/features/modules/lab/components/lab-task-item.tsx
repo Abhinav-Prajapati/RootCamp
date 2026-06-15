@@ -2,7 +2,6 @@ import { ChevronRight, Flag, Play, RotateCcw } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
-import { MarkdownRenderer } from '@/components/markdown/MarkdownRenderer';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
@@ -59,7 +58,7 @@ export function LabTaskItem({
         builderData = parsed;
       }
     } catch {
-      // Not valid JSON, will fallback to MarkdownRenderer
+      // Fallback to empty renderer if parsing fails
     }
   }
 
@@ -76,10 +75,8 @@ export function LabTaskItem({
         {isPassed ? `${task.title} — Completed` : `${task.is_ctf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
       </AccordionTrigger>
       <AccordionContent>
-        {builderData ? (
+        {builderData && (
           <Renderer data={builderData} config={blocksConfig} />
-        ) : (
-          <MarkdownRenderer content={task.description ?? ''} />
         )}
 
         <div className="mt-4">
