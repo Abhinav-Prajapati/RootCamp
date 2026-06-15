@@ -89,7 +89,7 @@ export function TaskEditor({
             <div>
               <label className="text-xs font-bold text-foreground/70 mb-2 block">Eval Script (Bash)</label>
               <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                <CodeMirror value={task.verify_command ?? ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+                <CodeMirror height="400px" value={task.verify_command || '#!/bin/bash\n\n# Write your eval script here...\n# Type apply-pass or apply-fail to auto-complete payload\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
               </div>
               <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1.5 font-sans tracking-wide">
                 <span>Type</span>
@@ -108,7 +108,7 @@ export function TaskEditor({
           <div>
             <label className="text-xs font-bold text-foreground/70 mb-2 block">Setup Script (Bash)</label>
             <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-              <CodeMirror value={task.setup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+              <CodeMirror height="400px" value={task.setup_script || '#!/bin/bash\n\n# Write your setup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
             </div>
           </div>
         </div>
@@ -119,7 +119,7 @@ export function TaskEditor({
           <div>
             <label className="text-xs font-bold text-foreground/70 mb-2 block">Cleanup Script (Bash)</label>
             <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-              <CodeMirror value={task.cleanup_script || ''} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="min-h-[150px]" />
+              <CodeMirror height="400px" value={task.cleanup_script || '#!/bin/bash\n\n# Write your cleanup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
             </div>
           </div>
         </div>
