@@ -1,3 +1,6 @@
+import { useState } from "react";
+import { Trash2 } from "lucide-react";
+import { Button } from "@/components/ui/button";
 import { Checkbox } from "@/components/ui/checkbox";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -6,6 +9,15 @@ import {
   AccordionItem,
   AccordionTrigger,
 } from "@/components/ui/accordion";
+import {
+  Dialog,
+  DialogContent,
+  DialogDescription,
+  DialogFooter,
+  DialogHeader,
+  DialogTitle,
+  DialogTrigger,
+} from "@/components/ui/dialog";
 import type { Task } from "../../types";
 
 interface TaskSettingsPanelProps {
@@ -18,6 +30,7 @@ interface TaskSettingsPanelProps {
     field: K,
     value: Task[K],
   ) => void;
+  removeTask?: (topicIndex: number, taskIndex: number) => void;
 }
 
 export function TaskSettingsPanel({
@@ -25,7 +38,10 @@ export function TaskSettingsPanel({
   topicIndex,
   taskIndex,
   updateTask,
+  removeTask,
 }: TaskSettingsPanelProps) {
+  const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
+
   return (
     <AccordionItem value="task-settings" className="border-none">
       <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
@@ -134,6 +150,37 @@ export function TaskSettingsPanel({
             />
           </div>
         )}
+        <div className="pt-2">
+          <Dialog open={isDeleteDialogOpen} onOpenChange={setIsDeleteDialogOpen}>
+            <DialogTrigger asChild>
+              <Button variant="destructive" className="w-full text-xs">
+                <Trash2 className="w-3.5 h-3.5 mr-2" /> Delete Task
+              </Button>
+            </DialogTrigger>
+            <DialogContent className="sm:max-w-[425px] p-6 sm:p-8 bg-black/60 backdrop-blur-xl border border-white/10">
+              <DialogHeader className="mb-2">
+                <DialogTitle className="text-xl">Delete Task</DialogTitle>
+                <DialogDescription className="text-base pt-2 text-zinc-400">
+                  Are you sure you want to delete "{task.title}" completely? This action cannot be undone.
+                </DialogDescription>
+              </DialogHeader>
+              <DialogFooter className="bg-transparent border-t-0 p-0 m-0 grid grid-cols-2 w-full gap-3 mt-4">
+                <Button variant="outline" onClick={() => setIsDeleteDialogOpen(false)}>
+                  Cancel
+                </Button>
+                <Button
+                  variant="destructive"
+                  onClick={() => {
+                    removeTask?.(topicIndex, taskIndex);
+                    setIsDeleteDialogOpen(false);
+                  }}
+                >
+                  Delete
+                </Button>
+              </DialogFooter>
+            </DialogContent>
+          </Dialog>
+        </div>
       </AccordionContent>
     </AccordionItem>
   );

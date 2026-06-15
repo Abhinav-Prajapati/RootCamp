@@ -30,6 +30,7 @@ interface EditorSidebarRightProps extends React.ComponentProps<typeof Sidebar> {
     field: K,
     value: Task[K],
   ) => void;
+  removeTask?: (topicIndex: number, taskIndex: number) => void;
   mod: ModuleData;
   setMod: (mod: ModuleData) => void;
   activeTopicTab?: string;
@@ -42,6 +43,7 @@ export function EditorSidebarRight({
   deleteTopic,
   addTaskToTopic,
   updateTask,
+  removeTask,
   mod,
   setMod,
   activeTopicTab,
@@ -121,6 +123,7 @@ export function EditorSidebarRight({
               topicIndex={topicIndex}
               taskIndex={taskIndex}
               updateTask={updateTask}
+              removeTask={removeTask}
             />
           )}
         </Accordion>

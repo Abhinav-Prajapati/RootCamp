@@ -1,5 +1,5 @@
 import { nanoid } from 'nanoid';
-import { useEffect } from 'react';
+import { useEffect, useMemo } from 'react';
 
 import { useAuth } from '@/providers/auth';
 
@@ -85,7 +85,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
   });
 
   const saving = saveModule.isPending;
-  const allModuleTaskIds = (mod?.topics || []).flatMap(t => (t.tasks || []).map(tsk => tsk.id));
+  const allModuleTaskIds = useMemo(() => (mod?.topics || []).flatMap(t => (t.tasks || []).map(tsk => tsk.id)), [mod?.topics]);
 
   const handleSaveToDatabase = () => {
     if (mod) saveModule.mutate({ mod, userId: user?.id });
@@ -103,13 +103,11 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
   };
 
   const removeTask = (topicIndex: number, taskIndex: number) => {
-    if (confirm('Delete this task? This cannot be undone.')) {
-      const taskToDelete = mod?.topics?.[topicIndex]?.tasks?.[taskIndex];
-      if (taskToDelete) {
-        deleteTaskMutation.mutate(taskToDelete.id);
-      }
-      removeTaskState(topicIndex, taskIndex);
+    const taskToDelete = mod?.topics?.[topicIndex]?.tasks?.[taskIndex];
+    if (taskToDelete) {
+      deleteTaskMutation.mutate(taskToDelete.id);
     }
+    removeTaskState(topicIndex, taskIndex);
   };
 
   const deleteTopicState = (index: number) => {
@@ -126,10 +124,8 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
     const topicToDelete = mod?.topics?.[index];
     if (!topicToDelete) return;
 
-    if (confirm(`Delete topic "${topicToDelete.title}" completely? This cannot be undone.`)) {
-      deleteTopicMutation.mutate(topicToDelete.id);
-      deleteTopicState(index);
-    }
+    deleteTopicMutation.mutate(topicToDelete.id);
+    deleteTopicState(index);
   };
 
   const addTopic = () => {

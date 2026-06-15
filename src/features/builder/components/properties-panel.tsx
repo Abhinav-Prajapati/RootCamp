@@ -1,4 +1,5 @@
 import React from "react";
+import { findItem } from "../utils/tree";
 import { useBuilderStore } from "../store/use-builder-store";
 import type { BuilderConfig, FieldConfig } from "../types";
 import { Input } from "@/components/ui/input";
@@ -10,20 +11,7 @@ import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@
 export const PropertiesPanel: React.FC<{ config: BuilderConfig }> = ({ config }) => {
   const { content, selectedId, updateBlockProps } = useBuilderStore();
 
-  const searchItem = (items: any[], id: string): any => {
-    for (const item of items) {
-      if (item.id === id) return item;
-      if (item.zones) {
-        for (const z in item.zones) {
-          const res = searchItem(item.zones[z], id);
-          if (res) return res;
-        }
-      }
-    }
-    return null;
-  };
-
-  const selectedItem = searchItem(content, selectedId || "");
+  const selectedItem = findItem(content, selectedId || "");
 
   if (!selectedItem) {
     return (

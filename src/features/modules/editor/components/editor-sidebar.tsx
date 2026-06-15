@@ -41,6 +41,13 @@ export function EditorSidebar({
   addTopic,
   ...props
 }: EditorSidebarProps) {
+  const dirtyTopics = React.useMemo(() => {
+    return new Set((mod.topics || []).map((topic, index) => {
+      const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
+      return isDirty ? index : -1;
+    }).filter(i => i !== -1));
+  }, [mod.topics, initialModule.topics]);
+
   return (
     <Sidebar className="border-r border-sidebar-border" {...props}>
       <SidebarHeader className="border-b border-sidebar-border h-[60px] justify-center">
@@ -98,7 +105,7 @@ export function EditorSidebar({
           <SidebarGroupContent>
             <SidebarMenu>
               {(mod.topics || []).map((topic, index) => {
-                const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
+                const isDirty = dirtyTopics.has(index);
                 const isActive = activeTab === index;
                 return (
                   <SidebarMenuItem key={topic.id || index}>
