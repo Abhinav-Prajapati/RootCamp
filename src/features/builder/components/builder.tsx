@@ -36,12 +36,13 @@ export const BuilderRoot: React.FC<BuilderRootProps> = ({ config, initialData, o
     }
   }, [initialData, setContent]);
 
-  // Trigger onChange whenever the content changes
   React.useEffect(() => {
-    if (onChange) {
-      onChange(getJSON());
-    }
-  }, [content, onChange, getJSON]);
+    if (!onChange) return;
+    const unsub = useBuilderStore.subscribe((state) => {
+      onChange({ content: state.content });
+    });
+    return unsub;
+  }, [onChange]);
 
   const sensors = useSensors(
     useSensor(PointerSensor, {
@@ -73,7 +74,7 @@ export const BuilderRoot: React.FC<BuilderRootProps> = ({ config, initialData, o
 
     // Is it a zone drop? (Empty container or hovering over the container directly)
     const isOverZone = overIdString.startsWith("zone-");
-    
+
     // Find target details
     let targetParentId: string | null = null;
     let targetZone: string = "";
@@ -114,7 +115,7 @@ export const BuilderRoot: React.FC<BuilderRootProps> = ({ config, initialData, o
     if (activeIdString.startsWith("palette-")) {
       const type = activeIdString.replace("palette-", "");
       const componentConfig = config.components[type];
-      
+
       if (!componentConfig) return;
 
       const defaultProps = componentConfig.defaultProps || {};
@@ -126,7 +127,7 @@ export const BuilderRoot: React.FC<BuilderRootProps> = ({ config, initialData, o
     if (activeIdString !== overIdString) {
       let finalIndex = targetIndex;
       if (finalIndex === -1) {
-         finalIndex = 99999;
+        finalIndex = 99999;
       }
 
       moveBlock(activeIdString, targetParentId, targetZone, finalIndex);
