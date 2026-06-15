@@ -8,9 +8,8 @@ import { createPortal } from 'react-dom';
 import CodeMirror from '@uiw/react-codemirror';
 import { Button } from "@/components/ui/button";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
-import { useCallback, useEffect, useRef, useState } from 'react';
-import { blocksConfig } from '@/features/builder/blocks.config';
-import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
+import { ContentBuilder } from '@/features/builder';
+import { useState, useRef } from 'react';
 
 import type { Task } from '../../types';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
@@ -64,55 +63,15 @@ export function TaskEditor({
   };
 
   if (activeTaskSubTab === 'task-content') {
-    let builderData: any = { content: [], root: { props: { title: task.title || "Task" } }, zones: {} };
-
-    const sanitizeBuilderData = (data: any) => {
-      if (!data) return data;
-      if (Array.isArray(data.content)) {
-        data.content.forEach((item: any, i: number) => {
-          if (!item.props) item.props = {};
-          if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
-        });
-      }
-      if (data.zones) {
-        Object.keys(data.zones).forEach(zoneKey => {
-          if (Array.isArray(data.zones[zoneKey])) {
-            data.zones[zoneKey].forEach((item: any, i: number) => {
-              if (!item.props) item.props = {};
-              if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
-            });
-          }
-        });
-      }
-      return data;
-    };
-
-    if (localDesc) {
-      try {
-        const parsed = JSON.parse(localDesc);
-        if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-          builderData = sanitizeBuilderData(parsed);
-        }
-      } catch {
-        // Fall back to default builderData if parsing fails
-      }
-    }
-
     return (
       <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
-        <div className="absolute inset-0 overflow-hidden flex flex-col">
-          <BuilderRoot
-            config={blocksConfig}
-            initialData={builderData}
-            onChange={(data) => {
-              handleDescChange(JSON.stringify(data));
-            }}
-          >
-            <Canvas config={blocksConfig} />
-            {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
-            {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
-          </BuilderRoot>
-        </div>
+        <ContentBuilder
+          contentString={localDesc}
+          onChange={handleDescChange}
+          title={task.title || "Task"}
+          componentsContainer={componentsContainer}
+          fieldsContainer={fieldsContainer}
+        />
       </div>
     );
   }

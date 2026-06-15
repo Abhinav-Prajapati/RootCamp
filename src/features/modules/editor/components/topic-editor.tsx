@@ -1,6 +1,5 @@
 import { createPortal } from 'react-dom';
-import { blocksConfig } from '@/features/builder/blocks.config';
-import { BuilderRoot, Canvas, Palette, PropertiesPanel } from '@/features/builder';
+import { ContentBuilder } from '@/features/builder';
 import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
@@ -176,59 +175,13 @@ export function TopicEditor({
         <TabsContent value="topic-content" className="flex-1 flex flex-col h-full w-full min-h-0 m-0 border-0 data-[state=inactive]:hidden">
           {/* ── Nested Editor + Preview ── */}
           <div className="flex-1 flex flex-col min-h-0 h-full relative">
-              {(() => {
-                let builderData: any = { content: [], root: { props: { title: topic.title || "Topic" } }, zones: {} };
-
-                const sanitizeBuilderData = (data: any) => {
-                  if (!data) return data;
-                  if (Array.isArray(data.content)) {
-                    data.content.forEach((item: any, i: number) => {
-                      if (!item.props) item.props = {};
-                      if (!item.props.id) item.props.id = `item-${Date.now()}-${i}`;
-                    });
-                  }
-                  if (data.zones) {
-                    Object.keys(data.zones).forEach(zoneKey => {
-                      if (Array.isArray(data.zones[zoneKey])) {
-                        data.zones[zoneKey].forEach((item: any, i: number) => {
-                          if (!item.props) item.props = {};
-                          if (!item.props.id) item.props.id = `item-${zoneKey}-${Date.now()}-${i}`;
-                        });
-                      }
-                    });
-                  }
-                  return data;
-                };
-
-                if (localContent) {
-                  try {
-                    const parsed = JSON.parse(localContent);
-                    if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-                      builderData = sanitizeBuilderData(parsed);
-                    }
-                  } catch {
-                    // Fall back to default builderData if parsing fails
-                  }
-                }
-
-                return (
-                  <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
-                    <div className="absolute inset-0 overflow-hidden flex flex-col">
-                      <BuilderRoot
-                        config={blocksConfig}
-                        initialData={builderData}
-                        onChange={(data) => {
-                          handleEditorChange(JSON.stringify(data));
-                        }}
-                      >
-                        <Canvas config={blocksConfig} />
-                        {componentsContainer && createPortal(<Palette config={blocksConfig} />, componentsContainer)}
-                        {fieldsContainer && createPortal(<PropertiesPanel config={blocksConfig} />, fieldsContainer)}
-                      </BuilderRoot>
-                    </div>
-                  </div>
-                );
-              })()}
+              <ContentBuilder
+                contentString={localContent}
+                onChange={handleEditorChange}
+                title={topic.title || "Topic"}
+                componentsContainer={componentsContainer}
+                fieldsContainer={fieldsContainer}
+              />
           </div>
         </TabsContent>
 
