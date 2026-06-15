@@ -26,7 +26,7 @@ export interface BuilderRootProps {
 }
 
 export const BuilderRoot: React.FC<BuilderRootProps> = ({ config, initialData, onChange, children }) => {
-  const { content, addBlock, moveBlock, setContent, getJSON } = useBuilderStore();
+  const { content, addBlock, moveBlock, setContent } = useBuilderStore();
   const [activeId, setActiveId] = useState<string | null>(null);
 
   // Initialize data if provided on mount

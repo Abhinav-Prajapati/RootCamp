@@ -1,7 +1,7 @@
 import { fireEvent,render, screen } from '@testing-library/react';
 import { beforeAll,describe, expect, it, vi } from 'vitest';
 
-import { AccordionRoot } from '@/components/ui/accordion';
+import { Accordion } from '@/components/ui/accordion';
 
 import { LabTaskItem } from '../lab-task-item';
 
@@ -47,9 +47,9 @@ const defaultProps = {
 describe('LabTaskItem - CTF Mode', () => {
   it('renders a flag input and submit button when is_ctf is true', () => {
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem task={mockTask} {...defaultProps} />
-      </AccordionRoot>
+      </Accordion>
     );
 
     // Accordion should be open and render the CTF label/input
@@ -63,13 +63,13 @@ describe('LabTaskItem - CTF Mode', () => {
     const dispatchEventSpy = vi.spyOn(window, 'dispatchEvent');
 
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem
           task={mockTask}
           {...defaultProps}
           updateTaskStatus={updateTaskStatus}
         />
-      </AccordionRoot>
+      </Accordion>
     );
 
     const input = screen.getByTestId('flag-input');
@@ -93,13 +93,13 @@ describe('LabTaskItem - CTF Mode', () => {
     const updateTaskStatus = vi.fn();
 
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem
           task={mockTask}
           {...defaultProps}
           updateTaskStatus={updateTaskStatus}
         />
-      </AccordionRoot>
+      </Accordion>
     );
 
     const input = screen.getByTestId('flag-input');
@@ -121,13 +121,13 @@ describe('LabTaskItem - Cleanup on CTF pass', () => {
     const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
 
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem
           task={taskWithCleanup}
           {...defaultProps}
           runCleanup={runCleanup}
         />
-      </AccordionRoot>
+      </Accordion>
     );
 
     fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'ROOT{test_flag}' } });
@@ -141,13 +141,13 @@ describe('LabTaskItem - Cleanup on CTF pass', () => {
     const taskNoCleanup = { ...mockTask, cleanup_script: null };
 
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem
           task={taskNoCleanup}
           {...defaultProps}
           runCleanup={runCleanup}
         />
-      </AccordionRoot>
+      </Accordion>
     );
 
     fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'ROOT{test_flag}' } });
@@ -161,13 +161,13 @@ describe('LabTaskItem - Cleanup on CTF pass', () => {
     const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
 
     render(
-      <AccordionRoot value={['task_1']}>
+      <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem
           task={taskWithCleanup}
           {...defaultProps}
           runCleanup={runCleanup}
         />
-      </AccordionRoot>
+      </Accordion>
     );
 
     fireEvent.change(screen.getByTestId('flag-input'), { target: { value: 'WRONG_FLAG' } });

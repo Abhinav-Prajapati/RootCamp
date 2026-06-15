@@ -27,7 +27,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     activeTab,
     setActiveTab,
     addTopic,
-    moveTopic,
+
     saving,
     allModuleTaskIds,
     handleSaveToDatabase,

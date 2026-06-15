@@ -47,7 +47,6 @@ export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps &
                   <Button
                     onClick={start}
                     variant="default"
-                    shape="simple"
                   >
                     <Play className="w-3.5 h-3.5 mr-1.5" /> Connect
                   </Button>
@@ -55,7 +54,6 @@ export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps &
                   <Button
                     onClick={stop}
                     variant="secondary"
-                    shape="simple"
                   >
                     <Square className="w-3.5 h-3.5 mr-1.5" /> Disconnect
                   </Button>

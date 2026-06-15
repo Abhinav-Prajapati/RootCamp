@@ -1,11 +1,9 @@
-import { createPortal } from 'react-dom';
+
 import { ContentBuilder } from '@/features/builder';
-import { Plus, Trash2, FileText, Flag, ListTodo } from 'lucide-react';
+import { Plus, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-import { Card, CardContent } from "@/components/ui/card";
-import { Checkbox } from "@/components/ui/checkbox";
-import { Input } from "@/components/ui/input";
+
 import { SidebarTrigger } from "@/components/ui/sidebar";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
@@ -29,7 +27,7 @@ interface TopicEditorProps {
 }
 
 export function TopicEditor({
-  topic, index, allModuleTaskIds, updateTopic, deleteTopic,
+  topic, index, allModuleTaskIds, updateTopic,
   addTaskToTopic, updateTask, removeTask, moveTask,
   activeTopicTab, setActiveTopicTab
 }: TopicEditorProps) {
@@ -57,7 +55,7 @@ export function TopicEditor({
     debouncedUpdateTopic(value);
   };
 
-  const terminalByDefault = topic.add_terminal_by_default ?? false;
+
 
   const [activeTaskSubTab, setActiveTaskSubTab] = useState<string>('task-content');
 

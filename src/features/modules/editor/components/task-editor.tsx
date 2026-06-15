@@ -4,9 +4,9 @@
  * All logic is delegated to useTaskEditor hook.
  */
 
-import { createPortal } from 'react-dom';
+
 import CodeMirror from '@uiw/react-codemirror';
-import { Button } from "@/components/ui/button";
+
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 import { ContentBuilder } from '@/features/builder';
 import { useState, useRef } from 'react';
@@ -30,8 +30,8 @@ interface TaskEditorProps {
 }
 
 export function TaskEditor({ 
-  task, topicIndex, taskIndex, totalTasks, allModuleTaskIds, 
-  updateTask, removeTask, moveTask,
+  task, topicIndex, taskIndex, allModuleTaskIds, 
+  updateTask,
   activeTaskSubTab, componentsContainer, fieldsContainer
 }: TaskEditorProps) {
   const {

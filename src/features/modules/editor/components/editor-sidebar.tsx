@@ -1,4 +1,4 @@
-import { ArrowLeft, BookOpen, Download, Loader2, Plus, Save, Settings, Terminal } from "lucide-react";
+import { ArrowLeft, BookOpen, Download, Loader2, Plus, Save, Terminal } from "lucide-react";
 import * as React from "react";
 
 import {
