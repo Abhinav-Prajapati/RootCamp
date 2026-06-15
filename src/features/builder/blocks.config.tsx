@@ -1,5 +1,6 @@
 import React from "react";
-import { AlertCircle, Terminal as TerminalIcon } from "lucide-react";
+import { AlertCircle, Terminal as TerminalIcon, Check, Copy } from "lucide-react";
+import { Tree } from "@/components/ui/file-tree";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -71,19 +72,75 @@ export const blocksConfig: BuilderConfig = {
         language: "javascript",
         code: "console.log('Hello, World!');",
       },
-      render: ({ code, language }) => {
+      render: function CodeBlockRender({ code, language }) {
+        const [copied, setCopied] = React.useState(false);
+        const handleCopy = () => {
+          navigator.clipboard.writeText(code);
+          setCopied(true);
+          setTimeout(() => setCopied(false), 2000);
+        };
+        const lines = code.split("\n");
+
         return (
-          <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)]">
-            <div className="bg-indigo-500/10 px-4 py-2 border-b border-indigo-500/20 flex items-center gap-2">
-              <TerminalIcon className="w-4 h-4 text-indigo-400" />
-              <span className="text-xs font-mono text-indigo-300">{language}</span>
+          <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)] relative group">
+            <div className="bg-indigo-500/10 px-4 py-2 border-b border-indigo-500/20 flex items-center justify-between">
+              <div className="flex items-center gap-2">
+                <TerminalIcon className="w-4 h-4 text-indigo-400" />
+                <span className="text-xs font-mono text-indigo-300">{language}</span>
+              </div>
+              <button 
+                onClick={handleCopy}
+                className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 text-xs bg-indigo-500/20 hover:bg-indigo-500/40 px-2.5 py-1 rounded-md cursor-pointer"
+              >
+                {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                {copied ? "Copied" : "Copy"}
+              </button>
             </div>
             <pre className="p-4 overflow-x-auto text-sm text-indigo-100 font-mono">
-              <code>{code}</code>
+              <code>
+                {lines.map((line: string, i: number) => (
+                  <div key={i} className="table-row">
+                    <span className="table-cell text-indigo-500/40 pr-4 select-none text-right min-w-[2rem]">{i + 1}</span>
+                    <span className="table-cell whitespace-pre">{line || " "}</span>
+                  </div>
+                ))}
+              </code>
             </pre>
           </div>
         );
       },
+    },
+    FileTreeBlock: {
+      fields: {
+        elements: { type: "textarea", label: "File Structure (JSON)" },
+      },
+      defaultProps: {
+        elements: JSON.stringify([
+          {
+            id: "1",
+            isSelectable: true,
+            name: "src",
+            children: [
+              { id: "2", isSelectable: true, name: "app.tsx" },
+              { id: "3", isSelectable: true, name: "components", children: [{ id: "4", isSelectable: true, name: "button.tsx" }] }
+            ]
+          }
+        ], null, 2),
+      },
+      render: ({ elements }) => {
+        let parsedElements = [];
+        try {
+          parsedElements = JSON.parse(elements);
+        } catch (e) {
+          return <div className="text-red-500 text-sm p-4 border border-red-500/30 rounded bg-red-500/10 my-4">Invalid JSON for File Tree</div>;
+        }
+        
+        return (
+          <div className="relative flex min-h-[150px] w-full flex-col items-start justify-center overflow-hidden rounded-lg border border-white/10 bg-black/40 backdrop-blur-sm my-4 p-4 shadow-xl">
+            <Tree className="overflow-hidden bg-transparent" initialSelectedId="1" initialExpandedItems={["1", "3"]} elements={parsedElements} />
+          </div>
+        );
+      }
     },
     AlertBlock: {
       fields: {
