@@ -4,7 +4,7 @@
  */
 import { Activity, Loader2, Power } from 'lucide-react';
 import { parseAsInteger,useQueryState } from 'nuqs';
-import { useCallback, useEffect, useRef, useId } from 'react';
+import { useCallback, useEffect, useId } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
