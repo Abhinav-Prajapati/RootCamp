@@ -14,7 +14,7 @@ export function useModuleContent(slug: string, progress: Record<string, 'pending
       topics: (topicsData || []).map((topic: any) => ({
         ...topic,
         tasks: (topic.tasks || [])
-          .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+          .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
           .map((task: any) => ({ ...task, status: progress[task.id] || 'pending' }))
       }))
     };

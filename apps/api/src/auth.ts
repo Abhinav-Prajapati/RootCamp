@@ -1,6 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { createDb } from './db'
+import { createDb } from '@rootcamp/db'
 
 type Env = {
   DATABASE_URL: string

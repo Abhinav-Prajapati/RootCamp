@@ -38,9 +38,9 @@ export function LabTaskItem({
   const { isPassed, isFailed, allTasksPassed, hasNextTopic, isLastTask } = taskContext;
 
   const handleFlagSubmit = () => {
-    if (flagInput.trim() === task.ctf_flag) {
+    if (flagInput.trim() === task.ctfFlag) {
       updateTaskStatus(task.id, 'passed');
-      if (task.cleanup_script) runCleanup(task);
+      if (task.cleanupScript) runCleanup(task);
       window.dispatchEvent(new CustomEvent('taskCompleted', { detail: { taskId: task.id, xp: task.xp } }));
     } else {
       toast.error("Incorrect Flag", {
@@ -72,7 +72,7 @@ export function LabTaskItem({
       }`}
     >
       <AccordionTrigger className={`hover:no-underline text-sm font-medium ${isPassed ? 'text-emerald-400' : 'text-foreground'}`}>
-        {isPassed ? `${task.title} — Completed` : `${task.is_ctf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
+        {isPassed ? `${task.title} — Completed` : `${task.isCtf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
       </AccordionTrigger>
       <AccordionContent>
         {builderData && (
@@ -80,7 +80,7 @@ export function LabTaskItem({
         )}
 
         <div className="mt-4">
-          {task.is_ctf && !isPassed && (
+          {task.isCtf && !isPassed && (
             <div className="flex flex-col gap-2 mb-4">
               <label htmlFor={`flag-input-${task.id}`} className="text-foreground text-sm font-medium">Submit Flag</label>
               <div className="flex gap-2">
@@ -115,7 +115,7 @@ export function LabTaskItem({
                 )}
               </>
             ) : (
-              !task.is_ctf && (
+              !task.isCtf && (
                 <Button variant="default" onClick={() => runTest(task)}>
                   <Play className="mr-2 w-4 h-4" /> Check Solution
                 </Button>

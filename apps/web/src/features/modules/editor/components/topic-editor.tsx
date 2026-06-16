@@ -95,7 +95,7 @@ export function TopicEditor({
     if (activeTopicTab.startsWith('task-')) {
       const tIdx = parseInt(activeTopicTab.split('-')[1]);
       const task = topic.tasks?.[tIdx];
-      if (task?.is_ctf && activeTaskSubTab === 'validation') {
+      if (task?.isCtf && activeTaskSubTab === 'validation') {
         setActiveTaskSubTab('task-content');
       }
     }
@@ -118,7 +118,7 @@ export function TopicEditor({
           </TabsTrigger>
           {(topic.tasks || []).map((task, tIdx) => (
             <TabsTrigger key={tIdx} value={`task-${tIdx}`} className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
-              {task.is_ctf ? (
+              {task.isCtf ? (
                 <Flag className="w-4 h-4 mr-2 opacity-70" />
               ) : (
                 <ListTodo className="w-4 h-4 mr-2 opacity-70" />
@@ -140,17 +140,17 @@ export function TopicEditor({
                   <TabsTrigger value="task-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
                     Task Content
                   </TabsTrigger>
-                  {!task.is_ctf && (
+                  {!task.isCtf && (
                     <TabsTrigger value="validation" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
                       Eval Script
                     </TabsTrigger>
                   )}
-                  {task.has_setup && (
+                  {task.hasSetup && (
                     <TabsTrigger value="setup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
                       Setup Script
                     </TabsTrigger>
                   )}
-                  {task.has_setup && (
+                  {task.hasSetup && (
                     <TabsTrigger value="cleanup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
                       Cleanup Script
                     </TabsTrigger>
@@ -184,7 +184,7 @@ export function TopicEditor({
         </TabsContent>
 
           {(topic.tasks || []).map((task, tIdx) => (
-            <TabsContent key={(task as any)._ui_key || task.created_at || tIdx} value={`task-${tIdx}`} className="flex-1 overflow-y-auto p-4 md:p-6 m-0">
+            <TabsContent key={(task as any)._ui_key || task.createdAt || tIdx} value={`task-${tIdx}`} className="flex-1 overflow-y-auto p-4 md:p-6 m-0">
               <TaskEditor
                 task={task}
                 topicIndex={index}

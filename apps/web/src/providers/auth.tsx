@@ -2,9 +2,7 @@ import React, { createContext, use, useMemo } from 'react';
 
 import { logoutUser as logoutUserAPI } from '@/features/auth/api/auth-api';
 import { useSession } from '@/lib/auth-client';
-import type { Database } from '@/types/database.types';
-
-export type UserRole = Database['public']['Enums']['user_role'] | null;
+export type UserRole = 'admin' | 'user' | null;
 
 interface AuthContextType {
   session: any | null;

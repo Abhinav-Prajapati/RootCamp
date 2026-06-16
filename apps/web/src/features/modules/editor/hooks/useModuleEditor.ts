@@ -14,19 +14,19 @@ function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key
   return {
     _ui_key: `key_${Date.now()}_${Math.random().toString(36).slice(2, 6)}`,
     id,
-    topic_id: topicId,
+    topicId: topicId,
     title,
     description: "",
-    verify_command: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${id}","status":"passed"}'\n`,
-    setup_script: null,
-    cleanup_script: null,
-    is_ctf: false,
-    ctf_flag: null,
-    has_setup: false,
-    order_index: taskCount,
+    verifyCommand: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${id}","status":"passed"}'\n`,
+    setupScript: null,
+    cleanupScript: null,
+    isCtf: false,
+    ctfFlag: null,
+    hasSetup: false,
+    orderIndex: taskCount,
     xp: 0,
-    created_at: new Date().toISOString(),
-    updated_at: new Date().toISOString()
+    createdAt: new Date().toISOString(),
+    updatedAt: new Date().toISOString()
   };
 }
 
@@ -134,16 +134,16 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
       const topicId = `topic_${nanoid(10)}`;
       const newTopic: Topic = {
         id: topicId,
-        module_id: prev.id,
+        moduleId: prev.id,
         title: "New Topic",
         content: "Explain the concept here...",
-        order_index: (prev.topics || []).length,
-        add_terminal_by_default: false,
-        created_at: new Date().toISOString(),
-        updated_at: new Date().toISOString(),
-        created_by: null,
-        updated_by: null,
-        xp_reward: 0,
+        orderIndex: (prev.topics || []).length,
+        addTerminalByDefault: false,
+        createdAt: new Date().toISOString(),
+        updatedAt: new Date().toISOString(),
+        createdBy: null,
+        updatedBy: null,
+        xpReward: 0,
         tasks: []
       };
       const updatedTopics = [...(prev.topics || []), newTopic];
@@ -170,7 +170,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
 
       if (field === 'id') {
         tasks[taskIndex] = { ...tasks[taskIndex], id: value as string };
-        tasks[taskIndex].verify_command = tasks[taskIndex].verify_command?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${value}\\"`) ?? null;
+        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${value}\\"`) ?? null;
       }
       else {
         tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };

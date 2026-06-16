@@ -17,7 +17,7 @@ export const useExportCourseData = () => {
       const { data, error: supaError } = await supabase
         .from('modules')
         .select('*, topics(*, tasks(*))')
-        .order('created_at', { ascending: false });
+        .order('createdAt', { ascending: false });
 
       if (supaError) {
         throw new Error(supaError.message);
@@ -27,10 +27,10 @@ export const useExportCourseData = () => {
       const modules: ModuleData[] = (data || []).map((mod: any) => ({
         ...mod,
         topics: (mod.topics || [])
-          .sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+          .sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
           .map((topic: any) => ({
             ...topic,
-            tasks: (topic.tasks || []).sort((a: any, b: any) => (a.order_index ?? 0) - (b.order_index ?? 0))
+            tasks: (topic.tasks || []).sort((a: any, b: any) => (a.orderIndex ?? 0) - (b.orderIndex ?? 0))
           }))
       }));
 

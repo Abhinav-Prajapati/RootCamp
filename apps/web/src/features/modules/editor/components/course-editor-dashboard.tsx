@@ -89,7 +89,7 @@ export const CourseEditorDashboard = () => {
                 <div className="relative flex h-full flex-col p-6 space-y-4">
                   {/* Header Badge */}
                   <div className="flex items-center justify-between">
-                    {mod.is_published ? (
+                    {mod.isPublished ? (
                       <Badge variant="default" className="flex items-center gap-1.5">
                         <Globe className="w-3.5 h-3.5" /> Published
                       </Badge>

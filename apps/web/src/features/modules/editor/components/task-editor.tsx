@@ -81,7 +81,7 @@ export function TaskEditor({
     <div className="p-6 flex-1 overflow-y-auto max-w-4xl mx-auto w-full">
       {activeTaskSubTab === 'validation' && (
         <div className="space-y-4">
-          {task.is_ctf ? (
+          {task.isCtf ? (
             <div className="text-muted-foreground text-sm">
               CTF Flag validation is configured in the Right Sidebar (Task Settings).
             </div>
@@ -89,7 +89,7 @@ export function TaskEditor({
             <div>
               <label className="text-xs font-bold text-foreground/70 mb-2 block">Eval Script (Bash)</label>
               <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-                <CodeMirror height="400px" value={task.verify_command || '#!/bin/bash\n\n# Write your eval script here...\n# Type apply-pass or apply-fail to auto-complete payload\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verify_command', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
+                <CodeMirror height="400px" value={task.verifyCommand || '#!/bin/bash\n\n# Write your eval script here...\n# Type apply-pass or apply-fail to auto-complete payload\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'verifyCommand', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
               </div>
               <p className="text-[11px] text-muted-foreground mt-2 flex items-center gap-1.5 font-sans tracking-wide">
                 <span>Type</span>
@@ -103,23 +103,23 @@ export function TaskEditor({
         </div>
       )}
 
-      {activeTaskSubTab === 'setup' && task.has_setup && (
+      {activeTaskSubTab === 'setup' && task.hasSetup && (
         <div className="space-y-4">
           <div>
             <label className="text-xs font-bold text-foreground/70 mb-2 block">Setup Script (Bash)</label>
             <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-              <CodeMirror height="400px" value={task.setup_script || '#!/bin/bash\n\n# Write your setup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
+              <CodeMirror height="400px" value={task.setupScript || '#!/bin/bash\n\n# Write your setup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'setupScript', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
             </div>
           </div>
         </div>
       )}
 
-      {activeTaskSubTab === 'cleanup' && task.has_setup && (
+      {activeTaskSubTab === 'cleanup' && task.hasSetup && (
         <div className="space-y-4">
           <div>
             <label className="text-xs font-bold text-foreground/70 mb-2 block">Cleanup Script (Bash)</label>
             <div className="rounded-md border border-primary/30 overflow-hidden bg-[#0a0a0a] shadow-inner">
-              <CodeMirror height="400px" value={task.cleanup_script || '#!/bin/bash\n\n# Write your cleanup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanup_script', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
+              <CodeMirror height="400px" value={task.cleanupScript || '#!/bin/bash\n\n# Write your cleanup script here...\n'} theme="dark" extensions={editorExtensions} onChange={(value) => updateTask(topicIndex, taskIndex, 'cleanupScript', value)} basicSetup={{ lineNumbers: true, foldGutter: false, highlightActiveLine: true }} style={{ fontSize: '13px', fontFamily: 'monospace' }} className="w-full" />
             </div>
           </div>
         </div>

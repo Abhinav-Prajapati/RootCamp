@@ -31,7 +31,7 @@ export function useTaskLifecycle({
 
       if (previousTaskId && newTaskId && previousTaskId !== newTaskId) {
         const previousTask = tasks.find((t) => t.id === previousTaskId);
-        if (previousTask && previousTask.cleanup_script) runCleanup(previousTask);
+        if (previousTask && previousTask.cleanupScript) runCleanup(previousTask);
         const newTask = tasks.find((t) => t.id === newTaskId);
         if (newTask && newTask.status !== 'passed') runSetup(newTask);
       } else if (newTaskId && !previousTaskId) {
@@ -39,7 +39,7 @@ export function useTaskLifecycle({
         if (newTask && newTask.status !== 'passed') runSetup(newTask);
       } else if (!newTaskId && previousTaskId) {
         const closedTask = tasks.find((t) => t.id === previousTaskId);
-        if (closedTask && closedTask.cleanup_script) runCleanup(closedTask);
+        if (closedTask && closedTask.cleanupScript) runCleanup(closedTask);
       }
 
       setOpenTasks(newOpenTasks);

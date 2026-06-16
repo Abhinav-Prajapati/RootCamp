@@ -10,6 +10,7 @@
   },
   "dependencies": {
     "@neondatabase/serverless": "^1.1.0",
+    "@rootcamp/db": "*",
     "better-auth": "^1.6.19",
     "drizzle-orm": "^0.45.2",
     "hono": "^4.6.14"

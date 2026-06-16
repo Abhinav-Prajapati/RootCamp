@@ -17,11 +17,11 @@ const mockTask = {
   id: 'task_1',
   title: 'Find the secret',
   description: 'Search the directory for the flag.',
-  is_ctf: true,
-  ctf_flag: 'ROOT{test_flag}',
+  isCtf: true,
+  ctfFlag: 'ROOT{test_flag}',
   xp: 10,
   status: 'pending',
-  cleanup_script: null,
+  cleanupScript: null,
 };
 
 const mockToaster = {
@@ -45,7 +45,7 @@ const defaultProps = {
 };
 
 describe('LabTaskItem - CTF Mode', () => {
-  it('renders a flag input and submit button when is_ctf is true', () => {
+  it('renders a flag input and submit button when isCtf is true', () => {
     render(
       <Accordion type="multiple" value={['task_1']}>
         <LabTaskItem task={mockTask} {...defaultProps} />
@@ -116,9 +116,9 @@ describe('LabTaskItem - CTF Mode', () => {
 });
 
 describe('LabTaskItem - Cleanup on CTF pass', () => {
-  it('calls runCleanup when correct flag is submitted and task has cleanup_script', () => {
+  it('calls runCleanup when correct flag is submitted and task has cleanupScript', () => {
     const runCleanup = vi.fn();
-    const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
+    const taskWithCleanup = { ...mockTask, cleanupScript: 'rm -rf /tmp/ctf' };
 
     render(
       <Accordion type="multiple" value={['task_1']}>
@@ -136,9 +136,9 @@ describe('LabTaskItem - Cleanup on CTF pass', () => {
     expect(runCleanup).toHaveBeenCalledWith(taskWithCleanup);
   });
 
-  it('does NOT call runCleanup when correct flag is submitted but task has no cleanup_script', () => {
+  it('does NOT call runCleanup when correct flag is submitted but task has no cleanupScript', () => {
     const runCleanup = vi.fn();
-    const taskNoCleanup = { ...mockTask, cleanup_script: null };
+    const taskNoCleanup = { ...mockTask, cleanupScript: null };
 
     render(
       <Accordion type="multiple" value={['task_1']}>
@@ -158,7 +158,7 @@ describe('LabTaskItem - Cleanup on CTF pass', () => {
 
   it('does NOT call runCleanup when an incorrect flag is submitted', () => {
     const runCleanup = vi.fn();
-    const taskWithCleanup = { ...mockTask, cleanup_script: 'rm -rf /tmp/ctf' };
+    const taskWithCleanup = { ...mockTask, cleanupScript: 'rm -rf /tmp/ctf' };
 
     render(
       <Accordion type="multiple" value={['task_1']}>

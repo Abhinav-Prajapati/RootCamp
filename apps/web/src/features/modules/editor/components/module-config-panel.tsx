@@ -35,11 +35,11 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
           <Button
             size="sm"
             onClick={() =>
-              setMod({ ...mod, is_published: !mod.is_published })
+              setMod({ ...mod, isPublished: !mod.isPublished })
             }
-            variant={mod.is_published ? "default" : "secondary"}
+            variant={mod.isPublished ? "default" : "secondary"}
           >
-            {mod.is_published ? (
+            {mod.isPublished ? (
               <>
                 <Globe className="w-3.5 h-3.5 mr-2" /> Published
               </>

@@ -63,11 +63,11 @@ export function TopicSettingsPanel({
             <div className="flex items-center space-x-2">
               <Checkbox
                 id="terminal-default"
-                checked={topic.add_terminal_by_default ?? false}
+                checked={topic.addTerminalByDefault ?? false}
                 onCheckedChange={(checked) =>
                   updateTopic?.(
                     topicIndex,
-                    "add_terminal_by_default",
+                    "addTerminalByDefault",
                     checked === true,
                   )
                 }

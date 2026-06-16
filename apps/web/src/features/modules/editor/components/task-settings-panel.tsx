@@ -104,9 +104,9 @@ export function TaskSettingsPanel({
         <div className="flex items-center space-x-2">
           <Checkbox
             id="task-setup"
-            checked={task.has_setup || false}
+            checked={task.hasSetup || false}
             onCheckedChange={(checked) =>
-              updateTask?.(topicIndex, taskIndex, "has_setup", checked === true)
+              updateTask?.(topicIndex, taskIndex, "hasSetup", checked === true)
             }
           />
           <Label
@@ -119,9 +119,9 @@ export function TaskSettingsPanel({
         <div className="flex items-center space-x-2">
           <Checkbox
             id="task-ctf"
-            checked={task.is_ctf || false}
+            checked={task.isCtf || false}
             onCheckedChange={(checked) =>
-              updateTask?.(topicIndex, taskIndex, "is_ctf", checked === true)
+              updateTask?.(topicIndex, taskIndex, "isCtf", checked === true)
             }
           />
           <Label
@@ -131,7 +131,7 @@ export function TaskSettingsPanel({
             Capture The Flag (CTF) Mode
           </Label>
         </div>
-        {task.is_ctf && (
+        {task.isCtf && (
           <div className="space-y-2 pt-2 border-t border-sidebar-border mt-4">
             <Label
               htmlFor="task-ctf-flag"
@@ -141,9 +141,9 @@ export function TaskSettingsPanel({
             </Label>
             <Input
               id="task-ctf-flag"
-              value={task.ctf_flag || ""}
+              value={task.ctfFlag || ""}
               onChange={(e) =>
-                updateTask?.(topicIndex, taskIndex, "ctf_flag", e.target.value)
+                updateTask?.(topicIndex, taskIndex, "ctfFlag", e.target.value)
               }
               placeholder="e.g. ROOT{fl4g}"
               className="h-8 text-xs font-medium text-muted-foreground"

@@ -72,7 +72,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const activeTopic = moduleData?.topics[activeTopicIndex] ?? null;
   const tasks = activeTopic?.tasks || [];
   const hasTasks = tasks.length > 0;
-  const showTerminal = hasTasks || (activeTopic?.add_terminal_by_default ?? false);
+  const showTerminal = hasTasks || (activeTopic?.addTerminalByDefault ?? false);
   const passedCount = tasks.filter(t => t.status === 'passed').length;
   const allTasksPassed = tasks.length > 0 && passedCount === tasks.length;
   const hasNextTopic = activeTopicIndex < (moduleData?.topics?.length || 0) - 1;

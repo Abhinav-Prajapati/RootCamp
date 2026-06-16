@@ -1,51 +1,8 @@
 import { eq, inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
-import type { Db } from '../db';
-import { modules, topics, tasks } from '../db';
+import type { Db } from '@rootcamp/db';
+import { modules, topics, tasks } from '@rootcamp/db';
 
-function mapTask(t: any) {
-  return {
-    ...t,
-    topic_id: t.topicId,
-    order_index: t.orderIndex,
-    is_ctf: t.isCtf,
-    ctf_flag: t.ctfFlag,
-    has_setup: t.hasSetup,
-    setup_script: t.setupScript,
-    cleanup_script: t.cleanupScript,
-    verify_command: t.verifyCommand,
-    created_at: t.createdAt,
-    updated_at: t.updatedAt,
-  };
-}
-
-function mapTopic(t: any) {
-  return {
-    ...t,
-    module_id: t.moduleId,
-    order_index: t.orderIndex,
-    xp_reward: t.xpReward,
-    add_terminal_by_default: t.addTerminalByDefault,
-    created_by: t.createdBy,
-    updated_by: t.updatedBy,
-    created_at: t.createdAt,
-    updated_at: t.updatedAt,
-    tasks: (t.tasks || []).map(mapTask)
-  };
-}
-
-function mapModule(m: any) {
-  return {
-    ...m,
-    is_published: m.isPublished,
-    xp_reward: m.xpReward,
-    created_by: m.createdBy,
-    updated_by: m.updatedBy,
-    created_at: m.createdAt,
-    updated_at: m.updatedAt,
-    topics: (m.topics || []).map(mapTopic)
-  };
-}
 
 export async function getAllModules(db: Db) {
   const res = await db.query.modules.findMany({
@@ -56,7 +13,7 @@ export async function getAllModules(db: Db) {
       }
     }
   });
-  return res.map(mapModule);
+  return res;
 }
 
 export async function getPublishedModules(db: Db) {
@@ -69,7 +26,7 @@ export async function getPublishedModules(db: Db) {
       }
     }
   });
-  return res.map(mapModule);
+  return res;
 }
 
 export async function getModuleBySlug(db: Db, slug: string) {
@@ -86,7 +43,7 @@ export async function getModuleBySlug(db: Db, slug: string) {
       }
     }
   });
-  return result ? mapModule(result) : null;
+  return result || null;
 }
 
 export async function createDraftModule(db: Db, userId: string) {
@@ -103,7 +60,7 @@ export async function createDraftModule(db: Db, userId: string) {
     createdBy: userId,
   }).returning();
 
-  return mapModule({ ...insertedModule, topics: [] });
+  return { ...insertedModule, topics: [] };
 }
 
 export async function deleteModule(db: Db, id: string) {

@@ -42,7 +42,7 @@ export function useModulesList() {
         difficulty: (mod.difficulty || "Easy") as "Easy" | "Medium" | "Hard",
         type: (mod.type || "GUIDED") as "GUIDED" | "CHALLENGE" | "PROJECT",
         tags: mod.tags || [],
-        xp: mod.xp_reward || 0,
+        xp: mod.xpReward || 0,
         progress,
         icon: (mod.icon || (mod.category?.toLowerCase() === 'networking' ? 'network'
           : mod.category?.toLowerCase() === 'databases' ? 'database'

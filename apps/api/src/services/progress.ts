@@ -1,6 +1,6 @@
 import { eq, and, inArray } from 'drizzle-orm';
-import type { Db } from '../db';
-import { user, topics, tasks, taskProgress, topicProgress } from '../db';
+import type { Db } from '@rootcamp/db';
+import { user, topics, tasks, taskProgress, topicProgress } from '@rootcamp/db';
 
 /**
  * Returns a map of { taskId: status } for the given user.

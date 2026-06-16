@@ -21,7 +21,7 @@ export function handleGraderResult(
 
   if (result.status === 'passed') {
     const passedTask = deps.getTasks().find(t => t.id === result.id);
-    if (passedTask?.cleanup_script) {
+    if (passedTask?.cleanupScript) {
       deps.runCleanup(passedTask);
     }
   }

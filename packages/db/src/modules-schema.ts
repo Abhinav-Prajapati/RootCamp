@@ -11,6 +11,7 @@ export const modules = pgTable("modules", {
   icon: text("icon"),
   section: text("section"),
   type: text("type"),
+  tags: text("tags").array(),
   isPublished: boolean("is_published").default(false),
   xpReward: integer("xp_reward").default(0),
   createdBy: text("created_by").references(() => user.id),

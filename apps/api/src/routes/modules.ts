@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import { createDb } from '../db'
+import { createDb } from '@rootcamp/db'
 import {
   getAllModules,
   getPublishedModules,

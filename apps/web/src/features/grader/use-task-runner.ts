@@ -12,20 +12,20 @@ export function useTaskRunner() {
   const { write } = useTerminalStream('serial1');
 
   const runSetup = useCallback((task: Task) => {
-    if (!task.has_setup || !task.setup_script) return;
-    const command = task.setup_script.endsWith('\n') ? task.setup_script : `${task.setup_script}\n`;
+    if (!task.hasSetup || !task.setupScript) return;
+    const command = task.setupScript.endsWith('\n') ? task.setupScript : `${task.setupScript}\n`;
     write(command);
   }, [write]);
 
   const runCleanup = useCallback((task: Task) => {
-    if (!task.cleanup_script) return;
-    const command = task.cleanup_script.endsWith('\n') ? task.cleanup_script : `${task.cleanup_script}\n`;
+    if (!task.cleanupScript) return;
+    const command = task.cleanupScript.endsWith('\n') ? task.cleanupScript : `${task.cleanupScript}\n`;
     write(command);
   }, [write]);
 
   const runTest = useCallback((task: Task) => {
-    if (!task.verify_command) return;
-    const command = task.verify_command.endsWith('\n') ? task.verify_command : `${task.verify_command}\n`;
+    if (!task.verifyCommand) return;
+    const command = task.verifyCommand.endsWith('\n') ? task.verifyCommand : `${task.verifyCommand}\n`;
     write(command);
   }, [write]);
 

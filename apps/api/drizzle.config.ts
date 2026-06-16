@@ -4,7 +4,7 @@ import { config } from 'dotenv'
 config({ path: '.dev.vars' })
 
 export default defineConfig({
-  schema: './src/db/index.ts',
+  schema: '../../packages/db/src/index.ts',
   out: './drizzle',
   dialect: 'postgresql',
   dbCredentials: {

@@ -21,6 +21,9 @@
     "doctor:verbose": "npx react-doctor@latest --verbose",
     "doctor:score": "npx react-doctor@latest --score"
   },
+  "dependencies": {
+    "@neondatabase/serverless": "^1.1.0"
+  },
   "devDependencies": {
     "turbo": "^2.0.0",
     "react-doctor": "^0.4.2",

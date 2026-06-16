@@ -1,12 +1,19 @@
-import type { Database } from '@/types/database.types';
+import type { Module, Topic as DbTopic, Task as DbTask } from '@rootcamp/db';
 
-export type Task = Database['public']['Tables']['tasks']['Row'];
+export type Task = Omit<DbTask, 'createdAt' | 'updatedAt'> & {
+  createdAt: string;
+  updatedAt: string;
+};
 
-export type Topic = Database['public']['Tables']['topics']['Row'] & {
+export type Topic = Omit<DbTopic, 'createdAt' | 'updatedAt'> & {
+  createdAt: string;
+  updatedAt: string;
   tasks?: Task[];
 };
 
-export type ModuleData = Database['public']['Tables']['modules']['Row'] & {
+export type ModuleData = Omit<Module, 'createdAt' | 'updatedAt'> & {
+  createdAt: string;
+  updatedAt: string;
   topics?: Topic[];
 };
 

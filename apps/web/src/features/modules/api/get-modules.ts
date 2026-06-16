@@ -11,7 +11,7 @@ export const getModules = async (): Promise<ModuleData[]> => {
   const data = await res.json();
   return (data || []).map((mod: any) => ({
     ...mod,
-    topics: (mod.topics || []).sort((a: any, b: any) => a.order_index - b.order_index)
+    topics: (mod.topics || []).sort((a: any, b: any) => a.orderIndex - b.orderIndex)
   }));
 };
 
