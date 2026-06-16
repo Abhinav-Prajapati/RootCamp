@@ -1,6 +1,6 @@
-import { Lock,Mail } from 'lucide-react';
+import { Loader2, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { Link,useNavigate } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
@@ -23,7 +23,12 @@ export const LoginForm = () => {
       await loginWithEmail(email, password);
       navigate('/modules'); // Or wherever your protected route is
     } catch (err: any) {
-      setError(err.message);
+      const msg = err.message || '';
+      if (msg.includes('fetch') || msg.includes('network')) {
+        setError('Network error. Please try again.');
+      } else {
+        setError('Invalid email or password. Please try again.');
+      }
     } finally {
       setIsLoading(false);
     }
@@ -74,16 +79,18 @@ export const LoginForm = () => {
           disabled={isLoading}
           className="w-full py-3 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
         >
-          <span className="text-sm font-medium transition-colors">
+          <span className="text-sm font-medium transition-colors flex items-center justify-center">
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {isLoading ? 'Logging in...' : 'Login'}
           </span>
         </RippleButton>
 
         <Link
           to="/auth/register"
-          className="text-sm text-center text-muted-foreground hover:text-primary transition-colors mt-6"
+          className="text-sm text-center mt-6 self-center group"
         >
-          Need an account? Register here
+          <span className="text-white/80 group-hover:text-white transition-colors">Need an account?</span>{' '}
+          <span className="text-blue-500 group-hover:text-blue-400 border-b border-blue-500/30 group-hover:border-blue-400 pb-0.5 transition-colors">Register here</span>
         </Link>
       </div>
     </form>

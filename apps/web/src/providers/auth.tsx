@@ -1,16 +1,14 @@
-import type { Session,User } from '@supabase/supabase-js';
-import { jwtDecode } from 'jwt-decode';
-import React, { createContext, use, useEffect, useMemo,useState } from 'react';
+import React, { createContext, use, useMemo } from 'react';
 
 import { logoutUser as logoutUserAPI } from '@/features/auth/api/auth-api';
-import { supabase } from '@/lib/supabase';
+import { useSession } from '@/lib/auth-client';
 import type { Database } from '@/types/database.types';
 
 export type UserRole = Database['public']['Enums']['user_role'] | null;
 
 interface AuthContextType {
-  session: Session | null;
-  user: User | null;
+  session: any | null;
+  user: any | null;
   role: UserRole;
   loading: boolean;
   logoutUser: () => Promise<void>;
@@ -24,60 +22,20 @@ const AuthContext = createContext<AuthContextType>({
   logoutUser: async () => {},
 });
 
-interface SupabaseJwt {
-  app_metadata: {
-    user_role?: UserRole;
-    [key: string]: any;
-  };
-  exp: number;
-  [key: string]: any;
-}
-
 export const AuthProvider = ({ children }: { children: React.ReactNode }) => {
-  const [session, setSession] = useState<Session | null>(null);
-  const [user, setUser] = useState<User | null>(null);
-  const [role, setRole] = useState<UserRole>(null);
-  const [loading, setLoading] = useState(true);
+  const { data, isPending } = useSession();
 
-  useEffect(() => {
-    const fetchProfileAndSetUser = (currentSession: Session | null) => {
-      setSession(currentSession);
-      setUser(currentSession?.user || null);
+  // Better Auth doesn't have a role by default in the base schema, 
+  // so we'll default it to 'user' for now, or you can add a role field to the user table later.
+  const role = (data?.user as any)?.role || 'user';
 
-      if (currentSession?.access_token) {
-        try {
-          const decodedJwt = jwtDecode<SupabaseJwt>(currentSession.access_token);
-          const currentTime = Date.now() / 1000;
-
-          if (decodedJwt.exp && decodedJwt.exp > currentTime) {
-            const jwtRole = decodedJwt.app_metadata?.user_role as UserRole;
-            setRole(jwtRole || 'user');
-          } else {
-            console.warn('Auth token has expired.');
-            setRole(null);
-          }
-        } catch (error) {
-          console.error('Failed to parse JWT:', error);
-          setRole(null);
-        }
-      } else {
-        setRole(null);
-      }
-      setLoading(false);
-    };
-
-    supabase.auth.getSession().then(({ data: { session: initialSession } }) => {
-      fetchProfileAndSetUser(initialSession);
-    });
-
-    const { data: { subscription } } = supabase.auth.onAuthStateChange((_event, currentSession) => {
-      fetchProfileAndSetUser(currentSession);
-    });
-
-    return () => subscription.unsubscribe();
-  }, []);
-
-  const value = useMemo(() => ({ session, user, role, loading, logoutUser: logoutUserAPI }), [session, user, role, loading]);
+  const value = useMemo(() => ({
+    session: data?.session || null,
+    user: data?.user || null,
+    role,
+    loading: isPending,
+    logoutUser: logoutUserAPI,
+  }), [data, isPending]);
 
   return (
     <AuthContext.Provider value={value}>

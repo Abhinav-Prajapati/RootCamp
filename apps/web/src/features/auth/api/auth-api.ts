@@ -1,18 +1,18 @@
-import { supabase } from '@/lib/supabase';
+import { signIn, signUp, signOut } from '@/lib/auth-client';
 
 export const loginWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signInWithPassword({ email, password });
+  const { data, error } = await signIn.email({ email, password });
   if (error) throw error;
   return data;
 };
 
-export const registerWithEmail = async (email: string, password: string) => {
-  const { data, error } = await supabase.auth.signUp({ email, password });
+export const registerWithEmail = async (name: string, email: string, password: string) => {
+  const { data, error } = await signUp.email({ name, email, password });
   if (error) throw error;
   return data;
 };
 
 export const logoutUser = async () => {
-  const { error } = await supabase.auth.signOut();
+  const { error } = await signOut();
   if (error) throw error;
 };

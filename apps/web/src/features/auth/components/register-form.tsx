@@ -1,6 +1,6 @@
-import { Lock,Mail } from 'lucide-react';
+import { Loader2, Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
-import { Link } from 'react-router-dom';
+import { Link, useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
@@ -8,6 +8,8 @@ import { RippleButton } from '@/components/ui/ripple-button';
 import { registerWithEmail } from '../api/auth-api';
 
 export const RegisterForm = () => {
+  const navigate = useNavigate();
+  const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -19,10 +21,18 @@ export const RegisterForm = () => {
     setAuthMessage({ type: '', text: '' });
 
     try {
-      await registerWithEmail(email, password);
-      setAuthMessage({ type: 'success', text: 'Registration successful! Please check your email to confirm.' });
+      await registerWithEmail(name, email, password);
+      setAuthMessage({ type: 'success', text: 'Account created! Redirecting...' });
+      setTimeout(() => navigate('/modules'), 1000);
     } catch (err: any) {
-      setAuthMessage({ type: 'error', text: err.message });
+      const msg = err.message || '';
+      if (msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('already')) {
+        setAuthMessage({ type: 'error', text: 'An account with this email already exists.' });
+      } else if (msg.includes('fetch') || msg.includes('network')) {
+        setAuthMessage({ type: 'error', text: 'Network error. Please try again.' });
+      } else {
+        setAuthMessage({ type: 'error', text: 'Unable to create account. Please check your details.' });
+      }
     } finally {
       setIsLoading(false);
     }
@@ -31,6 +41,20 @@ export const RegisterForm = () => {
   return (
     <form onSubmit={handleRegister} className="space-y-4">
       <div className="space-y-4">
+        <div className="space-y-2">
+          <label className="text-sm font-medium text-foreground ml-1">Name</label>
+          <div className="relative">
+            <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
+            <Input
+              type="text"
+              placeholder="John Doe"
+              value={name}
+              onChange={(e) => setName(e.target.value)}
+              required
+              className="pl-10 bg-black/40 border-white/5 text-foreground h-12 rounded-xl focus-visible:ring-primary/50 focus-visible:border-primary/50 transition-all placeholder:text-muted-foreground/30"
+            />
+          </div>
+        </div>
         <div className="space-y-2">
           <label className="text-sm font-medium text-foreground ml-1">Email</label>
           <div className="relative">
@@ -76,16 +100,18 @@ export const RegisterForm = () => {
           disabled={isLoading}
           className="w-full py-3 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
         >
-          <span className="text-sm font-medium transition-colors">
+          <span className="text-sm font-medium transition-colors flex items-center justify-center">
+            {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {isLoading ? 'Signing up...' : 'Sign Up'}
           </span>
         </RippleButton>
 
         <Link
           to="/auth/login"
-          className="text-sm text-center text-muted-foreground hover:text-primary transition-colors mt-6"
+          className="text-sm text-center mt-6 self-center group"
         >
-          Already have an account? Login here
+          <span className="text-white/80 group-hover:text-white transition-colors">Already have an account?</span>{' '}
+          <span className="text-blue-500 group-hover:text-blue-400 border-b border-blue-500/30 group-hover:border-blue-400 pb-0.5 transition-colors">Login here</span>
         </Link>
       </div>
     </form>
