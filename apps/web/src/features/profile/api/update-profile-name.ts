@@ -1,20 +1,21 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
 export type UpdateProfileNameDTO = {
   userId: string;
   name: string;
 };
 
-export const updateProfileName = async ({ userId, name }: UpdateProfileNameDTO) => {
-  const { error } = await supabase
-    .from('profiles')
-    .update({ name })
-    .eq('id', userId);
+export const updateProfileName = async ({ name }: UpdateProfileNameDTO) => {
+  const res = await apiClient.api.profile.$patch({
+    json: { name },
+  });
 
-  if (error) throw error;
+  if (!res.ok) {
+    throw new Error('Failed to update profile name');
+  }
 };
 
 type UseUpdateProfileNameOptions = {
@@ -25,7 +26,7 @@ export const useUpdateProfileName = ({ mutationConfig }: UseUpdateProfileNameOpt
   const queryClient = useQueryClient();
   return useMutation({
     onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       mutationConfig?.onSuccess?.(...args);
     },
     ...mutationConfig,

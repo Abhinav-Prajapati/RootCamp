@@ -1,3 +1,5 @@
-import type { Database } from '@/types/database.types';
+import type { InferResponseType } from 'hono/client';
+import { apiClient } from '@/lib/api-client';
 
-export type UserProfile = Database['public']['Tables']['profiles']['Row'];
+type ProfileResponse = InferResponseType<typeof apiClient.api.profile.$get>;
+export type UserProfile = ProfileResponse extends { user: infer U } ? U : any;

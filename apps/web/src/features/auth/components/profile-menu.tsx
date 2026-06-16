@@ -46,7 +46,7 @@ export const ProfileMenu = () => {
       <DropdownMenuTrigger asChild>
         <Button variant="ghost" className="gap-2 px-2 py-1.5 h-auto hover:bg-background/50 focus-visible:ring-0">
           <Avatar className="h-8 w-8 border border-primary/20">
-            <AvatarImage src={profile?.avatar_url || ''} alt={displayName} />
+            <AvatarImage src={profile?.image || ''} alt={displayName} />
             <AvatarFallback className="bg-background/50">
               <User className="w-4 h-4 text-primary" />
             </AvatarFallback>

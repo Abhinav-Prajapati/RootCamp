@@ -56,7 +56,7 @@ export const ProfilePage = () => {
                 {/* Avatar Section */}
                 <div className="relative group shrink-0">
                   <Avatar className="w-32 h-32 border-2 border-primary/20 shadow-lg shadow-primary/10">
-                    <AvatarImage src={profile?.avatar_url || ''} alt={profile?.name || 'User'} className="object-cover" />
+                    <AvatarImage src={profile?.image || ''} alt={profile?.name || 'User'} className="object-cover" />
                     <AvatarFallback className="bg-background">
                       <User className="w-12 h-12 text-primary/40" />
                     </AvatarFallback>
@@ -83,8 +83,8 @@ export const ProfilePage = () => {
                       <Calendar className="w-5 h-5 text-primary" />
                       <span className="text-base">
                         Member since{' '}
-                        {profile?.created_at
-                          ? new Date(profile.created_at).toLocaleDateString('en-US', {
+                        {profile?.createdAt
+                          ? new Date(profile.createdAt).toLocaleDateString('en-US', {
                             year: 'numeric',
                             month: 'long',
                           })
@@ -112,8 +112,8 @@ export const ProfilePage = () => {
                       <Flag className="w-6 h-6 text-primary" />
                       <p className="text-sm font-medium text-muted-foreground">Role</p>
                     </div>
-                    <p className="text-3xl font-semibold text-foreground">
-                      {profile?.role === 'admin' ? 'Admin' : 'Student'}
+                    <p className="text-3xl font-semibold text-foreground capitalize">
+                      {profile?.userType || 'Student'}
                     </p>
                   </div>
 
@@ -130,7 +130,7 @@ export const ProfilePage = () => {
                       <p className="text-sm font-medium text-muted-foreground">Modules Completed</p>
                     </div>
                     <p className="text-3xl font-semibold text-foreground">
-                      {profile?.modules_completed ?? 0}
+                      {profile?.modulesCompleted ?? 0}
                     </p>
                   </div>
 
@@ -147,7 +147,7 @@ export const ProfilePage = () => {
                       <p className="text-sm font-medium text-muted-foreground">Total XP</p>
                     </div>
                     <p className="text-3xl font-semibold text-foreground">
-                      {profile?.total_xp ?? 0} XP
+                      {profile?.totalXp ?? 0} XP
                     </p>
                   </div>
 

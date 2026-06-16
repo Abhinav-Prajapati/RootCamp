@@ -2,6 +2,7 @@ import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
 import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
 export type UploadProfilePictureDTO = {
   userId: string;
@@ -28,12 +29,13 @@ export const uploadProfilePicture = async ({ userId, file }: UploadProfilePictur
   const avatarUrl = publicUrlData?.publicUrl;
 
   // Update profile with avatar URL
-  const { error: updateError } = await supabase
-    .from('profiles')
-    .update({ avatar_url: avatarUrl })
-    .eq('id', userId);
+  const res = await apiClient.api.profile.$patch({
+    json: { image: avatarUrl }
+  });
 
-  if (updateError) throw updateError;
+  if (!res.ok) {
+    throw new Error('Failed to update profile image');
+  }
 
   return avatarUrl;
 };
@@ -46,7 +48,7 @@ export const useUploadProfilePicture = ({ mutationConfig }: UseUploadProfilePict
   const queryClient = useQueryClient();
   return useMutation({
     onSuccess: (...args) => {
-      queryClient.invalidateQueries({ queryKey: ['profile'] });
+      queryClient.invalidateQueries({ queryKey: ['userProfile'] });
       mutationConfig?.onSuccess?.(...args);
     },
     ...mutationConfig,

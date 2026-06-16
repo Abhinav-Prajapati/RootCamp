@@ -1,8 +1,9 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { neon } from '@neondatabase/serverless'
-import { drizzle } from 'drizzle-orm/neon-http'
+
 import { authRoutes } from './routes/auth'
+import { profileRoutes } from './routes/profile'
 
 type Bindings = {
   DATABASE_URL: string
@@ -25,6 +26,7 @@ app.use('/*', (c, next) => {
 })
 
 app.route('/', authRoutes)
+app.route('/api/profile', profileRoutes)
 
 app.get('/', (c) => {
   return c.text('Hono API is running!')
@@ -45,7 +47,6 @@ const routes = app
   .get('/api/db-test', async (c) => {
     try {
       const sql = neon(c.env.DATABASE_URL)
-      const db = drizzle(sql)
       const result = await sql`SELECT 1 as connection_test`
       return c.json({
         success: true,
@@ -60,6 +61,7 @@ const routes = app
       }, 500)
     }
   })
+  .route('/api/profile', profileRoutes)
 
 export type AppType = typeof routes
 

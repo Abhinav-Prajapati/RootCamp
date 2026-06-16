@@ -25,7 +25,7 @@ interface EditProfileModalProps {
 export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) => {
   const [name, setName] = useState(profile?.name || '');
   const selectedFile = useRef<File | null>(null);
-  const [previewUrl, setPreviewUrl] = useState<string>(profile?.avatar_url || '');
+  const [previewUrl, setPreviewUrl] = useState<string>(profile?.image || '');
   const [isOpen, setIsOpen] = useState(false);
   const fileInputRef = useRef<HTMLInputElement>(null);
 
