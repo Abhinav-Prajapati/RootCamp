@@ -7,6 +7,13 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
+# Turborepo
+.turbo
+
+# Wrangler
+.wrangler
+
+# Vite
 node_modules
 dist
 dist-ssr
