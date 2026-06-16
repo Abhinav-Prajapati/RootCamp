@@ -45,3 +45,5 @@ public/*.img
 *.xml
 
 *.zst
+
+.dev.vars
