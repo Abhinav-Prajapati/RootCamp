@@ -1,33 +1,29 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
-import { supabase } from '@/lib/supabase';
-import { useAuth } from '@/providers/auth';
+import { apiClient } from '@/lib/api-client';
 
 export const useCompleteTopic = () => {
   const queryClient = useQueryClient();
-  const { user } = useAuth();
 
   return useMutation({
     mutationFn: async ({ topicId }: { topicId: string }) => {
-      if (!user) throw new Error('Not authenticated');
-
-      const { data, error } = await supabase.rpc('complete_topic', {
-        p_user_id: user.id,
-        p_topic_id: topicId,
+      const res = await apiClient.api.progress.topic[':topicId'].complete.$post({
+        param: { topicId },
       });
 
-      if (error) {
-        throw error;
+      if (!res.ok) {
+        const data = await res.json();
+        throw new Error((data as any).message || 'Failed to complete topic');
       }
 
-      return data;
+      return res.json();
     },
     onSuccess: () => {
-      // Invalidate relevant queries to fetch fresh progress and user XP
       queryClient.invalidateQueries({ queryKey: ['topicProgress'] });
       queryClient.invalidateQueries({ queryKey: ['userProgress'] });
       queryClient.invalidateQueries({ queryKey: ['module'] });
       queryClient.invalidateQueries({ queryKey: ['user-profile'] });
+      queryClient.invalidateQueries({ queryKey: ['profile'] });
     },
     onError: (error) => {
       console.error('Error completing topic:', error);

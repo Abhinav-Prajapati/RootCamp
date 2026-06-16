@@ -9,9 +9,9 @@ export const ProtectedRoute = ({
   allowedRoles,
 }: {
   children: React.ReactNode;
-  allowedRoles: string[];
+  allowedRoles?: string[];
 }) => {
-  const { role, loading } = useAuth();
+  const { user, role, loading } = useAuth();
 
   if (loading) {
     return (
@@ -24,7 +24,11 @@ export const ProtectedRoute = ({
     );
   }
 
-  if (!role || !allowedRoles.includes(role)) {
+  if (!user) {
+    return <Navigate to="/auth/login" replace />;
+  }
+
+  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
     return <Navigate to="/" replace />;
   }
 

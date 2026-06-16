@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
-export const deleteTask = async (id: string): Promise<void> => {
-  const { error } = await supabase.from('tasks').delete().eq('id', id);
-  if (error) throw error;
+export const deleteTask = async (id: string) => {
+  const res = await apiClient.api.modules.tasks[':id'].$delete({ param: { id } });
+  if (!res.ok) throw new Error('Failed to delete task');
+  return res.json();
 };
 
 type UseDeleteTaskOptions = {

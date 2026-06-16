@@ -9,7 +9,7 @@ type Bindings = {
 
 const authRoutes = new Hono<{ Bindings: Bindings }>()
 
-authRoutes.all('/api/auth/*', (c) => {
+authRoutes.all('/*', (c) => {
   const auth = createAuth(c.env)
   return auth.handler(c.req.raw)
 })

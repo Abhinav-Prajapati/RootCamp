@@ -1,11 +1,12 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
-export const deleteTopic = async (id: string): Promise<void> => {
-  const { error } = await supabase.from('topics').delete().eq('id', id);
-  if (error) throw error;
+export const deleteTopic = async (id: string) => {
+  const res = await apiClient.api.modules.topics[':id'].$delete({ param: { id } });
+  if (!res.ok) throw new Error('Failed to delete topic');
+  return res.json();
 };
 
 type UseDeleteTopicOptions = {

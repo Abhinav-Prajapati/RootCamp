@@ -1,21 +1,14 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { QueryConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
+import type { ModuleData, Topic } from '../types';
 
-export const getModuleBySlug = async (slug: string) => {
-  const { data, error } = await supabase
-    .from('modules')
-    .select('*, topics(*, tasks(*))')
-    .eq('slug', slug)
-    .eq('is_published', true)
-    .order('order_index', { referencedTable: 'topics', ascending: true })
-    .order('order_index', { referencedTable: 'topics.tasks', ascending: true })
-    .single();
-
-  if (error || !data) throw new Error('Module not found');
-
-  return { modData: data, topicsData: data.topics ?? [] };
+export const getModuleBySlug = async (slug: string): Promise<{ modData: ModuleData; topicsData: Topic[] }> => {
+  const res = await apiClient.api.modules[':slug'].$get({ param: { slug } });
+  if (!res.ok) throw new Error('Module not found');
+  const data = await res.json();
+  return { modData: data as unknown as ModuleData, topicsData: (data as any).topics ?? [] };
 };
 
 export const getModuleBySlugQueryOptions = (slug: string) => {

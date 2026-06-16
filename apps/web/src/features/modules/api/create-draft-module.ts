@@ -1,31 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
-import { nanoid } from 'nanoid';
+// removed nanoid
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
+import type { ModuleData } from '../types';
 
 import { getModulesQueryOptions } from './get-modules';
 
-export const createDraftModule = async (userId: string) => {
-  const nano = nanoid(10).toLowerCase();
-  const newId = `module_${nano}`;
-  const slug = `new-module-${nano}`;
-
-  const { data, error } = await supabase
-    .from('modules')
-    .insert({
-      id: newId,
-      slug: slug,
-      title: "New Unnamed Mission",
-      difficulty: "Easy",
-      type: "GUIDED",
-      created_by: userId
-    })
-    .select('*, topics(*, tasks(*))')
-    .single();
-
-  if (error) throw error;
-  return data;
+export const createDraftModule = async (): Promise<ModuleData> => {
+  const res = await apiClient.api.modules.$post();
+  if (!res.ok) throw new Error('Failed to create draft module');
+  return (await res.json()) as unknown as ModuleData;
 };
 
 type UseCreateDraftModuleOptions = {

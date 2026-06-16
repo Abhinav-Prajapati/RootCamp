@@ -1,6 +1,9 @@
 import { neon } from '@neondatabase/serverless'
 import { drizzle } from 'drizzle-orm/neon-http'
-import * as schema from './auth-schema'
+import * as authSchema from './auth-schema'
+import * as modulesSchema from './modules-schema'
+
+const schema = { ...authSchema, ...modulesSchema }
 
 export function createDb(databaseUrl: string) {
   const sql = neon(databaseUrl)
@@ -9,3 +12,4 @@ export function createDb(databaseUrl: string) {
 
 export type Db = ReturnType<typeof createDb>
 export * from './auth-schema'
+export * from './modules-schema'

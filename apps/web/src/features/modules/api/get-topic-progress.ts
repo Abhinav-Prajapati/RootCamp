@@ -1,29 +1,18 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { QueryConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
-export const getTopicProgress = async (userId: string) => {
-  const { data, error } = await supabase
-    .from('topic_progress')
-    .select('topic_id, status')
-    .eq('user_id', userId);
-
-  if (error) throw error;
-
-  const topicProgress: Record<string, string> = {};
-  if (data) {
-    data.forEach((p: any) => {
-      topicProgress[p.topic_id] = p.status;
-    });
-  }
-  return topicProgress;
+export const getTopicProgress = async (): Promise<Record<string, string>> => {
+  const res = await apiClient.api.progress.user.topics.$get();
+  if (!res.ok) throw new Error('Failed to fetch topic progress');
+  return await res.json() as Record<string, string>;
 };
 
-const getTopicProgressQueryOptions = (userId: string) => {
+export const getTopicProgressQueryOptions = (userId: string) => {
   return queryOptions({
     queryKey: ['topicProgress', userId],
-    queryFn: () => getTopicProgress(userId),
+    queryFn: () => getTopicProgress(),
     enabled: !!userId,
   });
 };

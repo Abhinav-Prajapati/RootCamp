@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
 
 import { getUserProgressQueryOptions } from './get-user-progress';
 
@@ -11,16 +10,17 @@ export type SaveUserProgressDTO = {
   status: 'passed' | 'failed';
 };
 
-export const saveUserProgress = async ({ userId, taskId, status }: SaveUserProgressDTO) => {
-  const { error } = await supabase
-    .from('user_progress')
-    .upsert({
-      user_id: userId,
-      task_id: taskId,
-      status: status
-    }, { onConflict: 'user_id, task_id' });
+export const saveUserProgress = async ({ taskId, status }: SaveUserProgressDTO) => {
+  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8787';
+  const res = await fetch(`${apiUrl}/api/progress/task/${taskId}/complete`, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json' },
+    body: JSON.stringify({ status }),
+    credentials: 'include',
+  });
 
-  if (error) throw error;
+  if (!res.ok) throw new Error('Failed to save progress');
+  return res.json();
 };
 
 type UseSaveUserProgressOptions = {

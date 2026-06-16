@@ -10,7 +10,11 @@ export type ModuleData = Database['public']['Tables']['modules']['Row'] & {
   topics?: Topic[];
 };
 
-export type UserProgress = Database['public']['Tables']['user_progress']['Row'];
+export type UserProgress = {
+  userId: string;
+  taskId: string;
+  status: 'passed' | 'failed';
+};
 
 export type CourseExportData = {
   version: string;

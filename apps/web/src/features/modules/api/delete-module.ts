@@ -1,14 +1,16 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { apiClient } from '@/lib/api-client';
 
 import { getModulesQueryOptions } from './get-modules';
+// removed getPublishedModulesQueryOptions
 
 // 1. Mutator function
-export const deleteModule = async (id: string): Promise<void> => {
-  const { error } = await supabase.from('modules').delete().eq('id', id);
-  if (error) throw error;
+export const deleteModule = async (id: string) => {
+  const res = await apiClient.api.modules[':id'].$delete({ param: { id } });
+  if (!res.ok) throw new Error('Failed to delete module');
+  return res.json();
 };
 
 // 2. Custom Hook configuration

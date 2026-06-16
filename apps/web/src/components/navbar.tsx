@@ -9,7 +9,7 @@ import { useAuth } from "@/providers/auth";
 
 const protectedLinks = [
   { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-  { label: 'Course Editor', href: '/admin-dashboard/courses', icon: TerminalIcon, adminOnly: true },
+  { label: 'Module Editor', href: '/edit-module', icon: TerminalIcon, adminOnly: false },
   { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
 ];
 

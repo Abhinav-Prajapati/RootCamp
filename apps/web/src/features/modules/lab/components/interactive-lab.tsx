@@ -15,7 +15,7 @@ import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/animated-terminal';
 import { useEmulatorStore } from '@/features/emulator/store';
 
-import { useCompleteTopic } from '../../api/complete-topic';
+
 import { handleGraderResult } from '@/features/grader/handle-grader-result';
 import { useGrader } from '@/features/grader/use-grader';
 import { useTaskRunner } from '@/features/grader/use-task-runner';
@@ -84,8 +84,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     runCleanup,
   });
 
-  const { mutate: completeTopic } = useCompleteTopic();
-
   useEffect(() => {
     const handleTaskCompleted = (event: Event) => {
       const customEvent = event as CustomEvent<{ taskId: string; xp: number }>;
@@ -97,17 +95,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
     window.addEventListener('taskCompleted', handleTaskCompleted);
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
   }, []);
-
-
-
-  const topicIdToComplete = activeTopic?.id;
-  useEffect(() => {
-    if (topicIdToComplete) {
-      return () => {
-        completeTopic({ topicId: topicIdToComplete });
-      };
-    }
-  }, [topicIdToComplete, completeTopic]);
 
   const handleTerminalToggle = useCallback(() => {
     isRunning ? stopEmulator() : startEmulator();

@@ -1,19 +1,14 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { QueryConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
-
+import { apiClient } from '@/lib/api-client';
 import type { ModuleData } from '../types';
 
 // 1. Fetcher function
 export const getModules = async (): Promise<ModuleData[]> => {
-  const { data, error } = await supabase
-    .from('modules')
-    .select('*, topics(*, tasks(*))')
-    .order('created_at', { ascending: false });
-
-  if (error) throw error;
-
+  const res = await apiClient.api.modules.$get();
+  if (!res.ok) throw new Error('Failed to fetch modules');
+  const data = await res.json();
   return (data || []).map((mod: any) => ({
     ...mod,
     topics: (mod.topics || []).sort((a: any, b: any) => a.order_index - b.order_index)

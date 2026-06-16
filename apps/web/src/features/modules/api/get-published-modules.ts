@@ -1,8 +1,7 @@
 import { queryOptions, useQuery } from '@tanstack/react-query';
 
 import type { QueryConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
-
+import { apiClient } from '@/lib/api-client';
 import type { ModuleData } from '../types';
 
 export type ModuleWithCreator = ModuleData & {
@@ -13,14 +12,10 @@ export type ModuleWithCreator = ModuleData & {
 };
 
 export const getPublishedModules = async (): Promise<ModuleWithCreator[]> => {
-  const { data, error } = await supabase
-    .from('modules')
-    .select('*, topics(tasks(id)), creator_profile:profiles!created_by(name, avatar_url)')
-    .eq('is_published', true)
-    .order('created_at', { ascending: true });
-
-  if (error) throw error;
-  return (data || []) as unknown as ModuleWithCreator[];
+  const res = await apiClient.api.modules.$get({ query: { published: 'true' } });
+  if (!res.ok) throw new Error('Failed to fetch published modules');
+  const data = await res.json();
+  return data as unknown as ModuleWithCreator[];
 };
 
 export const getPublishedModulesQueryOptions = () => {

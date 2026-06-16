@@ -56,7 +56,7 @@ export function useModulesList() {
   const filteredModules = useMemo(() => {
     return allModules.filter((module) => {
       const matchesSearch = module.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-        module.tags.some((tag) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
+        module.tags.some((tag: string) => tag.toLowerCase().includes(searchQuery.toLowerCase()));
 
       const matchesDifficulty = difficultyFilter === "All Difficulty" || module.difficulty === difficultyFilter;
 

@@ -51,17 +51,17 @@ export const createAppRouter = () =>
       ),
     },
     {
-      path: "/admin-dashboard/courses",
+      path: "/edit-module",
       element: (
-        <ProtectedRoute allowedRoles={['admin', 'editor']}>
+        <ProtectedRoute>
           <CourseEditorRoute />
         </ProtectedRoute>
       ),
     },
     {
-      path: "/admin-dashboard/courses/edit/:slug",
+      path: "/edit-module/:slug",
       element: (
-        <ProtectedRoute allowedRoles={['admin', 'editor']}>
+        <ProtectedRoute>
           <CourseEditorRoute />
         </ProtectedRoute>
       ),
