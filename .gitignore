@@ -10,6 +10,9 @@ lerna-debug.log*
 # Turborepo
 .turbo
 
+# Wrangler
+.wrangler
+
 # Vite
 node_modules
 dist
