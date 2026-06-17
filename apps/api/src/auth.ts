@@ -1,6 +1,5 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
-import { createDb } from '@rootcamp/db'
 import type { Db } from '@rootcamp/db'
 
 type Env = {
