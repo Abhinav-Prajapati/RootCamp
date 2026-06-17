@@ -23,6 +23,15 @@ export function createAuth(env: Bindings, db: Db) {
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.BETTER_AUTH_TRUSTED_ORIGINS ? env.BETTER_AUTH_TRUSTED_ORIGINS.split(',') : [],
     database: drizzleAdapter(db, { provider: 'pg' }),
+    user: {
+      additionalFields: {
+        role: {
+          type: "string",
+          required: false,
+          defaultValue: "student"
+        }
+      }
+    },
     emailAndPassword: {
       enabled: true,
     },
