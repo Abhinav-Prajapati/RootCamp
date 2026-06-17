@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import { createDb } from '@rootcamp/db'
+import type { Db } from '@rootcamp/db'
 import { user as userTable } from '@rootcamp/db'
 import { eq } from 'drizzle-orm'
 
@@ -14,6 +14,7 @@ type Bindings = {
 type Variables = {
   user: any
   session: any
+  db: Db
 }
 
 const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
@@ -23,7 +24,7 @@ app.use('/*', authMiddleware)
 const profileRoutes = app
   .get('/', async (c) => {
     const sessionUser = c.get('user')
-    const db = createDb(c.env.DATABASE_URL)
+    const db = c.get('db')
 
     const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
 
@@ -56,7 +57,7 @@ const profileRoutes = app
     if (body.name !== undefined) updates.name = body.name
     if (body.image !== undefined) updates.image = body.image
 
-    const db = createDb(c.env.DATABASE_URL)
+    const db = c.get('db')
     await db.update(userTable).set(updates).where(eq(userTable.id, sessionUser.id))
 
     return c.json({

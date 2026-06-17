@@ -7,10 +7,10 @@ type Bindings = {
   BETTER_AUTH_URL: string
 }
 
-const authRoutes = new Hono<{ Bindings: Bindings }>()
+const authRoutes = new Hono<{ Bindings: Bindings, Variables: { db: import('@rootcamp/db').Db } }>()
 
 authRoutes.all('/*', (c) => {
-  const auth = createAuth(c.env)
+  const auth = createAuth(c.env, c.get('db'))
   return auth.handler(c.req.raw)
 })
 

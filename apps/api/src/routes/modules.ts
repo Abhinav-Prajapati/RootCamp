@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import { createDb } from '@rootcamp/db'
+import type { Db } from '@rootcamp/db'
 import {
   getAllModules,
   getPublishedModules,
@@ -16,12 +16,15 @@ type Env = {
   Bindings: {
     DATABASE_URL: string
   }
+  Variables: {
+    db: Db
+  }
 }
 
 export const moduleRoutes = new Hono<Env>()
   .get('/', async (c) => {
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const isPublishedOnly = c.req.query('published') === 'true'
       const mods = isPublishedOnly 
         ? await getPublishedModules(db)
@@ -34,7 +37,7 @@ export const moduleRoutes = new Hono<Env>()
   })
   .get('/:slug', async (c) => {
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const slug = c.req.param('slug')
       const mod = await getModuleBySlug(db, slug)
       if (!mod) {
@@ -51,7 +54,7 @@ export const moduleRoutes = new Hono<Env>()
   .post('/', async (c) => {
     try {
       const user = c.get('user')
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const newMod = await createDraftModule(db, user.id)
       return c.json(newMod)
     } catch (e: any) {
@@ -69,7 +72,7 @@ export const moduleRoutes = new Hono<Env>()
         return c.json({ message: 'ID mismatch' }, 400)
       }
 
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const result = await saveModuleFull(db, user.id, body)
       return c.json(result)
     } catch (e: any) {
@@ -81,7 +84,7 @@ export const moduleRoutes = new Hono<Env>()
   .delete('/:id', async (c) => {
     try {
       const user = c.get('user')
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const id = c.req.param('id')
       await deleteModule(db, id, user.id)
       return c.json({ success: true })
@@ -95,7 +98,7 @@ export const moduleRoutes = new Hono<Env>()
   .delete('/topics/:id', async (c) => {
     try {
       const user = c.get('user')
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const id = c.req.param('id')
       await deleteTopic(db, id, user.id)
       return c.json({ success: true })
@@ -109,7 +112,7 @@ export const moduleRoutes = new Hono<Env>()
   .delete('/tasks/:id', async (c) => {
     try {
       const user = c.get('user')
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const id = c.req.param('id')
       await deleteTask(db, id, user.id)
       return c.json({ success: true })

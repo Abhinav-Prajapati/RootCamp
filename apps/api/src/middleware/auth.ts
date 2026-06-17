@@ -13,9 +13,10 @@ export const authMiddleware = createMiddleware<{
   Variables: {
     user: any
     session: any
+    db: import('@rootcamp/db').Db
   }
 }>(async (c, next) => {
-  const auth = createAuth(c.env)
+  const auth = createAuth(c.env, c.get('db'))
   const session = await auth.api.getSession({
     headers: c.req.raw.headers,
   })

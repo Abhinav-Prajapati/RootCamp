@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import { createDb } from '@rootcamp/db'
+import type { Db } from '@rootcamp/db'
 import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
 
 type Env = {
@@ -10,12 +10,12 @@ type Env = {
   }
 }
 
-export const progressRoutes = new Hono<Env>()
+export const progressRoutes = new Hono<Env & { Variables: { db: Db } }>()
   .use('*', authMiddleware)
   .get('/user/tasks', async (c) => {
     const currentUser = c.get('user')
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const progressMap = await getUserTaskProgress(db, currentUser.id)
       return c.json(progressMap)
     } catch (e: any) {
@@ -26,7 +26,7 @@ export const progressRoutes = new Hono<Env>()
   .get('/user/topics', async (c) => {
     const currentUser = c.get('user')
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const progressMap = await getUserTopicProgress(db, currentUser.id)
       return c.json(progressMap)
     } catch (e: any) {
@@ -54,7 +54,7 @@ export const progressRoutes = new Hono<Env>()
     }
 
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const result = await completeTask(db, currentUser.id, taskId, status)
       return c.json(result)
     } catch (e: any) {
@@ -74,7 +74,7 @@ export const progressRoutes = new Hono<Env>()
     }
 
     try {
-      const db = createDb(c.env.DATABASE_URL)
+      const db = c.get('db')
       const result = await completeTopic(db, currentUser.id, topicId)
       return c.json(result)
     } catch (e: any) {

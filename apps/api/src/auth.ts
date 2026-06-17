@@ -1,6 +1,7 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
 import { createDb } from '@rootcamp/db'
+import type { Db } from '@rootcamp/db'
 
 type Env = {
   DATABASE_URL: string
@@ -9,12 +10,14 @@ type Env = {
   BETTER_AUTH_TRUSTED_ORIGINS?: string
 }
 
-export function createAuth(env: Env) {
+export function createAuth(env: Env, db: Db) {
   if (!env.BETTER_AUTH_TRUSTED_ORIGINS) {
     console.error('[Auth Error] No trusted origin found. Please set BETTER_AUTH_TRUSTED_ORIGINS in your environment variables.');
   }
 
-  const db = createDb(env.DATABASE_URL)
+  if (!db) {
+    throw new Error('[Auth Error] Database instance (Db) is required for createAuth')
+  }
 
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,

@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
-// removed neon
+import { dbMiddleware } from './middleware/db'
 
 import { authRoutes } from './routes/auth'
 import { profileRoutes } from './routes/profile'
@@ -14,8 +14,9 @@ type Bindings = {
   BETTER_AUTH_TRUSTED_ORIGINS?: string
 }
 
-const app = new Hono<{ Bindings: Bindings }>()
+const app = new Hono<{ Bindings: Bindings, Variables: { db: import('@rootcamp/db').Db } }>()
 
+app.use('/*', dbMiddleware)
 app.use('/*', (c, next) => {
   if (!c.env.BETTER_AUTH_TRUSTED_ORIGINS) {
     console.error('[CORS Error] No trusted origin found. Please set BETTER_AUTH_TRUSTED_ORIGINS in your environment variables.');
