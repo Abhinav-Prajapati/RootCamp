@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
+import { abilityMiddleware } from '../middleware/ability'
 
 import {
   getAllModules,
@@ -44,6 +45,7 @@ export const moduleRoutes = new Hono<AppEnv>()
   })
   // Protected routes below
   .use('*', authMiddleware)
+  .use('*', abilityMiddleware)
   .post('/', async (c) => {
     try {
       const user = c.get('user')

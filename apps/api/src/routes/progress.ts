@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
+import { abilityMiddleware } from '../middleware/ability'
 
 import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
 
@@ -7,6 +8,7 @@ import type { AppEnv } from '../types'
 
 export const progressRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
+  .use('*', abilityMiddleware)
   .get('/user/tasks', async (c) => {
     const currentUser = c.get('user')
     try {

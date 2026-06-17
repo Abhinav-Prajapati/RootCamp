@@ -1,4 +1,4 @@
-import type { Db } from '@rootcamp/db'
+import type { Db, AppAbility } from '@rootcamp/db'
 import type { Auth } from './auth'
 
 export type Bindings = {
@@ -12,6 +12,7 @@ export type Variables = {
   db: Db
   user: Auth['$Infer']['Session']['user']
   session: Auth['$Infer']['Session']['session']
+  ability: AppAbility
 }
 
 export type AppEnv = {

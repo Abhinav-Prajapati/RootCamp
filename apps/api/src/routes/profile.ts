@@ -1,5 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
+import { abilityMiddleware } from '../middleware/ability'
 
 import { user as userTable } from '@rootcamp/db'
 import { eq } from 'drizzle-orm'
@@ -9,6 +10,7 @@ import type { AppEnv } from '../types'
 const app = new Hono<AppEnv>()
 
 app.use('/*', authMiddleware)
+app.use('/*', abilityMiddleware)
 
 const profileRoutes = app
   .get('/', async (c) => {
