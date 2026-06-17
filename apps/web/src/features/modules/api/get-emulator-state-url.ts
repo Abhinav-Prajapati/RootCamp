@@ -1,4 +1,4 @@
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/storage-client';
 
 /**
  * Gets the public URL for the default emulator state file from Supabase.

@@ -1,6 +1,6 @@
 import { useCallback,useState } from 'react';
 
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/storage-client';
 
 import type { CourseExportData, ModuleData } from '../../types';
 

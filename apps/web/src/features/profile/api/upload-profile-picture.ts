@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/supabase';
+import { supabase } from '@/lib/storage-client';
 import { apiClient } from '@/lib/api-client';
 
 export type UploadProfilePictureDTO = {
