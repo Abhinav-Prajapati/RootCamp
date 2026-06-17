@@ -4,7 +4,12 @@ import type { Db } from '@rootcamp/db'
 
 import type { Bindings } from './types'
 
+let authInstance: any = null;
+
 export function createAuth(env: Bindings, db: Db) {
+  if (authInstance) {
+    return authInstance;
+  }
   if (!env.BETTER_AUTH_TRUSTED_ORIGINS) {
     console.error('[Auth Error] No trusted origin found. Please set BETTER_AUTH_TRUSTED_ORIGINS in your environment variables.');
   }
@@ -13,7 +18,7 @@ export function createAuth(env: Bindings, db: Db) {
     throw new Error('[Auth Error] Database instance (Db) is required for createAuth')
   }
 
-  return betterAuth({
+  authInstance = betterAuth({
     secret: env.BETTER_AUTH_SECRET,
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.BETTER_AUTH_TRUSTED_ORIGINS ? env.BETTER_AUTH_TRUSTED_ORIGINS.split(',') : [],
@@ -28,6 +33,8 @@ export function createAuth(env: Bindings, db: Db) {
       },
     },
   })
+
+  return authInstance;
 }
 
 export type Auth = ReturnType<typeof createAuth>
