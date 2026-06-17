@@ -10,20 +10,19 @@ export function defineAbilityFor(user: User): AppAbility {
   const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility)
 
   if (user.role === 'admin') {
-    can('manage', 'all')   // admins can do anything
+    can('manage', 'all')
   }
 
   if (user.role === 'creator' || user.role === 'admin') {
     can('create', 'Module')
-    can('update', 'Module', { createdBy: user.id })   // only own modules
+    can('update', 'Module', { createdBy: user.id })
     can('delete', 'Module', { createdBy: user.id })
     can('update', 'Topic', { createdBy: user.id })
     can('delete', 'Topic', { createdBy: user.id })
   }
 
-  // All authenticated users
-  can('read', 'Module', { isPublished: true })    // published modules
-  can('read', 'Module', { createdBy: user.id })   // own drafts
+  can('read', 'Module', { isPublished: true })
+  can('read', 'Module', { createdBy: user.id })
   can('create', 'TaskProgress', { userId: user.id })
   can('read', 'User', { id: user.id })
   can('update', 'User', { id: user.id })
