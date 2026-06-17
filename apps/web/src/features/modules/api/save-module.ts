@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-// removed apiClient
+import { apiClient } from '@/lib/api-client';
 
 import type { ModuleData } from '../types';
 import { getModuleBySlugQueryOptions } from './get-module-by-slug';
@@ -14,13 +14,10 @@ export type SaveModuleDTO = {
 };
 
 export const saveModuleFull = async ({ mod }: SaveModuleDTO) => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8787';
-  const res = await fetch(`${apiUrl}/api/modules/${mod.id}`, {
-    method: 'PUT',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify(mod),
-    credentials: 'include'
-  });
+  const res = await apiClient.api.modules[':id'].$put({
+    param: { id: mod.id },
+    json: mod,
+  } as any);
   if (!res.ok) {
     throw new Error('Failed to save module');
   }

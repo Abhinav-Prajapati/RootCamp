@@ -1,7 +1,7 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-
+import { apiClient } from '@/lib/api-client';
 import { getUserProgressQueryOptions } from './get-user-progress';
 
 export type SaveUserProgressDTO = {
@@ -11,13 +11,10 @@ export type SaveUserProgressDTO = {
 };
 
 export const saveUserProgress = async ({ taskId, status }: SaveUserProgressDTO) => {
-  const apiUrl = import.meta.env.VITE_API_URL || 'http://localhost:8787';
-  const res = await fetch(`${apiUrl}/api/progress/task/${taskId}/complete`, {
-    method: 'POST',
-    headers: { 'Content-Type': 'application/json' },
-    body: JSON.stringify({ status }),
-    credentials: 'include',
-  });
+  const res = await apiClient.api.progress.task[':taskId'].complete.$post({
+    param: { taskId },
+    json: { status },
+  } as any);
 
   if (!res.ok) throw new Error('Failed to save progress');
   return res.json();
