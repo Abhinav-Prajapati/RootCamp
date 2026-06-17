@@ -25,9 +25,11 @@ export function defineAbilityFor(user: User): AppAbility {
   can('read', 'Module', { isPublished: true })    // published modules
   can('read', 'Module', { createdBy: user.id })   // own drafts
   can('create', 'TaskProgress', { userId: user.id })
-  can('create', 'TopicProgress', { userId: user.id })
   can('read', 'User', { id: user.id })
   can('update', 'User', { id: user.id })
 
-  return build()
+
+  return build({
+    detectSubjectType: item => (item as any).kind
+  })
 }
