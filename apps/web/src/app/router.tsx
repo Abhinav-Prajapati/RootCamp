@@ -45,7 +45,7 @@ export const createAppRouter = () =>
     {
       path: "/admin-dashboard/terminal",
       element: (
-        <ProtectedRoute allowedRoles={['admin']}>
+        <ProtectedRoute action="manage" subject="all">
           <TerminalManagerPage />
         </ProtectedRoute>
       ),
@@ -53,7 +53,7 @@ export const createAppRouter = () =>
     {
       path: "/edit-module",
       element: (
-        <ProtectedRoute>
+        <ProtectedRoute action="create" subject="Module">
           <CourseEditorRoute />
         </ProtectedRoute>
       ),
@@ -61,7 +61,7 @@ export const createAppRouter = () =>
     {
       path: "/edit-module/:slug",
       element: (
-        <ProtectedRoute>
+        <ProtectedRoute action="update" subject="Module">
           <CourseEditorRoute />
         </ProtectedRoute>
       ),

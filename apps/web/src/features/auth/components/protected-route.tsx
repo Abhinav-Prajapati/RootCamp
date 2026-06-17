@@ -2,16 +2,20 @@
 import React from 'react';
 import { Navigate } from 'react-router-dom';
 
+import { useAbility } from '@/hooks/use-ability';
 import { useAuth } from '@/providers/auth';
 
 export const ProtectedRoute = ({
   children,
-  allowedRoles,
+  action,
+  subject,
 }: {
   children: React.ReactNode;
-  allowedRoles?: string[];
+  action?: 'create' | 'read' | 'update' | 'delete' | 'manage';
+  subject?: any;
 }) => {
-  const { user, role, loading } = useAuth();
+  const { user, loading } = useAuth();
+  const ability = useAbility();
 
   if (loading) {
     return (
@@ -28,7 +32,7 @@ export const ProtectedRoute = ({
     return <Navigate to="/auth/login" replace />;
   }
 
-  if (allowedRoles && (!role || !allowedRoles.includes(role))) {
+  if (action && subject && !ability.can(action, subject)) {
     return <Navigate to="/" replace />;
   }
 

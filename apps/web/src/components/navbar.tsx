@@ -5,16 +5,18 @@ import { Link, useLocation } from 'react-router-dom';
 import { Button } from "@/components/ui/button";
 import { ProfileMenu } from "@/features/auth";
 import { cn } from '@/lib/utils';
+import { useAbility } from '@/hooks/use-ability';
 import { useAuth } from "@/providers/auth";
 
 const protectedLinks = [
-  { label: 'Modules', href: '/modules', icon: LayoutTemplate, adminOnly: false },
-  { label: 'Module Editor', href: '/edit-module', icon: TerminalIcon, adminOnly: false },
-  { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, adminOnly: true },
+  { label: 'Modules', href: '/modules', icon: LayoutTemplate, action: 'read', subject: 'Module' },
+  { label: 'Module Editor', href: '/edit-module', icon: TerminalIcon, action: 'create', subject: 'Module' },
+  { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, action: 'manage', subject: 'all' },
 ];
 
 export function Navbar() {
-  const { role, user } = useAuth();
+  const { user } = useAuth();
+  const ability = useAbility();
   const location = useLocation();
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -44,7 +46,7 @@ export function Navbar() {
           <nav className={cn("hidden lg:flex items-center gap-1 text-sm font-medium")}>
             {isAuthenticated ? (
               protectedLinks.map((link) => {
-                if (link.adminOnly && role !== 'admin') return null;
+                if (!ability.can(link.action as any, link.subject as any)) return null;
                 const isActive = location.pathname === link.href;
                 const Icon = link.icon;
 
@@ -117,7 +119,7 @@ export function Navbar() {
             <nav className="flex flex-col gap-1 text-sm font-medium">
               {isAuthenticated ? (
                 protectedLinks.map((link) => {
-                  if (link.adminOnly && role !== 'admin') return null;
+                  if (!ability.can(link.action as any, link.subject as any)) return null;
                   const isActive = location.pathname === link.href;
                   const Icon = link.icon;
 
