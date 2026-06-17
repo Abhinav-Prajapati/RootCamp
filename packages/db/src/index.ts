@@ -8,6 +8,7 @@ import * as modulesSchema from './modules-schema';
 export * from './auth-schema';
 export * from './modules-schema';
 export * from './subjects';
+export * from './ability';
 
 // Helper to create DB connection
 const schema = { ...authSchema, ...modulesSchema };

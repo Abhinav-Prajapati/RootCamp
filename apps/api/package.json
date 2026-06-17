@@ -9,6 +9,7 @@
     "typecheck": "tsc -b"
   },
   "dependencies": {
+    "@casl/ability": "^7.0.0",
     "@neondatabase/serverless": "^1.1.0",
     "@rootcamp/db": "*",
     "better-auth": "^1.6.19",
