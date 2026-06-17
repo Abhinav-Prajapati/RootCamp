@@ -7,14 +7,9 @@ import { profileRoutes } from './routes/profile'
 import { progressRoutes } from './routes/progress'
 import { moduleRoutes } from './routes/modules'
 
-type Bindings = {
-  DATABASE_URL: string
-  BETTER_AUTH_SECRET: string
-  BETTER_AUTH_URL: string
-  BETTER_AUTH_TRUSTED_ORIGINS?: string
-}
+import type { AppEnv } from './types'
 
-const app = new Hono<{ Bindings: Bindings, Variables: { db: import('@rootcamp/db').Db } }>()
+const app = new Hono<AppEnv>()
 
 app.use('/*', dbMiddleware)
 app.use('/*', (c, next) => {

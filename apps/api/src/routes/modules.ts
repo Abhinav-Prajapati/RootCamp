@@ -1,6 +1,6 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import type { Db } from '@rootcamp/db'
+
 import {
   getAllModules,
   getPublishedModules,
@@ -12,16 +12,9 @@ import {
   saveModuleFull
 } from '../services/modules'
 
-type Env = {
-  Bindings: {
-    DATABASE_URL: string
-  }
-  Variables: {
-    db: Db
-  }
-}
+import type { AppEnv } from '../types'
 
-export const moduleRoutes = new Hono<Env>()
+export const moduleRoutes = new Hono<AppEnv>()
   .get('/', async (c) => {
     try {
       const db = c.get('db')

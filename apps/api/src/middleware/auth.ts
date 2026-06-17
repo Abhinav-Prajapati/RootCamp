@@ -1,21 +1,9 @@
 import { createMiddleware } from 'hono/factory'
 import { createAuth } from '../auth'
 
-type Bindings = {
-  DATABASE_URL: string
-  BETTER_AUTH_SECRET: string
-  BETTER_AUTH_URL: string
-  BETTER_AUTH_TRUSTED_ORIGINS?: string
-}
+import type { AppEnv } from '../types'
 
-export const authMiddleware = createMiddleware<{
-  Bindings: Bindings
-  Variables: {
-    user: any
-    session: any
-    db: import('@rootcamp/db').Db
-  }
-}>(async (c, next) => {
+export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
   const auth = createAuth(c.env, c.get('db'))
   const session = await auth.api.getSession({
     headers: c.req.raw.headers,

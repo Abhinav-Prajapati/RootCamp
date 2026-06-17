@@ -1,16 +1,11 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import type { Db } from '@rootcamp/db'
+
 import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
 
-type Env = {
-  Bindings: {
-    DATABASE_URL: string
-    BETTER_AUTH_SECRET: string
-  }
-}
+import type { AppEnv } from '../types'
 
-export const progressRoutes = new Hono<Env & { Variables: { db: Db } }>()
+export const progressRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
   .get('/user/tasks', async (c) => {
     const currentUser = c.get('user')

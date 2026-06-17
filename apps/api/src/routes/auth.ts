@@ -1,13 +1,9 @@
 import { Hono } from 'hono'
 import { createAuth } from '../auth'
 
-type Bindings = {
-  DATABASE_URL: string
-  BETTER_AUTH_SECRET: string
-  BETTER_AUTH_URL: string
-}
+import type { AppEnv } from '../types'
 
-const authRoutes = new Hono<{ Bindings: Bindings, Variables: { db: import('@rootcamp/db').Db } }>()
+const authRoutes = new Hono<AppEnv>()
 
 authRoutes.all('/*', (c) => {
   const auth = createAuth(c.env, c.get('db'))

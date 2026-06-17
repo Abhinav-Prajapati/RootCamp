@@ -1,23 +1,12 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
-import type { Db } from '@rootcamp/db'
+
 import { user as userTable } from '@rootcamp/db'
 import { eq } from 'drizzle-orm'
 
-type Bindings = {
-  DATABASE_URL: string
-  BETTER_AUTH_SECRET: string
-  BETTER_AUTH_URL: string
-  BETTER_AUTH_TRUSTED_ORIGINS?: string
-}
+import type { AppEnv } from '../types'
 
-type Variables = {
-  user: any
-  session: any
-  db: Db
-}
-
-const app = new Hono<{ Bindings: Bindings; Variables: Variables }>()
+const app = new Hono<AppEnv>()
 
 app.use('/*', authMiddleware)
 
