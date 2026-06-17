@@ -7,7 +7,7 @@ type Actions = 'create' | 'read' | 'update' | 'delete' | 'manage'
 export type AppAbility = MongoAbility<[Actions, AppSubjects]>
 
 export function defineAbilityFor(user: User): AppAbility {
-  const { can, cannot, build } = new AbilityBuilder<AppAbility>(createMongoAbility)
+  const { can, build } = new AbilityBuilder<AppAbility>(createMongoAbility)
 
   if (user.role === 'admin') {
     can('manage', 'all')   // admins can do anything
@@ -25,6 +25,7 @@ export function defineAbilityFor(user: User): AppAbility {
   can('read', 'Module', { isPublished: true })    // published modules
   can('read', 'Module', { createdBy: user.id })   // own drafts
   can('create', 'TaskProgress', { userId: user.id })
+  can('create', 'TopicProgress', { userId: user.id })
   can('read', 'User', { id: user.id })
   can('update', 'User', { id: user.id })
 
