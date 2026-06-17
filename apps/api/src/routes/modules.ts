@@ -73,39 +73,49 @@ export const moduleRoutes = new Hono<Env>()
       const result = await saveModuleFull(db, user.id, body)
       return c.json(result)
     } catch (e: any) {
+      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/:id', async (c) => {
     try {
+      const user = c.get('user')
       const db = createDb(c.env.DATABASE_URL)
       const id = c.req.param('id')
-      await deleteModule(db, id)
+      await deleteModule(db, id, user.id)
       return c.json({ success: true })
     } catch (e: any) {
+      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
+      if (e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/topics/:id', async (c) => {
     try {
+      const user = c.get('user')
       const db = createDb(c.env.DATABASE_URL)
       const id = c.req.param('id')
-      await deleteTopic(db, id)
+      await deleteTopic(db, id, user.id)
       return c.json({ success: true })
     } catch (e: any) {
+      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
+      if (e.message === 'Topic not found' || e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/tasks/:id', async (c) => {
     try {
+      const user = c.get('user')
       const db = createDb(c.env.DATABASE_URL)
       const id = c.req.param('id')
-      await deleteTask(db, id)
+      await deleteTask(db, id, user.id)
       return c.json({ success: true })
     } catch (e: any) {
+      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
+      if (e.message === 'Task not found' || e.message === 'Topic not found' || e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
