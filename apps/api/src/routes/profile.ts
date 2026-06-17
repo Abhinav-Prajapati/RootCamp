@@ -16,11 +16,16 @@ const profileRoutes = app
   .get('/', async (c) => {
     const sessionUser = c.get('user')
     const db = c.get('db')
+    const ability = c.get('ability')
 
     const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
 
     if (!dbUser) {
       return c.json({ message: 'User not found' }, 404)
+    }
+
+    if (ability.cannot('read', { ...dbUser, kind: 'User' })) {
+      return c.json({ message: 'Forbidden' }, 403)
     }
 
     return c.json({
@@ -39,16 +44,24 @@ const profileRoutes = app
   .patch('/', async (c) => {
     const sessionUser = c.get('user')
     const body = await c.req.json<{ name?: string, image?: string }>()
+    const ability = c.get('ability')
+    const db = c.get('db')
 
     if (body.name === undefined && body.image === undefined) {
       return c.json({ success: false, message: 'No valid fields provided for update' }, 400)
+    }
+
+    const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
+    if (!dbUser) return c.json({ message: 'User not found' }, 404)
+
+    if (ability.cannot('update', { ...dbUser, kind: 'User' })) {
+      return c.json({ message: 'Forbidden' }, 403)
     }
 
     const updates: Partial<{ name: string; image: string }> = {}
     if (body.name !== undefined) updates.name = body.name
     if (body.image !== undefined) updates.image = body.image
 
-    const db = c.get('db')
     await db.update(userTable).set(updates).where(eq(userTable.id, sessionUser.id))
 
     return c.json({

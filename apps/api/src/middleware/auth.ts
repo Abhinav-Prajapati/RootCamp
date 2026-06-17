@@ -15,6 +15,6 @@ export const authMiddleware = createMiddleware<AppEnv>(async (c, next) => {
 
   c.set('user', session.user)
   c.set('session', session.session)
-  
+
   await next()
 })

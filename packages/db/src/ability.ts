@@ -17,16 +17,16 @@ export function defineAbilityFor(user: User): AppAbility {
     can('create', 'Module')
     can('update', 'Module', { createdBy: user.id })   // only own modules
     can('delete', 'Module', { createdBy: user.id })
-    can('update', 'Topic',  { createdBy: user.id })
-    can('delete', 'Topic',  { createdBy: user.id })
+    can('update', 'Topic', { createdBy: user.id })
+    can('delete', 'Topic', { createdBy: user.id })
   }
 
   // All authenticated users
   can('read', 'Module', { isPublished: true })    // published modules
   can('read', 'Module', { createdBy: user.id })   // own drafts
   can('create', 'TaskProgress', { userId: user.id })
-  can('read',   'User',         { id: user.id })
-  can('update', 'User',         { id: user.id })
+  can('read', 'User', { id: user.id })
+  can('update', 'User', { id: user.id })
 
   return build()
 }

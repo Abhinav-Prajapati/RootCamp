@@ -10,7 +10,10 @@ import {
   deleteModule,
   deleteTopic,
   deleteTask,
-  saveModuleFull
+  saveModuleFull,
+  getModuleById,
+  getTopicById,
+  getTaskById
 } from '../services/modules'
 
 import type { AppEnv } from '../types'
@@ -20,7 +23,7 @@ export const moduleRoutes = new Hono<AppEnv>()
     try {
       const db = c.get('db')
       const isPublishedOnly = c.req.query('published') === 'true'
-      const mods = isPublishedOnly 
+      const mods = isPublishedOnly
         ? await getPublishedModules(db)
         : await getAllModules(db)
       return c.json(mods)
@@ -50,6 +53,12 @@ export const moduleRoutes = new Hono<AppEnv>()
     try {
       const user = c.get('user')
       const db = c.get('db')
+      const ability = c.get('ability')
+
+      if (ability.cannot('create', 'Module')) {
+        return c.json({ message: 'Forbidden' }, 403)
+      }
+
       const newMod = await createDraftModule(db, user.id)
       return c.json(newMod)
     } catch (e: any) {
@@ -62,58 +71,92 @@ export const moduleRoutes = new Hono<AppEnv>()
       const user = c.get('user')
       const id = c.req.param('id')
       const body = await c.req.json()
-      
+      const ability = c.get('ability')
+
       if (body.id !== id) {
         return c.json({ message: 'ID mismatch' }, 400)
       }
 
       const db = c.get('db')
+
+      const mod = await getModuleById(db, id)
+      if (mod) {
+        if (ability.cannot('update', { ...mod, kind: 'Module' })) {
+          return c.json({ message: 'Forbidden' }, 403)
+        }
+      } else {
+        if (ability.cannot('create', 'Module')) {
+          return c.json({ message: 'Forbidden' }, 403)
+        }
+      }
+
       const result = await saveModuleFull(db, user.id, body)
       return c.json(result)
     } catch (e: any) {
-      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/:id', async (c) => {
     try {
-      const user = c.get('user')
       const db = c.get('db')
+      const ability = c.get('ability')
       const id = c.req.param('id')
-      await deleteModule(db, id, user.id)
+
+      const mod = await getModuleById(db, id)
+      if (!mod) return c.json({ message: 'Not Found' }, 404)
+
+      if (ability.cannot('delete', { ...mod, kind: 'Module' })) {
+        return c.json({ message: 'Forbidden' }, 403)
+      }
+
+      await deleteModule(db, id)
       return c.json({ success: true })
     } catch (e: any) {
-      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
-      if (e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/topics/:id', async (c) => {
     try {
-      const user = c.get('user')
       const db = c.get('db')
+      const ability = c.get('ability')
       const id = c.req.param('id')
-      await deleteTopic(db, id, user.id)
+
+      const topic = await getTopicById(db, id)
+      if (!topic) return c.json({ message: 'Not Found' }, 404)
+
+      if (ability.cannot('delete', { ...topic, kind: 'Topic' })) {
+        return c.json({ message: 'Forbidden' }, 403)
+      }
+
+      await deleteTopic(db, id)
       return c.json({ success: true })
     } catch (e: any) {
-      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
-      if (e.message === 'Topic not found' || e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
   .delete('/tasks/:id', async (c) => {
     try {
-      const user = c.get('user')
       const db = c.get('db')
+      const ability = c.get('ability')
       const id = c.req.param('id')
-      await deleteTask(db, id, user.id)
+
+      const task = await getTaskById(db, id)
+      if (!task) return c.json({ message: 'Not Found' }, 404)
+
+      const topic = await getTopicById(db, task.topicId)
+      if (!topic) return c.json({ message: 'Not Found' }, 404)
+
+      // Permission to update the topic grants permission to delete its tasks
+      if (ability.cannot('update', { ...topic, kind: 'Topic' })) {
+        return c.json({ message: 'Forbidden' }, 403)
+      }
+
+      await deleteTask(db, id)
       return c.json({ success: true })
     } catch (e: any) {
-      if (e.message === 'Forbidden') return c.json({ message: 'Forbidden' }, 403)
-      if (e.message === 'Task not found' || e.message === 'Topic not found' || e.message === 'Module not found') return c.json({ message: 'Not Found' }, 404)
       console.error(e)
       return c.json({ message: 'Internal server error' }, 500)
     }

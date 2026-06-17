@@ -46,6 +46,18 @@ export async function getModuleBySlug(db: Db, slug: string) {
   return result || null;
 }
 
+export async function getModuleById(db: Db, id: string) {
+  return await db.query.modules.findFirst({ where: eq(modules.id, id) });
+}
+
+export async function getTopicById(db: Db, id: string) {
+  return await db.query.topics.findFirst({ where: eq(topics.id, id) });
+}
+
+export async function getTaskById(db: Db, id: string) {
+  return await db.query.tasks.findFirst({ where: eq(tasks.id, id) });
+}
+
 export async function createDraftModule(db: Db, userId: string) {
   const nano = nanoid(10).toLowerCase();
   const newId = `module_${nano}`;
@@ -63,43 +75,28 @@ export async function createDraftModule(db: Db, userId: string) {
   return { ...insertedModule, topics: [] };
 }
 
-export async function deleteModule(db: Db, id: string, userId: string) {
+export async function deleteModule(db: Db, id: string) {
   const mod = await db.query.modules.findFirst({ where: eq(modules.id, id) });
   if (!mod) throw new Error('Module not found');
-  if (mod.createdBy !== userId) throw new Error('Forbidden');
   await db.delete(modules).where(eq(modules.id, id));
   return { success: true };
 }
 
-export async function deleteTopic(db: Db, id: string, userId: string) {
+export async function deleteTopic(db: Db, id: string) {
   const topic = await db.query.topics.findFirst({ where: eq(topics.id, id) });
   if (!topic) throw new Error('Topic not found');
-  const mod = await db.query.modules.findFirst({ where: eq(modules.id, topic.moduleId) });
-  if (!mod) throw new Error('Module not found');
-  if (mod.createdBy !== userId) throw new Error('Forbidden');
   await db.delete(topics).where(eq(topics.id, id));
   return { success: true };
 }
 
-export async function deleteTask(db: Db, id: string, userId: string) {
+export async function deleteTask(db: Db, id: string) {
   const task = await db.query.tasks.findFirst({ where: eq(tasks.id, id) });
   if (!task) throw new Error('Task not found');
-  const topic = await db.query.topics.findFirst({ where: eq(topics.id, task.topicId) });
-  if (!topic) throw new Error('Topic not found');
-  const mod = await db.query.modules.findFirst({ where: eq(modules.id, topic.moduleId) });
-  if (!mod) throw new Error('Module not found');
-  if (mod.createdBy !== userId) throw new Error('Forbidden');
   await db.delete(tasks).where(eq(tasks.id, id));
   return { success: true };
 }
 
 export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
-  // 0. Authorization Check
-  const existingMod = await db.query.modules.findFirst({ where: eq(modules.id, modPayload.id) });
-  if (existingMod && existingMod.createdBy !== userId) {
-    throw new Error('Forbidden');
-  }
-
   // 1. Upsert Module
   await db.insert(modules)
     .values({

@@ -33,10 +33,21 @@ export const progressRoutes = new Hono<AppEnv>()
   })
   .post('/task/:taskId/complete', async (c) => {
     const currentUser = c.get('user')
+    const ability = c.get('ability')
     const taskId = c.req.param('taskId')
-    
+
     if (!taskId) {
       return c.json({ success: false, message: 'Task ID is required' }, 400)
+    }
+
+    if (ability.cannot('create', {
+      kind: 'TaskProgress',
+      userId: currentUser.id,
+      taskId,
+      status: 'passed',
+      completedAt: new Date()
+    })) {
+      return c.json({ message: 'Forbidden' }, 403)
     }
 
     // Accept optional status from body, default to 'passed'
@@ -64,10 +75,21 @@ export const progressRoutes = new Hono<AppEnv>()
   })
   .post('/topic/:topicId/complete', async (c) => {
     const currentUser = c.get('user')
+    const ability = c.get('ability')
     const topicId = c.req.param('topicId')
-    
+
     if (!topicId) {
       return c.json({ success: false, message: 'Topic ID is required' }, 400)
+    }
+
+    if (ability.cannot('create', {
+      kind: 'TopicProgress',
+      userId: currentUser.id,
+      topicId,
+      status: 'completed',
+      completedAt: new Date()
+    })) {
+      return c.json({ message: 'Forbidden' }, 403)
     }
 
     try {
