@@ -1,4 +1,4 @@
-import type { Module, Topic, Task, User, TaskProgress } from './index';
+import type { Module, Topic, Task, User, TaskProgress, TopicProgress } from './index';
 
 export type AppSubjects =
   | 'Module' | (Module & { kind: 'Module' })
@@ -6,4 +6,5 @@ export type AppSubjects =
   | 'Task'   | (Task   & { kind: 'Task' })
   | 'User'   | (User   & { kind: 'User' })
   | 'TaskProgress' | (TaskProgress & { kind: 'TaskProgress' })
+  | 'TopicProgress' | (TopicProgress & { kind: 'TopicProgress' })
   | 'all';
