@@ -1,6 +1,8 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
+import { zValidator } from '@hono/zod-validator'
+import { ModulePayloadSchema } from '../schemas/modules'
 
 import {
   getAllModules,
@@ -66,11 +68,11 @@ export const moduleRoutes = new Hono<AppEnv>()
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
-  .put('/:id', async (c) => {
+  .put('/:id', zValidator('json', ModulePayloadSchema), async (c) => {
     try {
       const user = c.get('user')
       const id = c.req.param('id')
-      const body = await c.req.json()
+      const body = c.req.valid('json')
       const ability = c.get('ability')
 
       if (body.id !== id) {

@@ -2,6 +2,7 @@ import { eq, inArray } from 'drizzle-orm';
 import { nanoid } from 'nanoid';
 import type { Db } from '@rootcamp/db';
 import { modules, topics, tasks } from '@rootcamp/db';
+import type { ModulePayload } from '../schemas/modules';
 
 
 export async function getAllModules(db: Db) {
@@ -96,7 +97,7 @@ export async function deleteTask(db: Db, id: string) {
   return { success: true };
 }
 
-export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
+export async function saveModuleFull(db: Db, userId: string, modPayload: ModulePayload) {
   // 1. Upsert Module
   await db.insert(modules)
     .values({
@@ -106,8 +107,8 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
       difficulty: modPayload.difficulty,
       type: modPayload.type,
       category: modPayload.category,
-      isPublished: modPayload.is_published ?? modPayload.isPublished,
-      xpReward: modPayload.xp_reward ?? modPayload.xpReward ?? 0,
+      isPublished: modPayload.isPublished,
+      xpReward: modPayload.xpReward,
       updatedBy: userId,
     })
     .onConflictDoUpdate({
@@ -118,8 +119,8 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
         difficulty: modPayload.difficulty,
         type: modPayload.type,
         category: modPayload.category,
-        isPublished: modPayload.is_published ?? modPayload.isPublished,
-        xpReward: modPayload.xp_reward ?? modPayload.xpReward ?? 0,
+        isPublished: modPayload.isPublished,
+        xpReward: modPayload.xpReward,
         updatedBy: userId,
         updatedAt: new Date(),
       }
@@ -134,9 +135,9 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
   const existingTopicIds = existingTopics.map(t => t.id);
   const existingTaskIds = existingTopics.flatMap(t => t.tasks.map(tsk => tsk.id));
 
-  const incomingTopics = modPayload.topics || [];
-  const incomingTopicIds = incomingTopics.map((t: any) => t.id);
-  const incomingTaskIds = incomingTopics.flatMap((t: any) => (t.tasks || []).map((tsk: any) => tsk.id));
+  const incomingTopics = modPayload.topics;
+  const incomingTopicIds = incomingTopics.map(t => t.id);
+  const incomingTaskIds = incomingTopics.flatMap(t => t.tasks.map(tsk => tsk.id));
 
   const topicsToDelete = existingTopicIds.filter(id => !incomingTopicIds.includes(id));
   const tasksToDelete = existingTaskIds.filter(id => !incomingTaskIds.includes(id));
@@ -151,16 +152,15 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
 
   // 4. Upsert topics
   if (incomingTopics.length > 0) {
-    for (let i = 0; i < incomingTopics.length; i++) {
-      const t = incomingTopics[i];
+    await Promise.all(incomingTopics.map(async (t, i) => {
       await db.insert(topics).values({
         id: t.id,
         moduleId: modPayload.id,
         title: t.title,
         content: t.content,
         orderIndex: i,
-        addTerminalByDefault: t.add_terminal_by_default ?? t.addTerminalByDefault ?? false,
-        xpReward: t.xp_reward ?? t.xpReward ?? 0,
+        addTerminalByDefault: t.addTerminalByDefault,
+        xpReward: t.xpReward,
         updatedBy: userId,
       }).onConflictDoUpdate({
         target: topics.id,
@@ -168,50 +168,49 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: any) {
           title: t.title,
           content: t.content,
           orderIndex: i,
-          addTerminalByDefault: t.add_terminal_by_default ?? t.addTerminalByDefault ?? false,
-          xpReward: t.xp_reward ?? t.xpReward ?? 0,
+          addTerminalByDefault: t.addTerminalByDefault,
+          xpReward: t.xpReward,
           updatedBy: userId,
           updatedAt: new Date(),
         }
       });
 
       // 5. Upsert tasks for this topic
-      const incomingTasks = t.tasks || [];
+      const incomingTasks = t.tasks;
       if (incomingTasks.length > 0) {
-        for (let j = 0; j < incomingTasks.length; j++) {
-          const tsk = incomingTasks[j];
+        await Promise.all(incomingTasks.map(async (tsk, j) => {
           await db.insert(tasks).values({
             id: tsk.id,
             topicId: t.id,
             title: tsk.title,
             description: tsk.description,
-            verifyCommand: tsk.verify_command ?? tsk.verifyCommand,
-            setupScript: tsk.setup_script ?? tsk.setupScript,
-            cleanupScript: tsk.cleanup_script ?? tsk.cleanupScript,
-            hasSetup: tsk.has_setup ?? tsk.hasSetup ?? false,
-            isCtf: tsk.is_ctf ?? tsk.isCtf ?? false,
-            ctfFlag: tsk.ctf_flag ?? tsk.ctfFlag,
-            xp: tsk.xp ?? 0,
+            verifyCommand: tsk.verifyCommand,
+            setupScript: tsk.setupScript,
+            cleanupScript: tsk.cleanupScript,
+            hasSetup: tsk.hasSetup,
+            isCtf: tsk.isCtf,
+            ctfFlag: tsk.ctfFlag,
+            xp: tsk.xp,
             orderIndex: j,
           }).onConflictDoUpdate({
             target: tasks.id,
             set: {
               title: tsk.title,
               description: tsk.description,
-              verifyCommand: tsk.verify_command ?? tsk.verifyCommand,
-              setupScript: tsk.setup_script ?? tsk.setupScript,
-              cleanupScript: tsk.cleanup_script ?? tsk.cleanupScript,
-              hasSetup: tsk.has_setup ?? tsk.hasSetup ?? false,
-              isCtf: tsk.is_ctf ?? tsk.isCtf ?? false,
-              ctfFlag: tsk.ctf_flag ?? tsk.ctfFlag,
-              xp: tsk.xp ?? 0,
+              verifyCommand: tsk.verifyCommand,
+              setupScript: tsk.setupScript,
+              cleanupScript: tsk.cleanupScript,
+              hasSetup: tsk.hasSetup,
+              isCtf: tsk.isCtf,
+              ctfFlag: tsk.ctfFlag,
+              xp: tsk.xp,
               orderIndex: j,
               updatedAt: new Date(),
             }
           });
-        }
+        }));
       }
-    }
+    }));
   }
 
   return { success: true };
