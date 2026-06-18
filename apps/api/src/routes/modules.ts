@@ -20,7 +20,7 @@ import {
 
 import type { AppEnv } from '../types'
 
-export const moduleRoutes = new Hono<AppEnv>()
+const publicRoutes = new Hono<AppEnv>()
   .get('/', async (c) => {
     try {
       const db = c.get('db')
@@ -48,7 +48,8 @@ export const moduleRoutes = new Hono<AppEnv>()
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
-  // Protected routes below
+
+const protectedRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
   .use('*', abilityMiddleware)
   .post('/', async (c) => {
@@ -163,3 +164,7 @@ export const moduleRoutes = new Hono<AppEnv>()
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
+
+export const moduleRoutes = new Hono<AppEnv>()
+  .route('/', publicRoutes)
+  .route('/', protectedRoutes)
