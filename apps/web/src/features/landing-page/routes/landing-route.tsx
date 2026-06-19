@@ -1,5 +1,6 @@
-import { useNavigate } from "react-router-dom";
+import { Navigate, useNavigate } from "react-router-dom";
 
+import { useAuth } from "@/providers/auth";
 import { Navbar } from "@/components/navbar";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { BlurFade } from "@/components/ui/blur-fade";
@@ -12,6 +13,11 @@ import { cn } from "@/lib/utils";
 
 export default function RootCampLanding() {
   const navigate = useNavigate();
+  const { user, loading } = useAuth();
+
+  if (!loading && user) {
+    return <Navigate to="/modules" replace />;
+  }
 
   return (
     <div className="min-h-screen text-foreground font-sans overflow-x-hidden relative">
