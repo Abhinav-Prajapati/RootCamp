@@ -1,4 +1,4 @@
-import { ChevronRight, Flag, Play, RotateCcw } from 'lucide-react';
+import { ChevronRight, Flag, Play, RotateCcw, Check, Terminal, List } from 'lucide-react';
 import { useState } from 'react';
 import { toast } from 'sonner';
 
@@ -62,61 +62,93 @@ export function LabTaskItem({
     }
   }
 
+  const baseStyles = isPassed 
+    ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-400"
+    : isFailed
+      ? "border-red-500/50 bg-red-500/5 text-red-400"
+      : task.isCtf
+        ? "border-rose-500/30 bg-rose-500/5 text-rose-100"
+        : "border-indigo-500/30 bg-indigo-500/5 text-indigo-100";
+
+  const xpStyles = isPassed
+    ? "bg-emerald-500/20 text-emerald-300"
+    : task.isCtf
+      ? "bg-rose-500/20 text-rose-300"
+      : "bg-indigo-500/20 text-indigo-300";
+
   return (
     <AccordionItem
       value={task.id}
-      className={`border rounded-lg mb-2 px-4 ${
-        isPassed ? 'border-emerald-500/50 bg-emerald-500/5'
-          : isFailed ? 'border-red-500/50 bg-red-500/5'
-            : 'border-border/40 bg-card/50 backdrop-blur-xl'
-      }`}
+      className={`border rounded-xl mb-4 px-0 shadow-lg backdrop-blur-sm overflow-hidden ${baseStyles.split('text-')[0]}`}
     >
-      <AccordionTrigger className={`hover:no-underline text-sm font-medium ${isPassed ? 'text-emerald-400' : 'text-foreground'}`}>
-        {isPassed ? `${task.title} — Completed` : `${task.isCtf ? '🚩 CTF - ' : 'Task - '}${task.title}`}
+      <AccordionTrigger className={`hover:no-underline px-5 py-4 border-b ${isPassed ? 'border-emerald-500/10' : task.isCtf ? 'border-rose-500/10' : 'border-indigo-500/10'}`}>
+        <div className="flex items-center justify-between w-full pr-4">
+          <div className={`text-lg flex items-center gap-2 ${baseStyles.split(' ').pop()}`}>
+            {isPassed ? (
+              <Check className="w-5 h-5 text-emerald-400" />
+            ) : task.isCtf ? (
+              <div className="flex items-center gap-1.5 opacity-80">
+                <Terminal className="w-4 h-4" />
+                <Flag className="w-4 h-4" />
+              </div>
+            ) : (
+              <div className="flex items-center gap-1.5 opacity-80">
+                <Terminal className="w-4 h-4" />
+                <List className="w-4 h-4" />
+              </div>
+            )}
+            <span className="ml-1">{task.title}</span>
+          </div>
+          {task.xp > 0 && (
+            <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${xpStyles}`}>
+              +{task.xp} XP
+            </span>
+          )}
+        </div>
       </AccordionTrigger>
-      <AccordionContent>
-        {builderData && (
+      
+      <AccordionContent className="pt-4 px-5 pb-5">
+        {builderData ? (
           <Renderer data={builderData} config={blocksConfig} />
+        ) : (
+          <p className="text-sm text-neutral-300 mb-4">{task.description}</p>
         )}
 
         <div className="mt-4">
           {task.isCtf && !isPassed && (
-            <div className="flex flex-col gap-2 mb-4">
-              <label htmlFor={`flag-input-${task.id}`} className="text-foreground text-sm font-medium">Submit Flag</label>
-              <div className="flex gap-2">
-                <Input
-                  id={`flag-input-${task.id}`}
-                  placeholder="e.g. ROOT{...}"
-                  value={flagInput}
-                  onChange={(e) => setFlagInput(e.target.value)}
-                  className="bg-background/40 border-cyan-500/30 h-10"
-                  onKeyDown={(e) => {
-                    if (e.key === 'Enter') handleFlagSubmit();
-                  }}
-                  data-testid="flag-input"
-                />
-                <Button onClick={handleFlagSubmit} variant="default" data-testid="flag-submit">
-                  <Flag className="w-4 h-4 mr-2" /> Submit
-                </Button>
-              </div>
+            <div className="flex items-center gap-2 mb-4 bg-black/20 p-1 rounded-md border border-neutral-800">
+              <Input
+                id={`flag-input-${task.id}`}
+                placeholder="flag{...}"
+                value={flagInput}
+                onChange={(e) => setFlagInput(e.target.value)}
+                className="bg-transparent border-0 h-10 shadow-none focus-visible:ring-0 text-sm text-neutral-300 flex-1"
+                onKeyDown={(e) => {
+                  if (e.key === 'Enter') handleFlagSubmit();
+                }}
+                data-testid="flag-input"
+              />
+              <Button onClick={handleFlagSubmit} className="bg-rose-600/80 hover:bg-rose-600 text-white shadow-md transition-colors h-9 px-4 mr-1">
+                <Flag className="w-3.5 h-3.5 mr-1.5" /> Submit
+              </Button>
             </div>
           )}
 
           <div className="flex gap-2">
             {isPassed ? (
               <>
-                <Button variant="secondary" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }}>
+                <Button variant="secondary" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }} className="bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10">
                   <RotateCcw className="mr-2 w-4 h-4" /> Redo
                 </Button>
                 {allTasksPassed && hasNextTopic && isLastTask && (
-                  <Button variant="default" className="bg-emerald-500 hover:bg-emerald-600 text-white" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
+                  <Button variant="default" className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
                     Next Topic <ChevronRight className="ml-2 w-4 h-4" />
                   </Button>
                 )}
               </>
             ) : (
               !task.isCtf && (
-                <Button variant="default" onClick={() => runTest(task)}>
+                <Button variant="default" onClick={() => runTest(task)} className="bg-indigo-600/80 hover:bg-indigo-600 text-white shadow-md transition-colors">
                   <Play className="mr-2 w-4 h-4" /> Check Solution
                 </Button>
               )
