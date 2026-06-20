@@ -8,7 +8,7 @@
 import CodeMirror from '@uiw/react-codemirror';
 
 import { EDITOR_DEBOUNCE_MS } from '@/config';
-import { ContentBuilder } from '@/features/builder';
+import { MarkdownEditor } from '@/features/builder/components/markdown-editor';
 import { useState, useRef } from 'react';
 
 import type { Task } from '../../types';
@@ -65,7 +65,7 @@ export function TaskEditor({
   if (activeTaskSubTab === 'task-content') {
     return (
       <div className="flex-1 flex flex-col min-h-0 h-full relative w-full">
-        <ContentBuilder
+        <MarkdownEditor
           contentString={localDesc}
           onChange={handleDescChange}
           title={task.title || "Task"}

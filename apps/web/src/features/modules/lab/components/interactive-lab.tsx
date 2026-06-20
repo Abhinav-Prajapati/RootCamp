@@ -4,12 +4,11 @@
  */
 import { Activity, Loader2, Power } from 'lucide-react';
 import { parseAsInteger,useQueryState } from 'nuqs';
-import { useCallback, useEffect, useId } from 'react';
+import { useCallback, useEffect } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
-import { Renderer } from '@/features/builder';
-import { blocksConfig } from '@/features/builder/blocks.config';
+import { MarkdownRenderer } from '@/features/builder';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/animated-terminal';
@@ -34,7 +33,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
   const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
-  const stableIdPrefix = useId();
 
   const [topicQuery, setTopicQuery] = useQueryState(
     'topic',
@@ -124,44 +122,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           onNavigateTopic={handleNavigateTopic}
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
-            {(() => {
-              let builderData = null;
-              const sanitizeBuilderData = (data: any) => {
-                if (!data) return data;
-                if (Array.isArray(data.content)) {
-                  data.content.forEach((item: any, i: number) => {
-                    if (!item.props) item.props = {};
-                    if (!item.props.id) item.props.id = `item-${stableIdPrefix}-${i}`;
-                  });
-                }
-                if (data.zones) {
-                  Object.keys(data.zones).forEach(zoneKey => {
-                    if (Array.isArray(data.zones[zoneKey])) {
-                      data.zones[zoneKey].forEach((item: any, i: number) => {
-                        if (!item.props) item.props = {};
-                        if (!item.props.id) item.props.id = `item-${stableIdPrefix}-${zoneKey}-${i}`;
-                      });
-                    }
-                  });
-                }
-                return data;
-              };
-
-              if (activeTopic.content) {
-                try {
-                  const parsed = JSON.parse(activeTopic.content);
-                  if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-                    builderData = sanitizeBuilderData(parsed);
-                  }
-                } catch {
-                  // Fallback to empty if parsing fails
-                }
-              }
-              if (builderData) {
-                return <Renderer data={builderData} config={blocksConfig} />;
-              }
-              return null;
-            })()}
+            {activeTopic.content && <MarkdownRenderer content={activeTopic.content} />}
 
             <Accordion
               type="multiple"

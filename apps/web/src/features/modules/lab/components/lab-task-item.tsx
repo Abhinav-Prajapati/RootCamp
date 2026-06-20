@@ -5,8 +5,7 @@ import { toast } from 'sonner';
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Input } from '@/components/ui/input';
-import { Renderer } from '@/features/builder';
-import { blocksConfig } from '@/features/builder/blocks.config';
+import { MarkdownRenderer } from '@/features/builder/components/markdown-renderer';
 
 interface LabTaskItemProps {
   task: any;
@@ -50,17 +49,7 @@ export function LabTaskItem({
     }
   };
 
-  let builderData = null;
-  if (task.description) {
-    try {
-      const parsed = JSON.parse(task.description);
-      if (parsed && typeof parsed === 'object' && ('content' in parsed || 'zones' in parsed)) {
-        builderData = parsed;
-      }
-    } catch {
-      // Fallback to empty renderer if parsing fails
-    }
-  }
+  // Remove builder data parsing, use task.description directly
 
   const baseStyles = isPassed 
     ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-400"
@@ -108,11 +97,7 @@ export function LabTaskItem({
       </AccordionTrigger>
       
       <AccordionContent className="pt-4 px-5 pb-5">
-        {builderData ? (
-          <Renderer data={builderData} config={blocksConfig} />
-        ) : (
-          <p className="text-sm text-neutral-300 mb-4">{task.description}</p>
-        )}
+        <MarkdownRenderer content={task.description || ""} />
 
         <div className="mt-4">
           {task.isCtf && !isPassed && (

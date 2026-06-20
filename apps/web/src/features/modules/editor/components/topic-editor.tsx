@@ -1,5 +1,5 @@
 
-import { ContentBuilder } from '@/features/builder';
+import { MarkdownEditor } from '@/features/builder/components/markdown-editor';
 import { Plus, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
@@ -173,7 +173,7 @@ export function TopicEditor({
         <TabsContent value="topic-content" className="flex-1 flex flex-col h-full w-full min-h-0 m-0 border-0 data-[state=inactive]:hidden">
           {/* ── Nested Editor + Preview ── */}
           <div className="flex-1 flex flex-col min-h-0 h-full relative">
-              <ContentBuilder
+              <MarkdownEditor
                 contentString={localContent}
                 onChange={handleEditorChange}
                 title={topic.title || "Topic"}
