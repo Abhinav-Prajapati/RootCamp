@@ -13,7 +13,21 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
+<<<<<<< HEAD
 import type { ModuleData } from "../../types";
+=======
+import {
+  Accordion,
+  AccordionContent,
+  AccordionItem,
+  AccordionTrigger,
+} from "@/components/ui/accordion";
+import type { ModuleData, Topic, Task } from "../../types";
+import type { AiDraftTopic } from "./ai-draft-view";
+import { ModuleConfigPanel } from "./module-config-panel";
+import { TopicSettingsPanel } from "./topic-settings-panel";
+import { TaskSettingsPanel } from "./task-settings-panel";
+>>>>>>> 431dbd7 (refactor: consolidate editor sidebars and remove tabbed view from MarkdownEditor)
 
 interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
   mod: ModuleData;
@@ -26,6 +40,17 @@ interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
   isExporting: boolean;
   exportData: () => Promise<void>;
   addTopic: () => void;
+  setMod?: (mod: ModuleData) => void;
+  updateTopic?: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
+  deleteTopic?: (index: number) => void;
+  updateTask?: <K extends keyof Task>(
+    topicIndex: number,
+    taskIndex: number,
+    field: K,
+    value: Task[K],
+  ) => void;
+  removeTask?: (topicIndex: number, taskIndex: number) => void;
+  activeTopicTab?: string;
 }
 
 export function EditorSidebar({
@@ -39,8 +64,26 @@ export function EditorSidebar({
   isExporting,
   exportData,
   addTopic,
+  setMod,
+  updateTopic,
+  deleteTopic,
+  updateTask,
+  removeTask,
+  activeTopicTab,
   ...props
 }: EditorSidebarProps) {
+  const isTopicTab = activeTopicTab === "topic-content" || !activeTopicTab;
+  const isTaskTab = activeTopicTab?.startsWith("task-");
+  let taskIndex = -1;
+  let activeTask: Task | undefined;
+  
+  const currentTopicIndex = typeof activeTab === 'number' ? activeTab : undefined;
+  const currentTopic = currentTopicIndex !== undefined ? mod.topics?.[currentTopicIndex] : undefined;
+
+  if (isTaskTab && currentTopic?.tasks) {
+    taskIndex = parseInt(activeTopicTab!.split("-")[1], 10);
+    activeTask = currentTopic.tasks[taskIndex];
+  }
   const dirtyTopics = React.useMemo(() => {
     return new Set((mod.topics || []).map((topic, index) => {
       const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
@@ -125,6 +168,42 @@ export function EditorSidebar({
             </SidebarMenu>
           </SidebarGroupContent>
         </SidebarGroup>
+
+        {/* Settings Navigation */}
+        {(isTopicTab || isTaskTab) && (
+          <SidebarGroup>
+            <SidebarGroupLabel>Settings</SidebarGroupLabel>
+            <SidebarGroupContent>
+              <Accordion
+                type="multiple"
+                defaultValue={["module-config", "topic-settings", "task-settings"]}
+                className="w-full px-2"
+              >
+                {isTopicTab && setMod && updateTopic && deleteTopic && (
+                  <>
+                    <ModuleConfigPanel mod={mod} setMod={setMod} />
+                    <TopicSettingsPanel
+                      topic={currentTopic}
+                      topicIndex={currentTopicIndex}
+                      updateTopic={updateTopic}
+                      deleteTopic={deleteTopic}
+                    />
+                  </>
+                )}
+
+                {isTaskTab && activeTask && typeof currentTopicIndex === "number" && updateTask && removeTask && (
+                  <TaskSettingsPanel
+                    task={activeTask}
+                    topicIndex={currentTopicIndex}
+                    taskIndex={taskIndex}
+                    updateTask={updateTask}
+                    removeTask={removeTask}
+                  />
+                )}
+              </Accordion>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
 
         {/* Secondary Navigation: Actions */}
         <SidebarGroup className="mt-auto">

@@ -25,14 +25,12 @@ interface TaskEditorProps {
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
   activeTaskSubTab: string;
-  componentsContainer: HTMLElement | null;
-  fieldsContainer: HTMLElement | null;
 }
 
 export function TaskEditor({ 
   task, topicIndex, taskIndex, allModuleTaskIds, 
   updateTask,
-  activeTaskSubTab, componentsContainer, fieldsContainer
+  activeTaskSubTab
 }: TaskEditorProps) {
   const {
     editorExtensions,
@@ -69,8 +67,6 @@ export function TaskEditor({
           contentString={localDesc}
           onChange={handleDescChange}
           title={task.title || "Task"}
-          componentsContainer={componentsContainer}
-          fieldsContainer={fieldsContainer}
         />
       </div>
     );

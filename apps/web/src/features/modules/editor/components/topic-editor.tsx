@@ -63,25 +63,6 @@ export function TopicEditor({
     setActiveTaskSubTab('task-content');
   }, [activeTopicTab]);
 
-  const [componentsContainer, setComponentsContainer] = useState<HTMLElement | null>(null);
-  const [fieldsContainer, setFieldsContainer] = useState<HTMLElement | null>(null);
-
-  useEffect(() => {
-    const checkTargets = () => {
-      const compTarget = document.getElementById('builder-components-target');
-      const fieldsTarget = document.getElementById('builder-fields-target');
-      setComponentsContainer(prev => prev !== compTarget ? compTarget : prev);
-      setFieldsContainer(prev => prev !== fieldsTarget ? fieldsTarget : prev);
-    };
-
-    checkTargets();
-
-    const observer = new MutationObserver(checkTargets);
-    observer.observe(document.body, { childList: true, subtree: true });
-
-    return () => observer.disconnect();
-  }, []);
-
   const prevTasksLength = useRef((topic.tasks || []).length);
   useEffect(() => {
     const currentLength = (topic.tasks || []).length;
@@ -177,8 +158,6 @@ export function TopicEditor({
                 contentString={localContent}
                 onChange={handleEditorChange}
                 title={topic.title || "Topic"}
-                componentsContainer={componentsContainer}
-                fieldsContainer={fieldsContainer}
               />
           </div>
         </TabsContent>
@@ -195,8 +174,6 @@ export function TopicEditor({
                 removeTask={(_, taskIdx) => handleRemoveTask(taskIdx)}
                 moveTask={moveTask}
                 activeTaskSubTab={activeTaskSubTab}
-                componentsContainer={componentsContainer}
-                fieldsContainer={fieldsContainer}
               />
             </TabsContent>
           ))}

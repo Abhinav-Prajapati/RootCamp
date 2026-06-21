@@ -11,7 +11,6 @@ import type { ModuleData } from '../../types';
 import { useExportCourseData } from '../hooks/useExportCourseData';
 import { useModuleEditor } from '../hooks/useModuleEditor';
 import { EditorSidebar } from './editor-sidebar';
-import { EditorSidebarRight } from './editor-sidebar-right';
 import { TopicEditor } from './topic-editor';
 
 interface ModuleEditorProps {
@@ -65,6 +64,12 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           isExporting={isExporting}
           exportData={exportData}
           addTopic={addTopic}
+          setMod={setMod}
+          updateTopic={updateTopic}
+          deleteTopic={deleteTopic}
+          updateTask={updateTask}
+          removeTask={removeTask}
+          activeTopicTab={activeTopicTab}
         />
 
         <main className="flex-1 min-w-0 w-full flex flex-col h-full max-h-screen">
@@ -95,18 +100,6 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
             />
           )}
         </main>
-
-        <EditorSidebarRight 
-          topic={typeof activeTab === 'number' ? mod.topics?.[activeTab] : undefined}
-          topicIndex={typeof activeTab === 'number' ? activeTab : undefined}
-          updateTopic={updateTopic}
-          deleteTopic={deleteTopic}
-          addTaskToTopic={addTaskToTopic}
-          updateTask={updateTask}
-          mod={mod}
-          setMod={setMod}
-          activeTopicTab={activeTopicTab}
-        />
       </div>
     </SidebarProvider>
   );
