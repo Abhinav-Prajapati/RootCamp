@@ -60,7 +60,11 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
           <Input
             id="mod-title"
             value={mod.title}
-            onChange={(e) => setMod({ ...mod, title: e.target.value })}
+            onChange={(e) => {
+              const newTitle = e.target.value;
+              const newSlug = newTitle.toLowerCase().replace(/\s+/g, '-');
+              setMod({ ...mod, title: newTitle, slug: newSlug });
+            }}
             className="h-8 text-xs font-medium text-muted-foreground"
           />
         </div>
