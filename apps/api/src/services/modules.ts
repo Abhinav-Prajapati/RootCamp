@@ -73,7 +73,19 @@ export async function createDraftModule(db: Db, userId: string) {
     createdBy: userId,
   }).returning();
 
-  return { ...insertedModule, topics: [] };
+  const topicId = `topic_${nanoid(10).toLowerCase()}`;
+  const [insertedTopic] = await db.insert(topics).values({
+    id: topicId,
+    moduleId: newId,
+    title: "Introduction",
+    content: "",
+    orderIndex: 0,
+    addTerminalByDefault: true,
+    xpReward: 0,
+    createdBy: userId,
+  }).returning();
+
+  return { ...insertedModule, topics: [{...insertedTopic, tasks: []}] };
 }
 
 export async function deleteModule(db: Db, id: string) {

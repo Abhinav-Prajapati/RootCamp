@@ -13,21 +13,13 @@ import {
   SidebarMenuButton,
   SidebarMenuItem,
 } from "@/components/ui/sidebar";
-<<<<<<< HEAD
-import type { ModuleData } from "../../types";
-=======
 import {
   Accordion,
-  AccordionContent,
-  AccordionItem,
-  AccordionTrigger,
 } from "@/components/ui/accordion";
 import type { ModuleData, Topic, Task } from "../../types";
-import type { AiDraftTopic } from "./ai-draft-view";
 import { ModuleConfigPanel } from "./module-config-panel";
 import { TopicSettingsPanel } from "./topic-settings-panel";
 import { TaskSettingsPanel } from "./task-settings-panel";
->>>>>>> 431dbd7 (refactor: consolidate editor sidebars and remove tabbed view from MarkdownEditor)
 
 interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
   mod: ModuleData;
@@ -169,71 +161,73 @@ export function EditorSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Settings Navigation */}
-        {(isTopicTab || isTaskTab) && (
-          <SidebarGroup>
-            <SidebarGroupLabel>Settings</SidebarGroupLabel>
-            <SidebarGroupContent>
-              <Accordion
-                type="multiple"
-                defaultValue={["module-config", "topic-settings", "task-settings"]}
-                className="w-full px-2"
-              >
-                {isTopicTab && setMod && updateTopic && deleteTopic && (
-                  <>
-                    <ModuleConfigPanel mod={mod} setMod={setMod} />
-                    <TopicSettingsPanel
-                      topic={currentTopic}
-                      topicIndex={currentTopicIndex}
-                      updateTopic={updateTopic}
-                      deleteTopic={deleteTopic}
-                    />
-                  </>
-                )}
+        <div className="mt-auto flex flex-col gap-4">
+          {/* Settings Navigation */}
+          {(isTopicTab || isTaskTab) && (
+            <SidebarGroup>
+              <SidebarGroupLabel>Settings</SidebarGroupLabel>
+              <SidebarGroupContent>
+                <Accordion
+                  type="multiple"
+                  defaultValue={["module-config", "topic-settings", "task-settings"]}
+                  className="w-full px-2"
+                >
+                  {isTopicTab && setMod && updateTopic && deleteTopic && (
+                    <>
+                      <ModuleConfigPanel mod={mod} setMod={setMod} />
+                      <TopicSettingsPanel
+                        topic={currentTopic}
+                        topicIndex={currentTopicIndex}
+                        updateTopic={updateTopic}
+                        deleteTopic={deleteTopic}
+                      />
+                    </>
+                  )}
 
-                {isTaskTab && activeTask && typeof currentTopicIndex === "number" && updateTask && removeTask && (
-                  <TaskSettingsPanel
-                    task={activeTask}
-                    topicIndex={currentTopicIndex}
-                    taskIndex={taskIndex}
-                    updateTask={updateTask}
-                    removeTask={removeTask}
-                  />
-                )}
-              </Accordion>
+                  {isTaskTab && activeTask && typeof currentTopicIndex === "number" && updateTask && removeTask && (
+                    <TaskSettingsPanel
+                      task={activeTask}
+                      topicIndex={currentTopicIndex}
+                      taskIndex={taskIndex}
+                      updateTask={updateTask}
+                      removeTask={removeTask}
+                    />
+                  )}
+                </Accordion>
+              </SidebarGroupContent>
+            </SidebarGroup>
+          )}
+
+          {/* Secondary Navigation: Actions */}
+          <SidebarGroup>
+            <SidebarGroupContent>
+              <SidebarMenu>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    onClick={() => { void exportData(); }}
+                    disabled={isExporting}
+                    tooltip="Download JSON"
+                    className="bg-transparent"
+                  >
+                    {isExporting ? <Loader2 className="animate-spin text-muted-foreground" /> : <Download className="text-muted-foreground" />}
+                    <span>Download JSON</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+                <SidebarMenuItem>
+                  <SidebarMenuButton
+                    onClick={handleSaveToDatabase}
+                    disabled={saving}
+                    tooltip="Save Changes"
+                    className="bg-transparent"
+                  >
+                    {saving ? <Loader2 className="animate-spin text-muted-foreground" /> : <Save className="text-muted-foreground" />}
+                    <span>Save Changes</span>
+                  </SidebarMenuButton>
+                </SidebarMenuItem>
+              </SidebarMenu>
             </SidebarGroupContent>
           </SidebarGroup>
-        )}
-
-        {/* Secondary Navigation: Actions */}
-        <SidebarGroup className="mt-auto">
-          <SidebarGroupContent>
-            <SidebarMenu>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={() => { void exportData(); }}
-                  disabled={isExporting}
-                  tooltip="Download JSON"
-                  className="bg-transparent"
-                >
-                  {isExporting ? <Loader2 className="animate-spin text-muted-foreground" /> : <Download className="text-muted-foreground" />}
-                  <span>Download JSON</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-              <SidebarMenuItem>
-                <SidebarMenuButton
-                  onClick={handleSaveToDatabase}
-                  disabled={saving}
-                  tooltip="Save Changes"
-                  className="bg-transparent"
-                >
-                  {saving ? <Loader2 className="animate-spin text-muted-foreground" /> : <Save className="text-muted-foreground" />}
-                  <span>Save Changes</span>
-                </SidebarMenuButton>
-              </SidebarMenuItem>
-            </SidebarMenu>
-          </SidebarGroupContent>
-        </SidebarGroup>
+        </div>
       </SidebarContent>
 
       <SidebarFooter />
