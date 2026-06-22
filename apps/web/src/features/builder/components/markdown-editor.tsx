@@ -1,7 +1,6 @@
 import CodeMirror from '@uiw/react-codemirror';
 import { markdown } from '@codemirror/lang-markdown';
 import { MarkdownRenderer } from "./markdown-renderer";
-import { Edit3, Eye } from "lucide-react";
 
 interface MarkdownEditorProps {
   contentString: string;
