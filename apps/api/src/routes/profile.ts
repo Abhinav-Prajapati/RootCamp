@@ -1,11 +1,18 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
 
 import { user as userTable } from '@rootcamp/db'
 import { eq } from 'drizzle-orm'
 
 import type { AppEnv } from '../types'
+
+const UpdateProfileSchema = z.object({
+  name: z.string().optional(),
+  image: z.string().url().optional()
+})
 
 const app = new Hono<AppEnv>()
 
@@ -41,9 +48,9 @@ const profileRoutes = app
       }
     })
   })
-  .patch('/', async (c) => {
+  .patch('/', zValidator('json', UpdateProfileSchema), async (c) => {
     const sessionUser = c.get('user')
-    const body = await c.req.json<{ name?: string, image?: string }>()
+    const body = c.req.valid('json')
     const ability = c.get('ability')
     const db = c.get('db')
 

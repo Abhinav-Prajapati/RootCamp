@@ -1,10 +1,16 @@
 import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
+import { zValidator } from '@hono/zod-validator'
+import { z } from 'zod'
 
 import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
 
 import type { AppEnv } from '../types'
+
+const CompleteTaskSchema = z.object({
+  status: z.enum(['passed', 'failed']).optional().default('passed')
+})
 
 export const progressRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
@@ -31,10 +37,11 @@ export const progressRoutes = new Hono<AppEnv>()
       return c.json({ message: 'Internal server error' }, 500)
     }
   })
-  .post('/task/:taskId/complete', async (c) => {
+  .post('/task/:taskId/complete', zValidator('json', CompleteTaskSchema), async (c) => {
     const currentUser = c.get('user')
     const ability = c.get('ability')
     const taskId = c.req.param('taskId')
+    const body = c.req.valid('json')
 
     if (!taskId) {
       return c.json({ success: false, message: 'Task ID is required' }, 400)
@@ -44,26 +51,15 @@ export const progressRoutes = new Hono<AppEnv>()
       kind: 'TaskProgress',
       userId: currentUser.id,
       taskId,
-      status: 'passed',
+      status: body.status,
       completedAt: new Date()
     })) {
       return c.json({ message: 'Forbidden' }, 403)
     }
 
-    // Accept optional status from body, default to 'passed'
-    let status: 'passed' | 'failed' = 'passed'
-    try {
-      const body = await c.req.json()
-      if (body.status === 'failed') {
-        status = 'failed'
-      }
-    } catch {
-      // No body or invalid JSON — default to 'passed'
-    }
-
     try {
       const db = c.get('db')
-      const result = await completeTask(db, currentUser.id, taskId, status)
+      const result = await completeTask(db, currentUser.id, taskId, body.status)
       return c.json(result)
     } catch (e: any) {
       if (e.message === 'Task not found') {

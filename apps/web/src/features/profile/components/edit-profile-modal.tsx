@@ -1,5 +1,7 @@
 import { Edit2,Loader2, Upload } from 'lucide-react';
 import { useRef,useState } from 'react';
+import { z } from 'zod';
+import { toast } from 'sonner';
 
 import { Avatar, AvatarFallback,AvatarImage } from '@/components/ui/avatar';
 import { Button } from '@/components/ui/button';
@@ -16,6 +18,10 @@ import { Input } from '@/components/ui/input';
 import { useUpdateProfileName } from '../api/update-profile-name';
 import { useUploadProfilePicture } from '../api/upload-profile-picture';
 import type { UserProfile } from '../types';
+
+const profileSchema = z.object({
+  name: z.string().min(1, 'Name is required').max(50, 'Name must be less than 50 characters'),
+});
 
 interface EditProfileModalProps {
   profile: UserProfile | null;
@@ -48,6 +54,7 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
 
     try {
       if (name !== profile.name) {
+        profileSchema.parse({ name });
         await updateNameMutation.mutateAsync({
           userId: profile.id,
           name,
@@ -63,7 +70,13 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
 
       onSuccess?.();
       setIsOpen(false);
+      toast.success('Profile updated successfully');
     } catch (error) {
+      if (error instanceof z.ZodError) {
+        toast.error((error as any).errors[0].message);
+      } else {
+        toast.error('Failed to update profile');
+      }
       console.error('Failed to update profile:', error);
     }
   };

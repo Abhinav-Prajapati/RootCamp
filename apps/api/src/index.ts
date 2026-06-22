@@ -17,7 +17,7 @@ app.use('/*', (c, next) => {
     console.error('[CORS Error] No trusted origin found. Please set BETTER_AUTH_TRUSTED_ORIGINS in your environment variables.');
   }
   const corsMiddleware = cors({
-    origin: c.env.BETTER_AUTH_TRUSTED_ORIGINS ? c.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',') : [],
+    origin: c.env.BETTER_AUTH_TRUSTED_ORIGINS ? c.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map(s => s.trim()) : [],
     credentials: true,
   })
   return corsMiddleware(c, next)
