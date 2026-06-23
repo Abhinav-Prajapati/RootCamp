@@ -1,6 +1,8 @@
 import React from "react";
 import ReactMarkdown from "react-markdown";
 import remarkGfm from "remark-gfm";
+import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
+import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
 import { AlertCircle, Terminal as TerminalIcon, Check, Copy } from "lucide-react";
 import { Tree } from "@/components/ui/file-tree";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
@@ -62,16 +64,25 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
-      <pre className="p-4 overflow-x-auto text-sm text-indigo-100 font-mono">
-        <code>
-          {lines.map((line: string, i: number) => (
-            <div key={i} className="table-row">
-              <span className="table-cell text-indigo-500/40 pr-4 select-none text-right min-w-[2rem]">{i + 1}</span>
-              <span className="table-cell whitespace-pre">{line || " "}</span>
-            </div>
-          ))}
-        </code>
-      </pre>
+      <SyntaxHighlighter
+        language={language || 'bash'}
+        style={vscDarkPlus}
+        customStyle={{
+          margin: 0,
+          background: 'transparent',
+          padding: '1rem',
+          fontSize: '0.875rem'
+        }}
+        showLineNumbers={true}
+        lineNumberStyle={{
+          minWidth: '2.5rem',
+          paddingRight: '1rem',
+          color: 'rgba(99, 102, 241, 0.4)',
+          textAlign: 'right'
+        }}
+      >
+        {code}
+      </SyntaxHighlighter>
     </div>
   );
 };
@@ -113,6 +124,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 text-muted-foreground">{children}</ol>,
           li: ({ children }) => <li className="mb-1">{children}</li>,
           blockquote: ({ children }) => <blockquote className="border-l-4 border-indigo-500/50 pl-4 py-1 italic text-muted-foreground bg-indigo-500/5 my-4 rounded-r-md">{children}</blockquote>,
+          hr: () => <hr className="border-t border-white/5 my-6" />,
           table: ({ children }) => <div className="my-4 w-full overflow-y-auto"><Table>{children}</Table></div>,
           thead: ({ children }) => <TableHeader>{children}</TableHeader>,
           tbody: ({ children }) => <TableBody>{children}</TableBody>,
