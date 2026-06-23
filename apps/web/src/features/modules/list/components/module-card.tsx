@@ -1,4 +1,4 @@
-import { Check } from "lucide-react"
+import { Check, Tag } from "lucide-react"
 import { MagicCard } from "@/components/ui/magic-card"
 import { cn } from "@/lib/utils"
 
@@ -95,12 +95,13 @@ export function ModuleCard({
         <div className="pt-3 border-t border-border/20 space-y-3 mt-2">
           {/* Tags */}
           <div className="flex items-center gap-2">
-            <span className="text-foreground/60 font-mono text-xs">Tags</span>
+            <Tag className="size-3.5 text-foreground/60" />
             <div className="flex flex-wrap gap-1.5">
               {tags.length > 0 ? tags.map((tag) => (
                 <span
                   key={tag}
-                  className="text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium"
+                  className="px-2 py-[1px] rounded-full text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium border bg-transparent"
+                  style={{ borderColor: `${color}80` }}
                 >
                   {tag}
                 </span>
