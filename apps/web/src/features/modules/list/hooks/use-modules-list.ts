@@ -17,12 +17,15 @@ export function useModulesList() {
     return dbModules.map((mod: ModuleWithCreator) => {
       let completedTasks = 0;
       let totalTasks = 0;
+      let totalXp = mod.xpReward || 0;
 
       if (mod.topics) {
         mod.topics.forEach((topic: any) => {
+          totalXp += topic.xpReward || 0;
           if (topic.tasks) {
             topic.tasks.forEach((task: any) => {
               totalTasks++;
+              totalXp += task.xp || 0;
               if (userProgress[task.id] === 'passed') {
                 completedTasks++;
               }
@@ -42,7 +45,7 @@ export function useModulesList() {
         difficulty: (mod.difficulty || "Easy") as "Easy" | "Medium" | "Hard",
         type: (mod.type || "GUIDED") as "GUIDED" | "CHALLENGE" | "PROJECT",
         tags: mod.tags || [],
-        xp: mod.xpReward || 0,
+        xp: totalXp,
         progress,
         icon: (mod.icon || (mod.category?.toLowerCase() === 'networking' ? 'network'
           : mod.category?.toLowerCase() === 'databases' ? 'database'
