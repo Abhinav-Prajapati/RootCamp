@@ -19,7 +19,7 @@ app.use('/*', (c, next) => {
   const allowedOrigins = c.env.BETTER_AUTH_TRUSTED_ORIGINS ? c.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map(s => s.trim()) : [];
 
   const corsMiddleware = cors({
-    origin: (origin, c) => {
+    origin: (origin) => {
       if (!origin) return allowedOrigins[0] || '*';
 
       if (allowedOrigins.includes(origin)) return origin;
