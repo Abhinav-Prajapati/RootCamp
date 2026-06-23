@@ -32,7 +32,7 @@ interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
   isExporting: boolean;
   exportData: () => Promise<void>;
   addTopic: () => void;
-  setMod?: (mod: ModuleData) => void;
+  setMod?: (mod: ModuleData | ((prev: ModuleData) => ModuleData)) => void;
   updateTopic?: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
   deleteTopic?: (index: number) => void;
   updateTask?: <K extends keyof Task>(

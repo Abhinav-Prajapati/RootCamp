@@ -1,6 +1,4 @@
 import { Check } from "lucide-react"
-
-import { Badge } from "@/components/ui/badge"
 import { MagicCard } from "@/components/ui/magic-card"
 import { cn } from "@/lib/utils"
 
@@ -12,27 +10,23 @@ interface ModuleCardProps {
   tags: string[]
   xp: number
   progress?: number
-  icon: "file" | "code" | "server" | "shield" | "database" | "network"
   creatorName?: string | null
-}
-
-const typeBadgeVariants: Record<string, "default" | "secondary" | "destructive"> = {
-  GUIDED: "default",
-  CHALLENGE: "secondary",
-  PROJECT: "destructive",
+  themeColor?: string | null
+  imageUrl?: string | null
 }
 
 export function ModuleCard({
   title,
-  category,
   type,
   tags,
   xp,
   progress = 0,
   creatorName,
+  themeColor = "#10b981",
+  imageUrl,
 }: ModuleCardProps) {
   const isCompleted = progress === 100
-  const badgeVariant = typeBadgeVariants[type] || "default"
+  const color = themeColor || "#10b981"
 
   return (
     <MagicCard
@@ -43,70 +37,114 @@ export function ModuleCard({
       gradientColor="rgba(255,255,255,0.03)"
       gradientOpacity={0.8}
     >
+      {/* Dynamic Background Effects */}
+      <div
+        className="absolute inset-y-0 right-0 w-[80%] rounded-xl pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-30"
+        style={{
+          background: `radial-gradient(ellipse at right center, ${color} 0%, transparent 70%)`
+        }}
+      />
+
+      {/* Background Image Illustration using CSS Mask */}
+      {imageUrl && (
+        <div
+          className="absolute right-2 bottom-4 h-[80%] w-[65%] pointer-events-none opacity-[0.35] transition-opacity duration-300 group-hover:opacity-50"
+          style={{
+            backgroundColor: color,
+            WebkitMaskImage: `url(${imageUrl})`,
+            WebkitMaskSize: 'contain',
+            WebkitMaskRepeat: 'no-repeat',
+            WebkitMaskPosition: 'bottom right',
+            maskImage: `url(${imageUrl})`,
+            maskSize: 'contain',
+            maskRepeat: 'no-repeat',
+            maskPosition: 'bottom right',
+          }}
+        />
+      )}
+
       {/* Card content */}
-      <div className="relative flex h-full flex-col p-5">
+      <div className="relative flex h-full flex-col p-5 z-10">
 
         {/* Header: Badge + XP */}
         <div className="flex items-center justify-between mb-4">
-          <Badge variant={badgeVariant}>{type}</Badge>
-          <span className="text-xs text-muted-foreground font-normal">{xp} XP</span>
+          <div
+            className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
+            style={{
+              backgroundColor: `${color}20`, // 20% opacity hex
+              color: color,
+              border: `1px solid ${color}40`
+            }}
+          >
+            {type}
+          </div>
+          <span className="text-xs text-muted-foreground font-semibold tracking-wide flex items-center gap-1.5">
+            {xp} XP
+          </span>
         </div>
 
         {/* Title */}
-        <h3 className="text-base font-medium text-foreground group-hover:text-foreground/80 transition-colors duration-300 mb-3 leading-snug">
+        <h3 className="text-lg font-medium text-foreground group-hover:text-foreground/90 transition-colors duration-300 mb-3 leading-snug w-[70%]">
           {title}
         </h3>
-
-        {/* Tags */}
-        <div className="flex flex-wrap gap-1.5 mb-4">
-          {tags.map((tag) => (
-            <span
-              key={tag}
-              className="text-xs text-muted-foreground/70 bg-muted/30 border border-border/40 rounded px-1.5 py-0.5"
-            >
-              {tag}
-            </span>
-          ))}
-        </div>
 
         {/* Spacer */}
         <div className="mt-auto" />
 
-        {/* Footer: category + progress */}
-        <div className="pt-3 border-t border-border/20 space-y-2">
-          <div className="flex items-center justify-between mb-2">
-            <span className="text-xs font-normal text-muted-foreground uppercase">
-              {category}
-            </span>
-            {isCompleted ? (
-              <div className="flex items-center gap-1">
-                <Check className="size-3 text-emerald-400" />
-                <span className="text-xs tracking-wider text-emerald-400 font-medium">Done</span>
-              </div>
-            ) : (
-              <span className="text-xs text-muted-foreground font-normal">{progress}%</span>
-            )}
+        {/* Footer: Tags + Creator + Progress */}
+        <div className="pt-3 border-t border-border/20 space-y-3 mt-2">
+          {/* Tags */}
+          <div className="flex items-center gap-2">
+            <span className="text-foreground/60 font-mono text-xs">Tags</span>
+            <div className="flex flex-wrap gap-1.5">
+              {tags.length > 0 ? tags.map((tag) => (
+                <span
+                  key={tag}
+                  className="text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium"
+                >
+                  {tag}
+                </span>
+              )) : (
+                <span className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-medium">
+                  NO TAGS
+                </span>
+              )}
+            </div>
           </div>
 
           {/* Creator info */}
-          {creatorName && (
-            <div className="flex items-center gap-1">
-              <span className="text-xs text-muted-foreground/60">by</span>
-              <span className="text-xs text-muted-foreground/80 font-medium truncate max-w-[120px]">
-                {creatorName}
-              </span>
-            </div>
-          )}
+          <div className="flex items-center gap-2">
+            <span className="text-[11px] text-muted-foreground/60 tracking-wider font-semibold">By</span>
+            <span className="text-xs text-muted-foreground/90 font-medium truncate max-w-[120px]">
+              {creatorName || "RootCamp"}
+            </span>
+          </div>
 
-          {/* Linear progress bar */}
-          <div className="h-1 w-full rounded-full bg-muted/50 overflow-hidden">
-            <div
-              className={cn(
-                "h-full rounded-full transition-all duration-700 ease-out",
-                isCompleted ? "bg-emerald-400" : "bg-foreground/40"
+          {/* Progress Row: Text on Left, Bar on Right */}
+          <div className="flex items-center gap-3 w-full">
+
+            {/* Linear progress bar */}
+            <div className="h-1.5 flex-1 rounded-full bg-muted/40 overflow-hidden shadow-inner relative">
+              <div
+                className="h-full rounded-full transition-all duration-700 ease-out shadow-[0_0_10px_rgba(currentColor,0.5)]"
+                style={{
+                  width: `${progress}%`,
+                  backgroundColor: color,
+                }}
+              />
+            </div>
+
+            {/* Percentage / Done text */}
+            <div className="shrink-0 flex items-center justify-end" style={{ width: isCompleted ? '3.5rem' : '2rem' }}>
+              {isCompleted ? (
+                <div className="flex items-center gap-1">
+                  <Check className="size-3" style={{ color }} />
+                  <span className="text-[11px] tracking-wider font-bold uppercase" style={{ color }}>Done</span>
+                </div>
+              ) : (
+                <span className="text-xs font-bold" style={{ color }}>{progress}%</span>
               )}
-              style={{ width: `${progress}%` }}
-            />
+            </div>
           </div>
         </div>
       </div>

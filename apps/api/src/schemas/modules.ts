@@ -33,6 +33,11 @@ export const ModulePayloadSchema = z.object({
   type: z.string().nullable().optional(),
   isPublished: z.boolean().optional().default(false),
   xpReward: z.number().optional().default(0),
+  themeColor: z.string().nullable().optional(),
+  imageUrl: z.string().nullable().optional(),
+  icon: z.string().nullable().optional(),
+  section: z.string().nullable().optional(),
+  tags: z.array(z.string()).nullable().optional().default([]),
   topics: z.array(TopicSchema).optional().default([]),
 });
 

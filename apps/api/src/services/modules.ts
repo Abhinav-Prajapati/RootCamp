@@ -11,7 +11,8 @@ export async function getAllModules(db: Db) {
     with: {
       topics: {
         with: { tasks: true }
-      }
+      },
+      author: true
     }
   });
   return res;
@@ -24,7 +25,8 @@ export async function getPublishedModules(db: Db) {
     with: {
       topics: {
         with: { tasks: true }
-      }
+      },
+      author: true
     }
   });
   return res;
@@ -110,7 +112,6 @@ export async function deleteTask(db: Db, id: string) {
 }
 
 export async function saveModuleFull(db: Db, userId: string, modPayload: ModulePayload) {
-  // 1. Upsert Module
   await db.insert(modules)
     .values({
       id: modPayload.id,
@@ -121,6 +122,11 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: ModuleP
       category: modPayload.category,
       isPublished: modPayload.isPublished,
       xpReward: modPayload.xpReward,
+      themeColor: modPayload.themeColor,
+      imageUrl: modPayload.imageUrl,
+      icon: modPayload.icon,
+      section: modPayload.section,
+      tags: modPayload.tags,
       updatedBy: userId,
     })
     .onConflictDoUpdate({
@@ -133,6 +139,11 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: ModuleP
         category: modPayload.category,
         isPublished: modPayload.isPublished,
         xpReward: modPayload.xpReward,
+        themeColor: modPayload.themeColor,
+        imageUrl: modPayload.imageUrl,
+        icon: modPayload.icon,
+        section: modPayload.section,
+        tags: modPayload.tags,
         updatedBy: userId,
         updatedAt: new Date(),
       }

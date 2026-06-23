@@ -14,6 +14,8 @@ export const modules = pgTable("modules", {
   tags: text("tags").array(),
   isPublished: boolean("is_published").default(false),
   xpReward: integer("xp_reward").default(0),
+  themeColor: text("theme_color").default("#10b981"),
+  imageUrl: text("image_url"),
   createdBy: text("created_by").references(() => user.id),
   updatedBy: text("updated_by").references(() => user.id),
   createdAt: timestamp("created_at").defaultNow().notNull(),

@@ -18,7 +18,7 @@ import type { ModuleData } from "../../types";
 
 interface ModuleConfigPanelProps {
   mod: ModuleData;
-  setMod: (mod: ModuleData) => void;
+  setMod: (mod: ModuleData | ((prev: ModuleData) => ModuleData)) => void;
 }
 
 export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
@@ -35,7 +35,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
           <Button
             size="sm"
             onClick={() =>
-              setMod({ ...mod, isPublished: !mod.isPublished })
+              setMod((prev: ModuleData) => ({ ...prev, isPublished: !prev.isPublished }))
             }
             variant={mod.isPublished ? "default" : "secondary"}
           >
@@ -63,7 +63,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
             onChange={(e) => {
               const newTitle = e.target.value;
               const newSlug = newTitle.toLowerCase().replace(/\s+/g, '-');
-              setMod({ ...mod, title: newTitle, slug: newSlug });
+              setMod((prev: ModuleData) => ({ ...prev, title: newTitle, slug: newSlug }));
             }}
             className="h-8 text-xs font-medium text-muted-foreground"
           />
@@ -78,7 +78,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
           <Input
             id="mod-slug"
             value={mod.slug}
-            onChange={(e) => setMod({ ...mod, slug: e.target.value })}
+            onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, slug: e.target.value }))}
             className="h-8 font-mono text-xs text-muted-foreground"
           />
         </div>
@@ -92,7 +92,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
           <Input
             id="mod-category"
             value={mod.category || ""}
-            onChange={(e) => setMod({ ...mod, category: e.target.value })}
+            onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, category: e.target.value }))}
             placeholder="e.g., File System"
             className="h-8 text-xs font-medium text-muted-foreground"
           />
@@ -104,7 +104,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
             </Label>
             <Select
               value={mod.difficulty || "Easy"}
-              onValueChange={(value) => setMod({ ...mod, difficulty: value })}
+              onValueChange={(value) => setMod((prev: ModuleData) => ({ ...prev, difficulty: value }))}
             >
               <SelectTrigger className="h-8 text-xs font-medium text-muted-foreground">
                 <SelectValue />
@@ -122,7 +122,7 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
             </Label>
             <Select
               value={mod.type || "GUIDED"}
-              onValueChange={(value) => setMod({ ...mod, type: value })}
+              onValueChange={(value) => setMod((prev: ModuleData) => ({ ...prev, type: value }))}
             >
               <SelectTrigger className="h-8 text-xs font-medium text-muted-foreground">
                 <SelectValue />
@@ -147,13 +147,14 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
             placeholder="Type tag and press enter..."
             onKeyDown={(e) => {
               if (e.key === "Enter") {
+                e.preventDefault();
                 const input = e.currentTarget;
                 const value = input.value.trim();
                 if (value) {
-                  setMod({
-                    ...mod,
-                    tags: [...(mod.tags || []), value],
-                  });
+                  setMod((prev: ModuleData) => ({
+                    ...prev,
+                    tags: [...(prev.tags || []), value],
+                  }));
                   input.value = "";
                 }
               }
@@ -169,10 +170,10 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
                 <button
                   type="button"
                   onClick={() =>
-                    setMod({
-                      ...mod,
-                      tags: mod.tags?.filter((_, i) => i !== idx) || [],
-                    })
+                  setMod((prev: ModuleData) => ({
+                    ...prev,
+                    tags: prev.tags?.filter((_, i) => i !== idx) || [],
+                  }))
                   }
                   className="hover:text-destructive transition-colors ml-1"
                 >
@@ -181,6 +182,47 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
               </div>
             ))}
           </div>
+        </div>
+
+        <div className="grid grid-cols-2 gap-4">
+          <div className="space-y-2">
+            <Label
+              htmlFor="mod-theme-color"
+              className="text-xs font-semibold text-muted-foreground"
+            >
+              Theme Color (Hex)
+            </Label>
+            <div className="flex items-center gap-2">
+              <Input
+                type="color"
+                value={mod.themeColor || "#10b981"}
+                onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, themeColor: e.target.value }))}
+                className="w-8 h-8 p-0 border-0 rounded cursor-pointer"
+              />
+              <Input
+                id="mod-theme-color"
+                value={mod.themeColor || "#10b981"}
+                onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, themeColor: e.target.value }))}
+                className="h-8 font-mono text-xs text-muted-foreground flex-1"
+              />
+            </div>
+          </div>
+        </div>
+
+        <div className="space-y-2">
+          <Label
+            htmlFor="mod-image"
+            className="text-xs font-semibold text-muted-foreground"
+          >
+            Illustration Image (URL/WebP)
+          </Label>
+          <Input
+            id="mod-image"
+            value={mod.imageUrl || ""}
+            onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, imageUrl: e.target.value }))}
+            placeholder="https://.../image.webp"
+            className="h-8 text-xs font-medium text-muted-foreground font-mono"
+          />
         </div>
       </AccordionContent>
     </AccordionItem>

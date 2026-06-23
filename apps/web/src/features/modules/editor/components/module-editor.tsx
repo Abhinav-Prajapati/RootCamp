@@ -64,7 +64,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
           isExporting={isExporting}
           exportData={exportData}
           addTopic={addTopic}
-          setMod={setMod}
+          setMod={setMod as any}
           updateTopic={updateTopic}
           deleteTopic={deleteTopic}
           updateTask={updateTask}
