@@ -5,3 +5,27 @@ main = "src/index.ts"
 
 [observability]
 enabled = true
+
+[env.development]
+name = "rootcamp-api-dev"
+routes = [
+  { pattern = "api.dev-rootcamp.abhii.in", custom_domain = true }
+]
+[env.development.vars]
+BETTER_AUTH_URL = "https://api.dev-rootcamp.abhii.in"
+BETTER_AUTH_TRUSTED_ORIGINS = "https://dev-rootcamp.abhii.in"
+
+[env.production]
+name = "rootcamp-api-prod"
+routes = [
+  { pattern = "api.rootcamp.abhii.in", custom_domain = true }
+]
+[env.production.vars]
+BETTER_AUTH_URL = "https://api.rootcamp.abhii.in"
+BETTER_AUTH_TRUSTED_ORIGINS = "https://rootcamp.abhii.in"
+
+[env.local]
+name = "rootcamp-api-local"
+[env.local.vars]
+BETTER_AUTH_URL = "http://localhost:8787"
+BETTER_AUTH_TRUSTED_ORIGINS = "http://localhost:5173"

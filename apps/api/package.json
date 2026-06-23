@@ -4,8 +4,9 @@
   "private": true,
   "type": "module",
   "scripts": {
-    "dev": "wrangler dev src/index.ts",
-    "deploy": "wrangler deploy --minify src/index.ts",
+    "dev": "wrangler dev src/index.ts --env local",
+    "deploy": "wrangler deploy --minify src/index.ts --env production",
+    "deploy:dev": "wrangler deploy --minify src/index.ts --env development",
     "typecheck": "tsc -b"
   },
   "dependencies": {
