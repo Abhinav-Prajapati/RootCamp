@@ -16,8 +16,24 @@ app.use('/*', (c, next) => {
   if (!c.env.BETTER_AUTH_TRUSTED_ORIGINS) {
     console.error('[CORS Error] No trusted origin found. Please set BETTER_AUTH_TRUSTED_ORIGINS in your environment variables.');
   }
+  const allowedOrigins = c.env.BETTER_AUTH_TRUSTED_ORIGINS ? c.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map(s => s.trim()) : [];
+
   const corsMiddleware = cors({
-    origin: c.env.BETTER_AUTH_TRUSTED_ORIGINS ? c.env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map(s => s.trim()) : [],
+    origin: (origin, c) => {
+      if (!origin) return allowedOrigins[0] || '*';
+
+      if (allowedOrigins.includes(origin)) return origin;
+      for (const allowed of allowedOrigins) {
+        if (allowed.includes('*')) {
+          const regexPattern = allowed.replace(/\./g, '\\.').replace(/\*/g, '.*');
+          const regex = new RegExp('^' + regexPattern + '$');
+          if (regex.test(origin)) {
+            return origin;
+          }
+        }
+      }
+      return allowedOrigins[0];
+    },
     credentials: true,
   })
   return corsMiddleware(c, next)

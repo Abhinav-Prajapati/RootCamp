@@ -13,7 +13,7 @@ routes = [
 ]
 [env.development.vars]
 BETTER_AUTH_URL = "https://api.dev-rootcamp.abhii.in"
-BETTER_AUTH_TRUSTED_ORIGINS = "https://dev-rootcamp.abhii.in"
+BETTER_AUTH_TRUSTED_ORIGINS = "https://dev-rootcamp.abhii.in,https://*.rootcamp.pages.dev"
 
 [env.production]
 name = "rootcamp-api-prod"
