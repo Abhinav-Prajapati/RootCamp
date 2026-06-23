@@ -5,9 +5,9 @@ import { apiClient } from '@/lib/api-client';
 import type { ModuleData } from '../types';
 
 export type ModuleWithCreator = ModuleData & {
-  creator_profile?: {
+  author?: {
     name: string | null;
-    avatar_url: string | null;
+    image: string | null;
   } | null;
 };
 

@@ -33,7 +33,7 @@ export function useModulesList() {
 
       const progress = totalTasks > 0 ? Math.round((completedTasks / totalTasks) * 100) : 0;
 
-      const creatorName = mod.creator_profile?.name || null;
+      const creatorName = mod.author?.name || null;
 
       return {
         ...mod,
