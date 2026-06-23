@@ -47,7 +47,6 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
     setCopied(true);
     setTimeout(() => setCopied(false), 2000);
   };
-  const lines = (code || "").split("\n");
 
   return (
     <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)] relative group">
