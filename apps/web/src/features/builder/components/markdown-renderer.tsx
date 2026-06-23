@@ -5,6 +5,7 @@ import { AlertCircle, Terminal as TerminalIcon, Check, Copy } from "lucide-react
 import { Tree } from "@/components/ui/file-tree";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
+import { Table, TableBody, TableCell, TableHead, TableHeader, TableRow } from "@/components/ui/table";
 
 export interface MarkdownRendererProps {
   content: string;
@@ -112,6 +113,12 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           ol: ({ children }) => <ol className="list-decimal pl-6 mb-4 text-muted-foreground">{children}</ol>,
           li: ({ children }) => <li className="mb-1">{children}</li>,
           blockquote: ({ children }) => <blockquote className="border-l-4 border-indigo-500/50 pl-4 py-1 italic text-muted-foreground bg-indigo-500/5 my-4 rounded-r-md">{children}</blockquote>,
+          table: ({ children }) => <div className="my-4 w-full overflow-y-auto"><Table>{children}</Table></div>,
+          thead: ({ children }) => <TableHeader>{children}</TableHeader>,
+          tbody: ({ children }) => <TableBody>{children}</TableBody>,
+          tr: ({ children }) => <TableRow>{children}</TableRow>,
+          th: ({ children }) => <TableHead>{children}</TableHead>,
+          td: ({ children }) => <TableCell>{children}</TableCell>,
           pre: ({ children, ...props }) => {
             const childArray = React.Children.toArray(children);
             if (childArray.length === 1 && React.isValidElement(childArray[0])) {
