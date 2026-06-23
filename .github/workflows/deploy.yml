@@ -40,6 +40,8 @@ jobs:
         env:
           VITE_BETTER_AUTH_URL: https://api.dev-rootcamp.abhii.in
           VITE_APP_ENV: development
+          VITE_SUPABASE_URL: https://ybnullnqfaeathomapln.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_uscZAgd0uWoVFAxVJDuUWw_8ESXhxos
 
       - name: Deploy Web (Development)
         if: github.ref == 'refs/heads/dev'
@@ -65,6 +67,8 @@ jobs:
         env:
           VITE_BETTER_AUTH_URL: https://api.rootcamp.abhii.in
           VITE_APP_ENV: production
+          VITE_SUPABASE_URL: https://ybnullnqfaeathomapln.supabase.co
+          VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_uscZAgd0uWoVFAxVJDuUWw_8ESXhxos
 
       - name: Deploy Web (Production)
         if: github.ref == 'refs/heads/main'
