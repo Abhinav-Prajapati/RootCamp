@@ -1,0 +1,75 @@
+name: Deploy Full Stack to Cloudflare
+
+on:
+  push:
+    branches:
+      - main
+      - dev
+    paths:
+      - 'apps/api/**'
+      - 'apps/web/**'
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout Code
+        uses: actions/checkout@v4
+
+      - name: Setup Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 24
+
+      - name: Install Dependencies
+        run: npm install
+
+      # DEVELOPMENT DEPLOYMENTS
+      - name: Deploy API (Development)
+        if: github.ref == 'refs/heads/dev'
+        run: npm run deploy:dev
+        working-directory: ./apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Build Web (Development)
+        if: github.ref == 'refs/heads/dev'
+        run: npm run build
+        working-directory: ./apps/web
+        env:
+          VITE_BETTER_AUTH_URL: https://api.dev-rootcamp.abhii.in
+          VITE_APP_ENV: development
+
+      - name: Deploy Web (Development)
+        if: github.ref == 'refs/heads/dev'
+        run: npx wrangler pages deploy dist --project-name rootcamp-web --branch dev
+        working-directory: ./apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      # PRODUCTION DEPLOYMENTS
+      - name: Deploy API (Production)
+        if: github.ref == 'refs/heads/main'
+        run: npm run deploy
+        working-directory: ./apps/api
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+
+      - name: Build Web (Production)
+        if: github.ref == 'refs/heads/main'
+        run: npm run build
+        working-directory: ./apps/web
+        env:
+          VITE_BETTER_AUTH_URL: https://api.rootcamp.abhii.in
+          VITE_APP_ENV: production
+
+      - name: Deploy Web (Production)
+        if: github.ref == 'refs/heads/main'
+        run: npx wrangler pages deploy dist --project-name rootcamp-web --branch main
+        working-directory: ./apps/web
+        env:
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
