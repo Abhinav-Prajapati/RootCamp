@@ -4,7 +4,7 @@ import { Plus, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
 
-import { SidebarTrigger } from "@/components/ui/sidebar";
+
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
 
@@ -92,7 +92,6 @@ export function TopicEditor({
   return (
     <Tabs value={activeTopicTab} onValueChange={setActiveTopicTab} className="flex flex-col gap-0 w-full h-full overflow-hidden">
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
-        <SidebarTrigger className="-ml-1 mr-4" />
         <TabsList className="bg-transparent h-auto p-0 m-0 gap-1">
           <TabsTrigger value="topic-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
             <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content

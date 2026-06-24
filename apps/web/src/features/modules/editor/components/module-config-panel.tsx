@@ -1,4 +1,4 @@
-import { Globe, Lock } from "lucide-react";
+import { Globe, Lock, Download, Loader2 } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
@@ -19,11 +19,13 @@ import type { ModuleData } from "../../types";
 interface ModuleConfigPanelProps {
   mod: ModuleData;
   setMod: (mod: ModuleData | ((prev: ModuleData) => ModuleData)) => void;
+  exportData: () => Promise<void>;
+  isExporting: boolean;
 }
 
-export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
+export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: ModuleConfigPanelProps) {
   return (
-    <AccordionItem value="module-config" className="border-y border-border/50">
+    <AccordionItem value="module-config" className="border-b border-border/50">
       <AccordionTrigger className="px-4 py-3 pt-4 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
         Module Config
       </AccordionTrigger>
@@ -223,6 +225,18 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
             placeholder="https://.../image.webp"
             className="h-8 text-xs font-medium text-muted-foreground font-mono"
           />
+        </div>
+
+        <div className="pt-2">
+          <Button
+            onClick={() => { void exportData(); }}
+            disabled={isExporting}
+            variant="outline"
+            className="w-full text-xs font-medium"
+          >
+            {isExporting ? <Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> : <Download className="w-3.5 h-3.5 mr-2" />}
+            Download JSON
+          </Button>
         </div>
       </AccordionContent>
     </AccordionItem>

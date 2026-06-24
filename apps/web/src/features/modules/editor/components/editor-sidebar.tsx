@@ -114,13 +114,21 @@ export function EditorSidebar({
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
-              <SidebarMenuItem>
+              <SidebarMenuItem className="flex gap-2 w-full">
                 <SidebarMenuButton
                   onClick={addTopic}
-                  className="bg-secondary/50 font-medium justify-center border border-border/50"
+                  className="bg-secondary/50 font-medium justify-center border border-border/50 flex-1"
                 >
                   <Plus className="mr-2 size-4" />
                   <span>New Topic</span>
+                </SidebarMenuButton>
+                <SidebarMenuButton
+                  onClick={handleSaveToDatabase}
+                  disabled={saving}
+                  className="bg-secondary/50 font-medium justify-center border border-border/50 w-auto px-3 shrink-0"
+                  tooltip="Save Changes"
+                >
+                  {saving ? <Loader2 className="animate-spin size-4" /> : <Save className="size-4" />}
                 </SidebarMenuButton>
               </SidebarMenuItem>
             </SidebarMenu>
@@ -157,16 +165,16 @@ export function EditorSidebar({
         <div className="mt-auto flex flex-col gap-4">
           {/* Settings Navigation */}
           {(isTopicTab || isTaskTab) && (
-            <SidebarGroup className="border-b border-border/50 pb-4 mb-2 p-0">
+            <SidebarGroup className="p-0">
               <SidebarGroupContent>
                 <Accordion
                   type="multiple"
                   defaultValue={["module-config", "topic-settings", "task-settings"]}
-                  className="w-full"
+                  className="w-full border-t border-border/50"
                 >
                   {isTopicTab && setMod && updateTopic && deleteTopic && (
                     <>
-                      <ModuleConfigPanel mod={mod} setMod={setMod} />
+                      <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
                       <TopicSettingsPanel
                         topic={currentTopic}
                         topicIndex={currentTopicIndex}
@@ -190,39 +198,9 @@ export function EditorSidebar({
             </SidebarGroup>
           )}
 
-          {/* Secondary Navigation: Actions */}
-          <SidebarGroup>
-            <SidebarGroupContent>
-              <SidebarMenu>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={() => { void exportData(); }}
-                    disabled={isExporting}
-                    tooltip="Download JSON"
-                    className="bg-transparent"
-                  >
-                    {isExporting ? <Loader2 className="animate-spin text-muted-foreground" /> : <Download className="text-muted-foreground" />}
-                    <span>Download JSON</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-                <SidebarMenuItem>
-                  <SidebarMenuButton
-                    onClick={handleSaveToDatabase}
-                    disabled={saving}
-                    tooltip="Save Changes"
-                    className="bg-transparent"
-                  >
-                    {saving ? <Loader2 className="animate-spin text-muted-foreground" /> : <Save className="text-muted-foreground" />}
-                    <span>Save Changes</span>
-                  </SidebarMenuButton>
-                </SidebarMenuItem>
-              </SidebarMenu>
-            </SidebarGroupContent>
-          </SidebarGroup>
+
         </div>
       </SidebarContent>
-
-      <SidebarFooter />
     </Sidebar>
   );
 }
