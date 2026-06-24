@@ -1,10 +1,9 @@
-import { ArrowLeft, BookOpen, Download, Loader2, Plus, Save, Terminal } from "lucide-react";
+import { BookOpen, Loader2, Plus, Save, Terminal } from "lucide-react";
 import * as React from "react";
 
 import {
   Sidebar,
   SidebarContent,
-  SidebarFooter,
   SidebarGroup,
   SidebarGroupContent,
   SidebarGroupLabel,
