@@ -2,7 +2,7 @@
 import { ChevronDown, Loader2,Search } from "lucide-react";
 import { Link } from "react-router-dom";
 
-import { AnimatedGridPattern } from "@/components/ui/animated-grid-pattern";
+
 import { BlurFade } from "@/components/ui/blur-fade";
 import { Button } from "@/components/ui/button";
 import {
@@ -98,15 +98,7 @@ export const ModulesList = () => {
           <BlurFade key={section.name} delay={0.1 + sectionIdx * 0.1}>
             <section className="relative">
               <div className="mb-6 flex items-center justify-between border-b border-border/30 pb-4 relative overflow-hidden">
-                <div className="absolute inset-0 -z-10 opacity-15">
-                  <AnimatedGridPattern
-                    numSquares={30}
-                    maxOpacity={0.2}
-                    duration={3}
-                    repeatDelay={0.5}
-                    className="fill-muted stroke-border/20"
-                  />
-                </div>
+
                 <div className="flex items-center gap-3">
                   <div className="h-5 w-1 rounded-full bg-foreground/70" />
                   <h2 className="text-sm font-medium tracking-[0.2em] text-foreground uppercase">
