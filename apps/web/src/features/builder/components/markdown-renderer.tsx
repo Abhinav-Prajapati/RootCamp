@@ -152,20 +152,32 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               const ratio = parsed.ratio || '1/2';
               
               const gridClasses: Record<string, string> = {
-                "auto": "grid-cols-1 md:grid-cols-auto-fit gap-4",
-                "1/1": "grid-cols-1 md:grid-cols-2 gap-4",
-                "1/2": "grid-cols-1 md:grid-cols-[1fr_2fr] gap-4",
-                "2/1": "grid-cols-1 md:grid-cols-[2fr_1fr] gap-4",
-                "1/1/1": "grid-cols-1 md:grid-cols-3 gap-4",
+                "auto": "grid-cols-1 md:grid-cols-auto-fit",
+                "1/1": "grid-cols-1 md:grid-cols-2",
+                "1/2": "grid-cols-1 md:grid-cols-[1fr_2fr]",
+                "2/1": "grid-cols-1 md:grid-cols-[2fr_1fr]",
+                "1/1/1": "grid-cols-1 md:grid-cols-3",
               };
               
               const gridClass = gridClasses[ratio] || gridClasses["1/1"];
 
+              const cols = [];
+              if (parsed.left) cols.push(parsed.left);
+              if (parsed.center) cols.push(parsed.center);
+              if (parsed.right) cols.push(parsed.right);
+
               return (
-                <div className={`grid ${gridClass} my-4 w-full`}>
-                  {parsed.left && <div><MarkdownRenderer content={parsed.left} /></div>}
-                  {parsed.right && <div><MarkdownRenderer content={parsed.right} /></div>}
-                  {parsed.center && <div><MarkdownRenderer content={parsed.center} /></div>}
+                <div className={`grid ${gridClass} my-6 w-full`}>
+                  {cols.map((colContent, index) => (
+                    <div 
+                      key={index} 
+                      className={index !== 0 ? "pt-6 mt-6 md:pt-0 md:mt-0 border-t md:border-t-0 md:border-l border-white/5 md:pl-6" : ""}
+                    >
+                      <div className={index !== cols.length - 1 ? "md:pr-6" : ""}>
+                        <MarkdownRenderer content={colContent} />
+                      </div>
+                    </div>
+                  ))}
                 </div>
               );
             }
@@ -225,7 +237,10 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             }
 
             return (
-              <code className={className} {...props}>
+              <code 
+                className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-sm border border-indigo-500/20 ${className || ''}`} 
+                {...props}
+              >
                 {children}
               </code>
             );
