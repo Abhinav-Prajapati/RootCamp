@@ -36,11 +36,11 @@ export function TopicSettingsPanel({
   const [isDeleteDialogOpen, setIsDeleteDialogOpen] = useState(false);
 
   return (
-    <AccordionItem value="topic-settings" className="border-none">
-      <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+    <AccordionItem value="topic-settings" className="border-b border-border/50">
+      <AccordionTrigger className="px-4 py-3 pt-4 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
         Topic Settings
       </AccordionTrigger>
-      <AccordionContent className="px-4 pb-4 flex flex-col gap-6">
+      <AccordionContent className="px-4 pb-4 pt-4 flex flex-col gap-6 bg-zinc-950">
         {topic && typeof topicIndex === "number" ? (
           <>
             <div className="flex items-center justify-between gap-4">

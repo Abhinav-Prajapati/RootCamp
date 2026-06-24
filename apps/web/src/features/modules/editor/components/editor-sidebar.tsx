@@ -157,13 +157,12 @@ export function EditorSidebar({
         <div className="mt-auto flex flex-col gap-4">
           {/* Settings Navigation */}
           {(isTopicTab || isTaskTab) && (
-            <SidebarGroup>
-              <SidebarGroupLabel>Settings</SidebarGroupLabel>
+            <SidebarGroup className="border-b border-border/50 pb-4 mb-2 p-0">
               <SidebarGroupContent>
                 <Accordion
                   type="multiple"
                   defaultValue={["module-config", "topic-settings", "task-settings"]}
-                  className="w-full px-2"
+                  className="w-full"
                 >
                   {isTopicTab && setMod && updateTopic && deleteTopic && (
                     <>

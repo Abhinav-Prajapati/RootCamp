@@ -23,11 +23,11 @@ interface ModuleConfigPanelProps {
 
 export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
   return (
-    <AccordionItem value="module-config" className="border-none">
-      <AccordionTrigger className="px-4 py-3 pt-6 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
+    <AccordionItem value="module-config" className="border-y border-border/50">
+      <AccordionTrigger className="px-4 py-3 pt-4 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
         Module Config
       </AccordionTrigger>
-      <AccordionContent className="px-4 pb-4 flex flex-col gap-5">
+      <AccordionContent className="px-4 pb-4 pt-4 flex flex-col gap-5 bg-zinc-950">
         <div className="flex items-center justify-between">
           <span className="text-xs font-semibold text-muted-foreground">
             Visibility
@@ -170,10 +170,10 @@ export function ModuleConfigPanel({ mod, setMod }: ModuleConfigPanelProps) {
                 <button
                   type="button"
                   onClick={() =>
-                  setMod((prev: ModuleData) => ({
-                    ...prev,
-                    tags: prev.tags?.filter((_, i) => i !== idx) || [],
-                  }))
+                    setMod((prev: ModuleData) => ({
+                      ...prev,
+                      tags: prev.tags?.filter((_, i) => i !== idx) || [],
+                    }))
                   }
                   className="hover:text-destructive transition-colors ml-1"
                 >
