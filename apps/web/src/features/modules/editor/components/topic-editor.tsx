@@ -90,7 +90,7 @@ export function TopicEditor({
   };
 
   return (
-    <Tabs value={activeTopicTab} onValueChange={setActiveTopicTab} className="flex flex-col w-full h-full overflow-hidden">
+    <Tabs value={activeTopicTab} onValueChange={setActiveTopicTab} className="flex flex-col gap-0 w-full h-full overflow-hidden">
       <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
         <SidebarTrigger className="-ml-1 mr-4" />
         <TabsList className="bg-transparent h-auto p-0 m-0 gap-1">
@@ -163,7 +163,7 @@ export function TopicEditor({
         </TabsContent>
 
           {(topic.tasks || []).map((task, tIdx) => (
-            <TabsContent key={(task as any)._ui_key || task.createdAt || tIdx} value={`task-${tIdx}`} className="flex-1 overflow-y-auto p-4 md:p-6 m-0">
+            <TabsContent key={(task as any)._ui_key || task.createdAt || tIdx} value={`task-${tIdx}`} className="flex-1 flex flex-col h-full w-full min-h-0 m-0 border-0 data-[state=inactive]:hidden">
               <TaskEditor
                 task={task}
                 topicIndex={index}
