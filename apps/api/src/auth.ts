@@ -43,6 +43,8 @@ export function createAuth(env: Bindings, db: Db) {
       enabled: true,
     },
     session: {
+      expiresIn: 60 * 60 * 24 * 30, // 30 days
+      updateAge: 60 * 60 * 24, // 1 day
       cookieCache: {
         enabled: true,
         maxAge: 60 * 5,

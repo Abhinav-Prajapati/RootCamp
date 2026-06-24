@@ -26,7 +26,7 @@ export const ProfileMenu = () => {
     }
   };
 
-  const displayName = profile?.name || user?.email?.split('@')[0] || 'User';
+  const displayName = profile?.name || user?.name || user?.email?.split('@')[0] || 'User';
 
   if (!user) {
     return (

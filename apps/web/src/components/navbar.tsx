@@ -3,6 +3,7 @@ import { useState } from 'react';
 import { Link, useLocation } from 'react-router-dom';
 
 import { Button } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
 import { ProfileMenu } from "@/features/auth";
 import { cn } from '@/lib/utils';
 import { useAbility } from '@/hooks/use-ability';
@@ -15,7 +16,7 @@ const protectedLinks = [
 ];
 
 export function Navbar() {
-  const { user } = useAuth();
+  const { user, loading } = useAuth();
   const ability = useAbility();
   const location = useLocation();
   const isAuthenticated = !!user;
@@ -44,7 +45,14 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <nav className={cn("hidden lg:flex items-center gap-1 text-sm font-medium")}>
-            {isAuthenticated ? (
+            {loading ? (
+              <div className="flex gap-2">
+                <Skeleton className="h-8 w-16 rounded-md bg-muted/60" />
+                <Skeleton className="h-8 w-20 rounded-md bg-muted/60" />
+                <Skeleton className="h-8 w-24 rounded-md bg-muted/60" />
+                <Skeleton className="h-8 w-16 rounded-md bg-muted/60" />
+              </div>
+            ) : isAuthenticated ? (
               protectedLinks.map((link) => {
                 if (!ability.can(link.action as any, link.subject as any)) return null;
                 const isActive = location.pathname === link.href;
@@ -88,7 +96,9 @@ export function Navbar() {
           <div className="flex items-center gap-3">
             {/* Desktop auth */}
             <div className="hidden lg:flex items-center">
-              {isAuthenticated ? (
+              {loading ? (
+                <Skeleton className="h-8 w-16 rounded-md bg-muted/60" />
+              ) : isAuthenticated ? (
                 <ProfileMenu />
               ) : (
                 <Link to="/auth/login">
@@ -117,7 +127,13 @@ export function Navbar() {
         {mobileOpen && (
           <div className="lg:hidden mt-2 rounded-2xl border border-border/50 bg-background/90 backdrop-blur-xl shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
             <nav className="flex flex-col gap-1 text-sm font-medium">
-              {isAuthenticated ? (
+              {loading ? (
+                <div className="flex flex-col gap-2">
+                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
+                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
+                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
+                </div>
+              ) : isAuthenticated ? (
                 protectedLinks.map((link) => {
                   if (!ability.can(link.action as any, link.subject as any)) return null;
                   const isActive = location.pathname === link.href;
@@ -149,7 +165,9 @@ export function Navbar() {
                 </>
               )}
               <div className="mt-2 pt-2 border-t border-border/30">
-                {isAuthenticated ? (
+                {loading ? (
+                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
+                ) : isAuthenticated ? (
                   <ProfileMenu />
                 ) : (
                   <Link to="/auth/login" onClick={() => setMobileOpen(false)}>
