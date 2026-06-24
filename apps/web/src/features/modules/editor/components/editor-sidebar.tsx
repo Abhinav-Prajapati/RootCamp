@@ -68,7 +68,7 @@ export function EditorSidebar({
   const isTaskTab = activeTopicTab?.startsWith("task-");
   let taskIndex = -1;
   let activeTask: Task | undefined;
-  
+
   const currentTopicIndex = typeof activeTab === 'number' ? activeTab : undefined;
   const currentTopic = currentTopicIndex !== undefined ? mod.topics?.[currentTopicIndex] : undefined;
 
@@ -85,7 +85,7 @@ export function EditorSidebar({
 
   return (
     <Sidebar className="border-r border-sidebar-border" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border h-[60px] justify-center">
+      <SidebarHeader className="border-b border-sidebar-border h-12 justify-center">
         <SidebarMenu>
           <SidebarMenuItem>
             <SidebarMenuButton
@@ -97,19 +97,12 @@ export function EditorSidebar({
                 <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
                   <Terminal className="size-5" />
                 </div>
-                <div className="flex flex-col gap-0.5 leading-none mr-auto">
+                <div className="flex flex-col gap-0.5 leading-none">
                   <span className="font-semibold text-base">Root Camp</span>
-                  <span className="text-xs text-muted-foreground truncate max-w-[120px]">
-                    {mod.title || "Module"} ({mod.type || "Guided"})
+                  <span className="text-xs text-muted-foreground truncate">
+                    {mod.title || "Module"}
                   </span>
                 </div>
-                <button
-                  onClick={onCancel}
-                  className="p-1.5 hover:bg-muted text-muted-foreground hover:text-foreground rounded-md shrink-0 transition-colors"
-                  title="Back to Courses"
-                >
-                  <ArrowLeft className="size-4" />
-                </button>
               </div>
             </SidebarMenuButton>
           </SidebarMenuItem>

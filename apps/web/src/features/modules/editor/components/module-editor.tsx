@@ -75,7 +75,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
         <main className="flex-1 min-w-0 w-full flex flex-col h-full max-h-screen">
           {typeof activeTab !== 'number' && (
             <>
-              <header className="flex h-[60px] shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
+              <header className="flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
                 <SidebarTrigger className="-ml-1" />
               </header>
               <div className="flex-1 overflow-y-auto p-4 flex items-center justify-center text-muted-foreground">
