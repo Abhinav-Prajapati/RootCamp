@@ -5,6 +5,7 @@ import { Toaster } from "@/components/ui/sonner";
 
 import { AppProvider } from './app/provider';
 import { createAppRouter } from './app/router';
+import { Agentation } from "agentation";
 
 const router = createAppRouter();
 
@@ -16,9 +17,7 @@ const App: React.FC = () => {
       <RouterProvider router={router} />
       <Toaster position="top-center" duration={3000} />
       {isDev && (
-        <div className="fixed bottom-4 right-4 bg-yellow-500 text-black px-3 py-1 rounded-full text-xs font-bold z-50 shadow-lg pointer-events-none">
-          DEV ENVIRONMENT
-        </div>
+        <Agentation />
       )}
     </AppProvider>
   );
