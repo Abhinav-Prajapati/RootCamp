@@ -63,7 +63,7 @@ export function MarkdownEditor({
     return () => wrapper.removeEventListener('scroll', handleEditorScroll, true);
   }, []);
   return (
-    <div className="flex-1 flex flex-col min-h-0 h-full relative w-full border border-border/50 rounded-lg overflow-hidden bg-background">
+    <div className="flex-1 flex flex-col min-h-0 h-full relative w-full border border-border/50 overflow-hidden bg-background">
 
 
       <div className="flex-1 min-h-0 flex overflow-hidden">
