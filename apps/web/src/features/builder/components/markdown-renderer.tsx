@@ -238,7 +238,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
 
             return (
               <code 
-                className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-sm border border-indigo-500/20 ${className || ''}`} 
+                className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-[0.9em] border border-indigo-500/20 ${className || ''}`} 
                 {...props}
               >
                 {children}
