@@ -94,7 +94,7 @@ export function TopicEditor({
       <header className="flex h-12 shrink-0 items-center gap-2 border-b border-sidebar-border bg-sidebar px-4">
         <TabsList className="bg-transparent h-auto p-0 m-0 gap-1">
           <TabsTrigger value="topic-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
-            <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Content
+            <FileText className="w-4 h-4 mr-2 opacity-70" /> Module Markdown
           </TabsTrigger>
           {(topic.tasks || []).map((task, tIdx) => (
             <TabsTrigger key={tIdx} value={`task-${tIdx}`} className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8">
@@ -118,7 +118,7 @@ export function TopicEditor({
               <Tabs value={activeTaskSubTab} onValueChange={setActiveTaskSubTab} className="m-0 p-0 !flex-row">
                 <TabsList className="bg-transparent h-auto p-0 m-0 gap-1 flex items-center">
                   <TabsTrigger value="task-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
-                    Task Content
+                    Task Markdown
                   </TabsTrigger>
                   {!task.isCtf && (
                     <TabsTrigger value="validation" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
