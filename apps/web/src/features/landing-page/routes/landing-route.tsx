@@ -76,10 +76,10 @@ export default function RootCampLanding() {
 
         {/* Terminal Window */}
         <BlurFade delay={0.5}>
-          <div className="w-[50vw] relative">
+          <div className="w-[50vw] relative aspect-video">
             <div
               className={cn(
-                "w-full relative overflow-hidden rounded-xl",
+                "w-full h-full relative overflow-hidden rounded-xl",
                 "border border-border/50 bg-black/60 backdrop-blur-xl",
                 "shadow-2xl shadow-black/40"
               )}
@@ -93,7 +93,7 @@ export default function RootCampLanding() {
                 borderWidth={1.5}
               />
 
-              <div className="p-6 flex flex-col font-mono text-sm md:text-base min-h-[400px]">
+              <div className="p-6 flex flex-col font-mono text-sm md:text-base h-full">
                 {/* Terminal Header */}
                 <div className="flex items-center justify-between border-b border-border/30 pb-4 mb-4">
                   <div className="flex gap-2">
@@ -107,28 +107,29 @@ export default function RootCampLanding() {
                 {/* Terminal Content */}
                 <div className="text-neutral-300 leading-relaxed flex-1 overflow-hidden">
                   <div className="flex gap-4">
-                    <div className="hidden sm:block text-neutral-500 whitespace-pre">
-                      {`    .--.
-   |o_o |
-   |:_/ |
-  //   \\ \\
- (|     | )
-/'\\_   _/\`\\
-\\___)=(___/`}
+                    <div className="hidden sm:block text-[#1793d1] whitespace-pre">
+                      {`           .
+          / \\
+         /   \\
+        /^.   \\
+       /  .-.  \\
+      /  (   )  \\
+     / _.~   ~._ \\
+    /.^         ^.\\`}
                     </div>
                     <div className="flex flex-col justify-center">
                       <div><span className="text-neutral-100 font-bold">root</span>@<span className="text-neutral-100 font-bold">rootcamp</span></div>
                       <div className="text-border">-------------------</div>
-                      <div><span className="text-neutral-100 font-bold">OS:</span> Alpine Linux v3.19 (x86_64)</div>
+                      <div><span className="text-neutral-100 font-bold">OS:</span> Arch Linux (x86 32)</div>
                       <div><span className="text-neutral-100 font-bold">Host:</span> Browser WASM Engine</div>
                       <div><span className="text-neutral-100 font-bold">Kernel:</span> 6.6.0-rootcamp-custom</div>
                       <div><span className="text-neutral-100 font-bold">Uptime:</span> 42 mins</div>
-                      <div><span className="text-neutral-100 font-bold">Packages:</span> 404 (apk)</div>
+                      <div><span className="text-neutral-100 font-bold">Packages:</span> 404 (pacman)</div>
                       <div><span className="text-neutral-100 font-bold">Shell:</span> zsh 5.9</div>
                     </div>
                   </div>
                   <div className="mt-6 flex items-center">
-                    <span className="text-neutral-400">root@rootcamp:~#</span>
+                    <span className="text-green-400">root@rootcamp:~#</span>
                     <TypingAnimation
                       words={["ls -la /modules", "cat README.md", "systemctl status", "whoami"]}
                       className="ml-2 text-neutral-200 text-sm"
