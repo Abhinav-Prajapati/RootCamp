@@ -1,6 +1,7 @@
 // src/components/auth/ProtectedRoute.tsx
 import React from 'react';
 import { Navigate } from 'react-router-dom';
+import { Loader2 } from 'lucide-react';
 
 import { useAbility } from '@/hooks/use-ability';
 import { useAuth } from '@/providers/auth';
@@ -19,11 +20,8 @@ export const ProtectedRoute = ({
 
   if (loading) {
     return (
-      <div className="h-screen w-full flex items-center justify-center bg-[#060a16] text-blue-400 font-mono">
-        <div className="flex flex-col items-center gap-4">
-          <div className="w-8 h-8 border-4 border-blue-500/20 border-t-blue-500 rounded-full animate-spin"></div>
-          <p className="animate-pulse">Verifying Access...</p>
-        </div>
+      <div className="h-screen w-full flex items-center justify-center bg-background">
+        <Loader2 className="w-10 h-10 animate-spin text-muted-foreground" />
       </div>
     );
   }
