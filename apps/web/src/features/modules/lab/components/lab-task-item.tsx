@@ -1,5 +1,5 @@
 import { ChevronRight, Flag, Play, RotateCcw, Check, Terminal, List } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
 import { AccordionContent, AccordionItem, AccordionTrigger } from '@/components/ui/accordion';
@@ -42,6 +42,7 @@ export function LabTaskItem({
       if (task.cleanupScript) runCleanup(task);
       window.dispatchEvent(new CustomEvent('taskCompleted', { detail: { taskId: task.id, xp: task.xp } }));
     } else {
+      updateTaskStatus(task.id, 'failed');
       toast.error("Incorrect Flag", {
         description: "The flag you entered is incorrect. Try again!",
         duration: 3000,
@@ -51,13 +52,20 @@ export function LabTaskItem({
 
   // Remove builder data parsing, use task.description directly
 
+  useEffect(() => {
+    if (isFailed) {
+      const timer = setTimeout(() => {
+        updateTaskStatus(task.id, 'pending');
+      }, 2000);
+      return () => clearTimeout(timer);
+    }
+  }, [isFailed, task.id, updateTaskStatus]);
+
   const baseStyles = isPassed 
-    ? "border-emerald-500/50 bg-emerald-500/5 text-emerald-400"
+    ? "border-emerald-500/50 text-emerald-400"
     : isFailed
-      ? "border-red-500/50 bg-red-500/5 text-red-400"
-      : task.isCtf
-        ? "border-rose-500/30 bg-rose-500/5 text-rose-100"
-        : "border-indigo-500/30 bg-indigo-500/5 text-indigo-100";
+      ? "border-red-500/50 text-red-400"
+      : "border-blue-500/50 text-blue-100";
 
   const xpStyles = isPassed
     ? "bg-emerald-500/20 text-emerald-300"
@@ -68,11 +76,11 @@ export function LabTaskItem({
   return (
     <AccordionItem
       value={task.id}
-      className={`border rounded-xl mb-4 px-0 shadow-lg backdrop-blur-sm overflow-hidden ${baseStyles.split('text-')[0]}`}
+      className={`border rounded-xl mb-4 px-0 shadow-lg backdrop-blur-sm overflow-hidden bg-black/20 transition-colors duration-500 ${baseStyles.split('text-')[0]}`}
     >
-      <AccordionTrigger className={`hover:no-underline px-5 py-4 border-b ${isPassed ? 'border-emerald-500/10' : task.isCtf ? 'border-rose-500/10' : 'border-indigo-500/10'}`}>
+      <AccordionTrigger className={`hover:no-underline px-5 py-4 border-b transition-colors duration-500 ${isPassed ? 'border-emerald-500/20' : isFailed ? 'border-red-500/20' : 'border-blue-500/20'}`}>
         <div className="flex items-center justify-between w-full pr-4">
-          <div className={`text-lg flex items-center gap-2 ${baseStyles.split(' ').pop()}`}>
+          <div className={`text-lg flex items-center gap-2 transition-colors duration-500 ${baseStyles.split(' ').pop()}`}>
             {isPassed ? (
               <Check className="w-5 h-5 text-emerald-400" />
             ) : task.isCtf ? (
