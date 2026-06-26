@@ -36,7 +36,7 @@ function parseYamlLike(text: string, expectedKeys?: string[]): Record<string, st
   if (currentKey) {
     result[currentKey] = currentValue.join('\n').trim();
   }
-  
+
   return result;
 }
 
@@ -50,16 +50,16 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
 
   return (
     <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)] relative group">
-      <div className="bg-indigo-500/10 px-4 py-2 border-b border-indigo-500/20 flex items-center justify-between">
+      <div className="bg-indigo-500/10 px-4 py-1 border-b border-indigo-500/20 flex items-center justify-between">
         <div className="flex items-center gap-2">
-          <TerminalIcon className="w-4 h-4 text-indigo-400" />
-          <span className="text-xs font-mono text-indigo-300">{language}</span>
+          <TerminalIcon className="w-3.5 h-3.5 text-indigo-400" />
+          <span className="text-[11px] font-mono text-indigo-300">{language}</span>
         </div>
-        <button 
+        <button
           onClick={handleCopy}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 text-xs bg-indigo-500/20 hover:bg-indigo-500/40 px-2.5 py-1 rounded-md cursor-pointer"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 text-[10px] uppercase tracking-wider bg-indigo-500/20 hover:bg-indigo-500/40 px-2 py-1 rounded-md cursor-pointer"
         >
-          {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
           {copied ? "Copied" : "Copy"}
         </button>
       </div>
@@ -133,12 +133,12 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
           pre: ({ children, ...props }) => {
             const childArray = React.Children.toArray(children);
             if (childArray.length === 1 && React.isValidElement(childArray[0])) {
-               const childProps = childArray[0].props as any;
-               const className = typeof childProps?.className === 'string' ? childProps.className : '';
-               const match = /language-(\w+)/.exec(className);
-               if (match) {
-                 return <>{children}</>;
-               }
+              const childProps = childArray[0].props as any;
+              const className = typeof childProps?.className === 'string' ? childProps.className : '';
+              const match = /language-(\w+)/.exec(className);
+              if (match) {
+                return <>{children}</>;
+              }
             }
             return <pre {...props}>{children}</pre>;
           },
@@ -150,7 +150,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             if (language === 'column') {
               const parsed = parseYamlLike(text, ['ratio', 'left', 'right', 'center']);
               const ratio = parsed.ratio || '1/2';
-              
+
               const gridClasses: Record<string, string> = {
                 "auto": "grid-cols-1 md:grid-cols-auto-fit",
                 "1/1": "grid-cols-1 md:grid-cols-2",
@@ -158,7 +158,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
                 "2/1": "grid-cols-1 md:grid-cols-[2fr_1fr]",
                 "1/1/1": "grid-cols-1 md:grid-cols-3",
               };
-              
+
               const gridClass = gridClasses[ratio] || gridClasses["1/1"];
 
               const cols = [];
@@ -169,8 +169,8 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
               return (
                 <div className={`grid ${gridClass} my-6 w-full`}>
                   {cols.map((colContent, index) => (
-                    <div 
-                      key={index} 
+                    <div
+                      key={index}
                       className={index !== 0 ? "pt-6 mt-6 md:pt-0 md:mt-0 border-t md:border-t-0 md:border-l border-white/5 md:pl-6" : ""}
                     >
                       <div className={index !== cols.length - 1 ? "md:pr-6" : ""}>
@@ -221,7 +221,7 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
                   return ids;
                 };
                 const expandedIds = getAllIds(parsedElements);
-                
+
                 return (
                   <div className="relative flex min-h-[150px] w-full flex-col items-start justify-center overflow-hidden rounded-lg border border-white/10 bg-black/40 backdrop-blur-sm my-4 p-4 shadow-xl">
                     <Tree className="overflow-hidden bg-transparent" initialSelectedId="1" initialExpandedItems={expandedIds} elements={parsedElements} />
@@ -237,8 +237,8 @@ export function MarkdownRenderer({ content }: MarkdownRendererProps) {
             }
 
             return (
-              <code 
-                className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-[0.9em] border border-indigo-500/20 ${className || ''}`} 
+              <code
+                className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-[0.9em] border border-indigo-500/20 ${className || ''}`}
                 {...props}
               >
                 {children}
