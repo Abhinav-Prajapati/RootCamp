@@ -4,11 +4,13 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
+import { useAnalytics } from '@/hooks/use-analytics';
 
 import { loginWithEmail } from '../api/auth-api';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
+  const { track } = useAnalytics();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -21,6 +23,7 @@ export const LoginForm = () => {
 
     try {
       await loginWithEmail(email, password);
+      track('auth_login', { method: 'email' });
       navigate('/modules'); // Or wherever your protected route is
     } catch (err: any) {
       const msg = err.message || '';
