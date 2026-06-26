@@ -1,6 +1,5 @@
-import { useCallback,useState } from 'react';
-
-import { supabase } from '@/lib/storage-client';
+import { useCallback, useState } from 'react';
+import { apiClient } from '@/lib/api-client';
 
 import type { CourseExportData, ModuleData } from '../../types';
 
@@ -13,15 +12,12 @@ export const useExportCourseData = () => {
     setError(null);
 
     try {
-      // Fetch all modules with nested topics and tasks, sorted appropriately
-      const { data, error: supaError } = await supabase
-        .from('modules')
-        .select('*, topics(*, tasks(*))')
-        .order('createdAt', { ascending: false });
-
-      if (supaError) {
-        throw new Error(supaError.message);
+      const res = await apiClient.api.modules.$get();
+      if (!res.ok) {
+        throw new Error('Failed to fetch modules');
       }
+      
+      const data = await res.json();
 
       // Format and sort the deeply nested structure
       const modules: ModuleData[] = (data || []).map((mod: any) => ({

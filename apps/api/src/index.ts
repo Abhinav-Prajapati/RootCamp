@@ -6,6 +6,7 @@ import { authRoutes } from './routes/auth'
 import { profileRoutes } from './routes/profile'
 import { progressRoutes } from './routes/progress'
 import { moduleRoutes } from './routes/modules'
+import { storageRouter } from './routes/storage'
 
 import type { AppEnv } from './types'
 
@@ -44,9 +45,8 @@ const routes = app
   .route('/api/profile', profileRoutes)
   .route('/api/progress', progressRoutes)
   .route('/api/modules', moduleRoutes)
+  .route('/api/storage', storageRouter)
 
 export type AppType = typeof routes
 
 export default app
-
-// Test cidi for dev

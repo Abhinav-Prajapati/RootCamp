@@ -1,7 +1,10 @@
-import { Globe, Lock, Download, Loader2 } from "lucide-react";
+import { Globe, Lock, Download, Loader2, Upload } from "lucide-react";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
+import { toast } from "sonner";
+import { apiClient } from "@/lib/api-client";
+import { useState, useRef } from "react";
 import {
   AccordionContent,
   AccordionItem,
@@ -24,6 +27,54 @@ interface ModuleConfigPanelProps {
 }
 
 export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: ModuleConfigPanelProps) {
+  const [isUploading, setIsUploading] = useState(false);
+  const fileInputRef = useRef<HTMLInputElement>(null);
+
+  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+
+    try {
+      setIsUploading(true);
+      
+      const presignedRes = await (apiClient.api as any).storage['presigned-url'].$post({
+        json: {
+          filename: file.name,
+          folder: 'modules'
+        }
+      });
+
+      if (!presignedRes.ok) {
+        throw new Error('Failed to get presigned URL');
+      }
+
+      const { presignedUrl, publicUrl } = await presignedRes.json();
+
+      const uploadRes = await fetch(presignedUrl, {
+        method: 'PUT',
+        body: file,
+        headers: {
+          'Content-Type': file.type,
+        },
+      });
+
+      if (!uploadRes.ok) {
+        throw new Error('Failed to upload image');
+      }
+
+      setMod((prev: ModuleData) => ({ ...prev, imageUrl: publicUrl }));
+      toast.success('Image uploaded successfully');
+    } catch (error) {
+      console.error('Image upload failed:', error);
+      toast.error('Failed to upload image');
+    } finally {
+      setIsUploading(false);
+      if (fileInputRef.current) {
+        fileInputRef.current.value = '';
+      }
+    }
+  };
+
   return (
     <AccordionItem value="module-config" className="border-b border-border/50">
       <AccordionTrigger className="px-4 py-3 pt-4 hover:no-underline text-xs uppercase tracking-wider text-muted-foreground font-semibold">
@@ -212,19 +263,36 @@ export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: Modu
         </div>
 
         <div className="space-y-2">
-          <Label
-            htmlFor="mod-image"
-            className="text-xs font-semibold text-muted-foreground"
-          >
-            Illustration Image (URL/WebP)
+          <Label className="text-xs font-semibold text-muted-foreground">
+            Illustration Image
           </Label>
-          <Input
-            id="mod-image"
-            value={mod.imageUrl || ""}
-            onChange={(e) => setMod((prev: ModuleData) => ({ ...prev, imageUrl: e.target.value }))}
-            placeholder="https://.../image.webp"
-            className="h-8 text-xs font-medium text-muted-foreground font-mono"
-          />
+          <div className="flex flex-col gap-2">
+            {mod.imageUrl && (
+              <div className="relative w-full h-32 rounded-md border border-border/50 overflow-hidden bg-muted/20 flex items-center justify-center">
+                <img src={mod.imageUrl} alt="Module Illustration" className="max-h-full max-w-full object-contain" />
+              </div>
+            )}
+            <input
+              type="file"
+              accept="image/*"
+              className="hidden"
+              ref={fileInputRef}
+              onChange={handleImageUpload}
+            />
+            <Button
+              variant="outline"
+              size="sm"
+              className="w-full text-xs font-medium border-border/50"
+              onClick={() => fileInputRef.current?.click()}
+              disabled={isUploading}
+            >
+              {isUploading ? (
+                <><Loader2 className="w-3.5 h-3.5 mr-2 animate-spin" /> Uploading...</>
+              ) : (
+                <><Upload className="w-3.5 h-3.5 mr-2" /> Upload Image</>
+              )}
+            </Button>
+          </div>
         </div>
 
         <div className="pt-2">

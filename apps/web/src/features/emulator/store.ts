@@ -1,6 +1,5 @@
 import { create } from 'zustand';
 
-import { getEmulatorStateUrl } from '@/features/modules/api/get-emulator-state-url';
 import { type DownloadProgress, fetchAndCacheEmulatorState } from '@/lib/cache/emulator-cache';
 
 import { LinuxEmulatorManager, type Stats } from './manager';
@@ -32,7 +31,8 @@ export const useEmulatorStore = create<EmulatorState>((set, get) => {
       if (!manager) return;
       try {
         set({ isStarting: true, downloadProgress: null });
-        const url = getEmulatorStateUrl();
+        const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ybnullnqfaeathomapln.supabase.co';
+        const url = `${supabaseUrl}/storage/v1/object/public/linux-state/emulator-state-1781173641565.bin.zst`;
         const buffer = await fetchAndCacheEmulatorState(url, (progress) => {
           set({ downloadProgress: progress });
         });

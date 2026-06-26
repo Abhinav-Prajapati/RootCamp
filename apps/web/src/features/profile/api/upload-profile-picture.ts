@@ -1,7 +1,6 @@
 import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import type { MutationConfig } from '@/lib/react-query';
-import { supabase } from '@/lib/storage-client';
 import { apiClient } from '@/lib/api-client';
 
 export type UploadProfilePictureDTO = {
@@ -9,35 +8,44 @@ export type UploadProfilePictureDTO = {
   file: File;
 };
 
-export const uploadProfilePicture = async ({ userId, file }: UploadProfilePictureDTO) => {
-  // Upload file to avatars bucket with userId as folder
-  const fileName = `${userId}/${Date.now()}-${file.name}`;
+export const uploadProfilePicture = async ({ file }: UploadProfilePictureDTO) => {
+  // Request presigned URL from backend
+  const presignedRes = await (apiClient.api as any).storage['presigned-url'].$post({
+    json: {
+      filename: file.name,
+      folder: 'profiles'
+    }
+  });
 
-  const { error: uploadError } = await supabase.storage
-    .from('avatars')
-    .upload(fileName, file, {
-      upsert: true, // Overwrite if exists
-    });
+  if (!presignedRes.ok) {
+    throw new Error('Failed to get presigned URL');
+  }
 
-  if (uploadError) throw uploadError;
+  const { presignedUrl, publicUrl } = await presignedRes.json();
 
-  // Get public URL
-  const { data: publicUrlData } = supabase.storage
-    .from('avatars')
-    .getPublicUrl(fileName);
+  // Upload directly to S3/Supabase Storage using presigned URL
+  const uploadRes = await fetch(presignedUrl, {
+    method: 'PUT',
+    body: file,
+    headers: {
+      'Content-Type': file.type,
+    },
+  });
 
-  const avatarUrl = publicUrlData?.publicUrl;
+  if (!uploadRes.ok) {
+    throw new Error('Failed to upload file');
+  }
 
   // Update profile with avatar URL
   const res = await apiClient.api.profile.$patch({
-    json: { image: avatarUrl }
+    json: { image: publicUrl }
   });
 
   if (!res.ok) {
     throw new Error('Failed to update profile image');
   }
 
-  return avatarUrl;
+  return publicUrl;
 };
 
 type UseUploadProfilePictureOptions = {

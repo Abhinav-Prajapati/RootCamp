@@ -6,6 +6,10 @@ export type Bindings = {
   BETTER_AUTH_SECRET: string
   BETTER_AUTH_URL: string
   BETTER_AUTH_TRUSTED_ORIGINS?: string
+  SUPABASE_S3_ACCESS_KEY: string
+  SUPABASE_S3_SECRET_KEY: string
+  SUPABASE_S3_ENDPOINT: string
+  SUPABASE_S3_REGION: string
 }
 
 export type Variables = {
