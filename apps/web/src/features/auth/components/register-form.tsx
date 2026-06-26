@@ -4,11 +4,13 @@ import { Link, useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
+import { useAnalytics } from '@/hooks/use-analytics';
 
 import { registerWithEmail } from '../api/auth-api';
 
 export const RegisterForm = () => {
   const navigate = useNavigate();
+  const { track } = useAnalytics();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -22,6 +24,7 @@ export const RegisterForm = () => {
 
     try {
       await registerWithEmail(name, email, password);
+      track('auth_signup', { method: 'email' });
       setAuthMessage({ type: 'success', text: 'Account created! Redirecting...' });
       setTimeout(() => navigate('/modules'), 1000);
     } catch (err: any) {

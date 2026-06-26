@@ -4,7 +4,7 @@
  */
 import { Activity, Loader2, Power } from 'lucide-react';
 import { parseAsInteger,useQueryState } from 'nuqs';
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
 
@@ -13,6 +13,7 @@ import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
 import { Terminal } from '@/components/ui/animated-terminal';
 import { useEmulatorStore } from '@/features/emulator/store';
+import { useAnalytics } from '@/hooks/use-analytics';
 
 
 import { handleGraderResult } from '@/features/grader/handle-grader-result';
@@ -33,6 +34,9 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   const { moduleData, loading, error, updateTaskStatus } = useLabModuleData(slug);
   const activeTopicIndex = useLabUIStore(s => s.activeTopicIndex);
   const setActiveTopicIndex = useLabUIStore(s => s.setActiveTopicIndex);
+  const { track } = useAnalytics();
+  // Track whether we've fired module_started yet (once per mount).
+  const moduleStartedRef = useRef(false);
 
   const [topicQuery, setTopicQuery] = useQueryState(
     'topic',
@@ -89,10 +93,45 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
         description: `You earned ${customEvent.detail.xp} XP!`,
         duration: 3000,
       });
+      // Track task completion with full context.
+      const allTasks = moduleData?.topics.flatMap(t => t.tasks) ?? [];
+      const completedTask = allTasks.find(t => t.id === customEvent.detail.taskId);
+      track('task_completed', {
+        task_id: customEvent.detail.taskId,
+        task_title: completedTask?.title,
+        module_slug: slug,
+        module_title: moduleData?.title,
+        xp_earned: customEvent.detail.xp,
+      });
     };
     window.addEventListener('taskCompleted', handleTaskCompleted);
     return () => window.removeEventListener('taskCompleted', handleTaskCompleted);
-  }, []);
+  }, [moduleData, slug, track]);
+
+  // Fire module_started once when module data is first available.
+  useEffect(() => {
+    if (moduleData && !moduleStartedRef.current) {
+      moduleStartedRef.current = true;
+      track('module_started', {
+        module_slug: slug,
+        module_title: moduleData.title,
+        topic_count: moduleData.topics.length,
+      });
+    }
+  }, [moduleData, slug, track]);
+
+  // Fire topic_viewed whenever the user navigates to a different topic.
+  useEffect(() => {
+    if (!moduleData) return;
+    const topic = moduleData.topics[activeTopicIndex];
+    if (!topic) return;
+    track('topic_viewed', {
+      module_slug: slug,
+      module_title: moduleData.title,
+      topic_title: topic.title,
+      topic_index: activeTopicIndex,
+    });
+  }, [activeTopicIndex, moduleData, slug, track]);
 
   const handleTerminalToggle = useCallback(() => {
     isRunning ? stopEmulator() : startEmulator();

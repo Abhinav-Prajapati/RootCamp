@@ -1,3 +1,4 @@
+import React from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { ProtectedRoute } from "@/features/auth";
@@ -11,63 +12,70 @@ import { ProfilePage } from "@/features/profile";
 import { TerminalManagerPage } from "@/features/terminal-manager";
 import BuilderTestRoute from "@/features/builder/routes/builder-test-route";
 
-export const createAppRouter = () =>
+export const createAppRouter = (Layout?: React.ComponentType) =>
   createBrowserRouter([
     {
-      path: "/",
-      element: <RootCampLanding />,
-    },
-    {
-      path: "/auth/login",
-      element: <LoginRoute />,
-    },
-    {
-      path: "/auth/register",
-      element: <RegisterRoute />,
-    },
-    {
-      path: "/modules",
-      element: <ModulesRoute />,
-    },
-    {
-      path: "/profile",
-      element: <ProfilePage />,
-    },
-    {
-      path: "/module/:slug",
-      element: <InteractiveLabRoute />,
-    },
-    {
-      path: "/builder-test",
-      element: <BuilderTestRoute />,
-    },
-
-    {
-      path: "/admin-dashboard/terminal",
-      element: (
-        <ProtectedRoute action="manage" subject="all">
-          <TerminalManagerPage />
-        </ProtectedRoute>
-      ),
-    },
-    {
-      path: "/edit-module",
-      element: (
-        <ProtectedRoute action="create" subject="Module">
-          <CourseEditorRoute />
-        </ProtectedRoute>
-      ),
-    },
-    {
-      path: "/edit-module/:slug",
-      element: (
-        <ProtectedRoute action="update" subject="Module">
-          <CourseEditorRoute />
-        </ProtectedRoute>
-      ),
-    },
-    {
-      path: "*",
-      element: <Navigate to="/" replace />,
+      // Wrap every route with the Layout component (PageViewTracker) so
+      // useLocation is available for SPA pageview tracking.
+      element: Layout ? <Layout /> : undefined,
+      children: [
+        {
+          path: "/",
+          element: <RootCampLanding />,
+        },
+        {
+          path: "/auth/login",
+          element: <LoginRoute />,
+        },
+        {
+          path: "/auth/register",
+          element: <RegisterRoute />,
+        },
+        {
+          path: "/modules",
+          element: <ModulesRoute />,
+        },
+        {
+          path: "/profile",
+          element: <ProfilePage />,
+        },
+        {
+          path: "/module/:slug",
+          element: <InteractiveLabRoute />,
+        },
+        {
+          path: "/builder-test",
+          element: <BuilderTestRoute />,
+        },
+        {
+          path: "/admin-dashboard/terminal",
+          element: (
+            <ProtectedRoute action="manage" subject="all">
+              <TerminalManagerPage />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/edit-module",
+          element: (
+            <ProtectedRoute action="create" subject="Module">
+              <CourseEditorRoute />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "/edit-module/:slug",
+          element: (
+            <ProtectedRoute action="update" subject="Module">
+              <CourseEditorRoute />
+            </ProtectedRoute>
+          ),
+        },
+        {
+          path: "*",
+          element: <Navigate to="/" replace />,
+        },
+      ],
     },
   ]);
+
