@@ -200,7 +200,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
             action={
               <div className="flex items-center gap-3">
-                {isRunning && termStats?.speed && (
+                {isRunning && termStats?.speed && import.meta.env.DEV && (
                   <div className="text-xs font-mono text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
                     <Activity className="w-3 h-3" />
                     {termStats.speed} mIPS
