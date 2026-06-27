@@ -37,10 +37,9 @@ export function Navbar() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center gap-2 font-bold tracking-widest text-foreground hover:text-foreground/80 transition-colors"
+            className="flex items-center hover:opacity-80 transition-opacity"
           >
-            <TerminalIcon className="size-5" />
-            <span className="text-sm uppercase">Root<span className="text-muted-foreground">@</span>Camp</span>
+            <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto" />
           </Link>
 
           {/* Desktop Nav */}
