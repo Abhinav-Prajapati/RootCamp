@@ -4,6 +4,7 @@ import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
 import { toast } from "sonner";
 import { apiClient } from "@/lib/api-client";
+import { convertToWebP } from "@/lib/image-utils";
 import { useState, useRef } from "react";
 import {
   AccordionContent,
@@ -31,11 +32,13 @@ export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: Modu
   const fileInputRef = useRef<HTMLInputElement>(null);
 
   const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    const file = e.target.files?.[0];
+    let file = e.target.files?.[0];
     if (!file) return;
 
     try {
       setIsUploading(true);
+      
+      file = await convertToWebP(file);
       
       const presignedRes = await (apiClient.api as any).storage['presigned-url'].$post({
         json: {

@@ -18,6 +18,7 @@ import { Input } from '@/components/ui/input';
 import { useUpdateProfileName } from '../api/update-profile-name';
 import { useUploadProfilePicture } from '../api/upload-profile-picture';
 import type { UserProfile } from '../types';
+import { convertToWebP } from '@/lib/image-utils';
 
 const profileSchema = z.object({
   name: z.string().min(1, 'Name is required').max(50, 'Name must be less than 50 characters'),
@@ -40,12 +41,18 @@ export const EditProfileModal = ({ profile, onSuccess }: EditProfileModalProps) 
 
   const isLoading = updateNameMutation.isPending || uploadPictureMutation.isPending;
 
-  const handleFileSelect = (e: React.ChangeEvent<HTMLInputElement>) => {
+  const handleFileSelect = async (e: React.ChangeEvent<HTMLInputElement>) => {
     const file = e.target.files?.[0];
     if (file) {
-      selectedFile.current = file;
-      const url = URL.createObjectURL(file);
-      setPreviewUrl(url);
+      try {
+        const webpFile = await convertToWebP(file);
+        selectedFile.current = webpFile;
+        const url = URL.createObjectURL(webpFile);
+        setPreviewUrl(url);
+      } catch (err) {
+        toast.error('Failed to process image');
+        console.error(err);
+      }
     }
   };
 
