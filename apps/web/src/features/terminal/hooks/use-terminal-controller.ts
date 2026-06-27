@@ -39,14 +39,14 @@ export function useTerminalController(
     if (isRunning !== prevRunning.current) {
       if (isRunning) {
         terminalRef.current.clear();
-        terminalRef.current.writeln('\x1b[36m[System]\x1b[0m Allocating memory and booting kernel...');
+        terminalRef.current.writeln('\x1b[36m[System]\x1b[0m Starting VM...');
         wakeupPending.current = true;
         hasBooted.current = false;
       } else {
         wakeupPending.current = false;
         hasBooted.current = false;
         terminalRef.current.writeln('\r\n\x1b[31m[System]\x1b[0m Connection terminated.');
-        terminalRef.current.writeln('\x1b[38;5;240m[System] Offline. Click Connect to boot instance.\x1b[0m');
+        terminalRef.current.writeln('\x1b[38;5;240m[System] Offline click connect to boot.\x1b[0m');
       }
       prevRunning.current = isRunning;
     }
@@ -55,6 +55,7 @@ export function useTerminalController(
   useEffect(() => {
     if (wakeupPending.current && !hasBooted.current && stats && Number(stats.speed) > 0) {
       const timer = setTimeout(() => {
+        terminalRef.current?.clear();
         write('\n');
         hasBooted.current = true;
         wakeupPending.current = false;
