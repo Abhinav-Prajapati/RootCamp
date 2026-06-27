@@ -56,7 +56,7 @@ export function useTerminalController(
     if (wakeupPending.current && !hasBooted.current && stats && Number(stats.speed) > 0) {
       const timer = setTimeout(() => {
         terminalRef.current?.clear();
-        write('\n');
+        write('\x0c');
         hasBooted.current = true;
         wakeupPending.current = false;
         if (terminalRef.current) {
