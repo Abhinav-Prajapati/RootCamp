@@ -40,7 +40,6 @@ export function LabTaskItem({
     if (flagInput.trim() === task.ctfFlag) {
       updateTaskStatus(task.id, 'passed');
       if (task.cleanupScript) runCleanup(task);
-      window.dispatchEvent(new CustomEvent('taskCompleted', { detail: { taskId: task.id, xp: task.xp } }));
     } else {
       updateTaskStatus(task.id, 'failed');
       toast.error("Incorrect Flag", {

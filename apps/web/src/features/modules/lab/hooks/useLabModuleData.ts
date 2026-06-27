@@ -5,7 +5,7 @@
  */
 
 import { useAuth } from '@/providers/auth';
-
+import { toast } from 'sonner';
 import { useCompleteTopic, useTopicProgress } from '../../api';
 import { getTopicProgressQueryOptions } from '../../api/get-topic-progress';
 import type { ModuleData, Task, Topic } from '../../types';
@@ -55,15 +55,21 @@ export function useLabModuleData(slug: string) {
 
     // Show toast on task completion — the backend returns awardedXp
     if (status === 'passed') {
-      // Dispatch event for XP toast (we fire it optimistically; the save mutation
-      // will handle the actual XP awarding server-side)
-      const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
-      if (currentTask && currentTask.xp > 0) {
-        const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp } });
-        window.dispatchEvent(event);
+      if (!user) {
+        toast.info("Progress not saved", {
+          description: "Please login to save your progress and earn XP.",
+          duration: 4000,
+        });
+      } else {
+
+        const currentTask = moduleData?.topics.flatMap(t => t.tasks).find(t => t.id === taskId);
+        if (currentTask && currentTask.xp > 0) {
+          const event = new CustomEvent('taskCompleted', { detail: { taskId, xp: currentTask.xp } });
+          window.dispatchEvent(event);
+        }
       }
     }
-  }, [moduleData, setOptimisticProgress, saveTaskStatus]);
+  }, [moduleData, setOptimisticProgress, saveTaskStatus, user]);
 
   // Auto-complete topics when all tasks pass
   useEffect(() => {
