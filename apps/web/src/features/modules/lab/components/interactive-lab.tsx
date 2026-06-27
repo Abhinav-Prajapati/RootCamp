@@ -231,8 +231,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
             <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black"><TerminalPanel /></div>
 
-            {/* Footer Connect Button matching mockup */}
-            <div className="h-14 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
+            {/* Footer Connect Button */}
+            <div className="h-10 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
               <Button variant={isRunning ? 'destructive' : 'default'} size="sm" onClick={handleTerminalToggle} disabled={isStarting} className={`shadow-md ${!isRunning ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white border-0' : ''}`}>
                 {isStarting ? (
                   <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Starting...</>

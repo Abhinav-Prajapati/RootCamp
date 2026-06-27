@@ -37,7 +37,7 @@ export function ContentArea({
             </div>
           </div>
         </div>
-        <div className="h-14 border-t border-white/10 bg-white/[0.02] flex items-center justify-between px-6 shrink-0 relative z-20">
+        <div className="h-10 border-t border-white/10 bg-white/[0.02] flex items-center justify-between px-6 shrink-0 relative z-20">
           <div className="flex items-center gap-2">
             <Button variant="secondary" size="sm" onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)} disabled={!hasPrev} className={!hasPrev ? 'opacity-50 cursor-not-allowed' : ''}>
               <ChevronLeft className="w-4 h-4 mr-1" /> Prev Topic
