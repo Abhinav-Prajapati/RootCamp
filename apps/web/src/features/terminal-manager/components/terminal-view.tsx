@@ -65,7 +65,7 @@ export const TerminalView = ({ port, title, subtitle, ref }: TerminalViewProps &
             </div>
 
             <div className="flex items-center gap-4">
-              {isRunning && (
+              {isRunning && import.meta.env.DEV && (
                 <div className="flex items-center gap-1.5 text-xs font-mono text-primary bg-background/80 px-2.5 py-1 rounded-md border border-primary/30">
                   <Activity className="w-3.5 h-3.5 text-primary" />
                   <span>{stats?.speed || '0.0'} mIPS</span>
