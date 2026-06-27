@@ -1,5 +1,4 @@
 import { Check, Tag } from "lucide-react"
-import { MagicCard } from "@/components/ui/magic-card"
 import { cn } from "@/lib/utils"
 
 interface ModuleCardProps {
@@ -29,17 +28,16 @@ export function ModuleCard({
   const color = themeColor || "#10b981"
 
   return (
-    <MagicCard
+    <div
       className={cn(
-        "h-full rounded-xl cursor-pointer",
-        "transition-all duration-300 hover:-translate-y-1",
+        "group relative h-full min-h-[240px] rounded-xl cursor-pointer overflow-hidden",
+        "bg-card/80 border border-border/50 bg-black/50",
+        "transition-all duration-300 hover:-translate-y-1 hover:border-border hover:shadow-lg",
       )}
-      gradientColor="rgba(255,255,255,0.03)"
-      gradientOpacity={0.8}
     >
-      {/* Dynamic Background Effects */}
+      {/* Dynamic Background Glow */}
       <div
-        className="absolute inset-y-0 right-0 w-[80%] rounded-xl pointer-events-none opacity-20 transition-opacity duration-300 group-hover:opacity-30"
+        className="absolute inset-y-0 right-0 w-[80%] pointer-events-none opacity-15 transition-opacity duration-300 group-hover:opacity-25"
         style={{
           background: `radial-gradient(ellipse at right center, ${color} 0%, transparent 70%)`
         }}
@@ -48,7 +46,7 @@ export function ModuleCard({
       {/* Background Image Illustration using CSS Mask */}
       {imageUrl && (
         <div
-          className="absolute right-2 bottom-4 h-[80%] w-[65%] pointer-events-none opacity-[0.35] transition-opacity duration-300 group-hover:opacity-50"
+          className="absolute right-4 bottom-8 h-[65%] w-[60%] pointer-events-none opacity-[0.30] transition-opacity duration-300 group-hover:opacity-45"
           style={{
             backgroundColor: color,
             WebkitMaskImage: `url(${imageUrl})`,
@@ -64,78 +62,73 @@ export function ModuleCard({
       )}
 
       {/* Card content */}
-      <div className="relative flex h-full flex-col p-5 z-10">
+      <div className="relative flex h-full flex-col justify-between p-5 z-10">
 
-        {/* Header: Badge + XP */}
-        <div className="flex items-center justify-between mb-4">
-          <div
-            className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
-            style={{
-              backgroundColor: `${color}20`, // 20% opacity hex
-              color: color,
-              border: `1px solid ${color}40`
-            }}
-          >
-            {type}
-          </div>
-          <span className="text-xs text-muted-foreground font-semibold tracking-wide flex items-center gap-1.5">
-            {xp} XP
-          </span>
-        </div>
-
-        {/* Title */}
-        <h3 className="text-lg font-medium text-foreground group-hover:text-foreground/90 transition-colors duration-300 mb-3 leading-snug w-[70%]">
-          {title}
-        </h3>
-
-        {/* Spacer */}
-        <div className="mt-auto" />
-
-        {/* Footer: Tags + Creator + Progress */}
-        <div className="pt-3 border-t border-border/20 space-y-3 mt-2">
-          {/* Tags */}
-          <div className="flex items-center gap-2">
-            <Tag className="size-3.5 text-foreground/60" />
-            <div className="flex flex-wrap gap-1.5">
-              {tags.length > 0 ? tags.map((tag) => (
-                <span
-                  key={tag}
-                  className="px-2 py-[1px] rounded-full text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium border bg-transparent"
-                  style={{ borderColor: `${color}80` }}
-                >
-                  {tag}
-                </span>
-              )) : (
-                <span className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-medium">
-                  NO TAGS
-                </span>
-              )}
+        <div>
+          {/* Header: Badge + XP */}
+          <div className="flex items-center justify-between mb-4">
+            <div
+              className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
+              style={{
+                backgroundColor: `${color}20`,
+                color: color,
+                border: `1px solid ${color}40`
+              }}
+            >
+              {type}
             </div>
-          </div>
-
-          {/* Creator info */}
-          <div className="flex items-center gap-2">
-            <span className="text-[11px] text-muted-foreground/60 tracking-wider font-semibold">By</span>
-            <span className="text-xs text-muted-foreground/90 font-medium truncate max-w-[120px]">
-              {creatorName || "RootCamp"}
+            <span className="text-xs text-muted-foreground font-semibold tracking-wide flex items-center gap-1.5">
+              {xp} XP
             </span>
           </div>
 
-          {/* Progress Row: Text on Left, Bar on Right */}
-          <div className="flex items-center gap-3 w-full">
+          {/* Title */}
+          <h3 className="text-lg font-medium text-foreground group-hover:text-foreground/90 transition-colors duration-300 mb-3 leading-snug w-[70%]">
+            {title}
+          </h3>
 
-            {/* Linear progress bar */}
-            <div className="h-1.5 flex-1 rounded-full bg-muted/40 overflow-hidden shadow-inner relative">
+          {/* Tags + Creator */}
+          <div className="space-y-2.5">
+            <div className="flex items-center gap-2">
+              <Tag className="size-3.5 text-foreground/60 shrink-0" />
+              <div className="flex flex-wrap gap-1.5">
+                {tags.length > 0 ? tags.map((tag) => (
+                  <span
+                    key={tag}
+                    className="px-2 py-[1px] rounded-full text-[10px] uppercase tracking-widest text-muted-foreground/80 font-medium border bg-transparent"
+                    style={{ borderColor: `${color}80` }}
+                  >
+                    {tag}
+                  </span>
+                )) : (
+                  <span className="text-[10px] uppercase tracking-widest text-muted-foreground/50 font-medium">
+                    NO TAGS
+                  </span>
+                )}
+              </div>
+            </div>
+
+            <div className="flex items-center gap-2">
+              <span className="text-[11px] text-muted-foreground/60 tracking-wider font-semibold">By</span>
+              <span className="text-xs text-muted-foreground/90 font-medium truncate max-w-[120px]">
+                {creatorName || "RootCamp"}
+              </span>
+            </div>
+          </div>
+        </div>
+
+        {/* Footer: Progress */}
+        <div className="pt-3 border-t border-border/30 mt-4">
+          <div className="flex items-center gap-3 w-full">
+            <div className="h-1.5 flex-1 rounded-full bg-muted/40 overflow-hidden">
               <div
-                className="h-full rounded-full transition-all duration-700 ease-out shadow-[0_0_10px_rgba(currentColor,0.5)]"
+                className="h-full rounded-full transition-all duration-700 ease-out"
                 style={{
                   width: `${progress}%`,
                   backgroundColor: color,
                 }}
               />
             </div>
-
-            {/* Percentage / Done text */}
             <div className="shrink-0 flex items-center justify-end" style={{ width: isCompleted ? '3.5rem' : '2rem' }}>
               {isCompleted ? (
                 <div className="flex items-center gap-1">
@@ -149,6 +142,6 @@ export function ModuleCard({
           </div>
         </div>
       </div>
-    </MagicCard>
+    </div>
   )
 }

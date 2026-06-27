@@ -157,7 +157,7 @@ export function MagicCard(props: MagicCardProps) {
   return (
     <motion.div
       className={cn(
-        "group relative isolate overflow-hidden rounded-[inherit] border border-transparent",
+        "group relative isolate overflow-hidden rounded-[inherit] border border-transparent h-full",
         className
       )}
       onPointerMove={handlePointerMove}
@@ -214,7 +214,7 @@ export function MagicCard(props: MagicCardProps) {
           }}
         />
       )}
-      <div className="relative z-40">{children}</div>
+      <div className="relative z-40 h-full">{children}</div>
     </motion.div>
   )
 }
