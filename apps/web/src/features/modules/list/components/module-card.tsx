@@ -31,8 +31,8 @@ export function ModuleCard({
     <div
       className={cn(
         "group relative h-full min-h-[240px] rounded-xl cursor-pointer overflow-hidden",
-        "bg-card/80 border border-border/50 bg-black/50",
-        "transition-all duration-300 hover:-translate-y-1 hover:border-border hover:shadow-lg",
+        "bg-card/80 border border-white/10 bg-black/50",
+        "transition-all duration-300 hover:-translate-y-1 hover:border-white/20 hover:shadow-lg",
       )}
     >
       {/* Dynamic Background Glow */}
