@@ -26,7 +26,7 @@ export const RegisterForm = () => {
       await registerWithEmail(name, email, password);
       track('auth_signup', { method: 'email' });
       setAuthMessage({ type: 'success', text: 'Account created! Redirecting...' });
-      setTimeout(() => navigate('/modules'), 1000);
+      setTimeout(() => navigate('/onboarding'), 1000);
     } catch (err: any) {
       const msg = err.message || '';
       if (msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('already')) {

@@ -11,6 +11,7 @@ import ModulesRoute from "@/features/modules/routes/modules-route";
 import { ProfilePage } from "@/features/profile";
 import { TerminalManagerPage } from "@/features/terminal-manager";
 import BuilderTestRoute from "@/features/builder/routes/builder-test-route";
+import { OnboardingRoute } from "@/features/onboarding";
 
 
 export const createAppRouter = (Layout?: React.ComponentType) =>
@@ -32,6 +33,10 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
         {
           path: "/auth/register",
           element: <RegisterRoute />,
+        },
+        {
+          path: "/onboarding",
+          element: <OnboardingRoute />,
         },
         {
           path: "/modules",

@@ -40,7 +40,7 @@ export function Navbar() {
             className="flex items-center text-2xl hover:opacity-80 transition-opacity mr-6"
             style={{ fontFamily: "'JetBrains Mono', monospace" }}
           >
-            <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto mr-3 dark:invert" />
+            <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto mr-3 invert" />
             <span className="text-green-500 font-bold">root</span>
             <span className="text-foreground mx-[1px] font-bold">@</span>
             <span className="text-green-500 font-bold">camp</span>
@@ -48,14 +48,7 @@ export function Navbar() {
 
           {/* Desktop Nav */}
           <nav className={cn("hidden lg:flex items-center gap-1 text-sm font-medium")}>
-            {loading ? (
-              <div className="flex gap-2">
-                <Skeleton className="h-8 w-16 rounded-md bg-muted/60" />
-                <Skeleton className="h-8 w-20 rounded-md bg-muted/60" />
-                <Skeleton className="h-8 w-24 rounded-md bg-muted/60" />
-                <Skeleton className="h-8 w-16 rounded-md bg-muted/60" />
-              </div>
-            ) : isAuthenticated ? (
+            {loading ? null : isAuthenticated ? (
               protectedLinks.map((link) => {
                 if (!ability.can(link.action as any, link.subject as any)) return null;
                 const isActive = location.pathname === link.href;
@@ -77,22 +70,7 @@ export function Navbar() {
                   </Link>
                 );
               })
-            ) : (
-              <>
-                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/">
-                  Home
-                </Link>
-                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/modules">
-                  Modules
-                </Link>
-                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/community">
-                  Community
-                </Link>
-                <Link className="px-3 py-1.5 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/about">
-                  About
-                </Link>
-              </>
-            )}
+            ) : null}
           </nav>
 
           {/* Right side */}
@@ -104,15 +82,18 @@ export function Navbar() {
               ) : isAuthenticated ? (
                 <ProfileMenu />
               ) : (
-                <Link to="/auth/login">
-                  <Button
-                    variant="default"
-                    size="sm"
-                    className="font-medium text-xs"
-                  >
-                    Login
-                  </Button>
-                </Link>
+                <div className="flex items-center gap-2">
+                  <Link to="/auth/login">
+                    <Button variant="ghost" size="sm" className="font-medium text-sm">
+                      Log In
+                    </Button>
+                  </Link>
+                  <Link to="/auth/register">
+                    <Button variant="default" size="sm" className="font-medium text-sm px-4">
+                      Sign Up
+                    </Button>
+                  </Link>
+                </div>
               )}
             </div>
 
@@ -130,13 +111,7 @@ export function Navbar() {
         {mobileOpen && (
           <div className="lg:hidden mt-2 rounded-2xl border border-border/50 bg-background/90 backdrop-blur-xl shadow-lg p-4 animate-in fade-in slide-in-from-top-2 duration-200">
             <nav className="flex flex-col gap-1 text-sm font-medium">
-              {loading ? (
-                <div className="flex flex-col gap-2">
-                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
-                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
-                  <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
-                </div>
-              ) : isAuthenticated ? (
+              {loading ? null : isAuthenticated ? (
                 protectedLinks.map((link) => {
                   if (!ability.can(link.action as any, link.subject as any)) return null;
                   const isActive = location.pathname === link.href;
@@ -159,25 +134,25 @@ export function Navbar() {
                     </Link>
                   );
                 })
-              ) : (
-                <>
-                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/">Home</Link>
-                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/modules">Modules</Link>
-                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/community">Community</Link>
-                  <Link onClick={() => setMobileOpen(false)} className="px-3 py-2 rounded-lg text-muted-foreground hover:text-foreground hover:bg-muted/50 transition-all" to="/about">About</Link>
-                </>
-              )}
+              ) : null}
               <div className="mt-2 pt-2 border-t border-border/30">
                 {loading ? (
                   <Skeleton className="h-8 w-full rounded-md bg-muted/60" />
                 ) : isAuthenticated ? (
                   <ProfileMenu />
                 ) : (
-                  <Link to="/auth/login" onClick={() => setMobileOpen(false)}>
-                    <Button variant="default" size="sm" className="w-full font-medium text-xs">
-                      Login
-                    </Button>
-                  </Link>
+                  <div className="flex flex-col gap-2">
+                    <Link to="/auth/login" onClick={() => setMobileOpen(false)}>
+                      <Button variant="ghost" size="sm" className="w-full font-medium text-sm">
+                        Log In
+                      </Button>
+                    </Link>
+                    <Link to="/auth/register" onClick={() => setMobileOpen(false)}>
+                      <Button variant="default" size="sm" className="w-full font-medium text-sm">
+                        Sign Up
+                      </Button>
+                    </Link>
+                  </div>
                 )}
               </div>
             </nav>

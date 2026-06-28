@@ -11,7 +11,9 @@ import type { AppEnv } from '../types'
 
 const UpdateProfileSchema = z.object({
   name: z.string().optional(),
-  image: z.string().url().optional()
+  image: z.string().url().optional(),
+  linuxExperience: z.string().optional(),
+  primaryGoal: z.string().optional()
 })
 
 const app = new Hono<AppEnv>()
@@ -54,7 +56,7 @@ const profileRoutes = app
     const ability = c.get('ability')
     const db = c.get('db')
 
-    if (body.name === undefined && body.image === undefined) {
+    if (body.name === undefined && body.image === undefined && body.linuxExperience === undefined && body.primaryGoal === undefined) {
       return c.json({ success: false, message: 'No valid fields provided for update' }, 400)
     }
 
@@ -65,9 +67,11 @@ const profileRoutes = app
       return c.json({ message: 'Forbidden' }, 403)
     }
 
-    const updates: Partial<{ name: string; image: string }> = {}
+    const updates: Partial<{ name: string; image: string; linuxExperience: string; primaryGoal: string }> = {}
     if (body.name !== undefined) updates.name = body.name
     if (body.image !== undefined) updates.image = body.image
+    if (body.linuxExperience !== undefined) updates.linuxExperience = body.linuxExperience
+    if (body.primaryGoal !== undefined) updates.primaryGoal = body.primaryGoal
 
     await db.update(userTable).set(updates).where(eq(userTable.id, sessionUser.id))
 

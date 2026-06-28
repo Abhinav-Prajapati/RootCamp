@@ -15,6 +15,8 @@ export const user = pgTable("user", {
     .notNull(),
   modulesCompleted: integer("modules_completed").default(0).notNull(),
   totalXp: integer("total_xp").default(0).notNull(),
+  linuxExperience: text("linux_experience"),
+  primaryGoal: text("primary_goal"),
 });
 
 export const session = pgTable(

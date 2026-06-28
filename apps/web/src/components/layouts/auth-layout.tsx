@@ -32,13 +32,13 @@ export const AuthLayout = ({ children, title, description }: AuthLayoutProps) =>
 
       <div className="z-10 w-full max-w-md">
         <MagicCard
-          className="w-full rounded-2xl shadow-2xl border-white/5"
-          gradientColor="rgba(255,255,255,0.03)"
+          className="w-full rounded-2xl shadow-2xl border-white/10 backdrop-blur-xl bg-black/40"
+          gradientColor="rgba(255,255,255,0.05)"
           gradientOpacity={0.8}
         >
           <div className="p-8">
             <div className="space-y-2 text-center pb-8 border-b border-white/5 mb-8">
-              <h1 className="text-4xl font-bold tracking-tight text-foreground text-shadow-lg text-shadow-primary/50">
+              <h1 className="text-4xl font-bold tracking-tight text-foreground">
                 {title}
               </h1>
               <p className="text-muted-foreground text-sm mt-2">

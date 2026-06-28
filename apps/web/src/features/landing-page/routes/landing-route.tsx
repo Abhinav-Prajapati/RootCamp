@@ -40,17 +40,17 @@ export default function RootCampLanding() {
         <BlurFade delay={0.1}>
           <div className="group mb-8 inline-flex items-center rounded-full border border-border/60 bg-muted/40 px-5 py-2 text-sm backdrop-blur-sm transition-all hover:border-border hover:bg-muted/60">
             <AnimatedShinyText className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
-              Level Up. Stay Curious.
+              Zero Configuration Required
             </AnimatedShinyText>
           </div>
         </BlurFade>
 
         {/* Hero Headline */}
         <BlurFade delay={0.2}>
-          <h1 className="text-5xl md:text-7xl font-bold text-center text-foreground mb-6 tracking-tight leading-[1.1]">
-            Master Linux.<br />
+          <h1 className="text-4xl md:text-6xl font-bold text-center text-foreground mb-6 tracking-tight leading-[1.1]">
+            Real Linux environments.<br />
             <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-100 to-neutral-400">
-              Build Real Skills.
+              Right in your browser.
             </span>
           </h1>
         </BlurFade>
@@ -58,7 +58,7 @@ export default function RootCampLanding() {
         {/* Subtitle */}
         <BlurFade delay={0.3}>
           <p className="text-muted-foreground text-lg md:text-xl text-center max-w-2xl mb-16">
-            Hands-on labs, real-world challenges, and a community that grows with you. Step into the virtual environment instantly.
+            Ditch the heavy virtual machines and cloud servers. RootCamp boots a full terminal instantly via WebAssembly so you can focus on learning, not configuring.
           </p>
         </BlurFade>
 
@@ -69,7 +69,7 @@ export default function RootCampLanding() {
               onClick={() => navigate('/modules')}
               className="px-6 py-2 text-lg font-medium"
             >
-              Get Started
+              Start Learning for Free
             </InteractiveHoverButton>
           </div>
         </BlurFade>
