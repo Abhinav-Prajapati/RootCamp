@@ -4,6 +4,7 @@ export default defineConfig({
   title: "RootCamp Case Study",
   description: "An Interactive, Serverless, In-Browser Linux Learning Platform",
   themeConfig: {
+    siteTitle: false,
     nav: [
       { text: 'Home', link: '/' }
     ],

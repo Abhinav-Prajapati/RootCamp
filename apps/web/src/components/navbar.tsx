@@ -37,9 +37,13 @@ export function Navbar() {
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center hover:opacity-80 transition-opacity"
+            className="flex items-center text-2xl hover:opacity-80 transition-opacity mr-6"
+            style={{ fontFamily: "'JetBrains Mono', monospace" }}
           >
-            <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto" />
+            <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto mr-3 dark:invert" />
+            <span className="text-green-500 font-bold">root</span>
+            <span className="text-foreground mx-[1px] font-bold">@</span>
+            <span className="text-green-500 font-bold">camp</span>
           </Link>
 
           {/* Desktop Nav */}
