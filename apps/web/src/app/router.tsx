@@ -12,6 +12,7 @@ import { ProfilePage } from "@/features/profile";
 import { TerminalManagerPage } from "@/features/terminal-manager";
 import BuilderTestRoute from "@/features/builder/routes/builder-test-route";
 
+
 export const createAppRouter = (Layout?: React.ComponentType) =>
   createBrowserRouter([
     {
@@ -23,6 +24,7 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
           path: "/",
           element: <RootCampLanding />,
         },
+
         {
           path: "/auth/login",
           element: <LoginRoute />,
