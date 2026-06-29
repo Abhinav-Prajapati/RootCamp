@@ -20,16 +20,14 @@ Depending on the nature of the task, both Evaluation and CTF tasks can optionall
 1. **Environment:** The environment is Buildroot Linux with the BusyBox toolset. All scripts must use `#!/bin/sh` (do not use `bash`-specific syntax).
 2. **Directory:** **CRITICAL:** Always use the `/home/comrade` absolute directory for all actions, setups, and evaluations. This is the user's primary workspace.
 3. **Writing Style for Markdown Content:**
-   - **Extremely Concise:** Do NOT write background knowledge, theory, or extensive introductions. ONLY write exactly what the task requires the user to do.
-   - No Long Paragraphs: Break down any necessary instructions into single, short sentences.
-   - Use H1 (`#`) for main titles, H2 (`##`) for sections, H3 (`###`) for sub-sections.
-   - Wrap terminal commands in ` ```bash ` blocks. Immediately follow with a short, one-line plain text explanation.
-   - **Bold** key terms when first introduced.
-   - Use tables for flags, shortcuts, or options.
-   - Use blockquotes (`>`) when explaining what a command translates to in plain English.
+   - **Simple and Concise:** Keep the markdown task content simple. Do NOT write background knowledge, theory, or extensive introductions. ONLY write exactly what the task requires the user to do.
+   - **Brief Paragraphs:** Keep paragraphs brief. Break down any necessary instructions into single, short sentences.
+   - **Inline Code:** Use inline code as much as possible for commands, file paths, and technical terms.
+   - **Avoid Fancy Syntax:** Do not use aggressive or fancy markdown syntax unless absolutely necessary.
+   - **No Hints:** Do NOT include any hints.
 
 ### Custom Markdown Components:
-You MUST use these custom markdown components in the user content if they fit. Do NOT use outdated components like `callout`, `layout`, or `cards`.
+Do not use these custom markdown components in the user content unless absolutely necessary. Do NOT use outdated components like `callout`, `layout`, or `cards`.
 
 1. **Columns** (For side-by-side content or comparisons):
    ```column
@@ -104,8 +102,9 @@ Your output must strictly follow this structure:
 **4. CTF Flag (If CTF):**
 [The exact flag string the user must find. If Evaluation, write "Not required"]
 
-## Hints
-[Provide 1-2 hints for the user. Use `alert` components for these.]
-
 ## Solution
 [The exact command(s) to solve the task]
+
+---
+**Task Idea:**
+[Paste your task idea here]
