@@ -27,11 +27,8 @@ export const RegisterForm = () => {
     try {
       await registerWithEmail(name, email, password);
       track('auth_signup', { method: 'email' });
-      setAuthMessage({ type: 'success', text: 'Account created! Redirecting...' });
-      setTimeout(() => {
-        close();
-        navigate('/onboarding');
-      }, 1000);
+      const { setView } = useAuthModal.getState();
+      setView('onboarding');
     } catch (err: any) {
       const msg = err.message || '';
       if (msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('already')) {

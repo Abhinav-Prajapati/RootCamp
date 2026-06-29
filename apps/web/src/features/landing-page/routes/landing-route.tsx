@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/providers/auth";
+import { useAuthModal } from "@/features/auth/store/auth-modal";
 
 import { Navbar } from "@/components/navbar";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
@@ -15,8 +16,9 @@ import { cn } from "@/lib/utils";
 export default function RootCampLanding() {
   const navigate = useNavigate();
   const { user, loading } = useAuth();
+  const { isOpen } = useAuthModal();
 
-  if (!loading && user) {
+  if (!loading && user && !isOpen) {
     return <Navigate to="/modules" replace />;
   }
 

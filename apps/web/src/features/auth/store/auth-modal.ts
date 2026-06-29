@@ -1,6 +1,6 @@
 import { create } from 'zustand';
 
-type AuthView = 'login' | 'register';
+type AuthView = 'login' | 'register' | 'onboarding';
 
 interface AuthModalState {
   isOpen: boolean;
