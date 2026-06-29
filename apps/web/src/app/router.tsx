@@ -58,7 +58,7 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
           ),
         },
         {
-          path: "/edit-module",
+          path: "/edit",
           element: (
             <ProtectedRoute action="create" subject="Module">
               <CourseEditorRoute />
@@ -66,7 +66,7 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
           ),
         },
         {
-          path: "/edit-module/:slug",
+          path: "/edit/:slug",
           element: (
             <ProtectedRoute action="update" subject="Module">
               <CourseEditorRoute />
