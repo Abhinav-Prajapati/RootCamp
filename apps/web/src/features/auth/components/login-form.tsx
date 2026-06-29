@@ -58,7 +58,19 @@ export const LoginForm = () => {
           </div>
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Password</label>
+          <div className="flex items-center justify-between mb-2">
+            <label className="text-sm font-medium text-foreground ml-1 block">Password</label>
+            <button
+              type="button"
+              onClick={() => {
+                const { setView } = useAuthModal.getState();
+                setView('forgot-password');
+              }}
+              className="text-xs text-muted-foreground hover:text-primary transition-colors mr-1"
+            >
+              Forgot Password?
+            </button>
+          </div>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input

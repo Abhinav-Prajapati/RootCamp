@@ -11,6 +11,8 @@ import { ProfilePage } from "@/features/profile";
 import { TerminalManagerPage } from "@/features/terminal-manager";
 import BuilderTestRoute from "@/features/builder/routes/builder-test-route";
 import { OnboardingRoute } from "@/features/onboarding";
+import { ResetPasswordRoute } from "@/features/auth/routes/reset-password-route";
+import { VerifyEmailRoute } from "@/features/auth/routes/verify-email-route";
 
 
 export const createAppRouter = (Layout?: React.ComponentType) =>
@@ -24,8 +26,14 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
           path: "/",
           element: <RootCampLanding />,
         },
-
-
+        {
+          path: "/reset-password",
+          element: <ResetPasswordRoute />,
+        },
+        {
+          path: "/verify-email",
+          element: <VerifyEmailRoute />,
+        },
         {
           path: "/onboarding",
           element: <OnboardingRoute />,

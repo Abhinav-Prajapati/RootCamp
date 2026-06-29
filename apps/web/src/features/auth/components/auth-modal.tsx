@@ -3,6 +3,7 @@ import { useAuthModal } from '../store/auth-modal';
 import { LoginForm } from './login-form';
 import { RegisterForm } from './register-form';
 import { OnboardingForm } from './onboarding-form';
+import { ForgotPasswordForm } from './forgot-password-form';
 import { Dialog, DialogContent, DialogDescription, DialogHeader } from '@/components/ui/dialog';
 import { Tabs, TabsContent, TabsList, TabsTrigger } from '@/components/ui/tabs';
 import { cn } from '@/lib/utils';
@@ -15,6 +16,23 @@ export function AuthModal() {
       <DialogContent className={cn("p-0 overflow-hidden bg-background border-border/50 shadow-2xl shadow-black transition-all", view === 'onboarding' ? "sm:max-w-[450px]" : "sm:max-w-[400px]")}>
         {view === 'onboarding' ? (
           <OnboardingForm />
+        ) : view === 'forgot-password' ? (
+          <div className="p-5">
+            <DialogHeader className="flex flex-col items-center text-center space-y-4 pt-0 mb-6">
+              <div className="flex justify-center mb-2">
+                <img src="/rootcamp-logo.svg" alt="RootCamp Logo" className="size-16 object-contain brightness-0 invert" />
+              </div>
+              <div className="space-y-1">
+                <DialogTitle className="text-xl font-bold tracking-tight text-foreground">
+                  Reset Password
+                </DialogTitle>
+                <DialogDescription className="text-sm text-muted-foreground">
+                  Enter your email to receive a reset link
+                </DialogDescription>
+              </div>
+            </DialogHeader>
+            <ForgotPasswordForm />
+          </div>
         ) : (
           <>
             <div className="p-5 pb-3">

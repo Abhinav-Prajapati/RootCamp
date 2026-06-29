@@ -10,6 +10,7 @@ export type Bindings = {
   SUPABASE_S3_SECRET_KEY: string
   SUPABASE_S3_ENDPOINT: string
   SUPABASE_S3_REGION: string
+  RESEND_API_KEY: string
 }
 
 export type Variables = {

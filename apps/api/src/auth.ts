@@ -4,7 +4,7 @@ import type { Db } from '@rootcamp/db'
 
 import type { Bindings } from './types'
 
-
+import { Resend } from 'resend'
 
 export function createAuth(env: Bindings, db: Db) {
   if (!env.BETTER_AUTH_TRUSTED_ORIGINS) {
@@ -14,6 +14,8 @@ export function createAuth(env: Bindings, db: Db) {
   if (!db) {
     throw new Error('[Auth Error] Database instance (Db) is required for createAuth')
   }
+
+  const resend = new Resend(env.RESEND_API_KEY);
 
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,
@@ -39,8 +41,44 @@ export function createAuth(env: Bindings, db: Db) {
         }
       }
     },
+    emailVerification: {
+      sendOnSignUp: true,
+      autoSignInAfterVerification: true,
+      sendVerificationEmail: async ({ user, url, token }, request) => {
+        await resend.emails.send({
+          from: 'RootCamp <noreply@rootcamp.abhii.in>',
+          to: user.email,
+          subject: 'Verify your RootCamp email address',
+          html: `
+            <div style="font-family: sans-serif; max-w-xl; margin: 0 auto;">
+              <h1>Welcome to RootCamp!</h1>
+              <p>Hi ${user.name},</p>
+              <p>Thanks for signing up. Please verify your email address by clicking the link below:</p>
+              <p><a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #000; color: #fff; text-decoration: none; border-radius: 6px;">Verify Email</a></p>
+              <p>If you didn't request this, you can safely ignore this email.</p>
+            </div>
+          `,
+        });
+      },
+    },
     emailAndPassword: {
       enabled: true,
+      sendResetPassword: async ({ user, url, token }, request) => {
+        await resend.emails.send({
+          from: 'RootCamp <noreply@rootcamp.abhii.in>',
+          to: user.email,
+          subject: 'Reset your RootCamp password',
+          html: `
+            <div style="font-family: sans-serif; max-w-xl; margin: 0 auto;">
+              <h1>Password Reset Request</h1>
+              <p>Hi ${user.name},</p>
+              <p>We received a request to reset your password. Click the link below to choose a new one:</p>
+              <p><a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #000; color: #fff; text-decoration: none; border-radius: 6px;">Reset Password</a></p>
+              <p>If you didn't request this, you can safely ignore this email.</p>
+            </div>
+          `,
+        });
+      },
     },
     session: {
       expiresIn: 60 * 60 * 24 * 30, // 30 days
