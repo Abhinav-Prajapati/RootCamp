@@ -1,4 +1,4 @@
-import { BookOpen, Loader2, Plus, Save, Terminal } from "lucide-react";
+import { BookOpen, Loader2, Plus, Save } from "lucide-react";
 import * as React from "react";
 
 import {
@@ -18,7 +18,7 @@ import {
 import type { ModuleData, Topic, Task } from "../../types";
 import { ModuleConfigPanel } from "./module-config-panel";
 import { TopicSettingsPanel } from "./topic-settings-panel";
-import { TaskSettingsPanel } from "./task-settings-panel";
+
 
 interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
   mod: ModuleData;
@@ -65,16 +65,8 @@ export function EditorSidebar({
 }: EditorSidebarProps) {
   const isTopicTab = activeTopicTab === "topic-content" || !activeTopicTab;
   const isTaskTab = activeTopicTab?.startsWith("task-");
-  let taskIndex = -1;
-  let activeTask: Task | undefined;
-
   const currentTopicIndex = typeof activeTab === 'number' ? activeTab : undefined;
   const currentTopic = currentTopicIndex !== undefined ? mod.topics?.[currentTopicIndex] : undefined;
-
-  if (isTaskTab && currentTopic?.tasks) {
-    taskIndex = parseInt(activeTopicTab!.split("-")[1], 10);
-    activeTask = currentTopic.tasks[taskIndex];
-  }
   const dirtyTopics = React.useMemo(() => {
     return new Set((mod.topics || []).map((topic, index) => {
       const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
