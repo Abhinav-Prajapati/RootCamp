@@ -2,7 +2,6 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
-import { useAuthModal } from '../store/auth-modal';
 import { Navbar } from '@/components/navbar';
 import { DotPattern } from '@/components/ui/dot-pattern';
 import { RippleButton } from '@/components/ui/ripple-button';

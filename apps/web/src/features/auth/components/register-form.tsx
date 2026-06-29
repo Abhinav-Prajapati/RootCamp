@@ -1,6 +1,5 @@
 import { Loader2, Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
-import { useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
@@ -10,9 +9,7 @@ import { useAuthModal } from '../store/auth-modal';
 import { registerWithEmail } from '../api/auth-api';
 
 export const RegisterForm = () => {
-  const navigate = useNavigate();
   const { track } = useAnalytics();
-  const { close } = useAuthModal();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');

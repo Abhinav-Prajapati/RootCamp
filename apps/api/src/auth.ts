@@ -44,7 +44,7 @@ export function createAuth(env: Bindings, db: Db) {
     emailVerification: {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
-      sendVerificationEmail: async ({ user, url, token }, request) => {
+      sendVerificationEmail: async ({ user, url, token }) => {
         const urlObj = new URL(url);
         const callbackURL = urlObj.searchParams.get('callbackURL');
         const verifyLink = callbackURL ? `${callbackURL}?token=${token}` : url;
@@ -68,7 +68,7 @@ export function createAuth(env: Bindings, db: Db) {
     emailAndPassword: {
       enabled: true,
       requireEmailVerification: true,
-      sendResetPassword: async ({ user, url, token }, request) => {
+      sendResetPassword: async ({ user, url }) => {
         await resend.emails.send({
           from: 'RootCamp <noreply@rootcamp.abhii.in>',
           to: user.email,
