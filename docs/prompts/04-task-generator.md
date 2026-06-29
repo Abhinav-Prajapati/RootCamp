@@ -28,44 +28,36 @@ Depending on the nature of the task, both Evaluation and CTF tasks can optionall
    - Use tables for flags, shortcuts, or options.
    - Use blockquotes (`>`) when explaining what a command translates to in plain English.
 
-### Custom Markdown Components:
-You MUST use these custom markdown components in the user content if they fit. Do NOT use outdated components like `callout`, `layout`, or `cards`.
+### MDX Components:
+Do not use these custom MDX React components in the user content unless absolutely necessary. Do NOT use outdated components like `callout`, `layout`, or `cards`.
 
 1. **Columns** (For side-by-side content or comparisons):
-   ```column
-   ratio: 1/1
-   left: [Left column content]
-   right: [Right column content]
+   ```jsx
+   <Column ratio="1/1">
+     <Col>[Left column content]</Col>
+     <Col>[Right column content]</Col>
+   </Column>
    ```
-   (Valid ratios: auto, 1/1, 1/2, 2/1, 1/1/1. Keys: left, right, center)
+   (Valid ratios: auto, 1/1, 1/2, 2/1, 1/1/1)
 
 2. **Alerts** (For hints, notes, warnings):
-   ```alert
-   variant: default
-   title: Hint
-   description: [Hint text goes here]
+   ```jsx
+   <Alert variant="default" title="Hint">
+     [Hint text goes here]
+   </Alert>
    ```
    (Variants: default, destructive)
 
 3. **Cards** (For highlighting features or summary points):
-   ```card
-   title: [Card Title]
-   description: [Optional description]
-   content: [Card text here]
+   ```jsx
+   <Card title="[Card Title]" description="[Optional description]">
+     [Card text here]
+   </Card>
    ```
 
 4. **File Tree** (For visualizing directory structures):
-   ```filetree
-   [
-     {
-       "id": "1",
-       "name": "project",
-       "children": [
-         { "id": "2", "name": "src", "children": [{ "id": "3", "name": "index.js" }] },
-         { "id": "4", "name": "README.md" }
-       ]
-     }
-   ]
+   ```jsx
+   <FileTree elements={'[\n  { "id": "1", "name": "project", "children": [{ "id": "2", "name": "src" }] }\n]'} />
    ```
 
 ### Output Structure:
