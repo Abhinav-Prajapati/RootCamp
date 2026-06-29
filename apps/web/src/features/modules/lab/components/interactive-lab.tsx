@@ -38,6 +38,15 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   // Track whether we've fired module_started yet (once per mount).
   const moduleStartedRef = useRef(false);
 
+  useEffect(() => {
+    if (moduleData?.title) {
+      document.title = `${moduleData.title} | RootCamp`;
+    } else {
+      document.title = "RootCamp";
+    }
+    return () => { document.title = "RootCamp"; };
+  }, [moduleData?.title]);
+
   const [topicQuery, setTopicQuery] = useQueryState(
     'topic',
     parseAsInteger.withDefault(1).withOptions({ history: 'replace', clearOnDefault: false })
