@@ -45,6 +45,10 @@ export function createAuth(env: Bindings, db: Db) {
       sendOnSignUp: true,
       autoSignInAfterVerification: true,
       sendVerificationEmail: async ({ user, url, token }, request) => {
+        const urlObj = new URL(url);
+        const callbackURL = urlObj.searchParams.get('callbackURL');
+        const verifyLink = callbackURL ? `${callbackURL}?token=${token}` : url;
+
         await resend.emails.send({
           from: 'RootCamp <noreply@rootcamp.abhii.in>',
           to: user.email,
@@ -54,7 +58,7 @@ export function createAuth(env: Bindings, db: Db) {
               <h1>Welcome to RootCamp!</h1>
               <p>Hi ${user.name},</p>
               <p>Thanks for signing up. Please verify your email address by clicking the link below:</p>
-              <p><a href="${url}" style="display: inline-block; padding: 12px 24px; background-color: #000; color: #fff; text-decoration: none; border-radius: 6px;">Verify Email</a></p>
+              <p><a href="${verifyLink}" style="display: inline-block; padding: 12px 24px; background-color: #000; color: #fff; text-decoration: none; border-radius: 6px;">Verify Email</a></p>
               <p>If you didn't request this, you can safely ignore this email.</p>
             </div>
           `,
@@ -63,6 +67,7 @@ export function createAuth(env: Bindings, db: Db) {
     },
     emailAndPassword: {
       enabled: true,
+      requireEmailVerification: true,
       sendResetPassword: async ({ user, url, token }, request) => {
         await resend.emails.send({
           from: 'RootCamp <noreply@rootcamp.abhii.in>',

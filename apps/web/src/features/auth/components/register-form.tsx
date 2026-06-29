@@ -19,6 +19,8 @@ export const RegisterForm = () => {
   const [isLoading, setIsLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState({ type: '', text: '' });
 
+  const [isSuccess, setIsSuccess] = useState(false);
+
   const handleRegister = async (e: React.FormEvent) => {
     e.preventDefault();
     setIsLoading(true);
@@ -27,8 +29,7 @@ export const RegisterForm = () => {
     try {
       await registerWithEmail(name, email, password);
       track('auth_signup', { method: 'email' });
-      const { setView } = useAuthModal.getState();
-      setView('onboarding');
+      setIsSuccess(true);
     } catch (err: any) {
       const msg = err.message || '';
       if (msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('already')) {
@@ -42,6 +43,29 @@ export const RegisterForm = () => {
       setIsLoading(false);
     }
   };
+
+  if (isSuccess) {
+    return (
+      <div className="flex flex-col items-center justify-center space-y-4 text-center animate-in fade-in zoom-in duration-300">
+        <Mail className="w-12 h-12 text-primary" />
+        <h3 className="text-xl font-semibold text-foreground">Verify your email</h3>
+        <p className="text-sm text-muted-foreground px-4">
+          We've sent a verification link to <span className="font-medium text-foreground">{email}</span>. 
+          Please check your inbox and click the link to activate your account.
+        </p>
+        <RippleButton 
+          type="button"
+          onClick={() => {
+            const { setView } = useAuthModal.getState();
+            setView('login');
+          }}
+          className="mt-4 px-6 py-2 bg-primary/10 text-primary hover:bg-primary/20 border-transparent"
+        >
+          Back to Sign In
+        </RippleButton>
+      </div>
+    );
+  }
 
   return (
     <form onSubmit={handleRegister} className="space-y-4">

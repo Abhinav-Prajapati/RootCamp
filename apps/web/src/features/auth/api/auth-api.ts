@@ -7,7 +7,12 @@ export const loginWithEmail = async (email: string, password: string) => {
 };
 
 export const registerWithEmail = async (name: string, email: string, password: string) => {
-  const { data, error } = await signUp.email({ name, email, password });
+  const { data, error } = await signUp.email({ 
+    name, 
+    email, 
+    password,
+    callbackURL: `${window.location.origin}/verify-email` 
+  });
   if (error) throw error;
   return data;
 };

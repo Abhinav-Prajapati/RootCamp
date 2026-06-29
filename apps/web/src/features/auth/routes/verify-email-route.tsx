@@ -2,6 +2,7 @@ import { useEffect, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { Loader2, CheckCircle2, XCircle } from 'lucide-react';
 import { authClient } from '@/lib/auth-client';
+import { useAuthModal } from '../store/auth-modal';
 import { Navbar } from '@/components/navbar';
 import { DotPattern } from '@/components/ui/dot-pattern';
 import { RippleButton } from '@/components/ui/ripple-button';
@@ -58,7 +59,7 @@ export const VerifyEmailRoute = () => {
 
           {status === 'success' && (
             <div className="flex flex-col items-center animate-in fade-in zoom-in duration-300">
-              <CheckCircle2 className="w-16 h-16 text-green-500 mb-4" />
+              <CheckCircle2 className="w-16 h-16 text-muted-foreground mb-4" />
               <h1 className="text-2xl font-bold tracking-tight text-foreground">Email Verified!</h1>
               <p className="text-sm text-muted-foreground mt-2">Your email address has been successfully verified.</p>
               
