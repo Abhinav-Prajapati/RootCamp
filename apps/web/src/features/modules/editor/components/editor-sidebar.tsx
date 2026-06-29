@@ -161,6 +161,21 @@ export function EditorSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {isTopicTab && setMod && updateTopic && deleteTopic && currentTopic && (
+          <SidebarGroup className="p-0 border-t border-border/50">
+            <SidebarGroupContent>
+              <Accordion type="single" collapsible defaultValue="topic-settings" className="w-full">
+                <TopicSettingsPanel
+                  topic={currentTopic}
+                  topicIndex={currentTopicIndex as number}
+                  updateTopic={updateTopic}
+                  deleteTopic={deleteTopic}
+                />
+              </Accordion>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
         <div className="mt-auto flex flex-col gap-4">
           {/* Settings Navigation */}
           {(isTopicTab || isTaskTab) && (
@@ -168,36 +183,16 @@ export function EditorSidebar({
               <SidebarGroupContent>
                 <Accordion
                   type="multiple"
-                  defaultValue={["module-config", "topic-settings", "task-settings"]}
+                  defaultValue={["module-config"]}
                   className="w-full border-t border-border/50"
                 >
                   {isTopicTab && setMod && updateTopic && deleteTopic && (
-                    <>
-                      <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
-                      <TopicSettingsPanel
-                        topic={currentTopic}
-                        topicIndex={currentTopicIndex}
-                        updateTopic={updateTopic}
-                        deleteTopic={deleteTopic}
-                      />
-                    </>
-                  )}
-
-                  {isTaskTab && activeTask && typeof currentTopicIndex === "number" && updateTask && removeTask && (
-                    <TaskSettingsPanel
-                      task={activeTask}
-                      topicIndex={currentTopicIndex}
-                      taskIndex={taskIndex}
-                      updateTask={updateTask}
-                      removeTask={removeTask}
-                    />
+                    <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
                   )}
                 </Accordion>
               </SidebarGroupContent>
             </SidebarGroup>
           )}
-
-
         </div>
       </SidebarContent>
     </Sidebar>
