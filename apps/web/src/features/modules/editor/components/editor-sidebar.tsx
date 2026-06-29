@@ -93,11 +93,15 @@ export function EditorSidebar({
               asChild
             >
               <div>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Terminal className="size-5" />
+                <div className="flex aspect-square size-8 items-center justify-center">
+                  <img src="/rootcamp-logo.svg" alt="RootCamp" className="size-7 object-contain" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold text-base">Root Camp</span>
+                  <span className="font-mono font-bold tracking-tight text-base">
+                    <span className="text-green-500">root</span>
+                    <span className="text-foreground">@</span>
+                    <span className="text-green-500">camp</span>
+                  </span>
                   <span className="text-xs text-muted-foreground truncate">
                     {mod.title || "Module"}
                   </span>
