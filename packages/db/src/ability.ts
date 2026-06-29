@@ -13,13 +13,12 @@ export function defineAbilityFor(user: User): AppAbility {
     can('manage', 'all')
   }
 
-  if (user.role === 'creator' || user.role === 'admin') {
-    can('create', 'Module')
-    can('update', 'Module', { createdBy: user.id })
-    can('delete', 'Module', { createdBy: user.id })
-    can('update', 'Topic', { createdBy: user.id })
-    can('delete', 'Topic', { createdBy: user.id })
-  }
+  // Allow any user to create and manage their own modules
+  can('create', 'Module')
+  can('update', 'Module', { createdBy: user.id })
+  can('delete', 'Module', { createdBy: user.id })
+  can('update', 'Topic', { createdBy: user.id })
+  can('delete', 'Topic', { createdBy: user.id })
 
   can('read', 'Module', { isPublished: true })
   can('read', 'Module', { createdBy: user.id })

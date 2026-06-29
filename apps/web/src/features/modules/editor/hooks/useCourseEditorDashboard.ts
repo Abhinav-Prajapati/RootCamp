@@ -66,9 +66,20 @@ export function useCourseEditorDashboard() {
     navigate('/edit');
   };
 
+  // Filter modules for the editor dashboard:
+  // Admin and creator roles can see all modules.
+  // Normal users can only see the modules they created.
+  const displayModules = useMemo(() => {
+    if (!user) return [];
+    if (user.role === 'admin' || user.role === 'creator') {
+      return modules;
+    }
+    return modules.filter((m) => m.createdBy === user.id);
+  }, [modules, user]);
+
   return {
     editingModule,
-    modules,
+    modules: displayModules,
     loading,
     handleCreateModule,
     confirmDeleteModule,

@@ -160,7 +160,7 @@ export const CourseEditorDashboard = () => {
               </div>
               <h3 className="mb-2 text-xl font-semibold text-foreground">No Modules Yet</h3>
               <p className="text-sm font-normal text-muted-foreground">
-                No missions have been initialized. Create one to begin.
+                Create one to begin.
               </p>
             </div>
           )}
