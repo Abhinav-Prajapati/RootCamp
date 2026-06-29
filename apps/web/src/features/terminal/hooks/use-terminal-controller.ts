@@ -75,6 +75,13 @@ export function useTerminalController(
         terminalRef.current?.writeln('\x1b[38;5;240mClick Connect to boot instance.\x1b[0m');
       }, 100);
       return () => clearTimeout(timer);
+    } else if (isRunning) {
+      hasBooted.current = true;
+      const timer = setTimeout(() => {
+        terminalRef.current?.clear();
+        write('\x0c'); // Redraw prompt after ResizeObserver's 200ms mute window expires
+      }, 350);
+      return () => clearTimeout(timer);
     }
   }, []);
 

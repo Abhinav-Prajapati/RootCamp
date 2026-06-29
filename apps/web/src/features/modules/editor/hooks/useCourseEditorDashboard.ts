@@ -45,12 +45,12 @@ export function useCourseEditorDashboard() {
   const confirmDeleteModule = (id: string) => {
     deleteModule.mutate(id);
     if (mod?.id === id) {
-      navigate('/edit-module');
+      navigate('/edit');
     }
   };
 
   const startEditing = (moduleData: ModuleData) => {
-    navigate(`/edit-module/${moduleData.slug}`);
+    navigate(`/edit/${moduleData.slug}`);
   };
 
   const handleSave = (updatedMod: ModuleData) => {
@@ -58,12 +58,12 @@ export function useCourseEditorDashboard() {
     setMod(updatedMod);
     // If the slug changed during edit, update the URL without pushing history.
     if (updatedMod.slug !== slug) {
-      navigate(`/edit-module/${updatedMod.slug}`, { replace: true });
+      navigate(`/edit/${updatedMod.slug}`, { replace: true });
     }
   };
 
   const handleCancelEdit = () => {
-    navigate('/edit-module');
+    navigate('/edit');
   };
 
   return {

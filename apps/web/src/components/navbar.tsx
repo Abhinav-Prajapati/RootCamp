@@ -11,7 +11,7 @@ import { useAuth } from "@/providers/auth";
 
 const protectedLinks = [
   { label: 'Modules', href: '/modules', icon: LayoutTemplate, action: 'read', subject: 'Module' },
-  { label: 'Module Editor', href: '/edit-module', icon: TerminalIcon, action: 'create', subject: 'Module' },
+  { label: 'Module Editor', href: '/edit', icon: TerminalIcon, action: 'create', subject: 'Module' },
   { label: 'Terminal', href: '/admin-dashboard/terminal', icon: Activity, action: 'manage', subject: 'all' },
 ];
 

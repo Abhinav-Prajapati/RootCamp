@@ -1,9 +1,7 @@
-
 import { MarkdownEditor } from '@/features/builder/components/markdown-editor';
 import { Plus, FileText, Flag, ListTodo } from 'lucide-react';
 import { useRef, useState, useEffect } from 'react';
 import { Button } from "@/components/ui/button";
-
 
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
@@ -55,14 +53,6 @@ export function TopicEditor({
     debouncedUpdateTopic(value);
   };
 
-
-
-  const [activeTaskSubTab, setActiveTaskSubTab] = useState<string>('task-content');
-
-  useEffect(() => {
-    setActiveTaskSubTab('task-content');
-  }, [activeTopicTab]);
-
   const prevTasksLength = useRef((topic.tasks || []).length);
   useEffect(() => {
     const currentLength = (topic.tasks || []).length;
@@ -71,16 +61,6 @@ export function TopicEditor({
     }
     prevTasksLength.current = currentLength;
   }, [(topic.tasks || []).length]);
-
-  useEffect(() => {
-    if (activeTopicTab.startsWith('task-')) {
-      const tIdx = parseInt(activeTopicTab.split('-')[1]);
-      const task = topic.tasks?.[tIdx];
-      if (task?.isCtf && activeTaskSubTab === 'validation') {
-        setActiveTaskSubTab('task-content');
-      }
-    }
-  }, [activeTopicTab, topic.tasks, activeTaskSubTab, setActiveTaskSubTab]);
 
   const handleRemoveTask = (tIdx: number) => {
     removeTask(index, tIdx);
@@ -107,39 +87,6 @@ export function TopicEditor({
             </TabsTrigger>
           ))}
         </TabsList>
-
-        {activeTopicTab.startsWith('task-') && (() => {
-          const tIdx = parseInt(activeTopicTab.split('-')[1]);
-          const task = topic.tasks?.[tIdx];
-          if (!task) return null;
-          return (
-            <div className="flex items-center">
-              <div className="w-[1px] h-4 bg-border mx-2 shrink-0" />
-              <Tabs value={activeTaskSubTab} onValueChange={setActiveTaskSubTab} className="m-0 p-0 !flex-row">
-                <TabsList className="bg-transparent h-auto p-0 m-0 gap-1 flex items-center">
-                  <TabsTrigger value="task-content" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
-                    Task Markdown
-                  </TabsTrigger>
-                  {!task.isCtf && (
-                    <TabsTrigger value="validation" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
-                      Eval Script
-                    </TabsTrigger>
-                  )}
-                  {task.hasSetup && (
-                    <TabsTrigger value="setup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
-                      Setup Script
-                    </TabsTrigger>
-                  )}
-                  {task.hasSetup && (
-                    <TabsTrigger value="cleanup" className="data-[state=active]:bg-muted/50 px-3 py-1.5 h-8 text-xs font-semibold">
-                      Cleanup Script
-                    </TabsTrigger>
-                  )}
-                </TabsList>
-              </Tabs>
-            </div>
-          );
-        })()}
 
         <div className="ml-auto">
           <Button size="sm" onClick={() => addTaskToTopic(index)} variant="secondary">
@@ -172,7 +119,6 @@ export function TopicEditor({
                 updateTask={updateTask}
                 removeTask={(_, taskIdx) => handleRemoveTask(taskIdx)}
                 moveTask={moveTask}
-                activeTaskSubTab={activeTaskSubTab}
               />
             </TabsContent>
           ))}

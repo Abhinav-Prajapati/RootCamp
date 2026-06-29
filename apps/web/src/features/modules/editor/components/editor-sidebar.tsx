@@ -93,11 +93,15 @@ export function EditorSidebar({
               asChild
             >
               <div>
-                <div className="flex aspect-square size-8 items-center justify-center rounded-lg bg-primary text-primary-foreground">
-                  <Terminal className="size-5" />
+                <div className="flex aspect-square size-8 items-center justify-center">
+                  <img src="/rootcamp-logo.svg" alt="RootCamp" className="size-7 object-contain" />
                 </div>
                 <div className="flex flex-col gap-0.5 leading-none">
-                  <span className="font-semibold text-base">Root Camp</span>
+                  <span className="font-mono font-bold tracking-tight text-base">
+                    <span className="text-green-500">root</span>
+                    <span className="text-foreground">@</span>
+                    <span className="text-green-500">camp</span>
+                  </span>
                   <span className="text-xs text-muted-foreground truncate">
                     {mod.title || "Module"}
                   </span>
@@ -161,6 +165,21 @@ export function EditorSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
+        {isTopicTab && setMod && updateTopic && deleteTopic && currentTopic && (
+          <SidebarGroup className="p-0 border-t border-border/50">
+            <SidebarGroupContent>
+              <Accordion type="single" collapsible defaultValue="topic-settings" className="w-full">
+                <TopicSettingsPanel
+                  topic={currentTopic}
+                  topicIndex={currentTopicIndex as number}
+                  updateTopic={updateTopic}
+                  deleteTopic={deleteTopic}
+                />
+              </Accordion>
+            </SidebarGroupContent>
+          </SidebarGroup>
+        )}
+
         <div className="mt-auto flex flex-col gap-4">
           {/* Settings Navigation */}
           {(isTopicTab || isTaskTab) && (
@@ -168,36 +187,16 @@ export function EditorSidebar({
               <SidebarGroupContent>
                 <Accordion
                   type="multiple"
-                  defaultValue={["module-config", "topic-settings", "task-settings"]}
+                  defaultValue={["module-config"]}
                   className="w-full border-t border-border/50"
                 >
                   {isTopicTab && setMod && updateTopic && deleteTopic && (
-                    <>
-                      <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
-                      <TopicSettingsPanel
-                        topic={currentTopic}
-                        topicIndex={currentTopicIndex}
-                        updateTopic={updateTopic}
-                        deleteTopic={deleteTopic}
-                      />
-                    </>
-                  )}
-
-                  {isTaskTab && activeTask && typeof currentTopicIndex === "number" && updateTask && removeTask && (
-                    <TaskSettingsPanel
-                      task={activeTask}
-                      topicIndex={currentTopicIndex}
-                      taskIndex={taskIndex}
-                      updateTask={updateTask}
-                      removeTask={removeTask}
-                    />
+                    <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
                   )}
                 </Accordion>
               </SidebarGroupContent>
             </SidebarGroup>
           )}
-
-
         </div>
       </SidebarContent>
     </Sidebar>
