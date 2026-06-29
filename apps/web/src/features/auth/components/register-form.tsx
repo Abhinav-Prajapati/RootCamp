@@ -1,16 +1,18 @@
 import { Loader2, Lock, Mail, User } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
 import { useAnalytics } from '@/hooks/use-analytics';
+import { useAuthModal } from '../store/auth-modal';
 
 import { registerWithEmail } from '../api/auth-api';
 
 export const RegisterForm = () => {
   const navigate = useNavigate();
   const { track } = useAnalytics();
+  const { close } = useAuthModal();
   const [name, setName] = useState('');
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
@@ -26,7 +28,10 @@ export const RegisterForm = () => {
       await registerWithEmail(name, email, password);
       track('auth_signup', { method: 'email' });
       setAuthMessage({ type: 'success', text: 'Account created! Redirecting...' });
-      setTimeout(() => navigate('/onboarding'), 1000);
+      setTimeout(() => {
+        close();
+        navigate('/onboarding');
+      }, 1000);
     } catch (err: any) {
       const msg = err.message || '';
       if (msg.toLowerCase().includes('exist') || msg.toLowerCase().includes('already')) {
@@ -45,7 +50,7 @@ export const RegisterForm = () => {
     <form onSubmit={handleRegister} className="space-y-4">
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1">Name</label>
+          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Name</label>
           <div className="relative">
             <User className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input
@@ -59,7 +64,7 @@ export const RegisterForm = () => {
           </div>
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1">Email</label>
+          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Email</label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input
@@ -73,7 +78,7 @@ export const RegisterForm = () => {
           </div>
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1">Password</label>
+          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Password</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input
@@ -101,21 +106,13 @@ export const RegisterForm = () => {
         <RippleButton
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
+          className="w-full py-1.5 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
         >
           <span className="text-sm font-medium transition-colors flex items-center justify-center">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
             {isLoading ? 'Signing up...' : 'Sign Up'}
           </span>
         </RippleButton>
-
-        <Link
-          to="/auth/login"
-          className="text-sm text-center mt-6 self-center group"
-        >
-          <span className="text-white/80 group-hover:text-white transition-colors">Already have an account?</span>{' '}
-          <span className="text-blue-500 group-hover:text-blue-400 border-b border-blue-500/30 group-hover:border-blue-400 pb-0.5 transition-colors">Login here</span>
-        </Link>
       </div>
     </form>
   );

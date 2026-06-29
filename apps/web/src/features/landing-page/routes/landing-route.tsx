@@ -1,6 +1,7 @@
 import { Navigate, useNavigate } from "react-router-dom";
 
 import { useAuth } from "@/providers/auth";
+
 import { Navbar } from "@/components/navbar";
 import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { BlurFade } from "@/components/ui/blur-fade";

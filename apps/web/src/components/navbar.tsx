@@ -8,6 +8,7 @@ import { ProfileMenu } from "@/features/auth";
 import { cn } from '@/lib/utils';
 import { useAbility } from '@/hooks/use-ability';
 import { useAuth } from "@/providers/auth";
+import { useAuthModal } from '@/features/auth/store/auth-modal';
 
 const protectedLinks = [
   { label: 'Modules', href: '/modules', icon: LayoutTemplate, action: 'read', subject: 'Module' },
@@ -21,6 +22,7 @@ export function Navbar() {
   const location = useLocation();
   const isAuthenticated = !!user;
   const [mobileOpen, setMobileOpen] = useState(false);
+  const { open } = useAuthModal();
 
   return (
     <header className="fixed top-0 inset-x-0 z-50">
@@ -83,16 +85,12 @@ export function Navbar() {
                 <ProfileMenu />
               ) : (
                 <div className="flex items-center gap-2">
-                  <Link to="/auth/login">
-                    <Button variant="ghost" size="sm" className="font-medium text-sm">
-                      Log In
-                    </Button>
-                  </Link>
-                  <Link to="/auth/register">
-                    <Button variant="default" size="sm" className="font-medium text-sm px-4">
-                      Sign Up
-                    </Button>
-                  </Link>
+                  <Button variant="ghost" size="sm" className="font-medium text-sm" onClick={() => open('login')}>
+                    Log In
+                  </Button>
+                  <Button variant="default" size="sm" className="font-medium text-sm px-4" onClick={() => open('register')}>
+                    Sign Up
+                  </Button>
                 </div>
               )}
             </div>
@@ -142,16 +140,12 @@ export function Navbar() {
                   <ProfileMenu />
                 ) : (
                   <div className="flex flex-col gap-2">
-                    <Link to="/auth/login" onClick={() => setMobileOpen(false)}>
-                      <Button variant="ghost" size="sm" className="w-full font-medium text-sm">
-                        Log In
-                      </Button>
-                    </Link>
-                    <Link to="/auth/register" onClick={() => setMobileOpen(false)}>
-                      <Button variant="default" size="sm" className="w-full font-medium text-sm">
-                        Sign Up
-                      </Button>
-                    </Link>
+                    <Button variant="outline" size="sm" className="w-full font-medium text-xs" onClick={() => { setMobileOpen(false); open('login'); }}>
+                      Log In
+                    </Button>
+                    <Button variant="default" size="sm" className="w-full font-medium text-xs" onClick={() => { setMobileOpen(false); open('register'); }}>
+                      Sign Up
+                    </Button>
                   </div>
                 )}
               </div>

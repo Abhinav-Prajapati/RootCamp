@@ -1,16 +1,18 @@
 import { Loader2, Lock, Mail } from 'lucide-react';
 import { useState } from 'react';
-import { Link, useNavigate } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 
 import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
 import { useAnalytics } from '@/hooks/use-analytics';
+import { useAuthModal } from '../store/auth-modal';
 
 import { loginWithEmail } from '../api/auth-api';
 
 export const LoginForm = () => {
   const navigate = useNavigate();
   const { track } = useAnalytics();
+  const { close } = useAuthModal();
   const [email, setEmail] = useState('');
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
@@ -24,6 +26,7 @@ export const LoginForm = () => {
     try {
       await loginWithEmail(email, password);
       track('auth_login', { method: 'email' });
+      close();
       navigate('/modules'); // Or wherever your protected route is
     } catch (err: any) {
       const msg = err.message || '';
@@ -41,7 +44,7 @@ export const LoginForm = () => {
     <form onSubmit={handleLogin} className="space-y-4">
       <div className="space-y-4">
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1">Email</label>
+          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Email</label>
           <div className="relative">
             <Mail className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input
@@ -55,7 +58,7 @@ export const LoginForm = () => {
           </div>
         </div>
         <div className="space-y-2">
-          <label className="text-sm font-medium text-foreground ml-1">Password</label>
+          <label className="text-sm font-medium text-foreground ml-1 block mb-2">Password</label>
           <div className="relative">
             <Lock className="absolute left-3 top-1/2 -translate-y-1/2 w-4 h-4 text-primary/50" />
             <Input
@@ -80,21 +83,13 @@ export const LoginForm = () => {
         <RippleButton
           type="submit"
           disabled={isLoading}
-          className="w-full py-3 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
+          className="w-full py-1.5 bg-primary text-primary-foreground border-transparent hover:bg-primary/90"
         >
           <span className="text-sm font-medium transition-colors flex items-center justify-center">
             {isLoading && <Loader2 className="mr-2 h-4 w-4 animate-spin" />}
-            {isLoading ? 'Logging in...' : 'Login'}
+            {isLoading ? 'Signing in...' : 'Sign In'}
           </span>
         </RippleButton>
-
-        <Link
-          to="/auth/register"
-          className="text-sm text-center mt-6 self-center group"
-        >
-          <span className="text-white/80 group-hover:text-white transition-colors">Need an account?</span>{' '}
-          <span className="text-blue-500 group-hover:text-blue-400 border-b border-blue-500/30 group-hover:border-blue-400 pb-0.5 transition-colors">Register here</span>
-        </Link>
       </div>
     </form>
   );

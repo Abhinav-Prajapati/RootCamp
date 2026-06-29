@@ -9,7 +9,6 @@ import { queryClient } from '@/lib/react-query';
 import { AbilityProvider } from '@/providers/ability';
 import { AuthProvider } from '@/providers/auth';
 import { PostHogProvider } from '@/providers/posthog';
-
 export const AppProvider = ({ children }: { children: React.ReactNode }) => {
   return (
     <PostHogProvider>

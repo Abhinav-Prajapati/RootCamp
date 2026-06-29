@@ -2,8 +2,7 @@ import React from "react";
 import { createBrowserRouter, Navigate } from "react-router-dom";
 
 import { ProtectedRoute } from "@/features/auth";
-import { LoginRoute } from "@/features/auth/routes/login";
-import { RegisterRoute } from "@/features/auth/routes/register";
+
 import RootCampLanding from "@/features/landing-page/routes/landing-route";
 import CourseEditorRoute from "@/features/modules/routes/course-editor-route";
 import InteractiveLabRoute from "@/features/modules/routes/interactive-lab-route";
@@ -26,14 +25,7 @@ export const createAppRouter = (Layout?: React.ComponentType) =>
           element: <RootCampLanding />,
         },
 
-        {
-          path: "/auth/login",
-          element: <LoginRoute />,
-        },
-        {
-          path: "/auth/register",
-          element: <RegisterRoute />,
-        },
+
         {
           path: "/onboarding",
           element: <OnboardingRoute />,

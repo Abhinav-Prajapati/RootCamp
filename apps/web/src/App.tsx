@@ -7,10 +7,16 @@ import { usePageView } from '@/hooks/use-page-view';
 import { AppProvider } from './app/provider';
 import { createAppRouter } from './app/router';
 import { Agentation } from "agentation";
+import { AuthModal } from '@/features/auth/components/auth-modal';
 
 const PageViewTracker: React.FC = () => {
   usePageView();
-  return <Outlet />;
+  return (
+    <>
+      <Outlet />
+      <AuthModal />
+    </>
+  );
 };
 
 const router = createAppRouter(PageViewTracker);
