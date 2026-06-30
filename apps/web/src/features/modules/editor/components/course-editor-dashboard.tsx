@@ -18,11 +18,26 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { Input } from "@/components/ui/input";
-import { MagicCard } from "@/components/ui/magic-card";
+import { ModuleCard } from "../../list/components/module-card";
 import { cn } from "@/lib/utils";
 
 import { useCourseEditorDashboard } from '../hooks/useCourseEditorDashboard';
 import { ModuleEditor } from './module-editor';
+
+const computeModuleXp = (mod: any) => {
+  let totalXp = mod.xpReward || 0;
+  if (mod.topics) {
+    mod.topics.forEach((topic: any) => {
+      totalXp += topic.xpReward || 0;
+      if (topic.tasks) {
+        topic.tasks.forEach((task: any) => {
+          totalXp += task.xp || 0;
+        });
+      }
+    });
+  }
+  return totalXp;
+};
 
 export const CourseEditorDashboard = () => {
   const {
@@ -88,68 +103,55 @@ export const CourseEditorDashboard = () => {
         <div className="space-y-12">
           <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
             {modules.map((mod) => (
-              <MagicCard
-                key={mod.id}
-                className={cn(
-                  "h-full rounded-xl cursor-pointer",
-                  "transition-all duration-300 hover:-translate-y-1"
-                )}
-                gradientColor="rgba(255,255,255,0.03)"
-                gradientOpacity={0.8}
-              >
-                <div className="relative flex h-full flex-col p-6 space-y-4">
-                  {/* Header Badge */}
-                  <div className="flex items-center justify-between">
-                    {mod.isPublished ? (
-                      <Badge variant="default" className="flex items-center gap-1.5">
-                        <Globe className="w-3.5 h-3.5" /> Published
+              <div key={mod.id} onClick={() => startEditing(mod)}>
+                <ModuleCard
+                  title={mod.title}
+                  type={(mod as any).type || "GUIDED"}
+                  tags={((mod as any).tags || []).filter(Boolean)}
+                  xp={computeModuleXp(mod)}
+                  themeColor={(mod as any).themeColor}
+                  imageUrl={(mod as any).imageUrl}
+                  creatorName={(mod as any).author?.name}
+                  hideProgress
+                  headerActions={
+                    mod.isPublished ? (
+                      <Badge variant="default" className="flex items-center gap-1.5 h-6">
+                        <Globe className="w-3 h-3" /> Published
                       </Badge>
                     ) : (
-                      <Badge variant="secondary" className="flex items-center gap-1.5">
-                        <Lock className="w-3.5 h-3.5" /> Draft
+                      <Badge variant="secondary" className="flex items-center gap-1.5 h-6">
+                        <Lock className="w-3 h-3" /> Draft
                       </Badge>
-                    )}
-                  </div>
-
-                  {/* Title */}
-                  <h3 className="text-base font-medium text-foreground group-hover:text-foreground/80 transition-colors duration-300 leading-snug">
-                    {mod.title}
-                  </h3>
-
-                  {/* Tags */}
-                  <div className="flex flex-wrap gap-1.5">
-                    <span className="text-xs text-muted-foreground/70 bg-muted/30 border border-border/40 rounded px-1.5 py-0.5">
-                      {mod.slug}
-                    </span>
-                    <span className="text-xs text-muted-foreground/70 bg-muted/30 border border-border/40 rounded px-1.5 py-0.5 flex items-center gap-1">
-                      <LayoutTemplate className="w-3 h-3" /> {(mod.topics || []).length} topics
-                    </span>
-                  </div>
-
-                  {/* Spacer */}
-                  <div className="mt-auto" />
-
-                  {/* Footer Area */}
-                  <div className="pt-4 border-t border-border/20 flex gap-3 justify-end">
-                    <Button
-                      variant="destructive"
-                      size="sm"
-                      className={cn("px-4")}
-                      onClick={() => setModuleToDelete({ id: mod.id, title: mod.title })}
-                    >
-                      <Trash2 className="w-4 h-4 mr-2" /> Delete
-                    </Button>
-                    <Button
-                      variant="secondary"
-                      size="sm"
-                      className={cn("px-4")}
-                      onClick={() => startEditing(mod)}
-                    >
-                      <Pencil className="w-4 h-4 mr-2" /> Edit
-                    </Button>
-                  </div>
-                </div>
-              </MagicCard>
+                    )
+                  }
+                  footerActions={
+                    <>
+                      <Button
+                        variant="destructive"
+                        size="sm"
+                        className={cn("px-4")}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          setModuleToDelete({ id: mod.id, title: mod.title });
+                        }}
+                      >
+                        <Trash2 className="w-4 h-4 mr-2" /> Delete
+                      </Button>
+                      <Button
+                        variant="secondary"
+                        size="sm"
+                        className={cn("px-4 ml-3")}
+                        onClick={(e) => {
+                          e.stopPropagation();
+                          startEditing(mod);
+                        }}
+                      >
+                        <Pencil className="w-4 h-4 mr-2" /> Edit
+                      </Button>
+                    </>
+                  }
+                />
+              </div>
             ))}
           </div>
 

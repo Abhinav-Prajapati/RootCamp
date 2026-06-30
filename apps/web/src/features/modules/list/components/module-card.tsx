@@ -3,26 +3,32 @@ import { cn } from "@/lib/utils"
 
 interface ModuleCardProps {
   title: string
-  category: string
-  difficulty: "Easy" | "Medium" | "Hard"
-  type: "GUIDED" | "CHALLENGE" | "PROJECT"
-  tags: string[]
-  xp: number
+  category?: string
+  difficulty?: "Easy" | "Medium" | "Hard" | string
+  type?: "GUIDED" | "CHALLENGE" | "PROJECT" | string
+  tags?: string[]
+  xp?: number
   progress?: number
   creatorName?: string | null
   themeColor?: string | null
   imageUrl?: string | null
+  hideProgress?: boolean
+  footerActions?: React.ReactNode
+  headerActions?: React.ReactNode
 }
 
 export function ModuleCard({
   title,
-  type,
-  tags,
-  xp,
+  type = "GUIDED",
+  tags = [],
+  xp = 0,
   progress = 0,
   creatorName,
   themeColor = "#10b981",
   imageUrl,
+  hideProgress,
+  footerActions,
+  headerActions,
 }: ModuleCardProps) {
   const isCompleted = progress === 100
   const color = themeColor || "#10b981"
@@ -67,15 +73,18 @@ export function ModuleCard({
         <div>
           {/* Header: Badge + XP */}
           <div className="flex items-center justify-between mb-4">
-            <div
-              className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
-              style={{
-                backgroundColor: `${color}20`,
-                color: color,
-                border: `1px solid ${color}40`
-              }}
-            >
-              {type}
+            <div className="flex items-center gap-2">
+              <div
+                className="px-2.5 py-0.5 rounded-full text-[10px] font-bold tracking-wider"
+                style={{
+                  backgroundColor: `${color}20`,
+                  color: color,
+                  border: `1px solid ${color}40`
+                }}
+              >
+                {type}
+              </div>
+              {headerActions}
             </div>
             <span className="text-xs text-muted-foreground font-semibold tracking-wide flex items-center gap-1.5">
               {xp} XP
@@ -117,30 +126,38 @@ export function ModuleCard({
           </div>
         </div>
 
-        {/* Footer: Progress */}
-        <div className="pt-3 border-t border-border/30 mt-4">
-          <div className="flex items-center gap-3 w-full">
-            <div className="h-1.5 flex-1 rounded-full bg-muted/40 overflow-hidden">
-              <div
-                className="h-full rounded-full transition-all duration-700 ease-out"
-                style={{
-                  width: `${progress}%`,
-                  backgroundColor: color,
-                }}
-              />
-            </div>
-            <div className="shrink-0 flex items-center justify-end" style={{ width: isCompleted ? '3.5rem' : '2rem' }}>
-              {isCompleted ? (
-                <div className="flex items-center gap-1">
-                  <Check className="size-3" style={{ color }} />
-                  <span className="text-[11px] tracking-wider font-bold uppercase" style={{ color }}>Done</span>
+        {(!hideProgress || footerActions) && (
+          <div className="pt-3 border-t border-border/30 mt-4">
+            {!hideProgress && (
+              <div className="flex items-center gap-3 w-full">
+                <div className="h-1.5 flex-1 rounded-full bg-muted/40 overflow-hidden">
+                  <div
+                    className="h-full rounded-full transition-all duration-700 ease-out"
+                    style={{
+                      width: `${progress}%`,
+                      backgroundColor: color,
+                    }}
+                  />
                 </div>
-              ) : (
-                <span className="text-xs font-bold" style={{ color }}>{progress}%</span>
-              )}
-            </div>
+                <div className="shrink-0 flex items-center justify-end" style={{ width: isCompleted ? '3.5rem' : '2rem' }}>
+                  {isCompleted ? (
+                    <div className="flex items-center gap-1">
+                      <Check className="size-3" style={{ color }} />
+                      <span className="text-[11px] tracking-wider font-bold uppercase" style={{ color }}>Done</span>
+                    </div>
+                  ) : (
+                    <span className="text-xs font-bold" style={{ color }}>{progress}%</span>
+                  )}
+                </div>
+              </div>
+            )}
+            {footerActions && (
+              <div className={cn("flex justify-end w-full", !hideProgress && "mt-3")}>
+                {footerActions}
+              </div>
+            )}
           </div>
-        </div>
+        )}
       </div>
     </div>
   )
