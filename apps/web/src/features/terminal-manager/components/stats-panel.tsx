@@ -1,7 +1,7 @@
 import { Activity } from 'lucide-react';
 import React from 'react';
 
-import { ObjectiveFrame } from '@/features/modules/lab/components/lab-frame';
+import { Card, CardContent, CardHeader, CardTitle } from '@/components/ui/card';
 import { type Stats } from '@/features/emulator/manager';
 
 interface StatsPanelProps {
@@ -9,26 +9,28 @@ interface StatsPanelProps {
 }
 
 export const StatsPanel: React.FC<StatsPanelProps> = ({ stats }) => (
-  <ObjectiveFrame className="p-4 bg-background/50">
-    <div className="flex flex-col h-full">
-      <h3 className="text-sm font-semibold flex items-center gap-2 text-primary uppercase tracking-widest mb-4">
-        <Activity className="w-4 h-4 text-primary" />
+  <Card className="bg-background/40 backdrop-blur-md border-border/40">
+    <CardHeader className="pb-3">
+      <CardTitle className="text-sm font-semibold flex items-center gap-2 text-primary uppercase tracking-widest">
+        <Activity className="w-4 h-4" />
         Telemetry
-      </h3>
-      <div className="space-y-3 font-mono text-sm">
-        <div className="flex justify-between items-center bg-black/20 px-3 py-2">
+      </CardTitle>
+    </CardHeader>
+    <CardContent>
+      <div className="space-y-2 font-mono text-sm">
+        <div className="flex justify-between items-center rounded-md bg-muted/40 px-3 py-2 border border-border/20">
           <span className="text-muted-foreground text-xs uppercase">Uptime</span>
           <span className="text-foreground">{stats?.running_time || '0s'}</span>
         </div>
-        <div className="flex justify-between items-center bg-black/20 px-3 py-2">
+        <div className="flex justify-between items-center rounded-md bg-muted/40 px-3 py-2 border border-border/20">
           <span className="text-muted-foreground text-xs uppercase">Speed</span>
-          <span className="text-primary">{stats?.speed || '0.0'} mIPS</span>
+          <span className="text-primary font-medium">{stats?.speed || '0.0'} mIPS</span>
         </div>
-        <div className="flex justify-between items-center bg-black/20 px-3 py-2">
+        <div className="flex justify-between items-center rounded-md bg-muted/40 px-3 py-2 border border-border/20">
           <span className="text-muted-foreground text-xs uppercase">Avg Speed</span>
           <span className="text-foreground">{stats?.avg_speed || '0.0'} mIPS</span>
         </div>
       </div>
-    </div>
-  </ObjectiveFrame>
+    </CardContent>
+  </Card>
 );

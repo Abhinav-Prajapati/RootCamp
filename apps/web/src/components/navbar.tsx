@@ -25,27 +25,17 @@ export function Navbar() {
   const { open } = useAuthModal();
 
   return (
-    <header className="fixed top-0 inset-x-0 z-50">
+    <header className="fixed top-0 inset-x-0 z-50 border-b border-border/50 bg-background/70 backdrop-blur-xl">
       <div className="mx-auto px-4 sm:px-6">
-        <div
-          className={cn(
-            "mt-3 rounded-2xl border border-border/50",
-            "bg-background/70 backdrop-blur-xl",
-            "shadow-lg shadow-black/10",
-            "px-6 h-14 flex items-center justify-between",
-            "transition-all duration-300"
-          )}
-        >
+        <div className="h-14 flex items-center justify-between transition-all duration-300">
           {/* Logo */}
           <Link
             to="/"
-            className="flex items-center text-2xl hover:opacity-80 transition-opacity mr-6"
-            style={{ fontFamily: "'JetBrains Mono', monospace" }}
+            className="flex items-center text-2xl hover:opacity-80 transition-opacity mr-6 tracking-wide"
+            style={{ fontFamily: "'Work Sans', sans-serif" }}
           >
             <img src="/rootcamp-logo.svg" alt="RootCamp" className="h-8 w-auto mr-3 invert" />
-            <span className="text-green-500 font-bold">root</span>
-            <span className="text-foreground mx-[1px] font-bold">@</span>
-            <span className="text-green-500 font-bold">camp</span>
+            <span className="text-white font-semibold">RootCamp</span>
           </Link>
 
           {/* Desktop Nav */}

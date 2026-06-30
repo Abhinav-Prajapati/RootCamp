@@ -5,7 +5,7 @@
  */
 
 import { Globe, LayoutTemplate, Loader2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState } from 'react';
+import { useState, useEffect } from 'react';
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -38,6 +38,17 @@ export const CourseEditorDashboard = () => {
 
   const [moduleToDelete, setModuleToDelete] = useState<{ id: string, title: string } | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
+
+  useEffect(() => {
+    if (editingModule) {
+      document.title = `Editing: ${editingModule.title} | RootCamp`;
+    } else {
+      document.title = "Module Editor | RootCamp";
+    }
+    return () => {
+      document.title = "RootCamp";
+    };
+  }, [editingModule?.title]);
 
   if (editingModule) {
     return (
@@ -149,7 +160,7 @@ export const CourseEditorDashboard = () => {
               </div>
               <h3 className="mb-2 text-xl font-semibold text-foreground">No Modules Yet</h3>
               <p className="text-sm font-normal text-muted-foreground">
-                No missions have been initialized. Create one to begin.
+                Create one to begin.
               </p>
             </div>
           )}

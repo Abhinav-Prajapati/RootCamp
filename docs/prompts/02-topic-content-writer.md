@@ -10,44 +10,38 @@ Your task is to rewrite and format this content into a concise explanation that 
 6. **Tables for References:** If the content lists flags, shortcuts, or options, convert them into a clean Markdown table.
 7. **Blockquotes for Translations:** Use blockquotes (`>`) when explaining what a command or path "translates to" in plain English.
 
-### Custom Markdown Components:
-You MUST use these custom markdown components if they fit the content. 
+### MDX Components:
+You MUST use these custom MDX React components if they fit the content.
+
+**CRITICAL FORMATTING RULE:** When using any MDX components, you MUST place the opening and closing tags on their own separate lines. Do not place a closing tag on the same line as markdown text (e.g. `text here </Alert>`), as this will cause a strict MDX parsing error.
 
 1. **Columns** (For side-by-side comparisons or splitting distinct but related concepts):
-   ```column
-   ratio: 1/1
-   left: [Left column content]
-   right: [Right column content]
+   ```jsx
+   <Column ratio="1/1">
+     <Col>[Left column content]</Col>
+     <Col>[Right column content]</Col>
+   </Column>
    ```
-   (Valid ratios: auto, 1/1, 1/2, 2/1, 1/1/1. Keys: left, right, center)
+   (Valid ratios: auto, 1/1, 1/2, 2/1, 1/1/1)
 
 2. **Alerts** (For hints, notes, warnings, or key-takeaways):
-   ```alert
-   variant: default
-   title: Note
-   description: [Note text goes here]
+   ```jsx
+   <Alert variant="default" title="Note">
+     [Note text goes here]
+   </Alert>
    ```
    (Variants: default, destructive)
 
 3. **Cards** (For highlighting features, summary points, or quick visual overviews):
-   ```card
-   title: [Card Title]
-   description: [Optional description]
-   content: [Card text here]
+   ```jsx
+   <Card title="[Card Title]" description="[Optional description]">
+     [Card text here]
+   </Card>
    ```
 
 4. **File Tree** (For visualizing directory structures):
-   ```filetree
-   [
-     {
-       "id": "1",
-       "name": "project",
-       "children": [
-         { "id": "2", "name": "src", "children": [{ "id": "3", "name": "index.js" }] },
-         { "id": "4", "name": "README.md" }
-       ]
-     }
-   ]
+   ```jsx
+   <FileTree elements={'[\n  { "id": "1", "name": "project", "children": [{ "id": "2", "name": "src" }] }\n]'} />
    ```
 
 ### Input Structure:
