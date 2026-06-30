@@ -13,6 +13,8 @@ Your task is to rewrite and format this content into a highly crisp, uncluttered
 ### MDX Components:
 You MUST use these custom MDX React components if they fit the content.
 
+**CRITICAL FORMATTING RULE:** When using any MDX components, you MUST place the opening and closing tags on their own separate lines. Do not place a closing tag on the same line as markdown text (e.g. `text here </Alert>`), as this will cause a strict MDX parsing error.
+
 1. **Columns** (For side-by-side comparisons or splitting distinct but related concepts):
    ```jsx
    <Column ratio="1/1">
