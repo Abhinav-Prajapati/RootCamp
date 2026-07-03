@@ -5,6 +5,7 @@ import { Input } from '@/components/ui/input';
 import { RippleButton } from '@/components/ui/ripple-button';
 import { useAnalytics } from '@/hooks/use-analytics';
 import { useAuthModal } from '../store/auth-modal';
+import { OAuthButtons } from './oauth-buttons';
 
 import { registerWithEmail } from '../api/auth-api';
 
@@ -65,8 +66,17 @@ export const RegisterForm = () => {
   }
 
   return (
-    <form onSubmit={handleRegister} className="space-y-4">
-      <div className="space-y-4">
+    <div className="space-y-4">
+      <OAuthButtons mode="signup" />
+      
+      <div className="flex items-center gap-3 my-4">
+        <div className="h-px flex-1 bg-border/40"></div>
+        <span className="text-[11px] text-muted-foreground/70 font-semibold tracking-widest uppercase">Or continue with email</span>
+        <div className="h-px flex-1 bg-border/40"></div>
+      </div>
+
+      <form onSubmit={handleRegister} className="space-y-4">
+        <div className="space-y-4">
         <div className="space-y-2">
           <label className="text-sm font-medium text-foreground ml-1 block mb-2">Name</label>
           <div className="relative">
@@ -133,5 +143,6 @@ export const RegisterForm = () => {
         </RippleButton>
       </div>
     </form>
+    </div>
   );
 };

@@ -14,6 +14,11 @@ routes = [
 [env.development.vars]
 BETTER_AUTH_URL = "https://api.dev-rootcamp.abhii.in"
 BETTER_AUTH_TRUSTED_ORIGINS = "https://dev-rootcamp.abhii.in,https://*.rootcamp.pages.dev"
+# Note: Set OAuth secrets in development via:
+# wrangler secret put GOOGLE_CLIENT_ID --env development
+# wrangler secret put GOOGLE_CLIENT_SECRET --env development
+# wrangler secret put GITHUB_CLIENT_ID --env development
+# wrangler secret put GITHUB_CLIENT_SECRET --env development
 
 [env.production]
 name = "rootcamp-api-prod"
@@ -23,9 +28,16 @@ routes = [
 [env.production.vars]
 BETTER_AUTH_URL = "https://api.rootcamp.abhii.in"
 BETTER_AUTH_TRUSTED_ORIGINS = "https://rootcamp.abhii.in"
+# Note: Set OAuth secrets in production via:
+# wrangler secret put GOOGLE_CLIENT_ID --env production
+# wrangler secret put GOOGLE_CLIENT_SECRET --env production
+# wrangler secret put GITHUB_CLIENT_ID --env production
+# wrangler secret put GITHUB_CLIENT_SECRET --env production
 
 [env.local]
 name = "rootcamp-api-local"
 [env.local.vars]
 BETTER_AUTH_URL = "http://localhost:8787"
 BETTER_AUTH_TRUSTED_ORIGINS = "http://localhost:5173"
+# Note: For local development, OAuth credentials are loaded directly from `.dev.vars`:
+# GOOGLE_CLIENT_ID, GOOGLE_CLIENT_SECRET, GITHUB_CLIENT_ID, GITHUB_CLIENT_SECRET

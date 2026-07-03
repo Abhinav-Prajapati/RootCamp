@@ -21,3 +21,12 @@ export const logoutUser = async () => {
   const { error } = await signOut();
   if (error) throw error;
 };
+
+export const loginWithOAuth = async (provider: 'github' | 'google') => {
+  const { data, error } = await signIn.social({
+    provider,
+    callbackURL: `${window.location.origin}/modules`,
+  });
+  if (error) throw error;
+  return data;
+};

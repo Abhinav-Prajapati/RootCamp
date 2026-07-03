@@ -62,19 +62,9 @@ export function AuthModal() {
                   <TabsTrigger value="register" className="data-[state=active]:bg-background data-[state=active]:text-foreground data-[state=active]:shadow-sm">Sign Up</TabsTrigger>
                 </TabsList>
                 <TabsContent value="login" className="mt-0 outline-none">
-                  <div className="flex items-center gap-4 my-4">
-                    <div className="h-px flex-1 bg-border/50"></div>
-                    <span className="text-xs text-muted-foreground font-medium tracking-wider uppercase">Email</span>
-                    <div className="h-px flex-1 bg-border/50"></div>
-                  </div>
                   <LoginForm />
                 </TabsContent>
                 <TabsContent value="register" className="mt-0 outline-none">
-                  <div className="flex items-center gap-4 my-4">
-                    <div className="h-px flex-1 bg-border/50"></div>
-                    <span className="text-xs text-muted-foreground font-medium tracking-wider uppercase">Email</span>
-                    <div className="h-px flex-1 bg-border/50"></div>
-                  </div>
                   <RegisterForm />
                 </TabsContent>
               </Tabs>
