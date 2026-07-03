@@ -16,6 +16,7 @@ export const RegisterForm = () => {
   const [password, setPassword] = useState('');
   const [isLoading, setIsLoading] = useState(false);
   const [authMessage, setAuthMessage] = useState({ type: '', text: '' });
+  const [showEmailForm, setShowEmailForm] = useState(false);
 
   const [isSuccess, setIsSuccess] = useState(false);
 
@@ -66,17 +67,28 @@ export const RegisterForm = () => {
   }
 
   return (
-    <div className="space-y-4">
+    <div className="space-y-3">
       <OAuthButtons mode="signup" />
       
-      <div className="flex items-center gap-3 my-4">
-        <div className="h-px flex-1 bg-border/40"></div>
-        <span className="text-[11px] text-muted-foreground/70 font-semibold tracking-widest uppercase">Or continue with email</span>
-        <div className="h-px flex-1 bg-border/40"></div>
-      </div>
+      {!showEmailForm ? (
+        <button
+          type="button"
+          onClick={() => setShowEmailForm(true)}
+          className="group relative flex items-center justify-center w-full h-11 px-4 text-sm font-medium text-foreground bg-white/5 hover:bg-white/10 border border-white/10 hover:border-white/20 rounded-xl shadow-sm transition-all duration-200 active:scale-[0.98]"
+        >
+          <Mail className="w-4 h-4 mr-2.5 transition-transform duration-200 group-hover:scale-110 shrink-0 text-primary" />
+          <span>Continue with Email</span>
+        </button>
+      ) : (
+        <div className="space-y-4 pt-1 animate-in fade-in slide-in-from-top-2 duration-300">
+          <div className="flex items-center gap-3 my-3">
+            <div className="h-px flex-1 bg-border/40"></div>
+            <span className="text-[11px] text-muted-foreground/70 font-semibold tracking-widest uppercase">Sign up with email</span>
+            <div className="h-px flex-1 bg-border/40"></div>
+          </div>
 
-      <form onSubmit={handleRegister} className="space-y-4">
-        <div className="space-y-4">
+          <form onSubmit={handleRegister} className="space-y-4">
+            <div className="space-y-4">
         <div className="space-y-2">
           <label className="text-sm font-medium text-foreground ml-1 block mb-2">Name</label>
           <div className="relative">
@@ -143,6 +155,8 @@ export const RegisterForm = () => {
         </RippleButton>
       </div>
     </form>
+    </div>
+    )}
     </div>
   );
 };
