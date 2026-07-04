@@ -103,39 +103,17 @@ export function EditorSidebar({
 
   return (
     <Sidebar className="border-r border-sidebar-border" {...props}>
-      <SidebarHeader className="border-b border-sidebar-border h-14 justify-center">
-        <div className="flex items-center w-full px-1 gap-1">
-          <Button variant="ghost" size="icon" className="shrink-0 size-8 text-muted-foreground hover:text-foreground" onClick={onCancel}>
+      <SidebarHeader className="border-b border-sidebar-border h-12 justify-center">
+        <div className="flex items-center w-full pl-1 pr-3 gap-1.5">
+          <Button variant="ghost" size="icon" className="-ml-1 shrink-0 size-8 text-muted-foreground hover:text-foreground" onClick={onCancel}>
             <ArrowLeft className="size-4" />
           </Button>
-          <SidebarMenu className="flex-1">
-            <SidebarMenuItem>
-              <SidebarMenuButton
-                size="lg"
-                className="data-[slot=sidebar-menu-button]:p-1.5! bg-transparent hover:bg-transparent"
-                asChild
-              >
-                <div>
-                  <div className="flex aspect-square size-8 items-center justify-center">
-                    <img src="/rootcamp-logo.svg" alt="RootCamp" className="size-6 object-contain invert dark:invert-0" />
-                  </div>
-                  <div className="flex flex-col gap-0.5 leading-none">
-                    <span
-                      className="font-semibold text-foreground tracking-wide text-base"
-                      style={{ fontFamily: "'Work Sans', sans-serif" }}
-                    >
-                      RootCamp
-                    </span>
-                    <span className="text-xs text-muted-foreground truncate">
-                      {mod.title || "Module"}
-                    </span>
-                  </div>
-                </div>
-              </SidebarMenuButton>
-            </SidebarMenuItem>
-          </SidebarMenu>
+          <span className="font-semibold text-foreground text-sm truncate">
+            {mod.title || "Module"}
+          </span>
         </div>
       </SidebarHeader>
+
 
       <SidebarContent>
         {/* Quick actions */}
