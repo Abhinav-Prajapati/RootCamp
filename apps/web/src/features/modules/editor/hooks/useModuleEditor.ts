@@ -3,8 +3,8 @@ import { useEffect, useMemo } from 'react';
 
 import { useAuth } from '@/providers/auth';
 
-import { useDeleteTask,useDeleteTopic, useSaveModule } from '../../api';
-import type { ModuleData, Task,Topic } from '../../types';
+import { useDeleteTask, useDeleteTopic, useSaveModule } from '../../api';
+import type { ModuleData, Task, Topic } from '../../types';
 import { useEditorUIStore } from '../store/editor-ui-store';
 
 function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key?: string } {
@@ -38,8 +38,11 @@ interface UseModuleEditorOptions {
 export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOptions) {
   const mod = useEditorUIStore(s => s.mod);
   const setMod = useEditorUIStore(s => s.setMod);
+  const setSavedMod = useEditorUIStore(s => s.setSavedMod);
   const activeTab = useEditorUIStore(s => s.activeTab);
   const setActiveTab = useEditorUIStore(s => s.setActiveTab);
+  const activeTopicTab = useEditorUIStore(s => s.activeTopicTab);
+  const setActiveTopicTab = useEditorUIStore(s => s.setActiveTopicTab);
 
   const DRAFT_KEY = `rootcamp_module_draft_${initialModule.id}`;
 
@@ -50,6 +53,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
         const parsed = JSON.parse(draft);
         if (parsed && parsed.id === initialModule.id) {
           setMod(parsed);
+          setSavedMod(initialModule);
           return;
         }
       } catch (e) {
@@ -57,8 +61,9 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
       }
     }
     setMod(initialModule);
+    setSavedMod(initialModule);
     return () => setMod(null);
-  }, [initialModule, DRAFT_KEY, setMod]);
+  }, [initialModule, DRAFT_KEY, setMod, setSavedMod]);
 
   useEffect(() => {
     if (!mod) return;
@@ -78,7 +83,10 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
   const saveModule = useSaveModule({
     mutationConfig: {
       onSuccess: () => {
-        if (mod) onSave(mod);
+        if (mod) {
+          onSave(mod);
+          setSavedMod(mod);
+        }
         localStorage.removeItem(DRAFT_KEY);
       }
     }
@@ -229,6 +237,8 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
     setMod,
     activeTab,
     setActiveTab,
+    activeTopicTab,
+    setActiveTopicTab,
     addTopic,
     updateTopic,
     updateTask,

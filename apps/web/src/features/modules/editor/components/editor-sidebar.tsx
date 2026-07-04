@@ -16,64 +16,90 @@ import { Button } from "@/components/ui/button";
 import {
   Accordion,
 } from "@/components/ui/accordion";
-import type { ModuleData, Topic, Task } from "../../types";
+
+import { useEditorUIStore } from '../store/editor-ui-store';
 import { ModuleConfigPanel } from "./module-config-panel";
 import { TopicSettingsPanel } from "./topic-settings-panel";
 
-
 interface EditorSidebarProps extends React.ComponentProps<typeof Sidebar> {
-  mod: ModuleData;
-  initialModule: ModuleData;
-  activeTab: number | "config";
-  setActiveTab: (tab: number | "config") => void;
   onCancel: () => void;
   saving: boolean;
   handleSaveToDatabase: () => void;
   isExporting: boolean;
   exportData: () => Promise<void>;
   addTopic: () => void;
-  setMod?: (mod: ModuleData | ((prev: ModuleData) => ModuleData)) => void;
-  updateTopic?: <K extends keyof Topic>(index: number, field: K, value: Topic[K]) => void;
-  deleteTopic?: (index: number) => void;
-  updateTask?: <K extends keyof Task>(
-    topicIndex: number,
-    taskIndex: number,
-    field: K,
-    value: Task[K],
-  ) => void;
-  removeTask?: (topicIndex: number, taskIndex: number) => void;
-  activeTopicTab?: string;
+}
+
+function useEditorSidebar() {
+  const mod = useEditorUIStore(s => s.mod);
+  const setMod = useEditorUIStore(s => s.setMod);
+  const savedMod = useEditorUIStore(s => s.savedMod);
+  const activeTab = useEditorUIStore(s => s.activeTab);
+  const setActiveTab = useEditorUIStore(s => s.setActiveTab);
+  const activeTopicTab = useEditorUIStore(s => s.activeTopicTab);
+
+  // Compare current working copy against the last saved snapshot.
+  const savedTopics = savedMod?.topics ?? [];
+  const dirtyTopics = React.useMemo(() => {
+    return new Set((mod?.topics || []).map((topic, index) => {
+      const isDirty = JSON.stringify(topic) !== JSON.stringify(savedTopics[index]);
+      return isDirty ? index : -1;
+    }).filter(i => i !== -1));
+  }, [mod?.topics, savedTopics]);
+
+  const isTopicTab = activeTopicTab === 'topic-content' || !activeTopicTab;
+  const isTaskTab = activeTopicTab?.startsWith('task-');
+  const currentTopicIndex = typeof activeTab === 'number' ? activeTab : undefined;
+  const currentTopic = currentTopicIndex !== undefined ? mod?.topics?.[currentTopicIndex] : undefined;
+
+  return { mod, setMod, activeTab, setActiveTab, dirtyTopics, isTopicTab, isTaskTab, currentTopicIndex, currentTopic };
 }
 
 export function EditorSidebar({
-  mod,
-  initialModule,
-  activeTab,
-  setActiveTab,
   onCancel,
   saving,
   handleSaveToDatabase,
   isExporting,
   exportData,
   addTopic,
-  setMod,
-  updateTopic,
-  deleteTopic,
-  updateTask,
-  removeTask,
-  activeTopicTab,
   ...props
 }: EditorSidebarProps) {
-  const isTopicTab = activeTopicTab === "topic-content" || !activeTopicTab;
-  const isTaskTab = activeTopicTab?.startsWith("task-");
-  const currentTopicIndex = typeof activeTab === 'number' ? activeTab : undefined;
-  const currentTopic = currentTopicIndex !== undefined ? mod.topics?.[currentTopicIndex] : undefined;
-  const dirtyTopics = React.useMemo(() => {
-    return new Set((mod.topics || []).map((topic, index) => {
-      const isDirty = JSON.stringify(topic) !== JSON.stringify(initialModule.topics?.[index]);
-      return isDirty ? index : -1;
-    }).filter(i => i !== -1));
-  }, [mod.topics, initialModule.topics]);
+  const {
+    mod,
+    setMod,
+    activeTab,
+    setActiveTab,
+    dirtyTopics,
+    isTopicTab,
+    isTaskTab,
+    currentTopicIndex,
+    currentTopic,
+  } = useEditorSidebar();
+
+  const updateTopic = React.useCallback(<K extends keyof NonNullable<typeof mod>['topics'][number]>(
+    index: number,
+    field: K,
+    value: NonNullable<typeof mod>['topics'][number][K],
+  ) => {
+    setMod(prev => {
+      if (!prev) return prev;
+      const newTopics = [...(prev.topics || [])];
+      newTopics[index] = { ...newTopics[index], [field]: value };
+      return { ...prev, topics: newTopics };
+    });
+  }, [setMod]);
+
+  const deleteTopic = React.useCallback((index: number) => {
+    setMod(prev => {
+      if (!prev) return prev;
+      const newTopics = (prev.topics || []).filter((_, i) => i !== index);
+      return { ...prev, topics: newTopics };
+    });
+    if (activeTab === index) setActiveTab('config');
+    else if (typeof activeTab === 'number' && activeTab > index) setActiveTab(activeTab - 1);
+  }, [setMod, activeTab, setActiveTab]);
+
+  if (!mod) return null;
 
   return (
     <Sidebar className="border-r border-sidebar-border" {...props}>
@@ -94,8 +120,8 @@ export function EditorSidebar({
                     <img src="/rootcamp-logo.svg" alt="RootCamp" className="size-6 object-contain invert dark:invert-0" />
                   </div>
                   <div className="flex flex-col gap-0.5 leading-none">
-                    <span 
-                      className="font-semibold text-foreground tracking-wide text-base" 
+                    <span
+                      className="font-semibold text-foreground tracking-wide text-base"
                       style={{ fontFamily: "'Work Sans', sans-serif" }}
                     >
                       RootCamp
@@ -112,7 +138,7 @@ export function EditorSidebar({
       </SidebarHeader>
 
       <SidebarContent>
-        {/* Quick Create equivalent */}
+        {/* Quick actions */}
         <SidebarGroup>
           <SidebarGroupContent>
             <SidebarMenu>
@@ -137,7 +163,7 @@ export function EditorSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {/* Main Navigation: Topics */}
+        {/* Topic list */}
         <SidebarGroup>
           <SidebarGroupLabel>Topics</SidebarGroupLabel>
           <SidebarGroupContent>
@@ -164,13 +190,14 @@ export function EditorSidebar({
           </SidebarGroupContent>
         </SidebarGroup>
 
-        {isTopicTab && setMod && updateTopic && deleteTopic && currentTopic && (
+        {/* Topic settings panel (only while on a topic-content tab) */}
+        {isTopicTab && currentTopic && currentTopicIndex !== undefined && (
           <SidebarGroup className="p-0 border-t border-border/50">
             <SidebarGroupContent>
               <Accordion type="single" collapsible defaultValue="topic-settings" className="w-full">
                 <TopicSettingsPanel
                   topic={currentTopic}
-                  topicIndex={currentTopicIndex as number}
+                  topicIndex={currentTopicIndex}
                   updateTopic={updateTopic}
                   deleteTopic={deleteTopic}
                 />
@@ -180,7 +207,6 @@ export function EditorSidebar({
         )}
 
         <div className="mt-auto flex flex-col gap-4">
-          {/* Settings Navigation */}
           {(isTopicTab || isTaskTab) && (
             <SidebarGroup className="p-0">
               <SidebarGroupContent>
@@ -189,8 +215,8 @@ export function EditorSidebar({
                   defaultValue={["module-config"]}
                   className="w-full border-t border-border/50"
                 >
-                  {isTopicTab && setMod && updateTopic && deleteTopic && (
-                    <ModuleConfigPanel mod={mod} setMod={setMod} exportData={exportData} isExporting={isExporting} />
+                  {isTopicTab && (
+                    <ModuleConfigPanel mod={mod} setMod={setMod as any} exportData={exportData} isExporting={isExporting} />
                   )}
                 </Accordion>
               </SidebarGroupContent>

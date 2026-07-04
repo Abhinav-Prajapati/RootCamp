@@ -2,10 +2,7 @@ import { Globe, Lock, Download, Loader2, Upload, Eye, EyeOff } from "lucide-reac
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { Label } from "@/components/ui/label";
-import { toast } from "sonner";
-import { apiClient } from "@/lib/api-client";
-import { convertToWebP } from "@/lib/image-utils";
-import { useState, useRef } from "react";
+import { useState } from "react";
 import {
   AccordionContent,
   AccordionItem,
@@ -19,6 +16,7 @@ import {
   SelectValue,
 } from "@/components/ui/select";
 import type { ModuleData } from "../../types";
+import { useImageUpload } from "../hooks/useImageUpload";
 
 interface ModuleConfigPanelProps {
   mod: ModuleData;
@@ -28,56 +26,12 @@ interface ModuleConfigPanelProps {
 }
 
 export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: ModuleConfigPanelProps) {
-  const [isUploading, setIsUploading] = useState(false);
   const [showImage, setShowImage] = useState(false);
-  const fileInputRef = useRef<HTMLInputElement>(null);
 
-  const handleImageUpload = async (e: React.ChangeEvent<HTMLInputElement>) => {
-    let file = e.target.files?.[0];
-    if (!file) return;
-
-    try {
-      setIsUploading(true);
-      
-      file = await convertToWebP(file);
-      
-      const presignedRes = await (apiClient.api as any).storage['presigned-url'].$post({
-        json: {
-          filename: file.name,
-          folder: 'modules'
-        }
-      });
-
-      if (!presignedRes.ok) {
-        throw new Error('Failed to get presigned URL');
-      }
-
-      const { presignedUrl, publicUrl } = await presignedRes.json();
-
-      const uploadRes = await fetch(presignedUrl, {
-        method: 'PUT',
-        body: file,
-        headers: {
-          'Content-Type': file.type,
-        },
-      });
-
-      if (!uploadRes.ok) {
-        throw new Error('Failed to upload image');
-      }
-
-      setMod((prev: ModuleData) => ({ ...prev, imageUrl: publicUrl }));
-      toast.success('Image uploaded successfully');
-    } catch (error) {
-      console.error('Image upload failed:', error);
-      toast.error('Failed to upload image');
-    } finally {
-      setIsUploading(false);
-      if (fileInputRef.current) {
-        fileInputRef.current.value = '';
-      }
-    }
-  };
+  const { upload, isUploading, fileInputRef } = useImageUpload({
+    folder: 'modules',
+    onSuccess: (publicUrl) => setMod((prev: ModuleData) => ({ ...prev, imageUrl: publicUrl })),
+  });
 
   return (
     <AccordionItem value="module-config" className="border-b border-border/50">
@@ -281,7 +235,7 @@ export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: Modu
               accept="image/*"
               className="hidden"
               ref={fileInputRef}
-              onChange={handleImageUpload}
+              onChange={upload}
             />
             <div className="flex gap-2">
               <Button

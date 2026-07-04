@@ -4,7 +4,7 @@
  * All logic is delegated to useModuleEditor hook.
  */
 
-import { useEffect, useState } from 'react';
+import { useEffect } from 'react';
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 import type { ModuleData } from '../../types';
@@ -22,11 +22,9 @@ interface ModuleEditorProps {
 export function ModuleEditor({ module: initialModule, onSave, onCancel }: ModuleEditorProps) {
   const {
     mod,
-    setMod,
     activeTab,
     setActiveTab,
     addTopic,
-
     saving,
     allModuleTaskIds,
     handleSaveToDatabase,
@@ -36,40 +34,26 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     updateTask,
     addTaskToTopic,
     moveTask,
+    activeTopicTab,
+    setActiveTopicTab,
   } = useModuleEditor({ initialModule, onSave });
 
   const { exportData, isExporting } = useExportCourseData();
-
-  const [activeTopicTab, setActiveTopicTab] = useState<string>('topic-content');
 
   useEffect(() => {
     setActiveTab(0);
   }, [initialModule.id, setActiveTab]);
 
-  useEffect(() => {
-    setActiveTopicTab('topic-content');
-  }, [activeTab]);
-
   return (
     <SidebarProvider>
       <div className="text-foreground font-sans transition-colors duration-300 flex w-full h-screen overflow-hidden bg-background">
         <EditorSidebar
-          mod={mod}
-          initialModule={initialModule}
-          activeTab={activeTab}
-          setActiveTab={setActiveTab}
           onCancel={onCancel}
           saving={saving}
           handleSaveToDatabase={handleSaveToDatabase}
           isExporting={isExporting}
           exportData={exportData}
           addTopic={addTopic}
-          setMod={setMod as any}
-          updateTopic={updateTopic}
-          deleteTopic={deleteTopic}
-          updateTask={updateTask}
-          removeTask={removeTask}
-          activeTopicTab={activeTopicTab}
         />
 
         <main className="flex-1 min-w-0 w-full flex flex-col h-full max-h-screen">

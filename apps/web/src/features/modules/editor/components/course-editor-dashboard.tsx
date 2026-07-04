@@ -5,7 +5,7 @@
  */
 
 import { Globe, LayoutTemplate, Loader2, Lock, Pencil, Plus, Trash2 } from 'lucide-react';
-import { useState, useEffect } from 'react';
+import { useState } from 'react';
 
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
@@ -54,16 +54,6 @@ export const CourseEditorDashboard = () => {
   const [moduleToDelete, setModuleToDelete] = useState<{ id: string, title: string } | null>(null);
   const [deleteConfirmText, setDeleteConfirmText] = useState("");
 
-  useEffect(() => {
-    if (editingModule) {
-      document.title = `Editing: ${editingModule.title} | RootCamp`;
-    } else {
-      document.title = "Module Editor | RootCamp";
-    }
-    return () => {
-      document.title = "RootCamp";
-    };
-  }, [editingModule?.title]);
 
   if (editingModule) {
     return (
@@ -180,7 +170,7 @@ export const CourseEditorDashboard = () => {
           <DialogHeader className="mb-2">
             <DialogTitle className="text-xl">Delete Module</DialogTitle>
             <DialogDescription className="text-base pt-2 text-zinc-400">
-              This action cannot be undone. This will permanently delete the mission 
+              This action cannot be undone. This will permanently delete the mission
               <strong className="text-foreground ml-1">{moduleToDelete?.title}</strong>.
             </DialogDescription>
           </DialogHeader>
@@ -188,9 +178,9 @@ export const CourseEditorDashboard = () => {
             <p className="text-sm font-medium">
               Please type <span className="font-mono bg-white/5 px-1.5 py-0.5 rounded text-red-400">{moduleToDelete?.title}</span> to confirm.
             </p>
-            <Input 
-              value={deleteConfirmText} 
-              onChange={(e) => setDeleteConfirmText(e.target.value)} 
+            <Input
+              value={deleteConfirmText}
+              onChange={(e) => setDeleteConfirmText(e.target.value)}
               placeholder="Type module name..."
               className="h-10 bg-white/5 border-white/10"
             />
@@ -200,7 +190,7 @@ export const CourseEditorDashboard = () => {
               setModuleToDelete(null);
               setDeleteConfirmText("");
             }}>Cancel</Button>
-            <Button 
+            <Button
               className="w-full bg-red-600 hover:bg-red-700 text-white font-semibold transition-colors"
               disabled={deleteConfirmText !== moduleToDelete?.title}
               onClick={() => {
