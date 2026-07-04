@@ -1,5 +1,6 @@
 import { BookOpen, Loader2, Plus, Save, ArrowLeft } from "lucide-react";
 import * as React from "react";
+import { cn } from "@/lib/utils";
 
 import {
   Sidebar,
@@ -155,11 +156,16 @@ export function EditorSidebar({
                       isActive={isActive}
                       onClick={() => setActiveTab(index)}
                       tooltip={topic.title || `Topic ${index + 1}`}
-                      className="bg-transparent"
+                      className={cn(
+                        "transition-all duration-150 font-medium relative",
+                        isActive
+                          ? "bg-secondary text-foreground hover:bg-secondary hover:text-foreground before:absolute before:left-0 before:top-1.5 before:bottom-1.5 before:w-1 before:bg-primary before:rounded-r"
+                          : "bg-transparent text-muted-foreground hover:bg-secondary/40 hover:text-foreground"
+                      )}
                     >
-                      <BookOpen className="text-muted-foreground" />
-                      <span>{topic.title || `Topic ${index + 1}`}</span>
-                      {isDirty && <span className="ml-auto w-2 h-2 rounded-full bg-destructive inline-block" />}
+                      <BookOpen className={cn("size-4 shrink-0 transition-colors", isActive ? "text-foreground" : "text-muted-foreground")} />
+                      <span className="truncate flex-1 min-w-0">{topic.title || `Topic ${index + 1}`}</span>
+                      {isDirty && <span className="ml-auto w-2 h-2 rounded-full bg-destructive inline-block shrink-0" />}
                     </SidebarMenuButton>
                   </SidebarMenuItem>
                 );
