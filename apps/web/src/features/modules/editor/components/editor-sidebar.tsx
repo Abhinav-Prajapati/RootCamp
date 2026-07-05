@@ -18,6 +18,7 @@ import {
   Accordion,
 } from "@/components/ui/accordion";
 
+import type { Topic } from '../../types';
 import { useEditorUIStore } from '../store/editor-ui-store';
 import { ModuleConfigPanel } from "./module-config-panel";
 import { TopicSettingsPanel } from "./topic-settings-panel";
@@ -77,10 +78,10 @@ export function EditorSidebar({
     currentTopic,
   } = useEditorSidebar();
 
-  const updateTopic = React.useCallback(<K extends keyof NonNullable<typeof mod>['topics'][number]>(
+  const updateTopic = React.useCallback(<K extends keyof Topic>(
     index: number,
     field: K,
-    value: NonNullable<typeof mod>['topics'][number][K],
+    value: Topic[K],
   ) => {
     setMod(prev => {
       if (!prev) return prev;
