@@ -70,11 +70,11 @@ Under the hood, `npm run deploy:dev` executes `wrangler deploy --env development
 [env.development]
 name = "rootcamp-api-dev"
 routes = [
-  { pattern = "api.dev-rootcamp.abhii.in", custom_domain = true }
+  { pattern = "api-dev.rootcamp.xyz", custom_domain = true }
 ]
 [env.development.vars]
-BETTER_AUTH_URL = "https://api.dev-rootcamp.abhii.in"
-BETTER_AUTH_TRUSTED_ORIGINS = "https://dev-rootcamp.abhii.in,https://*.rootcamp.pages.dev"
+BETTER_AUTH_URL = "https://api-dev.rootcamp.xyz"
+BETTER_AUTH_TRUSTED_ORIGINS = "https://dev.rootcamp.xyz,https://*.rootcamp.pages.dev"
 ```
 
 By decoupling the CORS configuration (like `BETTER_AUTH_TRUSTED_ORIGINS`) into the `wrangler.toml` environments, the API worker always knows exactly which origins to trust without hardcoding URLs into the TypeScript logic.
@@ -89,8 +89,8 @@ For the frontend, Vite requires environment variables at build time. The workflo
         run: npm run build
         working-directory: ./apps/web
         env:
-          VITE_API_URL: https://api.dev-rootcamp.abhii.in
-          VITE_BETTER_AUTH_URL: https://api.dev-rootcamp.abhii.in
+          VITE_API_URL: https://api-dev.rootcamp.xyz
+          VITE_BETTER_AUTH_URL: https://api-dev.rootcamp.xyz
           VITE_APP_ENV: development
           VITE_SUPABASE_URL: https://ybnullnqfaeathomapln.supabase.co
           VITE_SUPABASE_PUBLISHABLE_KEY: sb_publishable_uscZAgd0uWoVFAxVJDuUWw_8ESXhxos

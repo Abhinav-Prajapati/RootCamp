@@ -66,7 +66,7 @@ export function createAuth(env: Bindings, db: Db) {
         const verifyLink = callbackURL ? `${callbackURL}?token=${token}` : url;
 
         await resend.emails.send({
-          from: 'RootCamp <noreply@rootcamp.abhii.in>',
+          from: 'RootCamp <noreply@rootcamp.xyz>',
           to: user.email,
           subject: 'Verify your RootCamp email address',
           html: `
@@ -86,7 +86,7 @@ export function createAuth(env: Bindings, db: Db) {
       requireEmailVerification: true,
       sendResetPassword: async ({ user, url }) => {
         await resend.emails.send({
-          from: 'RootCamp <noreply@rootcamp.abhii.in>',
+          from: 'RootCamp <noreply@rootcamp.xyz>',
           to: user.email,
           subject: 'Reset your RootCamp password',
           html: `
