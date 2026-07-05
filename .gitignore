@@ -46,4 +46,7 @@ public/*.img
 
 *.zst
 
+**/.vitepress/cache/
+**/deps_temp_*/
+
 .dev.vars
