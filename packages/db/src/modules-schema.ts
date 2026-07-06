@@ -1,5 +1,5 @@
 import { relations } from "drizzle-orm";
-import { pgTable, text, timestamp, boolean, integer, primaryKey } from "drizzle-orm/pg-core";
+import { pgTable, text, timestamp, boolean, integer, primaryKey, json } from "drizzle-orm/pg-core";
 import { user } from "./auth-schema";
 
 export const modules = pgTable("modules", {
@@ -55,6 +55,8 @@ export const tasks = pgTable("tasks", {
   setupScript: text("setup_script"),
   cleanupScript: text("cleanup_script"),
   verifyCommand: text("verify_command"),
+  solution: text("solution"),
+  hints: json("hints").$type<string[]>().default([]),
   createdAt: timestamp("created_at").defaultNow().notNull(),
   updatedAt: timestamp("updated_at")
     .defaultNow()

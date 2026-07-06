@@ -15,6 +15,13 @@
       "when": 1781710832967,
       "tag": "0001_high_mandroid",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1783351857897,
+      "tag": "0002_same_pepper_potts",
+      "breakpoints": true
     }
   ]
 }

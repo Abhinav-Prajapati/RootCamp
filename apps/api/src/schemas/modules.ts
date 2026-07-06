@@ -12,6 +12,8 @@ export const TaskSchema = z.object({
   setupScript: z.string().nullable().optional(),
   cleanupScript: z.string().nullable().optional(),
   verifyCommand: z.string().nullable().optional(),
+  solution: z.string().nullable().optional(),
+  hints: z.array(z.string()).nullable().optional().default([]),
 });
 
 export const TopicSchema = z.object({

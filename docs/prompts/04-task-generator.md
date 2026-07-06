@@ -24,8 +24,7 @@ Depending on the nature of the task, both Evaluation and CTF tasks can optionall
    - **Simple and Concise:** Keep the markdown task content simple. Do NOT write background knowledge, theory, or extensive introductions. ONLY write exactly what the task requires the user to do.
    - **Brief Paragraphs:** Keep paragraphs brief. Break down any necessary instructions into single, short sentences.
    - **Inline Code:** Use inline code as much as possible for commands, file paths, and technical terms.
-   - **Avoid Fancy Syntax:** Do not use aggressive or fancy markdown syntax unless absolutely necessary.
-   - **No Hints:** Do NOT include any hints.
+   - **No Hints in User Content:** Do NOT include any hints inside the Markdown content for the user. Instead, place hints only in the dedicated `## Hints` JSON section.
 
 ### MDX Components:
 Do not use these custom MDX React components in the user content unless absolutely necessary. Do NOT use outdated components like `callout`, `layout`, or `cards`.
@@ -95,9 +94,20 @@ Your output must strictly follow this structure:
 
 **4. CTF Flag (If CTF):**
 [The exact flag string the user must find. If Evaluation, write "Not required"]
+## Solution (If Evaluation)
+```sh
+#!/bin/sh
+# The exact bash/sh script required to solve the task (needed for automated verification of non-CTF Evaluation tasks). If CTF, write "# Not required"
+```
 
-## Solution
-[The exact command(s) to solve the task]
+## Hints
+```json
+[
+  "First hint: a gentle nudge without giving away the answer.",
+  "Second hint: mention the specific command or tool needed.",
+  "Third hint: almost the full command syntax if they are still stuck."
+]
+```
 
 ---
 **Task Idea:**

@@ -29,5 +29,11 @@ export function useTaskRunner() {
     write(command);
   }, [write]);
 
-  return { runSetup, runCleanup, runTest };
+  const runSolution = useCallback((task: Task) => {
+    if (!task.solution) return;
+    const command = task.solution.endsWith('\n') ? task.solution : `${task.solution}\n`;
+    write(command);
+  }, [write]);
+
+  return { runSetup, runCleanup, runTest, runSolution };
 }

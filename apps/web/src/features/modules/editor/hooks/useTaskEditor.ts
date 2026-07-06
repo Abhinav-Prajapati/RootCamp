@@ -11,16 +11,16 @@
 import { autocompletion, CompletionContext } from '@codemirror/autocomplete';
 import { StreamLanguage } from '@codemirror/language';
 import { shell } from '@codemirror/legacy-modes/mode/shell';
-import { useCallback, useMemo, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { toast } from 'sonner';
 
+import { EDITOR_DEBOUNCE_MS } from '@/config';
 import { useEmulatorStore } from '@/features/emulator/store';
 import { useGrader } from '@/features/grader/use-grader';
 import { useTaskRunner } from '@/features/grader/use-task-runner';
 
 import type { Task } from '../../types';
 import { useDebouncedCallback } from './useDebouncedCallback';
-import { EDITOR_DEBOUNCE_MS } from '@/config';
 
 interface UseTaskEditorOptions {
   task: Task;
@@ -77,13 +77,15 @@ export function useTaskEditor({
   const prevPropDesc = useRef(task.description ?? '');
   const latestDescRef = useRef(task.description ?? '');
 
-  if (task.description !== prevPropDesc.current) {
-    prevPropDesc.current = task.description ?? '';
-    if (task.description !== latestDescRef.current) {
-      setLocalDesc(task.description ?? '');
-      latestDescRef.current = task.description ?? '';
+  useEffect(() => {
+    if (task.description !== prevPropDesc.current) {
+      prevPropDesc.current = task.description ?? '';
+      if (task.description !== latestDescRef.current) {
+        setLocalDesc(task.description ?? '');
+        latestDescRef.current = task.description ?? '';
+      }
     }
-  }
+  }, [task.description]);
 
   const { debounced: debouncedUpdateDesc } = useDebouncedCallback(
     (value: string) => updateTask(topicIndex, taskIndex, 'description', value),
@@ -99,7 +101,7 @@ export function useTaskEditor({
   const { isRunning, isStarting, start: startEmulator, stop: stopEmulator, downloadProgress, stats: termStats } = useEmulatorStore();
   const handleTerminalToggle = () => isRunning ? stopEmulator() : startEmulator();
 
-  const { runSetup, runCleanup, runTest } = useTaskRunner();
+  const { runSetup, runCleanup, runTest, runSolution } = useTaskRunner();
 
   const handleRunSetup = () => {
     runSetup(task);
@@ -114,6 +116,11 @@ export function useTaskEditor({
   const handleRunTest = () => {
     runTest(task);
     toast('Eval script executed in terminal');
+  };
+
+  const handleRunSolution = () => {
+    runSolution(task);
+    toast('Solution script executed in terminal');
   };
 
   useGrader((result) => {
@@ -138,5 +145,6 @@ export function useTaskEditor({
     handleRunSetup,
     handleRunCleanup,
     handleRunTest,
+    handleRunSolution,
   };
 }

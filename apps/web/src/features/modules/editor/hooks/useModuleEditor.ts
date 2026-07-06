@@ -20,6 +20,8 @@ function createDefaultTask(topicId: string, taskCount: number): Task & { _ui_key
     verifyCommand: `printf "%s%s\\n" "@@GRADER@@" '{"id":"${id}","status":"passed"}'\n`,
     setupScript: null,
     cleanupScript: null,
+    solution: null,
+    hints: [],
     isCtf: false,
     ctfFlag: null,
     hasSetup: false,
@@ -178,7 +180,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
 
       if (field === 'id') {
         tasks[taskIndex] = { ...tasks[taskIndex], id: value as string };
-        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${value}\\"`) ?? null;
+        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${String(value)}\\"`) ?? null;
       }
       else {
         tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };

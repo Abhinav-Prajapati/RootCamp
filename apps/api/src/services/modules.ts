@@ -215,6 +215,8 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: ModuleP
             ctfFlag: tsk.ctfFlag,
             xp: tsk.xp,
             orderIndex: j,
+            solution: tsk.solution,
+            hints: tsk.hints || [],
           }).onConflictDoUpdate({
             target: tasks.id,
             set: {
@@ -228,6 +230,8 @@ export async function saveModuleFull(db: Db, userId: string, modPayload: ModuleP
               ctfFlag: tsk.ctfFlag,
               xp: tsk.xp,
               orderIndex: j,
+              solution: tsk.solution,
+              hints: tsk.hints || [],
               updatedAt: new Date(),
             }
           });

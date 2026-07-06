@@ -14,6 +14,8 @@ function makeTask(overrides = {}) {
     setupScript: null,
     cleanupScript: null,
     verifyCommand: null,
+    solution: null,
+    hints: [],
     xp: 10,
     status: 'pending' as const,
     createdAt: '',

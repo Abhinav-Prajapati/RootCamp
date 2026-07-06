@@ -11,7 +11,7 @@ import { useTaskRunner } from '../use-task-runner';
 
 
 function makeTask(o: Partial<Task> = {}): Task {
-  return { id: 't1', title: '', description: '', topicId: '', sort_order: 0, hasSetup: false, setupScript: null, cleanupScript: null, verifyCommand: null, xp: 10, status: 'pending', createdAt: '', ...o } as Task;
+  return { id: 't1', title: '', description: '', topicId: '', sort_order: 0, hasSetup: false, setupScript: null, cleanupScript: null, verifyCommand: null, solution: null, hints: [], xp: 10, status: 'pending', createdAt: '', ...o } as Task;
 }
 
 describe('useTaskRunner', () => {
@@ -63,6 +63,20 @@ describe('useTaskRunner', () => {
     const { result } = renderHook(() => useTaskRunner());
     const w = getLastMockWorker();
     act(() => result.current.runTest(makeTask({ verifyCommand: null })));
+    expect(w.postMessage).not.toHaveBeenCalled();
+  });
+
+  it('runSolution sends solution script via serial1', () => {
+    const { result } = renderHook(() => useTaskRunner());
+    const w = getLastMockWorker();
+    act(() => result.current.runSolution(makeTask({ solution: 'echo solution' })));
+    expect(w.postMessage).toHaveBeenCalledWith({ type: 'serial1_input', payload: 'echo solution\n' });
+  });
+
+  it('runSolution no-ops when solution is null', () => {
+    const { result } = renderHook(() => useTaskRunner());
+    const w = getLastMockWorker();
+    act(() => result.current.runSolution(makeTask({ solution: null })));
     expect(w.postMessage).not.toHaveBeenCalled();
   });
 });
