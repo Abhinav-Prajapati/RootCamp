@@ -5,6 +5,7 @@
  */
 
 import { useEffect } from 'react';
+
 import { SidebarProvider, SidebarTrigger } from "@/components/ui/sidebar";
 
 import type { ModuleData } from '../../types';
@@ -32,6 +33,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
     deleteTopic,
     updateTopic,
     updateTask,
+    updateTaskFields,
     addTaskToTopic,
     moveTask,
     activeTopicTab,
@@ -77,6 +79,7 @@ export function ModuleEditor({ module: initialModule, onSave, onCancel }: Module
               deleteTopic={deleteTopic}
               addTaskToTopic={addTaskToTopic}
               updateTask={updateTask}
+              updateTaskFields={updateTaskFields}
               removeTask={removeTask}
               moveTask={moveTask}
               activeTopicTab={activeTopicTab}

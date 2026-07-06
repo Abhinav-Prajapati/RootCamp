@@ -16,6 +16,7 @@ import { TerminalPanel } from '@/features/modules/lab/components/terminal-panel'
 
 import type { Task } from '../../types';
 import { useTaskEditor } from '../hooks/useTaskEditor';
+import { TaskJsonImporterModal } from './task-json-importer';
 import { TaskSettingsPanel } from './task-settings-panel';
 
 interface TaskEditorProps {
@@ -25,6 +26,7 @@ interface TaskEditorProps {
   totalTasks: number;
   allModuleTaskIds: string[];
   updateTask: <K extends keyof Task>(topicIndex: number, taskIndex: number, field: K, value: Task[K]) => void;
+  updateTaskFields?: (topicIndex: number, taskIndex: number, fields: Partial<Task>) => void;
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
 }
@@ -33,7 +35,7 @@ type TabKey = 'markdown' | 'setup' | 'eval' | 'cleanup' | 'solution' | 'hints';
 
 export function TaskEditor({
   task, topicIndex, taskIndex, allModuleTaskIds,
-  updateTask, removeTask,
+  updateTask, updateTaskFields, removeTask,
 }: TaskEditorProps) {
   const [activeTab, setActiveTab] = useState<TabKey>('markdown');
 
@@ -59,6 +61,15 @@ export function TaskEditor({
         {/* Inner Left Sidebar: tab nav + task settings */}
         <div className="w-64 shrink-0 border-r border-border/50 flex flex-col bg-sidebar/30">
           <div className="flex flex-col gap-1 p-3 overflow-y-auto w-full h-full">
+            <div className="mb-2">
+              <TaskJsonImporterModal
+                task={task}
+                topicIndex={topicIndex}
+                taskIndex={taskIndex}
+                updateTaskFields={updateTaskFields}
+              />
+            </div>
+
             <Button
               variant={activeTab === 'markdown' ? 'secondary' : 'ghost'}
               className="justify-start font-medium h-9 px-3 w-full"

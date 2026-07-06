@@ -1,10 +1,10 @@
-import { MarkdownEditor } from '@/features/builder/components/markdown-editor';
-import { Plus, FileText, Flag, ListTodo } from 'lucide-react';
-import { useRef, useState, useEffect } from 'react';
-import { Button } from "@/components/ui/button";
+import { FileText, Flag, ListTodo,Plus } from 'lucide-react';
+import { useEffect,useRef, useState } from 'react';
 
+import { Button } from "@/components/ui/button";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "@/components/ui/tabs";
 import { EDITOR_DEBOUNCE_MS } from '@/config';
+import { MarkdownEditor } from '@/features/builder/components/markdown-editor';
 
 import type { Task, Topic } from '../../types';
 import { useDebouncedCallback } from '../hooks/useDebouncedCallback';
@@ -18,6 +18,7 @@ interface TopicEditorProps {
   deleteTopic: (index: number) => void;
   addTaskToTopic: (topicIndex: number) => void;
   updateTask: <K extends keyof Task>(topicIndex: number, taskIndex: number, field: K, value: Task[K]) => void;
+  updateTaskFields?: (topicIndex: number, taskIndex: number, fields: Partial<Task>) => void;
   removeTask: (topicIndex: number, taskIndex: number) => void;
   moveTask: (topicIndex: number, taskIndex: number, direction: 'up' | 'down') => void;
   activeTopicTab: string;
@@ -26,7 +27,7 @@ interface TopicEditorProps {
 
 export function TopicEditor({
   topic, index, allModuleTaskIds, updateTopic,
-  addTaskToTopic, updateTask, removeTask, moveTask,
+  addTaskToTopic, updateTask, updateTaskFields, removeTask, moveTask,
   activeTopicTab, setActiveTopicTab
 }: TopicEditorProps) {
   // Debounced content logic — timer auto-cleans on unmount
@@ -34,13 +35,15 @@ export function TopicEditor({
   const prevPropContent = useRef(topic.content ?? '');
   const latestLocalRef = useRef(topic.content ?? '');
 
-  if (topic.content !== prevPropContent.current) {
-    prevPropContent.current = topic.content ?? '';
-    if (topic.content !== latestLocalRef.current) {
-      setLocalContent(topic.content ?? '');
-      latestLocalRef.current = topic.content ?? '';
+  useEffect(() => {
+    if (topic.content !== prevPropContent.current) {
+      prevPropContent.current = topic.content ?? '';
+      if (topic.content !== latestLocalRef.current) {
+        setLocalContent(topic.content ?? '');
+        latestLocalRef.current = topic.content ?? '';
+      }
     }
-  }
+  }, [topic.content]);
 
   const { debounced: debouncedUpdateTopic } = useDebouncedCallback(
     (value: string) => updateTopic(index, 'content', value),
@@ -117,6 +120,7 @@ export function TopicEditor({
                 totalTasks={(topic.tasks || []).length}
                 allModuleTaskIds={allModuleTaskIds}
                 updateTask={updateTask}
+                updateTaskFields={updateTaskFields}
                 removeTask={(_, taskIdx) => handleRemoveTask(taskIdx)}
                 moveTask={moveTask}
               />

@@ -180,10 +180,27 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
 
       if (field === 'id') {
         tasks[taskIndex] = { ...tasks[taskIndex], id: value as string };
-        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/\\"id\\":\\"[^\\"]+\\"/, `\\"id\\":\\"${String(value)}\\"`) ?? null;
+        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/"id":"[^"]+"/, `"id":"${String(value)}"`) ?? null;
       }
       else {
         tasks[taskIndex] = { ...tasks[taskIndex], [field]: value };
+      }
+
+      newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
+      return { ...prev, topics: newTopics };
+    });
+  };
+
+  const updateTaskFields = (topicIndex: number, taskIndex: number, fields: Partial<Task>) => {
+    setMod((prev: ModuleData | null) => {
+      if (!prev) return prev;
+      const newTopics = [...(prev.topics || [])];
+      if (!newTopics[topicIndex]?.tasks) return prev;
+      const tasks = [...newTopics[topicIndex].tasks];
+
+      tasks[taskIndex] = { ...tasks[taskIndex], ...fields };
+      if (fields.id) {
+        tasks[taskIndex].verifyCommand = tasks[taskIndex].verifyCommand?.replace(/"id":"[^"]+"/, `"id":"${String(fields.id)}"`) ?? null;
       }
 
       newTopics[topicIndex] = { ...newTopics[topicIndex], tasks };
@@ -244,6 +261,7 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
     addTopic,
     updateTopic,
     updateTask,
+    updateTaskFields,
     addTaskToTopic,
     moveTask,
     moveTopic,
