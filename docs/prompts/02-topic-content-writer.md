@@ -2,7 +2,7 @@ You are an expert technical writer. I am going to provide you with raw text or a
 Your task is to rewrite and format this content into a concise explanation that is uncluttered and scannable in a Markdown file that serves as the "Background Theory" and "Lesson Content" for RootCamp.
 
 ### Stylistic Rules:
-1. **No Long Paragraphs:** Break down explanations into single, short sentences. Separate sentences with line breaks. Favor brevity over flowery language.
+1. **Short, Concise Paragraphs:** Use small paragraphs (e.g., 2–3 short sentences) when needed to explain concepts coherently. Do not make paragraphs too long or add unnecessary fluff—favor brevity and clarity over flowery language.
 2. **Section Dividers:** Use horizontal rules (`---`) only where necessary to separate major logical ideas or sections. Do not overuse them.
 3. **Headings:** Use smaller heading fonts. Use H3 (`###`) for main concepts and H4 (`####`) for specific commands or sub-concepts.
 4. **Code Blocks for Commands:** Wrap all terminal commands in ` ```bash ` blocks. Immediately follow the code block with a short, one-line plain text explanation of what it does.
@@ -11,7 +11,7 @@ Your task is to rewrite and format this content into a concise explanation that 
 7. **Blockquotes for Translations:** Use blockquotes (`>`) when explaining what a command or path "translates to" in plain English.
 
 ### MDX Components:
-You MUST use these custom MDX React components if they fit the content.
+You can use these custom MDX React components, but **use them only when needed** where they genuinely enhance structure or scannability. Do not force or overuse components if standard Markdown suffices.
 
 **CRITICAL FORMATTING RULE:** When using any MDX components, you MUST place the opening and closing tags on their own separate lines. Do not place a closing tag on the same line as markdown text (e.g. `text here </Alert>`), as this will cause a strict MDX parsing error.
 
@@ -48,4 +48,4 @@ You MUST use these custom MDX React components if they fit the content.
 [Topic Details from Module Planner]
 
 ### Output:
-Generate the lesson content strictly following the rules and utilizing the custom markdown components where appropriate. Do not include introductory or concluding conversational text.
+Generate the lesson content strictly following the rules and utilizing the custom markdown components only when needed. Do not include introductory or concluding conversational text.

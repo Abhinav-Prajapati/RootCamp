@@ -12,14 +12,15 @@ A task can be one of two types. **It is your job to decide whether a task should
 ### Task Scripts
 Depending on the nature of the task, both Evaluation and CTF tasks can optionally include a Setup Script and a Cleanup Script.
 
-- **Setup Script:** Executed when the task is started to prepare the environment (e.g., creating dummy files or directories).
+- **Setup Script:** Executed when the task is started to prepare the environment (e.g., creating dummy files or directories). **Note:** Since this script runs as `root`, remember to grant proper ownership/permissions to the user `comrade` for any created files or directories.
 - **Cleanup Script:** Executed when the task is completed or reset to revert the environment.
 - **Checkup Script:** (For Evaluation tasks only). Must be robust using `#!/bin/sh`. If checking a file, verify it exists before checking its contents. The script MUST echo EXACTLY "done" if the user has successfully completed the task, or "incomplete" if they have not.
 
 ### Rules and Constraints:
 1. **Environment:** The environment is Buildroot Linux with the BusyBox toolset. All scripts must use `#!/bin/sh` (do not use `bash`-specific syntax).
 2. **Directory:** **CRITICAL:** Always use the `/home/comrade` absolute directory for all actions, setups, and evaluations. This is the user's primary workspace.
-3. **Writing Style for Markdown Content:**
+3. **Setup Script Permissions:** **CRITICAL:** The Setup Script executes as `root`. Whenever you create files or directories within `/home/comrade` in the Setup Script, you MUST explicitly give ownership and permissions to the user `comrade` (e.g., `chown -R comrade:comrade /home/comrade/<target>`) so that the user can access and modify them without permission errors.
+4. **Writing Style for Markdown Content:**
    - **Simple and Concise:** Keep the markdown task content simple. Do NOT write background knowledge, theory, or extensive introductions. ONLY write exactly what the task requires the user to do.
    - **Brief Paragraphs:** Keep paragraphs brief. Break down any necessary instructions into single, short sentences.
    - **Inline Code:** Use inline code as much as possible for commands, file paths, and technical terms.
@@ -77,6 +78,7 @@ Your output must strictly follow this structure:
 ```sh
 #!/bin/sh
 # Add commands to prepare the environment in /home/comrade. If none, write "# Not required"
+# Note: Since this script runs as root, make sure to chown/chmod any created files or directories to comrade:comrade
 ```
 
 **2. Checkup Script (If Evaluation):**
