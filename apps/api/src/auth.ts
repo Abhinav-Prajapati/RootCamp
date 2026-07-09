@@ -43,19 +43,22 @@ export function createAuth(env: Bindings, db: Db) {
         role: {
           type: "string",
           required: false,
-          defaultValue: "student"
+          defaultValue: "student",
+          input: false,
         },
         modulesCompleted: {
           type: "number",
           required: false,
-          defaultValue: 0
+          defaultValue: 0,
+          input: false,
         },
         totalXp: {
           type: "number",
           required: false,
-          defaultValue: 0
-        }
-      }
+          defaultValue: 0,
+          input: false,
+        },
+      },
     },
     emailVerification: {
       sendOnSignUp: true,
