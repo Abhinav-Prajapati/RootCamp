@@ -1,6 +1,7 @@
 import { eq, and, inArray } from 'drizzle-orm';
 import type { Db } from '@rootcamp/db';
 import { user, topics, tasks, taskProgress, topicProgress } from '@rootcamp/db';
+import { NotFoundError } from '../lib/errors';
 
 /**
  * Returns a map of { taskId: status } for the given user.
@@ -44,7 +45,7 @@ export async function completeTask(db: Db, userId: string, taskId: string, statu
   });
 
   if (!taskRecord) {
-    throw new Error('Task not found');
+    throw new NotFoundError('Task', taskId);
   }
 
   // 2. Check if user already has a progress record for this task

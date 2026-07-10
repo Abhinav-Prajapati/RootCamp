@@ -11,17 +11,13 @@ export const storageRouter = new Hono<AppEnv>()
 storageRouter.use('*', authMiddleware)
 
 const presignedUrlSchema = z.object({
-  filename: z.string().min(1),
-  folder: z.string().optional(),
+  filename: z.string().min(1, 'Filename is required').max(255),
+  folder: z.string().max(100).optional(),
 })
 
 storageRouter.post('/presigned-url', zValidator('json', presignedUrlSchema), async (c) => {
   const { filename, folder } = c.req.valid('json')
   const user = c.get('user')
-
-  if (!user) {
-    return c.json({ error: 'Unauthorized' }, 401)
-  }
 
   const s3Client = new S3Client({
     region: c.env.SUPABASE_S3_REGION,
@@ -43,18 +39,13 @@ storageRouter.post('/presigned-url', zValidator('json', presignedUrlSchema), asy
     Key: objectKey,
   })
 
-  try {
-    const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 })
+  const presignedUrl = await getSignedUrl(s3Client, command, { expiresIn: 3600 })
 
-    const baseUrl = c.env.SUPABASE_S3_ENDPOINT.replace(/\/s3$/, '')
-    const publicUrl = `${baseUrl}/object/public/avatars/${objectKey}`
+  const baseUrl = c.env.SUPABASE_S3_ENDPOINT.replace(/\/s3$/, '')
+  const publicUrl = `${baseUrl}/object/public/avatars/${objectKey}`
 
-    return c.json({
-      presignedUrl,
-      publicUrl,
-    })
-  } catch (error) {
-    console.error('Error generating presigned URL:', error)
-    return c.json({ error: 'Failed to generate presigned URL' }, 500)
-  }
+  return c.json({
+    presignedUrl,
+    publicUrl,
+  })
 })

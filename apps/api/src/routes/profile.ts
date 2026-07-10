@@ -2,19 +2,14 @@ import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
-import { z } from 'zod'
+
+import { UpdateProfileSchema } from '../schemas/profile'
+import { NotFoundError, ForbiddenError, ValidationError } from '../lib/errors'
 
 import { user as userTable } from '@rootcamp/db'
 import { eq } from 'drizzle-orm'
 
 import type { AppEnv } from '../types'
-
-const UpdateProfileSchema = z.object({
-  name: z.string().optional(),
-  image: z.string().url().optional(),
-  linuxExperience: z.string().optional(),
-  primaryGoal: z.string().optional()
-})
 
 const app = new Hono<AppEnv>()
 
@@ -30,11 +25,11 @@ const profileRoutes = app
     const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
 
     if (!dbUser) {
-      return c.json({ message: 'User not found' }, 404)
+      throw new NotFoundError('User', sessionUser.id)
     }
 
     if (ability.cannot('read', { ...dbUser, kind: 'User' })) {
-      return c.json({ message: 'Forbidden' }, 403)
+      throw new ForbiddenError()
     }
 
     return c.json({
@@ -56,15 +51,20 @@ const profileRoutes = app
     const ability = c.get('ability')
     const db = c.get('db')
 
-    if (body.name === undefined && body.image === undefined && body.linuxExperience === undefined && body.primaryGoal === undefined) {
-      return c.json({ success: false, message: 'No valid fields provided for update' }, 400)
+    if (
+      body.name === undefined &&
+      body.image === undefined &&
+      body.linuxExperience === undefined &&
+      body.primaryGoal === undefined
+    ) {
+      throw new ValidationError('No valid fields provided for update')
     }
 
     const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
-    if (!dbUser) return c.json({ message: 'User not found' }, 404)
+    if (!dbUser) throw new NotFoundError('User', sessionUser.id)
 
     if (ability.cannot('update', { ...dbUser, kind: 'User' })) {
-      return c.json({ message: 'Forbidden' }, 403)
+      throw new ForbiddenError()
     }
 
     const updates: Partial<{ name: string; image: string; linuxExperience: string; primaryGoal: string }> = {}

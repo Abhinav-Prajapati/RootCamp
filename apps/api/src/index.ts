@@ -1,6 +1,7 @@
 import { Hono } from 'hono'
 import { cors } from 'hono/cors'
 import { dbMiddleware } from './middleware/db'
+import { globalErrorHandler } from './middleware/error-handler'
 
 import { authRoutes } from './routes/auth'
 import { profileRoutes } from './routes/profile'
@@ -11,6 +12,9 @@ import { storageRouter } from './routes/storage'
 import type { AppEnv } from './types'
 
 const app = new Hono<AppEnv>()
+
+app.onError(globalErrorHandler)
+
 
 app.use('/*', dbMiddleware)
 app.use('/*', (c, next) => {

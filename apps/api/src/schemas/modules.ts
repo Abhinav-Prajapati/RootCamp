@@ -1,11 +1,11 @@
 import { z } from 'zod';
 
 export const TaskSchema = z.object({
-  id: z.string(),
-  title: z.string(),
+  id: z.string().min(1, 'Task ID is required'),
+  title: z.string().min(1, 'Task title is required').max(200),
   description: z.string().nullable().optional(),
-  orderIndex: z.number().optional(),
-  xp: z.number().optional().default(0),
+  orderIndex: z.number().int().min(0).optional(),
+  xp: z.number().int().min(0).optional().default(0),
   isCtf: z.boolean().optional().default(false),
   ctfFlag: z.string().nullable().optional(),
   hasSetup: z.boolean().optional().default(false),
@@ -17,29 +17,39 @@ export const TaskSchema = z.object({
 });
 
 export const TopicSchema = z.object({
-  id: z.string(),
-  title: z.string(),
+  id: z.string().min(1, 'Topic ID is required'),
+  title: z.string().min(1, 'Topic title is required').max(200),
   content: z.string().nullable().optional(),
-  orderIndex: z.number().optional(),
-  xpReward: z.number().optional().default(0),
+  orderIndex: z.number().int().min(0).optional(),
+  xpReward: z.number().int().min(0).optional().default(0),
   addTerminalByDefault: z.boolean().optional().default(false),
   tasks: z.array(TaskSchema).optional().default([]),
 });
 
+const SLUG_REGEX = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
+
 export const ModulePayloadSchema = z.object({
-  id: z.string(),
-  slug: z.string(),
-  title: z.string(),
-  category: z.string().nullable().optional(),
-  difficulty: z.string().nullable().optional(),
-  type: z.string().nullable().optional(),
+  id: z.string().min(1, 'Module ID is required'),
+  slug: z
+    .string()
+    .min(1, 'Slug is required')
+    .max(120)
+    .regex(SLUG_REGEX, 'Slug must be lowercase alphanumeric with hyphens'),
+  title: z.string().min(1, 'Module title is required').max(200),
+  category: z.string().max(100).nullable().optional(),
+  difficulty: z.enum(['Easy', 'Medium', 'Hard']).nullable().optional(),
+  type: z.enum(['GUIDED', 'CHALLENGE', 'PROJECT']).nullable().optional(),
   isPublished: z.boolean().optional().default(false),
-  xpReward: z.number().optional().default(0),
-  themeColor: z.string().nullable().optional(),
-  imageUrl: z.string().nullable().optional(),
-  icon: z.string().nullable().optional(),
-  section: z.string().nullable().optional(),
-  tags: z.array(z.string()).nullable().optional().default([]),
+  xpReward: z.number().int().min(0).optional().default(0),
+  themeColor: z
+    .string()
+    .regex(/^#[0-9a-fA-F]{6}$/, 'Must be a valid hex color')
+    .nullable()
+    .optional(),
+  imageUrl: z.string().url().nullable().optional(),
+  icon: z.string().max(100).nullable().optional(),
+  section: z.string().max(100).nullable().optional(),
+  tags: z.array(z.string().max(50)).nullable().optional().default([]),
   topics: z.array(TopicSchema).optional().default([]),
 });
 

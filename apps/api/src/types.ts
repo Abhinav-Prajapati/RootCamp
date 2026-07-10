@@ -19,6 +19,7 @@ export type Bindings = {
 
 export type Variables = {
   db: Db
+  auth: Auth
   user: Auth['$Infer']['Session']['user']
   session: Auth['$Infer']['Session']['session']
   ability: AppAbility

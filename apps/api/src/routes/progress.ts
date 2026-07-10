@@ -2,40 +2,28 @@ import { Hono } from 'hono'
 import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
-import { z } from 'zod'
+
+import { CompleteTaskSchema } from '../schemas/progress'
+import { ForbiddenError, ValidationError } from '../lib/errors'
 
 import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
 
 import type { AppEnv } from '../types'
-
-const CompleteTaskSchema = z.object({
-  status: z.enum(['passed', 'failed']).optional().default('passed')
-})
 
 export const progressRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
   .use('*', abilityMiddleware)
   .get('/user/tasks', async (c) => {
     const currentUser = c.get('user')
-    try {
-      const db = c.get('db')
-      const progressMap = await getUserTaskProgress(db, currentUser.id)
-      return c.json(progressMap)
-    } catch (e: any) {
-      console.error(e)
-      return c.json({ message: 'Internal server error' }, 500)
-    }
+    const db = c.get('db')
+    const progressMap = await getUserTaskProgress(db, currentUser.id)
+    return c.json(progressMap)
   })
   .get('/user/topics', async (c) => {
     const currentUser = c.get('user')
-    try {
-      const db = c.get('db')
-      const progressMap = await getUserTopicProgress(db, currentUser.id)
-      return c.json(progressMap)
-    } catch (e: any) {
-      console.error(e)
-      return c.json({ message: 'Internal server error' }, 500)
-    }
+    const db = c.get('db')
+    const progressMap = await getUserTopicProgress(db, currentUser.id)
+    return c.json(progressMap)
   })
   .post('/task/:taskId/complete', zValidator('json', CompleteTaskSchema), async (c) => {
     const currentUser = c.get('user')
@@ -44,7 +32,7 @@ export const progressRoutes = new Hono<AppEnv>()
     const body = c.req.valid('json')
 
     if (!taskId) {
-      return c.json({ success: false, message: 'Task ID is required' }, 400)
+      throw new ValidationError('Task ID is required')
     }
 
     if (ability.cannot('create', {
@@ -54,20 +42,12 @@ export const progressRoutes = new Hono<AppEnv>()
       status: body.status,
       completedAt: new Date()
     })) {
-      return c.json({ message: 'Forbidden' }, 403)
+      throw new ForbiddenError()
     }
 
-    try {
-      const db = c.get('db')
-      const result = await completeTask(db, currentUser.id, taskId, body.status)
-      return c.json(result)
-    } catch (e: any) {
-      if (e.message === 'Task not found') {
-        return c.json({ success: false, message: e.message }, 404)
-      }
-      console.error(e)
-      return c.json({ success: false, message: 'Internal server error' }, 500)
-    }
+    const db = c.get('db')
+    const result = await completeTask(db, currentUser.id, taskId, body.status)
+    return c.json(result)
   })
   .post('/topic/:topicId/complete', async (c) => {
     const currentUser = c.get('user')
@@ -75,7 +55,7 @@ export const progressRoutes = new Hono<AppEnv>()
     const topicId = c.req.param('topicId')
 
     if (!topicId) {
-      return c.json({ success: false, message: 'Topic ID is required' }, 400)
+      throw new ValidationError('Topic ID is required')
     }
 
     if (ability.cannot('create', {
@@ -85,15 +65,10 @@ export const progressRoutes = new Hono<AppEnv>()
       status: 'completed',
       completedAt: new Date()
     })) {
-      return c.json({ message: 'Forbidden' }, 403)
+      throw new ForbiddenError()
     }
 
-    try {
-      const db = c.get('db')
-      const result = await completeTopic(db, currentUser.id, topicId)
-      return c.json(result)
-    } catch (e: any) {
-      console.error(e)
-      return c.json({ success: false, message: 'Internal server error' }, 500)
-    }
+    const db = c.get('db')
+    const result = await completeTopic(db, currentUser.id, topicId)
+    return c.json(result)
   })

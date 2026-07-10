@@ -3,6 +3,7 @@ import { nanoid } from 'nanoid';
 import type { Db } from '@rootcamp/db';
 import { modules, topics, tasks } from '@rootcamp/db';
 import type { ModulePayload } from '../schemas/modules';
+import { NotFoundError } from '../lib/errors';
 
 
 export async function getAllModules(db: Db) {
@@ -92,21 +93,21 @@ export async function createDraftModule(db: Db, userId: string) {
 
 export async function deleteModule(db: Db, id: string) {
   const mod = await db.query.modules.findFirst({ where: eq(modules.id, id) });
-  if (!mod) throw new Error('Module not found');
+  if (!mod) throw new NotFoundError('Module', id);
   await db.delete(modules).where(eq(modules.id, id));
   return { success: true };
 }
 
 export async function deleteTopic(db: Db, id: string) {
   const topic = await db.query.topics.findFirst({ where: eq(topics.id, id) });
-  if (!topic) throw new Error('Topic not found');
+  if (!topic) throw new NotFoundError('Topic', id);
   await db.delete(topics).where(eq(topics.id, id));
   return { success: true };
 }
 
 export async function deleteTask(db: Db, id: string) {
   const task = await db.query.tasks.findFirst({ where: eq(tasks.id, id) });
-  if (!task) throw new Error('Task not found');
+  if (!task) throw new NotFoundError('Task', id);
   await db.delete(tasks).where(eq(tasks.id, id));
   return { success: true };
 }

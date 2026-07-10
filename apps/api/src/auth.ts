@@ -112,6 +112,12 @@ export function createAuth(env: Bindings, db: Db) {
         maxAge: 60 * 5,
       },
     },
+    rateLimit: {
+      enabled: true,
+      window: 10,  // 10-second window
+      max: 10,     // max 10 requests per window
+      storage: 'memory', // NOTE: not sure this will work with edge worker
+    },
   })
 }
 
