@@ -4,9 +4,15 @@ import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
 
 import { CompleteTaskSchema } from '../schemas/progress'
-import { ForbiddenError, ValidationError } from '../lib/errors'
+import { ValidationError } from '../lib/errors'
+import { authorize } from '../authorization'
 
-import { completeTask, completeTopic, getUserTaskProgress, getUserTopicProgress } from '../services/progress'
+import {
+  completeTask,
+  completeTopic,
+  getUserTaskProgress,
+  getUserTopicProgress,
+} from '../services/progress'
 
 import type { AppEnv } from '../types'
 
@@ -35,15 +41,13 @@ export const progressRoutes = new Hono<AppEnv>()
       throw new ValidationError('Task ID is required')
     }
 
-    if (ability.cannot('create', {
+    authorize(ability, 'create', {
       kind: 'TaskProgress',
       userId: currentUser.id,
       taskId,
       status: body.status,
-      completedAt: new Date()
-    })) {
-      throw new ForbiddenError()
-    }
+      completedAt: new Date(),
+    } as any)
 
     const db = c.get('db')
     const result = await completeTask(db, currentUser.id, taskId, body.status)
@@ -58,15 +62,13 @@ export const progressRoutes = new Hono<AppEnv>()
       throw new ValidationError('Topic ID is required')
     }
 
-    if (ability.cannot('create', {
+    authorize(ability, 'create', {
       kind: 'TopicProgress',
       userId: currentUser.id,
       topicId,
       status: 'completed',
-      completedAt: new Date()
-    })) {
-      throw new ForbiddenError()
-    }
+      completedAt: new Date(),
+    } as any)
 
     const db = c.get('db')
     const result = await completeTopic(db, currentUser.id, topicId)

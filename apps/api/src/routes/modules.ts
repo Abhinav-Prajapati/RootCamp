@@ -3,7 +3,8 @@ import { authMiddleware } from '../middleware/auth'
 import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
 import { ModulePayloadSchema } from '../schemas/modules'
-import { NotFoundError, ForbiddenError, ValidationError } from '../lib/errors'
+import { NotFoundError, ValidationError } from '../lib/errors'
+import { authorize } from '../authorization'
 
 import {
   getAllModules,
@@ -16,7 +17,7 @@ import {
   saveModuleFull,
   getModuleById,
   getTopicById,
-  getTaskById
+  getTaskById,
 } from '../services/modules'
 
 import type { AppEnv } from '../types'
@@ -48,9 +49,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const db = c.get('db')
     const ability = c.get('ability')
 
-    if (ability.cannot('create', 'Module')) {
-      throw new ForbiddenError()
-    }
+    authorize(ability, 'create', 'Module')
 
     const newMod = await createDraftModule(db, user.id)
     return c.json(newMod)
@@ -69,13 +68,9 @@ const protectedRoutes = new Hono<AppEnv>()
 
     const mod = await getModuleById(db, id)
     if (mod) {
-      if (ability.cannot('update', { ...mod, kind: 'Module' })) {
-        throw new ForbiddenError()
-      }
+      authorize(ability, 'update', { ...mod, kind: 'Module' })
     } else {
-      if (ability.cannot('create', 'Module')) {
-        throw new ForbiddenError()
-      }
+      authorize(ability, 'create', 'Module')
     }
 
     const result = await saveModuleFull(db, user.id, body)
@@ -89,9 +84,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const mod = await getModuleById(db, id)
     if (!mod) throw new NotFoundError('Module', id)
 
-    if (ability.cannot('delete', { ...mod, kind: 'Module' })) {
-      throw new ForbiddenError()
-    }
+    authorize(ability, 'delete', { ...mod, kind: 'Module' })
 
     await deleteModule(db, id)
     return c.json({ success: true })
@@ -104,9 +97,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const topic = await getTopicById(db, id)
     if (!topic) throw new NotFoundError('Topic', id)
 
-    if (ability.cannot('delete', { ...topic, kind: 'Topic' })) {
-      throw new ForbiddenError()
-    }
+    authorize(ability, 'delete', { ...topic, kind: 'Topic' })
 
     await deleteTopic(db, id)
     return c.json({ success: true })
@@ -122,10 +113,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const topic = await getTopicById(db, task.topicId)
     if (!topic) throw new NotFoundError('Topic', task.topicId)
 
-    // Permission to update the topic grants permission to delete its tasks
-    if (ability.cannot('update', { ...topic, kind: 'Topic' })) {
-      throw new ForbiddenError()
-    }
+    authorize(ability, 'update', { ...topic, kind: 'Topic' })
 
     await deleteTask(db, id)
     return c.json({ success: true })

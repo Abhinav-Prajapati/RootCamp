@@ -4,10 +4,10 @@ import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
 
 import { UpdateProfileSchema } from '../schemas/profile'
-import { NotFoundError, ForbiddenError, ValidationError } from '../lib/errors'
-
-import { user as userTable } from '@rootcamp/db'
-import { eq } from 'drizzle-orm'
+import { ValidationError } from '../lib/errors'
+import { ok } from '../lib/response'
+import { authorize } from '../authorization'
+import { ProfileService } from '../services/profile'
 
 import type { AppEnv } from '../types'
 
@@ -22,15 +22,8 @@ const profileRoutes = app
     const db = c.get('db')
     const ability = c.get('ability')
 
-    const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
-
-    if (!dbUser) {
-      throw new NotFoundError('User', sessionUser.id)
-    }
-
-    if (ability.cannot('read', { ...dbUser, kind: 'User' })) {
-      throw new ForbiddenError()
-    }
+    const dbUser = await ProfileService.getProfile(db, sessionUser.id)
+    authorize(ability, 'read', { ...dbUser, kind: 'User' })
 
     return c.json({
       user: {
@@ -41,8 +34,8 @@ const profileRoutes = app
         createdAt: dbUser.createdAt,
         totalXp: dbUser.totalXp,
         userType: 'free',
-        modulesCompleted: dbUser.modulesCompleted
-      }
+        modulesCompleted: dbUser.modulesCompleted,
+      },
     })
   })
   .patch('/', zValidator('json', UpdateProfileSchema), async (c) => {
@@ -60,12 +53,8 @@ const profileRoutes = app
       throw new ValidationError('No valid fields provided for update')
     }
 
-    const [dbUser] = await db.select().from(userTable).where(eq(userTable.id, sessionUser.id))
-    if (!dbUser) throw new NotFoundError('User', sessionUser.id)
-
-    if (ability.cannot('update', { ...dbUser, kind: 'User' })) {
-      throw new ForbiddenError()
-    }
+    const existingUser = await ProfileService.getProfile(db, sessionUser.id)
+    authorize(ability, 'update', { ...existingUser, kind: 'User' })
 
     const updates: Partial<{ name: string; image: string; linuxExperience: string; primaryGoal: string }> = {}
     if (body.name !== undefined) updates.name = body.name
@@ -73,12 +62,12 @@ const profileRoutes = app
     if (body.linuxExperience !== undefined) updates.linuxExperience = body.linuxExperience
     if (body.primaryGoal !== undefined) updates.primaryGoal = body.primaryGoal
 
-    await db.update(userTable).set(updates).where(eq(userTable.id, sessionUser.id))
+    await ProfileService.updateProfile(db, sessionUser.id, updates)
 
     return c.json({
       success: true,
       message: 'Profile updated successfully',
-      updatedFields: updates
+      updatedFields: updates,
     })
   })
 
