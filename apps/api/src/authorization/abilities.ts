@@ -16,7 +16,7 @@ export function defineAbilityFor(user?: AuthUserContext | null): AppAbility {
   if (!user) {
     can('read', 'Module', { isPublished: true })
     return build({
-      detectSubjectType: (item) => (item as any).kind || item.constructor.name
+      detectSubjectType: (item: any) => item.kind || item.constructor?.name
     })
   }
 
@@ -47,6 +47,6 @@ export function defineAbilityFor(user?: AuthUserContext | null): AppAbility {
   }
 
   return build({
-    detectSubjectType: (item) => (item as any).kind || item.constructor.name
+    detectSubjectType: (item: any) => item.kind || item.constructor?.name
   })
 }

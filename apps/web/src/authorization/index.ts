@@ -8,6 +8,7 @@ export type AppSubjects =
   | 'TaskProgress'
   | 'TopicProgress'
   | 'all'
+  | Record<string, any>
 
 type Actions = 'create' | 'read' | 'update' | 'delete' | 'manage'
 
@@ -48,6 +49,6 @@ export function defineAbilityFor(user?: AuthUserContext | null): AppAbility {
   }
 
   return build({
-    detectSubjectType: (item) => (item as any).kind || item.constructor.name
+    detectSubjectType: (item: any) => item.kind || item.constructor?.name
   })
 }
