@@ -3,6 +3,8 @@ import type { Db } from '@rootcamp/db'
 import type { ModulePayload } from '../schemas/modules'
 import { NotFoundError } from '../lib/errors'
 import { ModuleRepository } from '../repositories'
+import { authorize } from '../authorization'
+import type { AppAbility } from '../authorization'
 
 export async function getAllModules(db: Db) {
   return await ModuleRepository.findAll(db, { publishedOnly: false })
@@ -29,7 +31,11 @@ export async function getTaskById(db: Db, id: string) {
   return await ModuleRepository.findTaskById(db, id)
 }
 
-export async function createDraftModule(db: Db, userId: string) {
+export async function createDraftModule(db: Db, userId: string, ability?: AppAbility) {
+  if (ability) {
+    authorize(ability, 'create', 'Module')
+  }
+
   const nano = nanoid(10).toLowerCase()
   const newId = `module_${nano}`
   const slug = `new-module-${nano}`
@@ -58,28 +64,53 @@ export async function createDraftModule(db: Db, userId: string) {
   return { ...insertedModule, topics: [{ ...insertedTopic, tasks: [] }] }
 }
 
-export async function deleteModule(db: Db, id: string) {
+export async function deleteModule(db: Db, id: string, ability?: AppAbility) {
   const mod = await ModuleRepository.findModuleById(db, id)
   if (!mod) throw new NotFoundError('Module', id)
+  if (ability) {
+    authorize(ability, 'delete', { ...mod, kind: 'Module' })
+  }
   await ModuleRepository.deleteModule(db, id)
   return { success: true }
 }
 
-export async function deleteTopic(db: Db, id: string) {
+export async function deleteTopic(db: Db, id: string, ability?: AppAbility) {
   const topic = await ModuleRepository.findTopicById(db, id)
   if (!topic) throw new NotFoundError('Topic', id)
+  if (ability) {
+    authorize(ability, 'delete', { ...topic, kind: 'Topic' })
+  }
   await ModuleRepository.deleteTopic(db, id)
   return { success: true }
 }
 
-export async function deleteTask(db: Db, id: string) {
+export async function deleteTask(db: Db, id: string, ability?: AppAbility) {
   const task = await ModuleRepository.findTaskById(db, id)
   if (!task) throw new NotFoundError('Task', id)
+  const topic = await ModuleRepository.findTopicById(db, task.topicId)
+  if (!topic) throw new NotFoundError('Topic', task.topicId)
+  if (ability) {
+    authorize(ability, 'update', { ...topic, kind: 'Topic' })
+  }
   await ModuleRepository.deleteTask(db, id)
   return { success: true }
 }
 
-export async function saveModuleFull(db: Db, userId: string, modPayload: ModulePayload) {
+export async function saveModuleFull(
+  db: Db,
+  userId: string,
+  modPayload: ModulePayload,
+  ability?: AppAbility
+) {
+  if (ability) {
+    const existingMod = await ModuleRepository.findModuleById(db, modPayload.id)
+    if (existingMod) {
+      authorize(ability, 'update', { ...existingMod, kind: 'Module' })
+    } else {
+      authorize(ability, 'create', 'Module')
+    }
+  }
+
   await ModuleRepository.upsertModule(db, {
     id: modPayload.id,
     slug: modPayload.slug,

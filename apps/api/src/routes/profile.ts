@@ -5,8 +5,6 @@ import { zValidator } from '@hono/zod-validator'
 
 import { UpdateProfileSchema } from '../schemas/profile'
 import { ValidationError } from '../lib/errors'
-import { ok } from '../lib/response'
-import { authorize } from '../authorization'
 import { ProfileService } from '../services/profile'
 
 import type { AppEnv } from '../types'
@@ -22,8 +20,7 @@ const profileRoutes = app
     const db = c.get('db')
     const ability = c.get('ability')
 
-    const dbUser = await ProfileService.getProfile(db, sessionUser.id)
-    authorize(ability, 'read', { ...dbUser, kind: 'User' })
+    const dbUser = await ProfileService.getProfile(db, sessionUser.id, ability)
 
     return c.json({
       user: {
@@ -53,16 +50,13 @@ const profileRoutes = app
       throw new ValidationError('No valid fields provided for update')
     }
 
-    const existingUser = await ProfileService.getProfile(db, sessionUser.id)
-    authorize(ability, 'update', { ...existingUser, kind: 'User' })
-
     const updates: Partial<{ name: string; image: string; linuxExperience: string; primaryGoal: string }> = {}
     if (body.name !== undefined) updates.name = body.name
     if (body.image !== undefined) updates.image = body.image
     if (body.linuxExperience !== undefined) updates.linuxExperience = body.linuxExperience
     if (body.primaryGoal !== undefined) updates.primaryGoal = body.primaryGoal
 
-    await ProfileService.updateProfile(db, sessionUser.id, updates)
+    await ProfileService.updateProfile(db, sessionUser.id, updates, ability)
 
     return c.json({
       success: true,

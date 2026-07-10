@@ -1,6 +1,8 @@
 import type { Db } from '@rootcamp/db'
 import { NotFoundError } from '../lib/errors'
 import { ProgressRepository, ModuleRepository, UserRepository } from '../repositories'
+import { authorize } from '../authorization'
+import type { AppAbility } from '../authorization'
 
 export async function getUserTaskProgress(db: Db, userId: string) {
   const rows = await ProgressRepository.findTaskProgressByUser(db, userId)
@@ -24,8 +26,19 @@ export async function completeTask(
   db: Db,
   userId: string,
   taskId: string,
-  status: 'passed' | 'failed' = 'passed'
+  status: 'passed' | 'failed' = 'passed',
+  ability?: AppAbility
 ) {
+  if (ability) {
+    authorize(ability, 'create', {
+      kind: 'TaskProgress',
+      userId,
+      taskId,
+      status,
+      completedAt: new Date(),
+    } as any)
+  }
+
   const taskRecord = await ModuleRepository.findTaskById(db, taskId)
   if (!taskRecord) {
     throw new NotFoundError('Task', taskId)
@@ -75,7 +88,22 @@ export async function completeTask(
   }
 }
 
-export async function completeTopic(db: Db, userId: string, topicId: string) {
+export async function completeTopic(
+  db: Db,
+  userId: string,
+  topicId: string,
+  ability?: AppAbility
+) {
+  if (ability) {
+    authorize(ability, 'create', {
+      kind: 'TopicProgress',
+      userId,
+      topicId,
+      status: 'completed',
+      completedAt: new Date(),
+    } as any)
+  }
+
   const topicTasks = await ProgressRepository.findTasksByTopicId(db, topicId)
 
   if (topicTasks.length > 0) {

@@ -5,7 +5,6 @@ import { zValidator } from '@hono/zod-validator'
 
 import { CompleteTaskSchema } from '../schemas/progress'
 import { ValidationError } from '../lib/errors'
-import { authorize } from '../authorization'
 
 import {
   completeTask,
@@ -41,16 +40,8 @@ export const progressRoutes = new Hono<AppEnv>()
       throw new ValidationError('Task ID is required')
     }
 
-    authorize(ability, 'create', {
-      kind: 'TaskProgress',
-      userId: currentUser.id,
-      taskId,
-      status: body.status,
-      completedAt: new Date(),
-    } as any)
-
     const db = c.get('db')
-    const result = await completeTask(db, currentUser.id, taskId, body.status)
+    const result = await completeTask(db, currentUser.id, taskId, body.status, ability)
     return c.json(result)
   })
   .post('/topic/:topicId/complete', async (c) => {
@@ -62,15 +53,7 @@ export const progressRoutes = new Hono<AppEnv>()
       throw new ValidationError('Topic ID is required')
     }
 
-    authorize(ability, 'create', {
-      kind: 'TopicProgress',
-      userId: currentUser.id,
-      topicId,
-      status: 'completed',
-      completedAt: new Date(),
-    } as any)
-
     const db = c.get('db')
-    const result = await completeTopic(db, currentUser.id, topicId)
+    const result = await completeTopic(db, currentUser.id, topicId, ability)
     return c.json(result)
   })

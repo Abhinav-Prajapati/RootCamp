@@ -4,7 +4,6 @@ import { abilityMiddleware } from '../middleware/ability'
 import { zValidator } from '@hono/zod-validator'
 import { ModulePayloadSchema } from '../schemas/modules'
 import { NotFoundError, ValidationError } from '../lib/errors'
-import { authorize } from '../authorization'
 
 import {
   getAllModules,
@@ -15,9 +14,6 @@ import {
   deleteTopic,
   deleteTask,
   saveModuleFull,
-  getModuleById,
-  getTopicById,
-  getTaskById,
 } from '../services/modules'
 
 import type { AppEnv } from '../types'
@@ -49,9 +45,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const db = c.get('db')
     const ability = c.get('ability')
 
-    authorize(ability, 'create', 'Module')
-
-    const newMod = await createDraftModule(db, user.id)
+    const newMod = await createDraftModule(db, user.id, ability)
     return c.json(newMod)
   })
   .put('/:id', zValidator('json', ModulePayloadSchema), async (c) => {
@@ -65,15 +59,7 @@ const protectedRoutes = new Hono<AppEnv>()
     }
 
     const db = c.get('db')
-
-    const mod = await getModuleById(db, id)
-    if (mod) {
-      authorize(ability, 'update', { ...mod, kind: 'Module' })
-    } else {
-      authorize(ability, 'create', 'Module')
-    }
-
-    const result = await saveModuleFull(db, user.id, body)
+    const result = await saveModuleFull(db, user.id, body, ability)
     return c.json(result)
   })
   .delete('/:id', async (c) => {
@@ -81,12 +67,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const ability = c.get('ability')
     const id = c.req.param('id')
 
-    const mod = await getModuleById(db, id)
-    if (!mod) throw new NotFoundError('Module', id)
-
-    authorize(ability, 'delete', { ...mod, kind: 'Module' })
-
-    await deleteModule(db, id)
+    await deleteModule(db, id, ability)
     return c.json({ success: true })
   })
   .delete('/topics/:id', async (c) => {
@@ -94,12 +75,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const ability = c.get('ability')
     const id = c.req.param('id')
 
-    const topic = await getTopicById(db, id)
-    if (!topic) throw new NotFoundError('Topic', id)
-
-    authorize(ability, 'delete', { ...topic, kind: 'Topic' })
-
-    await deleteTopic(db, id)
+    await deleteTopic(db, id, ability)
     return c.json({ success: true })
   })
   .delete('/tasks/:id', async (c) => {
@@ -107,15 +83,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const ability = c.get('ability')
     const id = c.req.param('id')
 
-    const task = await getTaskById(db, id)
-    if (!task) throw new NotFoundError('Task', id)
-
-    const topic = await getTopicById(db, task.topicId)
-    if (!topic) throw new NotFoundError('Topic', task.topicId)
-
-    authorize(ability, 'update', { ...topic, kind: 'Topic' })
-
-    await deleteTask(db, id)
+    await deleteTask(db, id, ability)
     return c.json({ success: true })
   })
 
