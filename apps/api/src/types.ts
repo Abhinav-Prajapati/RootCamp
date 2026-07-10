@@ -1,4 +1,5 @@
-import type { Db, AppAbility } from '@rootcamp/db'
+import type { Db } from '@rootcamp/db'
+import type { AppAbility } from './authorization'
 import type { Auth } from './auth'
 
 export type Bindings = {

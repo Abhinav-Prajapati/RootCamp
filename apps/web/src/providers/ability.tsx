@@ -1,6 +1,5 @@
 import { AbilityProvider as CaslAbilityProvider } from '@casl/react';
-import type { AppAbility } from '@rootcamp/db';
-import { defineAbilityFor } from '@rootcamp/db';
+import { defineAbilityFor, type AppAbility } from '@/authorization';
 
 import { useAuth } from './auth';
 
