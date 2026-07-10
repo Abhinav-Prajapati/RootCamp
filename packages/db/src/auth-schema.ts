@@ -17,6 +17,9 @@ export const user = pgTable("user", {
   totalXp: integer("total_xp").default(0).notNull(),
   linuxExperience: text("linux_experience"),
   primaryGoal: text("primary_goal"),
+  banned: boolean("banned").default(false),
+  banReason: text("ban_reason"),
+  banExpires: timestamp("ban_expires"),
 });
 
 export const session = pgTable(
@@ -34,6 +37,7 @@ export const session = pgTable(
     userId: text("user_id")
       .notNull()
       .references(() => user.id, { onDelete: "cascade" }),
+    impersonatedBy: text("impersonated_by"),
   },
   (table) => {
     return {

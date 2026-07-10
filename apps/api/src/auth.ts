@@ -1,5 +1,6 @@
 import { betterAuth } from 'better-auth'
 import { drizzleAdapter } from 'better-auth/adapters/drizzle'
+import { admin } from 'better-auth/plugins/admin'
 import type { Db } from '@rootcamp/db'
 
 import type { Bindings } from './types'
@@ -22,6 +23,12 @@ export function createAuth(env: Bindings, db: Db) {
     baseURL: env.BETTER_AUTH_URL,
     trustedOrigins: env.BETTER_AUTH_TRUSTED_ORIGINS ? env.BETTER_AUTH_TRUSTED_ORIGINS.split(',').map(s => s.trim()) : [],
     database: drizzleAdapter(db, { provider: 'pg' }),
+    plugins: [
+      admin({
+        defaultRole: 'student',
+        adminRoles: ['admin'],
+      }),
+    ],
     socialProviders: {
       google: {
         clientId: env.GOOGLE_CLIENT_ID,
@@ -40,12 +47,6 @@ export function createAuth(env: Bindings, db: Db) {
     },
     user: {
       additionalFields: {
-        role: {
-          type: "string",
-          required: false,
-          defaultValue: "student",
-          input: false,
-        },
         modulesCompleted: {
           type: "number",
           required: false,
