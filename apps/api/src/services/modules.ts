@@ -7,23 +7,21 @@ import { authorize } from '../authorization'
 import type { AppAbility } from '../authorization'
 
 function sanitizeModuleSummary(mod: any) {
+  let computedXp = mod.xpReward || 0
+  if (mod.topics && Array.isArray(mod.topics)) {
+    for (const topic of mod.topics) {
+      computedXp += topic.xpReward || 0
+      if (topic.tasks && Array.isArray(topic.tasks)) {
+        for (const task of topic.tasks) {
+          computedXp += task.xp || 0
+        }
+      }
+    }
+  }
+  const { topics, ...summary } = mod
   return {
-    ...mod,
-    topics: (mod.topics || []).map((topic: any) => ({
-      id: topic.id,
-      moduleId: topic.moduleId,
-      title: topic.title,
-      orderIndex: topic.orderIndex,
-      xpReward: topic.xpReward,
-      tasks: (topic.tasks || []).map((task: any) => ({
-        id: task.id,
-        topicId: task.topicId,
-        title: task.title,
-        orderIndex: task.orderIndex,
-        xp: task.xp,
-        isCtf: task.isCtf,
-      })),
-    })),
+    ...summary,
+    xpReward: computedXp,
   }
 }
 
@@ -171,6 +169,16 @@ export async function saveModuleFull(
     }
   }
 
+  // TODO: add dedicatd column in db for xp and remove this later
+  const totalXpReward =
+
+    (modPayload.xpReward || 0) +
+    (modPayload.topics || []).reduce((acc, t) => {
+      const topicXp = t.xpReward || 0
+      const tasksXp = (t.tasks || []).reduce((tAcc, tsk) => tAcc + (tsk.xp || 0), 0)
+      return acc + topicXp + tasksXp
+    }, 0)
+
   await ModuleRepository.upsertModule(db, {
     id: modPayload.id,
     slug: modPayload.slug,
@@ -179,7 +187,7 @@ export async function saveModuleFull(
     type: modPayload.type,
     category: modPayload.category,
     isPublished: modPayload.isPublished,
-    xpReward: modPayload.xpReward,
+    xpReward: totalXpReward,
     themeColor: modPayload.themeColor,
     imageUrl: modPayload.imageUrl,
     icon: modPayload.icon,
