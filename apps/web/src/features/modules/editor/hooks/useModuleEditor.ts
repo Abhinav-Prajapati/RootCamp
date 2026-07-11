@@ -1,5 +1,6 @@
 import { nanoid } from 'nanoid';
 import { useEffect, useMemo } from 'react';
+import { toast } from 'sonner';
 
 import { useAuth } from '@/providers/auth';
 
@@ -90,7 +91,23 @@ export function useModuleEditor({ initialModule, onSave }: UseModuleEditorOption
           setSavedMod(mod);
         }
         localStorage.removeItem(DRAFT_KEY);
-      }
+        toast.success("Module saved successfully");
+      },
+      onError: (error: any) => {
+        const message = error?.message || "Failed to save module";
+        if (
+          message.toLowerCase().includes("unsafe mdx") ||
+          message.toLowerCase().includes("disallowed")
+        ) {
+          toast.error("Unsafe MDX Content Detected", {
+            description: message,
+          });
+        } else {
+          toast.error("Failed to save module", {
+            description: message,
+          });
+        }
+      },
     }
   });
 

@@ -19,7 +19,9 @@ export const saveModuleFull = async ({ mod }: SaveModuleDTO) => {
     json: mod,
   } as any);
   if (!res.ok) {
-    throw new Error('Failed to save module');
+    const errorData = (await res.json().catch(() => null)) as any;
+    const errorMessage = errorData?.error?.message || 'Failed to save module';
+    throw new Error(errorMessage);
   }
   return res.json();
 };

@@ -1,4 +1,5 @@
 import { z } from 'zod';
+import { validateMdxOnServer } from '../lib/mdx-validator';
 
 export const TaskSchema = z.object({
   id: z.string().min(1, 'Task ID is required'),
@@ -19,7 +20,20 @@ export const TaskSchema = z.object({
 export const TopicSchema = z.object({
   id: z.string().min(1, 'Topic ID is required'),
   title: z.string().min(1, 'Topic title is required').max(200),
-  content: z.string().nullable().optional(),
+  content: z
+    .string()
+    .nullable()
+    .optional()
+    .superRefine((val, ctx) => {
+      if (!val) return;
+      const { valid, errors } = validateMdxOnServer(val);
+      if (!valid) {
+        ctx.addIssue({
+          code: z.ZodIssueCode.custom,
+          message: `Unsafe MDX content: ${errors.join('; ')}`,
+        });
+      }
+    }),
   orderIndex: z.number().int().min(0).optional(),
   xpReward: z.number().int().min(0).optional().default(0),
   addTerminalByDefault: z.boolean().optional().default(false),

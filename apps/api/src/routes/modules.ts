@@ -15,7 +15,7 @@ import {
   deleteTask,
   saveModuleFull,
 } from '../services/modules'
-import { ok, created } from '../lib/response'
+import { ok, created, errorResponse } from '../lib/response'
 
 import type { AppEnv } from '../types'
 
@@ -69,7 +69,16 @@ const protectedRoutes = new Hono<AppEnv>()
     const newMod = await createDraftModule(db, user.id, ability)
     return created(c, newMod)
   })
-  .put('/:id', zValidator('json', ModulePayloadSchema), async (c) => {
+  .put(
+    '/:id',
+    zValidator('json', ModulePayloadSchema, (result, c) => {
+      if (!result.success) {
+        const firstIssue = result.error.issues[0]
+        const message = firstIssue?.message || 'Request validation failed'
+        return errorResponse(c, 400, 'VALIDATION_ERROR', message, result.error.issues)
+      }
+    }),
+    async (c) => {
     const user = c.get('user')
     const id = c.req.param('id')
     const body = c.req.valid('json')
