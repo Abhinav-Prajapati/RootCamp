@@ -19,20 +19,24 @@ import {
 import type { AppEnv } from '../types'
 
 const publicRoutes = new Hono<AppEnv>()
-  .get('/', async (c) => {
-    const db = c.get('db')
+  .get('/', async (c, next) => {
     const isPublishedOnly = c.req.query('published') === 'true'
-    const mods = isPublishedOnly
-      ? await getPublishedModules(db)
-      : await getAllModules(db)
+    if (!isPublishedOnly) {
+      return await next()
+    }
+    const db = c.get('db')
+    const mods = await getPublishedModules(db)
     return c.json(mods)
   })
-  .get('/:slug', async (c) => {
+  .get('/:slug', async (c, next) => {
     const db = c.get('db')
     const slug = c.req.param('slug')
     const mod = await getModuleBySlug(db, slug)
     if (!mod) {
       throw new NotFoundError('Module', slug)
+    }
+    if (!mod.isPublished) {
+      return await next()
     }
     return c.json(mod)
   })
@@ -40,6 +44,22 @@ const publicRoutes = new Hono<AppEnv>()
 const protectedRoutes = new Hono<AppEnv>()
   .use('*', authMiddleware)
   .use('*', abilityMiddleware)
+  .get('/', async (c) => {
+    const db = c.get('db')
+    const ability = c.get('ability')
+    const mods = await getAllModules(db, ability)
+    return c.json(mods)
+  })
+  .get('/:slug', async (c) => {
+    const db = c.get('db')
+    const ability = c.get('ability')
+    const slug = c.req.param('slug')
+    const mod = await getModuleBySlug(db, slug, ability)
+    if (!mod) {
+      throw new NotFoundError('Module', slug)
+    }
+    return c.json(mod)
+  })
   .post('/', async (c) => {
     const user = c.get('user')
     const db = c.get('db')

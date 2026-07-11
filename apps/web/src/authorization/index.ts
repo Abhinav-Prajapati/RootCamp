@@ -28,19 +28,25 @@ export function defineAbilityFor(user?: AuthUserContext | null): AppAbility {
   }
 
   // All authenticated users
-  can('read', 'Module')
+  can('read', 'Module', { isPublished: true })
+  can('create', 'Module')
+  can('read', 'Module', { createdBy: user.id })
+  can('update', 'Module', { createdBy: user.id })
+  can('delete', 'Module', { createdBy: user.id })
+
+  can('create', 'Topic')
+  can('update', 'Topic', { createdBy: user.id })
+  can('delete', 'Topic', { createdBy: user.id })
+  can('create', 'Task')
+
   can('read', 'User')
   can('update', 'User')
 
   // Creator / Admin
   if (user.role === 'creator' || user.role === 'admin') {
-    can('create', 'Module')
-    can('update', 'Module')
-    can('delete', 'Module')
-    can('create', 'Topic')
-    can('update', 'Topic')
-    can('delete', 'Topic')
-    can('create', 'Task')
+    can('manage', 'Module')
+    can('manage', 'Topic')
+    can('manage', 'Task')
   }
 
   // Admin

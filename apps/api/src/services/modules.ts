@@ -6,29 +6,52 @@ import { ModuleRepository } from '../repositories'
 import { authorize } from '../authorization'
 import type { AppAbility } from '../authorization'
 
-export async function getAllModules(db: Db) {
-  return await ModuleRepository.findAll(db, { publishedOnly: false })
+export async function getAllModules(db: Db, ability?: AppAbility) {
+  const mods = await ModuleRepository.findAll(db, { publishedOnly: false })
+  if (ability) {
+    return mods.filter((mod) => ability.can('read', { ...mod, kind: 'Module' }))
+  }
+  return mods
 }
 
 export async function getPublishedModules(db: Db) {
   return await ModuleRepository.findAll(db, { publishedOnly: true })
 }
 
-export async function getModuleBySlug(db: Db, slug: string) {
+export async function getModuleBySlug(db: Db, slug: string, ability?: AppAbility) {
   const result = await ModuleRepository.findBySlugWithDetails(db, slug)
-  return result || null
+  if (!result) return null
+  if (ability) {
+    authorize(ability, 'read', { ...result, kind: 'Module' })
+  }
+  return result
 }
 
-export async function getModuleById(db: Db, id: string) {
-  return await ModuleRepository.findModuleById(db, id)
+export async function getModuleById(db: Db, id: string, ability?: AppAbility) {
+  const mod = await ModuleRepository.findModuleById(db, id)
+  if (!mod) return null
+  if (ability) {
+    authorize(ability, 'read', { ...mod, kind: 'Module' })
+  }
+  return mod
 }
 
-export async function getTopicById(db: Db, id: string) {
-  return await ModuleRepository.findTopicById(db, id)
+export async function getTopicById(db: Db, id: string, ability?: AppAbility) {
+  const topic = await ModuleRepository.findTopicById(db, id)
+  if (!topic) return null
+  if (ability) {
+    authorize(ability, 'read', { ...topic, kind: 'Topic' })
+  }
+  return topic
 }
 
-export async function getTaskById(db: Db, id: string) {
-  return await ModuleRepository.findTaskById(db, id)
+export async function getTaskById(db: Db, id: string, ability?: AppAbility) {
+  const task = await ModuleRepository.findTaskById(db, id)
+  if (!task) return null
+  if (ability) {
+    authorize(ability, 'read', { ...task, kind: 'Task' })
+  }
+  return task
 }
 
 export async function createDraftModule(db: Db, userId: string, ability?: AppAbility) {
