@@ -1,4 +1,4 @@
-import { nanoid } from 'nanoid'
+import { generateId, generatePrefixedId } from '../lib/id'
 import type { Db } from '@rootcamp/db'
 import type { ModulePayload } from '../schemas/modules'
 import { NotFoundError } from '../lib/errors'
@@ -59,7 +59,7 @@ export async function createDraftModule(db: Db, userId: string, ability?: AppAbi
     authorize(ability, 'create', 'Module')
   }
 
-  const nano = nanoid(10).toLowerCase()
+  const nano = generateId(10)
   const newId = `module_${nano}`
   const slug = `new-module-${nano}`
 
@@ -72,7 +72,7 @@ export async function createDraftModule(db: Db, userId: string, ability?: AppAbi
     createdBy: userId,
   })
 
-  const topicId = `topic_${nanoid(10).toLowerCase()}`
+  const topicId = generatePrefixedId('topic', 10)
   const insertedTopic = await ModuleRepository.insertTopic(db, {
     id: topicId,
     moduleId: newId,
