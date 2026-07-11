@@ -73,12 +73,7 @@ export async function completeTask(
   let awardedXp = 0
   if (status === 'passed' && taskRecord.xp > 0) {
     awardedXp = taskRecord.xp
-    const userRecord = await UserRepository.findById(db, userId)
-    if (userRecord) {
-      await UserRepository.updateById(db, userId, {
-        totalXp: userRecord.totalXp + awardedXp,
-      })
-    }
+    await UserRepository.incrementXp(db, userId, awardedXp)
   }
 
   return {
@@ -140,12 +135,7 @@ export async function completeTopic(
   let awardedXp = 0
   if (topicRecord && topicRecord.xpReward && topicRecord.xpReward > 0) {
     awardedXp = topicRecord.xpReward
-    const userRecord = await UserRepository.findById(db, userId)
-    if (userRecord) {
-      await UserRepository.updateById(db, userId, {
-        totalXp: userRecord.totalXp + awardedXp,
-      })
-    }
+    await UserRepository.incrementXp(db, userId, awardedXp)
   }
 
   if (topicRecord && topicRecord.moduleId) {
@@ -163,12 +153,7 @@ export async function completeTopic(
     const allTopicsCompleted = moduleTopics.every((t) => completedTopicIds.has(t.id))
 
     if (allTopicsCompleted && moduleTopics.length > 0) {
-      const userRecord = await UserRepository.findById(db, userId)
-      if (userRecord) {
-        await UserRepository.updateById(db, userId, {
-          modulesCompleted: userRecord.modulesCompleted + 1,
-        })
-      }
+      await UserRepository.incrementModulesCompleted(db, userId)
     }
   }
 
