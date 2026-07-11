@@ -8,7 +8,7 @@ import type { ModuleData } from '../types';
 export const getModules = async (): Promise<ModuleData[]> => {
   const res = await apiClient.api.modules.$get();
   if (!res.ok) throw new Error('Failed to fetch modules');
-  const data = await res.json();
+  const data = (await res.json()) as any[];
   return (data || []).map((mod: any) => ({
     ...mod,
     topics: (mod.topics || []).sort((a: any, b: any) => a.orderIndex - b.orderIndex)

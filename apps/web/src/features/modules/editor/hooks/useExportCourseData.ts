@@ -17,7 +17,7 @@ export const useExportCourseData = () => {
         throw new Error('Failed to fetch modules');
       }
       
-      const data = await res.json();
+      const data = (await res.json()) as any[];
 
       // Format and sort the deeply nested structure
       const modules: ModuleData[] = (data || []).map((mod: any) => ({
