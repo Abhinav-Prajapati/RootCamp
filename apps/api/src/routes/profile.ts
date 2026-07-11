@@ -6,6 +6,7 @@ import { zValidator } from '@hono/zod-validator'
 import { UpdateProfileSchema } from '../schemas/profile'
 import { ValidationError } from '../lib/errors'
 import { ProfileService } from '../services/profile'
+import { ok } from '../lib/response'
 
 import type { AppEnv } from '../types'
 
@@ -22,7 +23,7 @@ const profileRoutes = app
 
     const dbUser = await ProfileService.getProfile(db, sessionUser.id, ability)
 
-    return c.json({
+    return ok(c, {
       user: {
         id: dbUser.id,
         name: dbUser.name,
@@ -58,7 +59,7 @@ const profileRoutes = app
 
     await ProfileService.updateProfile(db, sessionUser.id, updates, ability)
 
-    return c.json({
+    return ok(c, {
       success: true,
       message: 'Profile updated successfully',
       updatedFields: updates,

@@ -11,25 +11,20 @@
 
 import type { ErrorHandler } from 'hono'
 import { AppError } from '../lib/errors'
+import { errorResponse } from '../lib/response'
 
 export const globalErrorHandler: ErrorHandler = (err, c) => {
   if (err instanceof AppError) {
-    return c.json(
-      { error: { code: err.code, message: err.message } },
-      err.statusCode as any,
-    )
+    return errorResponse(c, err.statusCode as any, err.code, err.message)
   }
 
   if (err.name === 'ZodError' && 'issues' in err) {
-    return c.json(
-      {
-        error: {
-          code: 'VALIDATION_ERROR',
-          message: 'Request validation failed',
-          details: (err as any).issues,
-        },
-      },
+    return errorResponse(
+      c,
       400,
+      'VALIDATION_ERROR',
+      'Request validation failed',
+      (err as any).issues,
     )
   }
 
@@ -39,8 +34,6 @@ export const globalErrorHandler: ErrorHandler = (err, c) => {
     stack: err.stack?.split('\n').slice(0, 3).join('\n'),
   })
 
-  return c.json(
-    { error: { code: 'INTERNAL_ERROR', message: 'Internal server error' } },
-    500,
-  )
+  return errorResponse(c, 500, 'INTERNAL_ERROR', 'Internal server error')
 }
+

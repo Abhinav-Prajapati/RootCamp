@@ -12,6 +12,7 @@ import {
   getUserTaskProgress,
   getUserTopicProgress,
 } from '../services/progress'
+import { ok } from '../lib/response'
 
 import type { AppEnv } from '../types'
 
@@ -22,13 +23,13 @@ export const progressRoutes = new Hono<AppEnv>()
     const currentUser = c.get('user')
     const db = c.get('db')
     const progressMap = await getUserTaskProgress(db, currentUser.id)
-    return c.json(progressMap)
+    return ok(c, progressMap)
   })
   .get('/user/topics', async (c) => {
     const currentUser = c.get('user')
     const db = c.get('db')
     const progressMap = await getUserTopicProgress(db, currentUser.id)
-    return c.json(progressMap)
+    return ok(c, progressMap)
   })
   .post('/task/:taskId/complete', zValidator('json', CompleteTaskSchema), async (c) => {
     const currentUser = c.get('user')
@@ -42,7 +43,7 @@ export const progressRoutes = new Hono<AppEnv>()
 
     const db = c.get('db')
     const result = await completeTask(db, currentUser.id, taskId, body.status, ability)
-    return c.json(result)
+    return ok(c, result)
   })
   .post('/topic/:topicId/complete', async (c) => {
     const currentUser = c.get('user')
@@ -55,5 +56,5 @@ export const progressRoutes = new Hono<AppEnv>()
 
     const db = c.get('db')
     const result = await completeTopic(db, currentUser.id, topicId, ability)
-    return c.json(result)
+    return ok(c, result)
   })

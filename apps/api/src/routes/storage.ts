@@ -3,6 +3,7 @@ import { z } from 'zod'
 import { zValidator } from '@hono/zod-validator'
 import { authMiddleware } from '../middleware/auth'
 import { StorageService } from '../services/storage.service'
+import { ok } from '../lib/response'
 import type { AppEnv } from '../types'
 
 export const storageRouter = new Hono<AppEnv>()
@@ -24,7 +25,7 @@ storageRouter.post('/presigned-url', zValidator('json', presignedUrlSchema), asy
     folder,
   })
 
-  return c.json({
+  return ok(c, {
     presignedUrl,
     publicUrl,
   })

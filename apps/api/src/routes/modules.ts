@@ -15,6 +15,7 @@ import {
   deleteTask,
   saveModuleFull,
 } from '../services/modules'
+import { ok, created } from '../lib/response'
 
 import type { AppEnv } from '../types'
 
@@ -26,7 +27,7 @@ const publicRoutes = new Hono<AppEnv>()
     }
     const db = c.get('db')
     const mods = await getPublishedModules(db)
-    return c.json(mods)
+    return ok(c, mods)
   })
   .get('/:slug', async (c, next) => {
     const db = c.get('db')
@@ -38,7 +39,7 @@ const publicRoutes = new Hono<AppEnv>()
     if (!mod.isPublished) {
       return await next()
     }
-    return c.json(mod)
+    return ok(c, mod)
   })
 
 const protectedRoutes = new Hono<AppEnv>()
@@ -48,7 +49,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const db = c.get('db')
     const ability = c.get('ability')
     const mods = await getAllModules(db, ability)
-    return c.json(mods)
+    return ok(c, mods)
   })
   .get('/:slug', async (c) => {
     const db = c.get('db')
@@ -58,7 +59,7 @@ const protectedRoutes = new Hono<AppEnv>()
     if (!mod) {
       throw new NotFoundError('Module', slug)
     }
-    return c.json(mod)
+    return ok(c, mod)
   })
   .post('/', async (c) => {
     const user = c.get('user')
@@ -66,7 +67,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const ability = c.get('ability')
 
     const newMod = await createDraftModule(db, user.id, ability)
-    return c.json(newMod)
+    return created(c, newMod)
   })
   .put('/:id', zValidator('json', ModulePayloadSchema), async (c) => {
     const user = c.get('user')
@@ -80,7 +81,7 @@ const protectedRoutes = new Hono<AppEnv>()
 
     const db = c.get('db')
     const result = await saveModuleFull(db, user.id, body, ability)
-    return c.json(result)
+    return ok(c, result)
   })
   .delete('/:id', async (c) => {
     const db = c.get('db')
@@ -88,7 +89,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const id = c.req.param('id')
 
     await deleteModule(db, id, ability)
-    return c.json({ success: true })
+    return ok(c, { success: true })
   })
   .delete('/topics/:id', async (c) => {
     const db = c.get('db')
@@ -96,7 +97,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const id = c.req.param('id')
 
     await deleteTopic(db, id, ability)
-    return c.json({ success: true })
+    return ok(c, { success: true })
   })
   .delete('/tasks/:id', async (c) => {
     const db = c.get('db')
@@ -104,7 +105,7 @@ const protectedRoutes = new Hono<AppEnv>()
     const id = c.req.param('id')
 
     await deleteTask(db, id, ability)
-    return c.json({ success: true })
+    return ok(c, { success: true })
   })
 
 export const moduleRoutes = new Hono<AppEnv>()
