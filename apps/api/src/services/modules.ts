@@ -6,16 +6,52 @@ import { ModuleRepository } from '../repositories'
 import { authorize } from '../authorization'
 import type { AppAbility } from '../authorization'
 
+function sanitizeModuleSummary(mod: any) {
+  return {
+    ...mod,
+    topics: (mod.topics || []).map((topic: any) => ({
+      id: topic.id,
+      moduleId: topic.moduleId,
+      title: topic.title,
+      orderIndex: topic.orderIndex,
+      xpReward: topic.xpReward,
+      tasks: (topic.tasks || []).map((task: any) => ({
+        id: task.id,
+        topicId: task.topicId,
+        title: task.title,
+        orderIndex: task.orderIndex,
+        xp: task.xp,
+        isCtf: task.isCtf,
+      })),
+    })),
+  }
+}
+
+function sanitizeModuleForRead(mod: any, canEdit: boolean) {
+  if (canEdit) return mod
+  return {
+    ...mod,
+    topics: (mod.topics || []).map((topic: any) => ({
+      ...topic,
+      tasks: (topic.tasks || []).map((task: any) => {
+        const { solution, ...rest } = task
+        return rest
+      }),
+    })),
+  }
+}
+
 export async function getAllModules(db: Db, ability?: AppAbility) {
   const mods = await ModuleRepository.findAll(db, { publishedOnly: false })
-  if (ability) {
-    return mods.filter((mod) => ability.can('read', { ...mod, kind: 'Module' }))
-  }
-  return mods
+  const filtered = ability
+    ? mods.filter((mod) => ability.can('read', { ...mod, kind: 'Module' }))
+    : mods
+  return filtered.map(sanitizeModuleSummary)
 }
 
 export async function getPublishedModules(db: Db) {
-  return await ModuleRepository.findAll(db, { publishedOnly: true })
+  const mods = await ModuleRepository.findAll(db, { publishedOnly: true })
+  return mods.map(sanitizeModuleSummary)
 }
 
 export async function getModuleBySlug(db: Db, slug: string, ability?: AppAbility) {
@@ -24,7 +60,8 @@ export async function getModuleBySlug(db: Db, slug: string, ability?: AppAbility
   if (ability) {
     authorize(ability, 'read', { ...result, kind: 'Module' })
   }
-  return result
+  const canEdit = !!ability && ability.can('update', { ...result, kind: 'Module' })
+  return sanitizeModuleForRead(result, canEdit)
 }
 
 export async function getModuleById(db: Db, id: string, ability?: AppAbility) {

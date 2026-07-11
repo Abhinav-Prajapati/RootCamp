@@ -13,7 +13,7 @@ import { useNavigate, useParams } from 'react-router-dom';
 
 import { useAuth } from '@/providers/auth';
 
-import { useCreateDraftModule, useDeleteModule, useModules } from '../../api';
+import { useCreateDraftModule, useDeleteModule, useModuleBySlug, useModules } from '../../api';
 import type { ModuleData } from '../../types';
 import { useEditorUIStore } from '../store/editor-ui-store';
 
@@ -25,12 +25,24 @@ export function useCourseEditorDashboard() {
   const mod = useEditorUIStore(s => s.mod);
   const setMod = useEditorUIStore(s => s.setMod);
 
-  const { data: modules = [], isLoading: loading } = useModules();
+  const { data: modules = [], isLoading: modulesLoading } = useModules();
+  const { data: moduleRawData, isLoading: detailLoading } = useModuleBySlug({
+    slug: slug || '',
+    queryConfig: {
+      enabled: !!slug,
+    },
+  });
+
+  const loading = modulesLoading || (!!slug && detailLoading);
 
   const editingModule = useMemo(() => {
-    if (!slug || modules.length === 0) return null;
-    return modules.find(m => m.slug === slug) ?? null;
-  }, [slug, modules]);
+    if (!slug || !moduleRawData) return null;
+    const { modData, topicsData } = moduleRawData;
+    return {
+      ...modData,
+      topics: topicsData || [],
+    };
+  }, [slug, moduleRawData]);
 
   useEffect(() => {
     if (editingModule) {
