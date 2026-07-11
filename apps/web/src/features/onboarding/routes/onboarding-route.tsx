@@ -7,13 +7,13 @@ import { Button } from '@/components/ui/button';
 import { MagicCard } from '@/components/ui/magic-card';
 import { useAuth } from '@/providers/auth';
 import { cn } from '@/lib/utils';
-import { useUpdateOnboardingInfo } from '../api/update-onboarding-info';
+import { useUpdateOnboardingInfo, type UpdateOnboardingInfoDTO } from '../api/update-onboarding-info';
 
 export const OnboardingRoute = () => {
   const { user, loading } = useAuth();
   const navigate = useNavigate();
   const [step, setStep] = useState(1);
-  const [experience, setExperience] = useState('');
+  const [experience, setExperience] = useState<UpdateOnboardingInfoDTO['linuxExperience'] | ''>('');
   const [goal, setGoal] = useState('');
 
   const updateOnboarding = useUpdateOnboardingInfo({
@@ -30,7 +30,7 @@ export const OnboardingRoute = () => {
 
   const handleNext = () => {
     if (step === 1 && experience) setStep(2);
-    else if (step === 2 && goal) {
+    else if (step === 2 && goal && experience) {
       updateOnboarding.mutate({
         linuxExperience: experience,
         primaryGoal: goal
@@ -81,11 +81,11 @@ export const OnboardingRoute = () => {
               <div className="space-y-6 animate-in fade-in slide-in-from-right-8 duration-300">
                 <h2 className="text-xl font-semibold text-foreground">What is your current Linux experience?</h2>
                 <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
-                  {[
-                    { id: 'beginner', label: 'Absolute Beginner', desc: 'Never touched a terminal', icon: BookOpen },
-                    { id: 'intermediate', label: 'Intermediate', desc: 'Knows some commands', icon: TerminalSquare },
-                    { id: 'advanced', label: 'Advanced', desc: 'Sysadmin / DevOps', icon: Cpu }
-                  ].map((lvl) => (
+                  {([
+                    { id: 'beginner' as const, label: 'Absolute Beginner', desc: 'Never touched a terminal', icon: BookOpen },
+                    { id: 'intermediate' as const, label: 'Intermediate', desc: 'Knows some commands', icon: TerminalSquare },
+                    { id: 'advanced' as const, label: 'Advanced', desc: 'Sysadmin / DevOps', icon: Cpu }
+                  ]).map((lvl) => (
                     <button
                       key={lvl.id}
                       onClick={() => setExperience(lvl.id)}

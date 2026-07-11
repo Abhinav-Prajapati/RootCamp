@@ -4,7 +4,7 @@ import type { MutationConfig } from '@/lib/react-query';
 import { apiClient } from '@/lib/api-client';
 
 export type UpdateOnboardingInfoDTO = {
-  linuxExperience: string;
+  linuxExperience: 'none' | 'beginner' | 'intermediate' | 'advanced';
   primaryGoal: string;
 };
 

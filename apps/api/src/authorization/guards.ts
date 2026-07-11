@@ -1,4 +1,3 @@
-import { ForbiddenError as CaslForbiddenError } from '@casl/ability'
 import { ForbiddenError } from '../lib/errors'
 import type { AppAbility } from './abilities'
 import type { AppSubjects } from './subjects'
