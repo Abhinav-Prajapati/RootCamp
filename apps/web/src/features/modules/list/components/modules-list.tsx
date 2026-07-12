@@ -68,23 +68,9 @@ export const ModulesList = () => {
   return (
     <div className="w-full">
       {/* Controls Bar */}
-      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between pb-6 border-b border-border/20">
-        <div className="flex flex-1 flex-wrap items-center gap-3">
-          <div className="relative max-w-md flex-1 min-w-[240px]">
-            <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
-            <Input
-              ref={searchInputRef}
-              placeholder="Search modules..."
-              value={searchQuery}
-              onChange={(e) => setSearchQuery(e.target.value)}
-              className="pl-9 pr-9 bg-transparent border-border focus-visible:ring-ring text-foreground placeholder:text-muted-foreground"
-              aria-label="Search modules"
-            />
-            <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden h-5 select-none items-center rounded border border-border/60 bg-muted/60 px-1.5 font-mono text-xs font-medium text-muted-foreground sm:flex">
-              /
-            </kbd>
-          </div>
-
+      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center pb-6 border-b border-border/20">
+        {/* Left: dropdowns */}
+        <div className="flex flex-shrink-0 items-center gap-3">
           <DropdownMenu>
             <DropdownMenuTrigger asChild>
               <Button variant="outline" className="gap-2">
@@ -135,6 +121,22 @@ export const ModulesList = () => {
             </Button>
           )}
         </div>
+
+        {/* Right: search takes remaining width */}
+        <div className="relative flex-1">
+          <Search className="absolute left-3 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground pointer-events-none" />
+          <Input
+            ref={searchInputRef}
+            placeholder="Search modules..."
+            value={searchQuery}
+            onChange={(e) => setSearchQuery(e.target.value)}
+            className="w-full pl-9 pr-9 bg-transparent border-border focus-visible:ring-ring text-foreground placeholder:text-muted-foreground"
+            aria-label="Search modules"
+          />
+          <kbd className="pointer-events-none absolute right-2.5 top-1/2 -translate-y-1/2 hidden h-5 select-none items-center rounded border border-border/60 bg-muted/60 px-1.5 font-mono text-xs font-medium text-muted-foreground sm:flex">
+            /
+          </kbd>
+        </div>
       </div>
 
       {/* Modules Grid */}
@@ -142,20 +144,6 @@ export const ModulesList = () => {
         {dynamicSections.map((section, sectionIdx) => (
           <BlurFade key={section.name} delay={0.1 + sectionIdx * 0.1}>
             <section className="relative">
-              <div className="mb-6 flex items-center justify-between border-b border-border/30 pb-4 relative overflow-hidden">
-
-                <div className="flex items-center gap-3">
-                  <div className="h-5 w-1 rounded-full bg-foreground/70" />
-                  <h2 className="font-mono text-xs sm:text-sm font-semibold tracking-[0.2em] text-foreground uppercase">
-                    {section.name}
-                  </h2>
-                </div>
-                <div className="flex items-center gap-6 text-xs font-mono font-medium">
-                  <span className="text-muted-foreground tabular-nums uppercase">
-                    {section.modules.length} Modules
-                  </span>
-                </div>
-              </div>
 
               <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
                 {section.modules.map((module) => (
