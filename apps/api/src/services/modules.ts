@@ -7,21 +7,23 @@ import { authorize } from '../authorization'
 import type { AppAbility } from '../authorization'
 
 function sanitizeModuleSummary(mod: any) {
-  let computedXp = mod.xpReward || 0
-  if (mod.topics && Array.isArray(mod.topics)) {
-    for (const topic of mod.topics) {
-      computedXp += topic.xpReward || 0
-      if (topic.tasks && Array.isArray(topic.tasks)) {
-        for (const task of topic.tasks) {
-          computedXp += task.xp || 0
-        }
-      }
-    }
-  }
-  const { topics, ...summary } = mod
   return {
-    ...summary,
-    xpReward: computedXp,
+    ...mod,
+    topics: (mod.topics || []).map((topic: any) => ({
+      id: topic.id,
+      moduleId: topic.moduleId,
+      title: topic.title,
+      orderIndex: topic.orderIndex,
+      xpReward: topic.xpReward,
+      tasks: (topic.tasks || []).map((task: any) => ({
+        id: task.id,
+        topicId: task.topicId,
+        title: task.title,
+        orderIndex: task.orderIndex,
+        xp: task.xp,
+        isCtf: task.isCtf,
+      })),
+    })),
   }
 }
 
