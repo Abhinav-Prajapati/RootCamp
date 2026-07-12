@@ -1,0 +1,74 @@
+{
+  "schemaVersion": 2,
+  "generatedAt": "2026-07-12T09:15:00Z",
+  "title": "Design System: RootCamp",
+  "extensions": {
+    "colorMeta": {
+      "primary": { "role": "primary", "displayName": "Chalk White", "canonical": "oklch(0.922 0 0)", "tonalRamp": ["#1e1e1e", "#3a3a3a", "#5e5e5e", "#888888", "#a3a3a3", "#c4c4c4", "#eaeaea", "#ffffff"] },
+      "background": { "role": "neutral", "displayName": "Obsidian Canvas", "canonical": "oklch(0.145 0 0)", "tonalRamp": ["#0a0a0a", "#121212", "#1a1a1a", "#242424", "#2b2b2b", "#3d3d3d", "#525252", "#6e6e6e"] },
+      "muted": { "role": "secondary", "displayName": "Surface Charcoal", "canonical": "oklch(0.269 0 0)", "tonalRamp": ["#141414", "#1f1f1f", "#2b2b2b", "#383838", "#454545", "#5c5c5c", "#787878", "#9c9c9c"] }
+    },
+    "typographyMeta": {
+      "display": { "displayName": "Display Hero", "purpose": "Hero headlines and major page anchors." },
+      "label": { "displayName": "Monospace Technical Label", "purpose": "Terminal kickers, status badges, and technical metadata." }
+    },
+    "shadows": [
+      { "name": "focus-ring", "value": "0 0 0 2px #7d7d7d", "purpose": "Accessible keyboard focus highlight." }
+    ],
+    "motion": [
+      { "name": "ease-standard", "value": "cubic-bezier(0.16, 1, 0.3, 1)", "purpose": "Smooth exponential ease out for interactive hover feedback." }
+    ],
+    "breakpoints": [
+      { "name": "sm", "value": "640px" },
+      { "name": "md", "value": "768px" },
+      { "name": "lg", "value": "1024px" },
+      { "name": "xl", "value": "1280px" }
+    ]
+  },
+  "components": [
+    {
+      "name": "Primary Button",
+      "kind": "button",
+      "refersTo": "button-primary",
+      "description": "Primary high-contrast CTA button for core actions.",
+      "html": "<button class=\"ds-btn-primary\">Start Learning</button>",
+      "css": ".ds-btn-primary { background: #eaeaea; color: #1e1e1e; padding: 8px 24px; font-family: 'Geist', sans-serif; font-weight: 500; font-size: 14px; border: 1px solid #eaeaea; border-radius: 8px; cursor: pointer; transition: background 0.2s, transform 0.15s; } .ds-btn-primary:hover { background: #ffffff; transform: translateY(-1px); } .ds-btn-primary:focus-visible { outline: 2px solid #7d7d7d; outline-offset: 2px; }"
+    },
+    {
+      "name": "Terminal Card",
+      "kind": "card",
+      "refersTo": "card-terminal",
+      "description": "Interactive command lab window or container.",
+      "html": "<div class=\"ds-terminal-card\"><div class=\"ds-terminal-header\"><span>lab@rootcamp: ~</span></div><div class=\"ds-terminal-body\">$ uname -a</div></div>",
+      "css": ".ds-terminal-card { background: #121212; border: 1px solid rgba(255, 255, 255, 0.1); border-radius: 12px; overflow: hidden; font-family: 'Geist Mono', monospace; } .ds-terminal-header { background: #1f1f1f; padding: 10px 16px; font-size: 12px; color: #a3a3a3; border-bottom: 1px solid rgba(255, 255, 255, 0.08); } .ds-terminal-body { padding: 20px 16px; color: #eaeaea; font-size: 14px; line-height: 1.6; }"
+    }
+  ],
+  "narrative": {
+    "northStar": "The Obsidian Terminal",
+    "overview": "RootCamp's design system embodies the focus, precision, and tactile clarity of a modern developer command center. Built on a deep dark canvas (#121212) anchored by crisp chalk-white text (#EAEAEA), it merges magazine-grade editorial typography (Geist) with sharp monospace precision (Geist Mono).",
+    "keyCharacteristics": [
+      "Terminal-Native High Contrast",
+      "Precision Typography",
+      "Tactile Restraint",
+      "Zero Decorative Fluff"
+    ],
+    "rules": [
+      { "name": "The Functional Accent Rule", "body": "Accent colors appear only as informative feedback (status, active state, completion, error) or singular primary CTAs. Decorative colored gradients behind standard text are strictly forbidden.", "section": "colors" },
+      { "name": "The Monospace Purpose Rule", "body": "Monospace font (Geist Mono) is reserved for code, command execution, environment parameters, and technical badges. Never use monospace for extended prose paragraphs.", "section": "typography" },
+      { "name": "The Flat-By-Default Rule", "body": "Surfaces are flat at rest. Never pair heavy drop shadows with 1px borders on standard cards or buttons.", "section": "elevation" }
+    ],
+    "dos": [
+      "Do maintain strict 4.5:1 contrast for body text against dark backgrounds.",
+      "Do use Geist Mono for all terminal commands, file paths, and environment output.",
+      "Do keep cards and panels structured with clean 1px borders (border-border/50) and deliberate padding.",
+      "Do cap prose line lengths at 65–75ch so instructions remain comfortable to read."
+    ],
+    "donts": [
+      "Don't use gamified badges, loud neon cyber accents, or gimmicky visual tropes.",
+      "Don't use gradient text (background-clip: text) on body copy or standard interactive elements.",
+      "Don't use side-stripe borders (border-left greater than 1px colored accent) on cards or callouts.",
+      "Don't use border-radius greater than 16px (24px+ / 32px+) on standard cards or content sections.",
+      "Don't use decorative grid backgrounds or sketchy hand-drawn illustrations."
+    ]
+  }
+}
