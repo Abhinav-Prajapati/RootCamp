@@ -78,7 +78,7 @@ export const ModulesList = () => {
         </p>
       </div>
 
-      <div className="mb-8 flex flex-col gap-3 sm:flex-row sm:items-center">
+      <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center">
         {/* Left: dropdowns */}
         <div className="flex flex-shrink-0 items-center gap-3">
           <DropdownMenu>
@@ -150,25 +150,10 @@ export const ModulesList = () => {
       </div>
 
       {/* Modules Grid */}
-      <div className="space-y-14">
+      <div className="space-y-6">
         {dynamicSections.map((section, sectionIdx) => (
           <BlurFade key={section.name} delay={0.1 + sectionIdx * 0.1}>
             <section>
-              {/* Section header — only render when there are multiple sections or a meaningful name */}
-              {section.name && section.name !== "ALL" && (
-                <div className="flex items-center gap-4 mb-5">
-                  <span className="font-mono text-[10px] font-bold tracking-[0.12em] uppercase text-muted-foreground shrink-0">
-                    {section.name}
-                  </span>
-                  <div className="h-px flex-1 bg-border/60" />
-                  {section.totalXp > 0 && (
-                    <span className="font-mono text-[10px] font-medium text-muted-foreground/70 shrink-0 tabular-nums">
-                      {section.totalXp} XP
-                    </span>
-                  )}
-                </div>
-              )}
-
               <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
                 {section.modules.map((module) => (
                   <Link
