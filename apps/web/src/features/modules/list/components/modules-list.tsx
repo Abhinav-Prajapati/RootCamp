@@ -68,7 +68,17 @@ export const ModulesList = () => {
   return (
     <div className="w-full">
       {/* Controls Bar */}
-      <div className="mb-10 flex flex-col gap-4 sm:flex-row sm:items-center pb-6 border-b border-border/20">
+      {/* Page Header */}
+      <div className="mb-6 text-center">
+        <h1 className="text-3xl font-semibold tracking-tight text-foreground mb-1.5">
+          All Modules
+        </h1>
+        <p className="text-sm text-muted-foreground">
+          A catalog of all the hands-on Linux modules that RootCamp offers
+        </p>
+      </div>
+
+      <div className="mb-2 flex flex-col gap-4 sm:flex-row sm:items-center pb-2">
         {/* Left: dropdowns */}
         <div className="flex flex-shrink-0 items-center gap-3">
           <DropdownMenu>
@@ -140,12 +150,12 @@ export const ModulesList = () => {
       </div>
 
       {/* Modules Grid */}
-      <div className="space-y-12">
+      <div className="space-y-6">
         {dynamicSections.map((section, sectionIdx) => (
           <BlurFade key={section.name} delay={0.1 + sectionIdx * 0.1}>
             <section className="relative">
 
-              <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {section.modules.map((module) => (
                   <Link
                     key={module.id}
