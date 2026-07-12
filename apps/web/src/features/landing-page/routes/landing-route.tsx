@@ -4,12 +4,10 @@ import { useAuth } from "@/providers/auth";
 import { useAuthModal } from "@/features/auth/store/auth-modal";
 
 import { Navbar } from "@/components/navbar";
-import { AnimatedShinyText } from "@/components/ui/animated-shiny-text";
 import { BlurFade } from "@/components/ui/blur-fade";
 import { BorderBeam } from "@/components/ui/border-beam";
 import { DotPattern } from "@/components/ui/dot-pattern";
 import { InteractiveHoverButton } from "@/components/ui/interactive-hover-button";
-import { Meteors } from "@/components/ui/meteors";
 import { TypingAnimation } from "@/components/ui/typing-animation";
 import { cn } from "@/lib/utils";
 
@@ -26,33 +24,32 @@ export default function RootCampLanding() {
     <div className="min-h-screen text-foreground font-sans overflow-x-hidden relative">
       {/* ── Background layers ── */}
       <DotPattern
-        className="fixed inset-0 z-0 opacity-30 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"
-        width={20}
-        height={20}
+        className="fixed inset-0 z-0 opacity-20 [mask-image:radial-gradient(ellipse_at_center,transparent_20%,black)]"
+        width={24}
+        height={24}
         cr={1}
       />
-      <Meteors number={12} />
 
       {/* ── Navbar ── */}
       <Navbar />
 
       {/* ── Hero Content ── */}
-      <main className="container mx-auto px-4 sm:px-6 flex flex-col items-center pt-48 pb-20 relative z-10">
+      <main className="container mx-auto px-4 sm:px-6 lg:px-8 flex flex-col items-center pt-32 sm:pt-40 md:pt-48 pb-16 sm:pb-20 relative z-10">
 
         {/* Tagline Badge */}
         <BlurFade delay={0.1}>
-          <div className="group mb-8 inline-flex items-center rounded-full border border-border/60 bg-muted/40 px-5 py-2 text-sm backdrop-blur-sm transition-all hover:border-border hover:bg-muted/60">
-            <AnimatedShinyText className="text-muted-foreground text-xs font-medium tracking-widest uppercase">
+          <div className="group mb-6 sm:mb-8 inline-flex items-center rounded-full border border-border/50 bg-muted/30 px-4 sm:px-5 py-1.5 sm:py-2 text-xs sm:text-sm backdrop-blur-sm transition-all hover:border-border hover:bg-muted/50">
+            <span className="text-muted-foreground font-mono text-[11px] sm:text-xs font-medium tracking-widest uppercase">
               Zero Configuration Required
-            </AnimatedShinyText>
+            </span>
           </div>
         </BlurFade>
 
         {/* Hero Headline */}
         <BlurFade delay={0.2}>
-          <h1 className="text-4xl md:text-6xl font-bold text-center text-foreground mb-6 tracking-tight leading-[1.1]">
+          <h1 className="text-3xl sm:text-5xl md:text-6xl font-bold text-center text-foreground mb-4 sm:mb-6 tracking-tight leading-[1.12]">
             Real Linux environments.<br />
-            <span className="text-transparent bg-clip-text bg-gradient-to-r from-neutral-100 to-neutral-400">
+            <span className="text-neutral-300 font-normal">
               Right in your browser.
             </span>
           </h1>
@@ -60,17 +57,17 @@ export default function RootCampLanding() {
 
         {/* Subtitle */}
         <BlurFade delay={0.3}>
-          <p className="text-muted-foreground text-lg md:text-xl text-center max-w-2xl mb-16">
+          <p className="text-muted-foreground text-base sm:text-lg md:text-xl text-center max-w-2xl mb-10 sm:mb-14 px-2">
             Ditch the heavy virtual machines and cloud servers. RootCamp boots a full terminal instantly via WebAssembly so you can focus on learning, not configuring.
           </p>
         </BlurFade>
 
         {/* CTA Button */}
         <BlurFade delay={0.4}>
-          <div className="flex justify-center mb-10">
+          <div className="flex justify-center mb-10 sm:mb-12">
             <InteractiveHoverButton
               onClick={() => navigate('/modules')}
-              className="px-6 py-2 text-lg font-medium"
+              className="px-6 py-2.5 text-base sm:text-lg font-medium"
             >
               Start Learning for Free
             </InteractiveHoverButton>
@@ -78,11 +75,11 @@ export default function RootCampLanding() {
         </BlurFade>
 
         {/* Terminal Window */}
-        <BlurFade delay={0.5}>
-          <div className="w-[50vw] relative aspect-video">
+        <BlurFade delay={0.5} className="w-full flex justify-center">
+          <div className="w-full sm:w-[92vw] md:w-[84vw] lg:w-[78vw] xl:w-[68vw] max-w-[1200px] relative">
             <div
               className={cn(
-                "w-full h-full relative overflow-hidden rounded-xl",
+                "w-full relative overflow-hidden rounded-xl",
                 "border border-border/50 bg-black/60 backdrop-blur-xl",
                 "shadow-2xl shadow-black/40"
               )}
@@ -91,27 +88,31 @@ export default function RootCampLanding() {
               <BorderBeam
                 size={200}
                 duration={10}
-                colorFrom="#9E7AFF"
-                colorTo="#FE8BBB"
+                colorFrom="#EAEAEA"
+                colorTo="#525252"
                 borderWidth={1.5}
               />
 
-              <div className="p-6 flex flex-col font-mono text-sm md:text-base h-full">
+              <div className="p-5 sm:p-6 lg:p-10 flex flex-col font-mono text-xs sm:text-sm md:text-base min-h-[360px] sm:min-h-[440px] lg:min-h-[540px] xl:min-h-[620px]">
                 {/* Terminal Header */}
-                <div className="flex items-center justify-between border-b border-border/30 pb-4 mb-4">
-                  <div className="flex gap-2">
-                    <div className="w-3 h-3 rounded-full bg-red-500/70"></div>
-                    <div className="w-3 h-3 rounded-full bg-yellow-500/70"></div>
-                    <div className="w-3 h-3 rounded-full bg-green-500/70"></div>
+                <div className="flex items-center justify-between border-b border-border/30 pb-3 sm:pb-4 mb-5 lg:mb-8">
+                  <div className="flex gap-1.5 sm:gap-2">
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-neutral-600 hover:bg-neutral-400 transition-colors"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-neutral-600 hover:bg-neutral-400 transition-colors"></div>
+                    <div className="w-2.5 h-2.5 sm:w-3 sm:h-3 rounded-full bg-neutral-600 hover:bg-neutral-400 transition-colors"></div>
                   </div>
-                  <div className="text-muted-foreground text-xs tracking-wider">ROOT@ROOTCAMP:~</div>
+                  <div className="text-muted-foreground text-[10px] sm:text-xs tracking-wider">ROOT@ROOTCAMP:~</div>
                 </div>
 
                 {/* Terminal Content */}
-                <div className="text-neutral-300 leading-relaxed flex-1 overflow-hidden">
-                  <div className="flex gap-4">
-                    <div className="hidden sm:block text-[#1793d1] whitespace-pre">
-                      {`           .
+                <div className="text-neutral-300 leading-relaxed overflow-x-auto flex-1 flex flex-col justify-between">
+                  <div>
+                    <div className="text-muted-foreground/70 text-xs sm:text-sm lg:text-base mb-4 sm:mb-6">
+                      <span className="text-teal-400">root@rootcamp:~#</span> neofetch
+                    </div>
+                    <div className="flex gap-6 sm:gap-8 lg:gap-14 items-center sm:items-start">
+                      <div className="hidden sm:block text-[#1793d1] whitespace-pre text-xs md:text-sm lg:text-base shrink-0">
+                        {`           .
           / \\
          /   \\
         /^.   \\
@@ -119,23 +120,24 @@ export default function RootCampLanding() {
       /  (   )  \\
      / _.~   ~._ \\
     /.^         ^.\\`}
-                    </div>
-                    <div className="flex flex-col justify-center">
-                      <div><span className="text-neutral-100 font-bold">root</span>@<span className="text-neutral-100 font-bold">rootcamp</span></div>
-                      <div className="text-border">-------------------</div>
-                      <div><span className="text-neutral-100 font-bold">OS:</span> Arch Linux (x86 32)</div>
-                      <div><span className="text-neutral-100 font-bold">Host:</span> Browser WASM Engine</div>
-                      <div><span className="text-neutral-100 font-bold">Kernel:</span> 6.6.0-rootcamp-custom</div>
-                      <div><span className="text-neutral-100 font-bold">Uptime:</span> 42 mins</div>
-                      <div><span className="text-neutral-100 font-bold">Packages:</span> 404 (pacman)</div>
-                      <div><span className="text-neutral-100 font-bold">Shell:</span> zsh 5.9</div>
+                      </div>
+                      <div className="flex flex-col justify-center text-xs sm:text-sm md:text-base lg:text-lg space-y-1">
+                        <div><span className="text-neutral-100 font-bold">root</span>@<span className="text-neutral-100 font-bold">rootcamp</span></div>
+                        <div className="text-border">-------------------</div>
+                        <div><span className="text-neutral-100 font-bold">OS:</span> Arch Linux (x86 32)</div>
+                        <div><span className="text-neutral-100 font-bold">Host:</span> Browser WASM Engine</div>
+                        <div><span className="text-neutral-100 font-bold">Kernel:</span> 6.6.0-rootcamp-custom</div>
+                        <div><span className="text-neutral-100 font-bold">Uptime:</span> 42 mins</div>
+                        <div><span className="text-neutral-100 font-bold">Packages:</span> 404 (pacman)</div>
+                        <div><span className="text-neutral-100 font-bold">Shell:</span> zsh 5.9</div>
+                      </div>
                     </div>
                   </div>
-                  <div className="mt-6 flex items-center">
-                    <span className="text-green-400">root@rootcamp:~#</span>
+                  <div className="mt-8 lg:mt-12 flex items-center flex-wrap gap-2 pt-4 border-t border-border/20">
+                    <span className="text-teal-400 font-mono text-xs sm:text-sm lg:text-base">root@rootcamp:~#</span>
                     <TypingAnimation
                       words={["ls -la /modules", "cat README.md", "systemctl status", "whoami"]}
-                      className="ml-2 text-neutral-200 text-sm"
+                      className="text-neutral-200 text-xs sm:text-sm lg:text-base font-mono"
                       duration={80}
                       deleteSpeed={40}
                       pauseDelay={2000}
@@ -151,7 +153,7 @@ export default function RootCampLanding() {
 
         {/* Footer */}
         <BlurFade delay={0.6}>
-          <div className="text-center text-muted-foreground mt-24 text-sm tracking-wide">
+          <div className="text-center text-muted-foreground mt-16 sm:mt-24 text-xs sm:text-sm tracking-wide">
             Powered by WASM & v86 ∙ Deployed by{" "}
             <a
               href="https://github.com/Abhinav-Prajapati"
