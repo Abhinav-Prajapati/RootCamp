@@ -59,10 +59,10 @@ export function LabTaskItem({
   }, [isFailed, task.id, updateTaskStatus]);
 
   const borderStyle = isPassed
-    ? "border-emerald-500/40 bg-emerald-500/[0.03]"
+    ? "border-emerald-500/40 bg-emerald-500/[0.04]"
     : isFailed
-      ? "border-rose-500/40 bg-rose-500/[0.03]"
-      : "border-border/50 bg-card/40";
+      ? "border-rose-500/40 bg-rose-500/[0.04]"
+      : "border-border/50 bg-card/40 hover:border-teal-500/30";
 
   return (
     <AccordionItem
@@ -73,11 +73,11 @@ export function LabTaskItem({
         <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pr-2 sm:pr-4 gap-2 text-left">
           <div className="flex items-center gap-2.5 min-w-0">
             {task.isCtf ? (
-              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-rose-500/30 bg-rose-500/10 text-rose-300 shrink-0">
+              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-rose-500/40 bg-rose-500/15 text-rose-300 shadow-[0_0_10px_rgba(225,85,84,0.15)] shrink-0">
                 CTF
               </span>
             ) : (
-              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-border/40 bg-muted/40 text-muted-foreground shrink-0">
+              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-cyan-500/30 bg-cyan-500/10 text-cyan-300 shrink-0">
                 TASK
               </span>
             )}
@@ -91,7 +91,11 @@ export function LabTaskItem({
             </span>
           </div>
           {task.xp > 0 && (
-            <span className="font-mono tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted/50 border border-border/40 text-muted-foreground shrink-0 self-start sm:self-center">
+            <span className={`font-mono tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full border shrink-0 self-start sm:self-center ${
+              isPassed
+                ? 'bg-emerald-500/10 border-emerald-500/30 text-emerald-300'
+                : 'bg-amber-500/10 border-amber-500/30 text-amber-300'
+            }`}>
               +{task.xp} XP
             </span>
           )}
@@ -146,7 +150,7 @@ export function LabTaskItem({
                   <Button
                     variant="default"
                     size="sm"
-                    className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm"
+                    className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-[0_0_15px_rgba(16,185,129,0.25)]"
                     onClick={() => setActiveTopicIndex((i: number) => i + 1)}
                   >
                     Next Topic <ChevronRight className="ml-2 size-4" />
@@ -159,7 +163,7 @@ export function LabTaskItem({
                   variant="default"
                   size="sm"
                   onClick={() => runTest(task)}
-                  className="shadow-sm transition-all duration-200"
+                  className="bg-teal-500/15 hover:bg-teal-500/25 text-teal-300 border border-teal-500/35 shadow-sm transition-all duration-200"
                 >
                   <Play className="mr-2 size-4" /> Check Solution
                 </Button>

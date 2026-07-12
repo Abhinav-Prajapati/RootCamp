@@ -232,6 +232,7 @@ interface TerminalProps {
   title?: React.ReactNode
   action?: React.ReactNode
   asPre?: boolean
+  isActive?: boolean
 }
 
 export const Terminal = ({
@@ -242,6 +243,7 @@ export const Terminal = ({
   title,
   action,
   asPre = true,
+  isActive = false,
 }: TerminalProps) => {
   const containerRef = useRef<HTMLDivElement | null>(null)
   const isInView = useInView(containerRef, {
@@ -281,13 +283,13 @@ export const Terminal = ({
         className
       )}
     >
-      <div className="border-border flex flex-col border-b px-4 py-2 bg-muted/20">
+      <div className="border-white/10 flex flex-col border-b px-3 py-1.5 bg-[#141414]">
         <div className="flex flex-row items-center justify-between">
-          <div className="flex items-center gap-4">
-            <div className="flex flex-row gap-x-2">
-              <div className="h-2.5 w-2.5 rounded-full bg-red-500"></div>
-              <div className="h-2.5 w-2.5 rounded-full bg-yellow-500"></div>
-              <div className="h-2.5 w-2.5 rounded-full bg-green-500"></div>
+          <div className="flex items-center gap-3">
+            <div className="flex flex-row gap-x-1.5">
+              <div className={cn("h-2 w-2 rounded-full transition-colors duration-300", isActive ? "bg-rose-500/80 shadow-[0_0_6px_rgba(244,63,94,0.5)]" : "bg-white/20")} />
+              <div className={cn("h-2 w-2 rounded-full transition-colors duration-300", isActive ? "bg-amber-500/80 shadow-[0_0_6px_rgba(245,158,11,0.5)]" : "bg-white/20")} />
+              <div className={cn("h-2 w-2 rounded-full transition-colors duration-300", isActive ? "bg-emerald-500/80 shadow-[0_0_6px_rgba(16,185,129,0.5)]" : "bg-white/20")} />
             </div>
             {title && <div>{title}</div>}
           </div>

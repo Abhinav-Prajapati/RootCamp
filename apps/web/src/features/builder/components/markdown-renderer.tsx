@@ -4,7 +4,7 @@ import { evaluate } from '@mdx-js/mdx';
 import remarkGfm from "remark-gfm";
 import { Prism as SyntaxHighlighter } from 'react-syntax-highlighter';
 import { vscDarkPlus } from 'react-syntax-highlighter/dist/esm/styles/prism';
-import { AlertCircle, Terminal as TerminalIcon, Check, Copy } from "lucide-react";
+import { AlertCircle, Check, Copy } from "lucide-react";
 import { Tree } from "@/components/ui/file-tree";
 import { Alert, AlertDescription, AlertTitle } from "@/components/ui/alert";
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from "@/components/ui/card";
@@ -23,18 +23,21 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
   };
 
   return (
-    <div className="border border-indigo-500/20 overflow-hidden bg-black/40 backdrop-blur-sm rounded-lg my-4 shadow-[0_0_15px_rgba(99,102,241,0.05)] relative group">
-      <div className="bg-indigo-500/10 px-4 py-1 border-b border-indigo-500/20 flex items-center justify-between">
-        <div className="flex items-center gap-2">
-          <TerminalIcon className="w-3.5 h-3.5 text-indigo-400" />
-          <span className="text-xs font-mono text-indigo-300">{language}</span>
-        </div>
+    <div className="border border-white/10 overflow-hidden bg-[#0C0C0C] rounded-xl my-5 shadow-xl relative group">
+      <div className="bg-[#141414] px-3.5 py-1.5 border-b border-white/10 flex items-center justify-between">
+        <span className="text-xs font-mono text-muted-foreground lowercase tracking-wide">
+          {language || 'bash'}
+        </span>
         <button
           onClick={handleCopy}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider bg-indigo-500/20 hover:bg-indigo-500/40 px-2 py-1 rounded-md cursor-pointer"
+          className={`opacity-0 group-hover:opacity-100 transition-all flex items-center gap-1.5 font-mono text-xs px-2 py-0.5 rounded cursor-pointer ${
+            copied
+              ? 'text-emerald-400'
+              : 'text-muted-foreground hover:text-foreground'
+          }`}
         >
-          {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
-          {copied ? "Copied" : "Copy"}
+          {copied ? <Check className="size-3 text-emerald-400" /> : <Copy className="size-3" />}
+          {copied ? "copied" : "copy"}
         </button>
       </div>
       <SyntaxHighlighter
@@ -90,24 +93,32 @@ export function Col({ children }: { children: React.ReactNode }) {
 }
 
 export function CustomAlert({ variant = "default", title, children }: { variant?: "default" | "destructive", title?: string, children: React.ReactNode }) {
+  const isDestructive = variant === "destructive";
   return (
-    <Alert variant={variant} className="my-4">
-      <AlertCircle className="h-4 w-4" />
-      <AlertTitle>{title || "Note"}</AlertTitle>
-      <AlertDescription>{children}</AlertDescription>
+    <Alert
+      variant={variant}
+      className={`my-5 rounded-xl border ${
+        isDestructive
+          ? "border-rose-500/40 bg-rose-500/10 text-rose-200 shadow-[0_0_15px_rgba(225,85,84,0.1)]"
+          : "border-teal-500/35 bg-teal-500/[0.07] text-teal-100 shadow-[0_0_15px_rgba(20,184,166,0.08)]"
+      }`}
+    >
+      <AlertCircle className={`h-4 w-4 ${isDestructive ? "text-rose-400" : "text-teal-400"}`} />
+      <AlertTitle className="font-semibold">{title || "Note"}</AlertTitle>
+      <AlertDescription className="text-sm leading-relaxed opacity-95">{children}</AlertDescription>
     </Alert>
   );
 }
 
 export function CustomCard({ title, description, children }: { title?: string, description?: string, children: React.ReactNode }) {
   return (
-    <Card className="h-full flex flex-col bg-black/40 backdrop-blur-sm border border-white/10 shadow-xl overflow-hidden my-4">
+    <Card className="h-full flex flex-col bg-card/40 backdrop-blur-md border border-white/10 hover:border-teal-500/30 transition-all duration-200 rounded-xl shadow-lg overflow-hidden my-5">
       <CardHeader>
-        <CardTitle>{title || "Card"}</CardTitle>
-        {description && <CardDescription>{description}</CardDescription>}
+        <CardTitle className="text-foreground font-semibold">{title || "Card"}</CardTitle>
+        {description && <CardDescription className="text-muted-foreground">{description}</CardDescription>}
       </CardHeader>
       <CardContent className="flex-1">
-        <div className="text-sm text-muted-foreground">{children}</div>
+        <div className="text-sm text-foreground/85 leading-relaxed">{children}</div>
       </CardContent>
     </Card>
   );
@@ -127,35 +138,35 @@ export function CustomFileTree({ elements }: { elements: any }) {
     };
     const expandedIds = getAllIds(parsedElements);
     return (
-      <div className="relative flex min-h-[150px] w-full flex-col items-start justify-center overflow-hidden rounded-lg border border-white/10 bg-black/40 backdrop-blur-sm my-4 p-4 shadow-xl">
+      <div className="relative flex min-h-[150px] w-full flex-col items-start justify-center overflow-hidden rounded-xl border border-white/10 hover:border-teal-500/25 transition-colors bg-[#0E0E0E] my-5 p-4 shadow-xl">
         <Tree className="overflow-hidden bg-transparent" initialSelectedId="1" initialExpandedItems={expandedIds} elements={parsedElements} />
       </div>
     );
   } catch (e) {
-    return <div className="text-red-500 text-sm p-4 border border-red-500/30 rounded bg-red-500/10 my-4">Invalid File Tree</div>;
+    return <div className="text-rose-400 text-sm p-4 border border-rose-500/30 rounded-xl bg-rose-500/10 my-4 font-mono">Invalid File Tree</div>;
   }
 }
 
 const components = {
-  h1: ({ children }: any) => <h1 className="text-3xl font-bold mt-6 mb-4 text-foreground">{children}</h1>,
-  h2: ({ children }: any) => <h2 className="text-2xl font-bold mt-5 mb-3 text-foreground">{children}</h2>,
-  h3: ({ children }: any) => <h3 className="text-xl font-semibold mt-4 mb-2 text-foreground">{children}</h3>,
-  h4: ({ children }: any) => <h4 className="text-lg font-semibold mt-3 mb-2 text-foreground">{children}</h4>,
-  h5: ({ children }: any) => <h5 className="text-base font-semibold mt-2 mb-1 text-foreground">{children}</h5>,
-  h6: ({ children }: any) => <h6 className="text-sm font-semibold mt-2 mb-1 text-foreground">{children}</h6>,
-  p: ({ children }: any) => <p className="text-base text-muted-foreground leading-relaxed mb-4">{children}</p>,
-  a: ({ href, children }: any) => <a href={href} className="text-indigo-400 hover:underline">{children}</a>,
-  ul: ({ children }: any) => <ul className="list-disc pl-6 mb-4 text-muted-foreground">{children}</ul>,
-  ol: ({ children }: any) => <ol className="list-decimal pl-6 mb-4 text-muted-foreground">{children}</ol>,
-  li: ({ children }: any) => <li className="mb-1">{children}</li>,
-  blockquote: ({ children }: any) => <blockquote className="border border-border/40 px-4 py-3 italic text-muted-foreground bg-muted/20 my-4 rounded-lg [&>*:last-child]:mb-0">{children}</blockquote>,
-  hr: () => <hr className="border-t border-white/5 my-6" />,
-  table: ({ children }: any) => <div className="my-4 w-full overflow-y-auto"><Table>{children}</Table></div>,
-  thead: ({ children }: any) => <TableHeader>{children}</TableHeader>,
+  h1: ({ children }: any) => <h1 className="text-2xl sm:text-3xl font-bold mt-10 mb-4 tracking-tight text-foreground pb-3 border-b border-white/10 first:mt-0">{children}</h1>,
+  h2: ({ children }: any) => <h2 className="text-xl sm:text-2xl font-semibold mt-8 mb-3 tracking-tight text-foreground flex items-center gap-2.5">{children}</h2>,
+  h3: ({ children }: any) => <h3 className="text-lg font-semibold mt-6 mb-2 text-foreground">{children}</h3>,
+  h4: ({ children }: any) => <h4 className="text-base font-semibold mt-5 mb-2 text-foreground/90">{children}</h4>,
+  h5: ({ children }: any) => <h5 className="text-sm font-semibold mt-4 mb-1.5 text-foreground/90">{children}</h5>,
+  h6: ({ children }: any) => <h6 className="text-xs font-semibold mt-3 mb-1 text-muted-foreground uppercase tracking-wider font-mono">{children}</h6>,
+  p: ({ children }: any) => <p className="text-sm sm:text-base text-foreground/85 leading-relaxed mb-5">{children}</p>,
+  a: ({ href, children }: any) => <a href={href} className="text-teal-300 underline decoration-teal-500/40 underline-offset-4 hover:text-teal-200 hover:decoration-teal-400 transition-colors">{children}</a>,
+  ul: ({ children }: any) => <ul className="list-disc pl-6 mb-5 text-foreground/85 space-y-2 marker:text-teal-400/80">{children}</ul>,
+  ol: ({ children }: any) => <ol className="list-decimal pl-6 mb-5 text-foreground/85 space-y-2 marker:text-teal-400 font-mono">{children}</ol>,
+  li: ({ children }: any) => <li className="mb-1 leading-relaxed font-sans">{children}</li>,
+  blockquote: ({ children }: any) => <blockquote className="border border-teal-500/30 px-5 py-4 text-foreground/90 bg-teal-500/[0.04] my-6 rounded-xl shadow-sm [&>*:last-child]:mb-0">{children}</blockquote>,
+  hr: () => <hr className="border-t border-white/10 my-8" />,
+  table: ({ children }: any) => <div className="my-6 w-full overflow-y-auto border border-white/10 rounded-xl overflow-hidden bg-card/20 shadow-sm"><Table>{children}</Table></div>,
+  thead: ({ children }: any) => <TableHeader className="bg-muted/30">{children}</TableHeader>,
   tbody: ({ children }: any) => <TableBody>{children}</TableBody>,
-  tr: ({ children }: any) => <TableRow>{children}</TableRow>,
-  th: ({ children }: any) => <TableHead>{children}</TableHead>,
-  td: ({ children }: any) => <TableCell>{children}</TableCell>,
+  tr: ({ children }: any) => <TableRow className="border-b border-white/5 hover:bg-white/[0.02] transition-colors">{children}</TableRow>,
+  th: ({ children }: any) => <TableHead className="font-mono text-xs uppercase tracking-wider text-muted-foreground">{children}</TableHead>,
+  td: ({ children }: any) => <TableCell className="text-foreground/85 text-sm py-3">{children}</TableCell>,
   pre: ({ children, ...props }: any) => {
     const childArray = React.Children.toArray(children);
     if (childArray.length === 1 && React.isValidElement(childArray[0])) {
@@ -172,7 +183,7 @@ const components = {
     const isInline = !className?.includes('language-');
     if (isInline) {
       return (
-        <code className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-xs border border-indigo-500/20 ${className || ''}`} {...props}>
+        <code className={`bg-teal-500/[0.08] text-teal-200 border border-teal-500/25 px-1.5 py-0.5 mx-0.5 rounded-md font-mono text-xs font-medium ${className || ''}`} {...props}>
           {children}
         </code>
       );

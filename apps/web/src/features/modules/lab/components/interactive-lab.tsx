@@ -2,7 +2,7 @@
  * Main lab page component. Orchestrates the module sidebar, content/markdown,
  * task accordion with setup/cleanup lifecycle, terminal, and grading.
  */
-import { Activity, ListTree, Loader2, Power, Terminal as TerminalIcon } from 'lucide-react';
+import { Activity, ListTree, Loader2, Terminal as TerminalIcon } from 'lucide-react';
 import { parseAsInteger, useQueryState } from 'nuqs';
 import { useCallback, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
@@ -155,8 +155,8 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   return (
     <div className="h-screen w-screen bg-background overflow-hidden flex flex-col">
 
-      <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
-        <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
+      <div className="flex flex-1 h-full w-full p-2 lg:p-3 gap-2 lg:gap-2.5 overflow-hidden">
+        <div className="hidden lg:flex flex-col gap-2 lg:gap-2.5 w-60 xl:w-64 shrink-0 h-full">
           <ModuleSidebar
             topics={moduleData.topics}
             activeTopicIndex={activeTopicIndex}
@@ -190,9 +190,9 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
               <Sheet>
                 <SheetTrigger asChild>
-                  <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs font-mono">
-                    <TerminalIcon className="size-3.5" />
-                    <span className="size-1.5 rounded-full bg-emerald-500" />
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs font-mono hover:border-teal-500/40">
+                    <TerminalIcon className="size-3.5 text-teal-400" />
+                    <span className="size-1.5 rounded-full bg-emerald-400 shadow-[0_0_8px_rgba(16,185,129,0.8)]" />
                     Terminal
                   </Button>
                 </SheetTrigger>
@@ -203,6 +203,29 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     asPre={false}
                     startOnView={false}
                     title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
+                    isActive={isRunning}
+                    action={
+                      <div className="flex items-center gap-2.5">
+                        <Button
+                          variant="outline"
+                          size="sm"
+                          onClick={handleTerminalToggle}
+                          className={`h-6 px-2.5 text-xs font-mono bg-transparent transition-colors shadow-none ${
+                            isRunning
+                              ? 'border border-white/15 hover:bg-white/[0.06] text-muted-foreground hover:text-foreground'
+                              : 'border border-emerald-500/50 text-emerald-400 hover:border-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/[0.08]'
+                          }`}
+                        >
+                          {isStarting ? (
+                            <><Loader2 className="w-3 h-3 mr-1.5 animate-spin" />starting...</>
+                          ) : isRunning ? (
+                            'Disconnect'
+                          ) : (
+                            'Connect'
+                          )}
+                        </Button>
+                      </div>
+                    }
                   >
                     <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black">
                       <TerminalPanel />
@@ -213,7 +236,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             </>
           }
         >
-          <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
+          <div className="pb-12 pt-0">
             {activeTopic.content && <MarkdownRenderer content={activeTopic.content} />}
 
             <Accordion
@@ -246,20 +269,38 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
 
         {showTerminal && (
           <Terminal
-            className="hidden lg:flex w-1/3 xl:w-[40%] bg-white/[0.03] backdrop-blur-2xl border-white/10 rounded-xl overflow-hidden shadow-2xl flex-col"
+            className="hidden lg:flex w-[32%] xl:w-[35%] bg-white/[0.03] backdrop-blur-2xl rounded-xl overflow-hidden shadow-2xl flex-col border border-white/10"
             sequence={false}
             asPre={false}
             startOnView={false}
             title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
+            isActive={isRunning}
             action={
-              <div className="flex items-center gap-3">
+              <div className="flex items-center gap-2.5">
                 {isRunning && termStats?.speed && import.meta.env.DEV && (
-                  <div className="text-xs font-mono tabular-nums text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
-                    <Activity className="w-3 h-3" />
+                  <div className="text-xs font-mono tabular-nums text-teal-300 flex items-center gap-1.5 bg-teal-500/10 px-2 py-0.5 rounded border border-teal-500/20">
+                    <Activity className="w-3 h-3 text-teal-400" />
                     {termStats.speed} mIPS
                   </div>
                 )}
-                <div className={`w-2 h-2 rounded-full ${isRunning ? 'bg-emerald-500 shadow-[0_0_8px_rgba(16,185,129,0.5)]' : 'bg-muted-foreground/40'}`} />
+                <Button
+                  variant="outline"
+                  size="sm"
+                  onClick={handleTerminalToggle}
+                  className={`h-6 px-2.5 text-xs font-mono bg-transparent transition-colors shadow-none ${
+                    isRunning
+                      ? 'border border-white/15 hover:bg-white/[0.06] text-muted-foreground hover:text-foreground'
+                      : 'border border-emerald-500/50 text-emerald-400 hover:border-emerald-400 hover:text-emerald-300 hover:bg-emerald-500/[0.08]'
+                  }`}
+                >
+                  {isStarting ? (
+                    <><Loader2 className="w-3 h-3 mr-1.5 animate-spin" />starting...</>
+                  ) : isRunning ? (
+                    'Disconnect'
+                  ) : (
+                    'Connect'
+                  )}
+                </Button>
               </div>
             }
           >
@@ -270,12 +311,12 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
                     {downloadProgress?.phase === 'decompressing' ? 'Decompressing state…' : `Downloading state… ${downloadProgress?.percent ?? 0}%`}
                   </span>
                   {downloadProgress?.phase === 'decompressing' && (
-                    <Loader2 className="w-3.5 h-3.5 text-muted-foreground animate-spin" />
+                    <Loader2 className="w-3.5 h-3.5 text-teal-400 animate-spin" />
                   )}
                 </div>
                 <div className="w-full h-1.5 bg-muted/50 rounded-full overflow-hidden">
                   <div
-                    className="h-full bg-foreground/80 rounded-full transition-all duration-200 ease-out"
+                    className="h-full bg-gradient-to-r from-teal-500 to-cyan-400 rounded-full transition-all duration-200 ease-out"
                     style={{ width: downloadProgress?.phase === 'decompressing' ? '100%' : `${downloadProgress?.percent ?? 0}%` }}
                   />
                 </div>
@@ -283,17 +324,6 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             )}
 
             <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black"><TerminalPanel /></div>
-
-            {/* Footer Connect Button */}
-            <div className="h-10 border-t border-border/40 bg-card/30 flex items-center justify-between px-6 shrink-0 relative z-20">
-              <Button variant={isRunning ? 'destructive' : 'default'} size="sm" onClick={handleTerminalToggle} disabled={isStarting} className={`shadow-md ${!isRunning ? 'bg-gradient-to-r from-teal-500 to-cyan-500 hover:from-teal-600 hover:to-cyan-600 text-white border-0' : ''}`}>
-                {isStarting ? (
-                  <><Loader2 className="w-3.5 h-3.5 mr-1.5 animate-spin" /> Starting...</>
-                ) : (
-                  <><Power className="w-3.5 h-3.5 mr-1.5" /> {isRunning ? 'Disconnect' : 'Connect'}</>
-                )}
-              </Button>
-            </div>
           </Terminal>
         )}
       </div>

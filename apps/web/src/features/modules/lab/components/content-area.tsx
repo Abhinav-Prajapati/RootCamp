@@ -44,50 +44,43 @@ export function ContentArea({
       <div className="flex flex-col h-full w-full relative z-10 font-sans">
         <div className="flex-1 flex overflow-hidden">
           <div className={`flex flex-col min-w-0 overflow-hidden flex-1`}>
-            <div className="flex-1 overflow-y-auto lab-scrollbar p-5 sm:p-6">
-              <div className="mb-6 flex items-center justify-between gap-3">
-                <span className="font-mono px-3 py-1 rounded-full bg-primary/10 border border-primary/20 text-xs font-bold text-primary uppercase tracking-widest tabular-nums">
-                  Topic {activeTopicIndex + 1} of {totalTopics}
-                </span>
+            <div className="flex-1 overflow-y-auto lab-scrollbar px-5 pb-5 lg:px-6 lg:pb-6 pt-0">
+              <div className="max-w-6xl mx-auto w-full">
                 {headerActions && (
-                  <div className="flex items-center gap-2 lg:hidden">
+                  <div className="mb-6 flex items-center justify-end gap-2 lg:hidden">
                     {headerActions}
                   </div>
                 )}
+                <div className="space-y-6">
+                  {children}
+                </div>
               </div>
-              {children}
             </div>
           </div>
         </div>
-        <div className="h-12 border-t border-white/10 bg-white/[0.02] flex items-center justify-between px-6 shrink-0 relative z-20">
-          <div className="flex items-center gap-3">
+        <div className="h-10 border-t border-white/10 bg-[#0C0C0C] flex items-center justify-between px-5 sm:px-6 shrink-0 relative z-20">
+          <div className="flex items-center gap-2">
             <Button
-              variant="secondary"
+              variant="outline"
               size="sm"
               onClick={() => hasPrev && onNavigateTopic(activeTopicIndex - 1)}
               disabled={!hasPrev}
-              className={`gap-1.5 ${!hasPrev ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className="h-7 px-3 text-xs font-mono bg-transparent hover:bg-white/[0.06] text-muted-foreground hover:text-foreground border border-white/15 transition-colors gap-1.5"
               title="Previous Topic (Alt + Left Arrow)"
             >
-              <ChevronLeft className="size-4" />
-              <span>Prev Topic</span>
-              <kbd className="hidden sm:inline-flex h-4 items-center rounded border border-border/40 bg-muted/40 px-1 font-mono text-xs text-muted-foreground">
-                Alt ←
-              </kbd>
+              <ChevronLeft className="size-3.5" />
+              <span>Previous</span>
             </Button>
             <Button
-              variant="default"
+              variant="outline"
               size="sm"
               onClick={() => hasNext && onNavigateTopic(activeTopicIndex + 1)}
               disabled={!hasNext}
-              className={`gap-1.5 ${!hasNext ? 'opacity-50 cursor-not-allowed' : ''}`}
+              className="h-7 px-3 text-xs font-mono bg-transparent hover:bg-white/[0.06] text-foreground hover:text-teal-300 border border-white/15 hover:border-teal-500/30 transition-colors gap-1.5"
               title="Next Topic (Alt + Right Arrow)"
             >
-              <span>Next Topic</span>
-              <ChevronRight className="size-4" />
-              <kbd className="hidden sm:inline-flex h-4 items-center rounded border border-primary-foreground/30 bg-primary-foreground/10 px-1 font-mono text-xs text-primary-foreground">
-                Alt →
-              </kbd>
+              <span>Next</span>
+              <ChevronRight className="size-3.5" />
             </Button>
           </div>
         </div>
