@@ -2,8 +2,8 @@
  * Main lab page component. Orchestrates the module sidebar, content/markdown,
  * task accordion with setup/cleanup lifecycle, terminal, and grading.
  */
-import { Activity, Loader2, Power } from 'lucide-react';
-import { parseAsInteger,useQueryState } from 'nuqs';
+import { Activity, ListTree, Loader2, Power, Terminal as TerminalIcon } from 'lucide-react';
+import { parseAsInteger, useQueryState } from 'nuqs';
 import { useCallback, useEffect, useRef } from 'react';
 import { Navigate } from 'react-router-dom';
 import { toast } from 'sonner';
@@ -11,6 +11,7 @@ import { toast } from 'sonner';
 import { MarkdownRenderer } from '@/features/builder';
 import { Accordion } from '@/components/ui/accordion';
 import { Button } from '@/components/ui/button';
+import { Sheet, SheetContent, SheetTrigger } from '@/components/ui/sheet';
 import { Terminal } from '@/components/ui/animated-terminal';
 import { useEmulatorStore } from '@/features/emulator/store';
 import { useAnalytics } from '@/hooks/use-analytics';
@@ -152,7 +153,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
   }
 
   return (
-    <div className="h-screen w-screen bg-[radial-gradient(ellipse_80%_50%_at_50%_-20%,rgba(161,161,170,0.15),transparent),radial-gradient(ellipse_at_bottom_right,rgba(113,113,122,0.08),transparent)] bg-black overflow-hidden flex flex-col">
+    <div className="h-screen w-screen bg-background overflow-hidden flex flex-col">
 
       <div className="flex flex-1 h-full w-full p-2 lg:p-4 gap-2 lg:gap-4 overflow-hidden">
         <div className="hidden lg:flex flex-col gap-2 lg:gap-4 w-64 xl:w-72 shrink-0 h-full">
@@ -168,6 +169,49 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
           activeTopicIndex={activeTopicIndex}
           totalTopics={moduleData.topics.length}
           onNavigateTopic={handleNavigateTopic}
+          headerActions={
+            <>
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs font-mono">
+                    <ListTree className="size-3.5" />
+                    Topics
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="left" className="w-80 p-0 bg-background border-r border-border">
+                  <ModuleSidebar
+                    topics={moduleData.topics}
+                    activeTopicIndex={activeTopicIndex}
+                    onSelectTopic={handleNavigateTopic}
+                    moduleTitle={moduleData.title}
+                  />
+                </SheetContent>
+              </Sheet>
+
+              <Sheet>
+                <SheetTrigger asChild>
+                  <Button variant="outline" size="sm" className="h-8 gap-1.5 px-2.5 text-xs font-mono">
+                    <TerminalIcon className="size-3.5" />
+                    <span className="size-1.5 rounded-full bg-emerald-500" />
+                    Terminal
+                  </Button>
+                </SheetTrigger>
+                <SheetContent side="bottom" className="h-[75vh] p-0 bg-background border-t border-border">
+                  <Terminal
+                    className="w-full h-full bg-background border-0 rounded-none overflow-hidden flex-col"
+                    sequence={false}
+                    asPre={false}
+                    startOnView={false}
+                    title={<span className="text-xs font-mono text-muted-foreground tracking-wider">terminal — ttyS0</span>}
+                  >
+                    <div className="flex-1 relative overflow-hidden p-2 min-h-0 bg-black">
+                      <TerminalPanel />
+                    </div>
+                  </Terminal>
+                </SheetContent>
+              </Sheet>
+            </>
+          }
         >
           <div className="flex-1 overflow-y-auto lab-scrollbar pr-2 pb-12">
             {activeTopic.content && <MarkdownRenderer content={activeTopic.content} />}
@@ -210,7 +254,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             action={
               <div className="flex items-center gap-3">
                 {isRunning && termStats?.speed && import.meta.env.DEV && (
-                  <div className="text-xs font-mono text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
+                  <div className="text-xs font-mono tabular-nums text-muted-foreground flex items-center gap-1.5 bg-muted/30 px-2 py-0.5 rounded border border-border/20">
                     <Activity className="w-3 h-3" />
                     {termStats.speed} mIPS
                   </div>
@@ -222,7 +266,7 @@ export const InteractiveLab = ({ slug }: InteractiveLabProps) => {
             {downloadProgress && downloadProgress.phase !== 'done' && (
               <div className="shrink-0 px-4 py-2 bg-muted/20 border-b border-border/30">
                 <div className="flex items-center justify-between mb-1.5">
-                  <span className="text-xs font-mono text-muted-foreground tracking-wide">
+                  <span className="text-xs font-mono tabular-nums text-muted-foreground tracking-wide">
                     {downloadProgress?.phase === 'decompressing' ? 'Decompressing state…' : `Downloading state… ${downloadProgress?.percent ?? 0}%`}
                   </span>
                   {downloadProgress?.phase === 'decompressing' && (

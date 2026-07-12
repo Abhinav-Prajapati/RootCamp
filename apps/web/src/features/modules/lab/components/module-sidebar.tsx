@@ -50,7 +50,7 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
 
           {/* Topics list */}
           <div className="flex-1 min-h-0 flex flex-col px-4 pt-4 pb-3">
-            <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-semibold mb-3 px-2">
+            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground font-semibold mb-3 px-2">
               Topics
             </p>
 
@@ -97,13 +97,13 @@ export const ModuleSidebar: React.FC<ModuleSidebarProps> = ({
       <div className="shrink-0 bg-white/[0.03] backdrop-blur-2xl border border-white/10 rounded-xl overflow-hidden shadow-2xl flex flex-col px-5 py-4">
         <div className="flex flex-col w-full gap-2.5">
           <div className="flex items-center justify-between">
-            <p className="text-[10px] uppercase tracking-[0.15em] text-muted-foreground font-semibold">
+            <p className="font-mono text-xs uppercase tracking-[0.15em] text-muted-foreground font-semibold">
               Module Progress
             </p>
-            <span className="text-xs font-bold text-emerald-400">{overallProgress}%</span>
+            <span className="font-mono text-xs font-bold text-emerald-400 tabular-nums">{overallProgress}%</span>
           </div>
 
-          <span className="text-xs text-muted-foreground">
+          <span className="font-mono text-xs text-muted-foreground tabular-nums">
             {completedTopics} / {totalTopics} topics completed
           </span>
 

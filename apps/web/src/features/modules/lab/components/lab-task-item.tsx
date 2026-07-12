@@ -1,4 +1,4 @@
-import { ChevronRight, Flag, Play, RotateCcw, Check, Terminal, List } from 'lucide-react';
+import { ChevronRight, Play, RotateCcw, Check } from 'lucide-react';
 import { useState, useEffect } from 'react';
 import { toast } from 'sonner';
 
@@ -49,8 +49,6 @@ export function LabTaskItem({
     }
   };
 
-  // Remove builder data parsing, use task.description directly
-
   useEffect(() => {
     if (isFailed) {
       const timer = setTimeout(() => {
@@ -60,88 +58,110 @@ export function LabTaskItem({
     }
   }, [isFailed, task.id, updateTaskStatus]);
 
-  const baseStyles = isPassed 
-    ? "border-emerald-500/50 text-emerald-400"
+  const borderStyle = isPassed
+    ? "border-emerald-500/40 bg-emerald-500/[0.03]"
     : isFailed
-      ? "border-red-500/50 text-red-400"
-      : "border-blue-500/50 text-blue-100";
-
-  const xpStyles = isPassed
-    ? "bg-emerald-500/20 text-emerald-300"
-    : task.isCtf
-      ? "bg-rose-500/20 text-rose-300"
-      : "bg-indigo-500/20 text-indigo-300";
+      ? "border-rose-500/40 bg-rose-500/[0.03]"
+      : "border-border/50 bg-card/40";
 
   return (
     <AccordionItem
       value={task.id}
-      className={`border rounded-xl mb-4 px-0 shadow-lg backdrop-blur-sm overflow-hidden bg-black/20 transition-colors duration-500 ${baseStyles.split('text-')[0]}`}
+      className={`border rounded-xl mb-3 px-0 shadow-sm overflow-hidden transition-all duration-200 ${borderStyle}`}
     >
-      <AccordionTrigger className={`hover:no-underline px-5 py-4 border-b transition-colors duration-500 ${isPassed ? 'border-emerald-500/20' : isFailed ? 'border-red-500/20' : 'border-blue-500/20'}`}>
-        <div className="flex items-center justify-between w-full pr-4">
-          <div className={`text-lg flex items-center gap-2 transition-colors duration-500 ${baseStyles.split(' ').pop()}`}>
-            {isPassed ? (
-              <Check className="w-5 h-5 text-emerald-400" />
-            ) : task.isCtf ? (
-              <div className="flex items-center gap-1.5 opacity-80">
-                <Terminal className="w-4 h-4" />
-                <Flag className="w-4 h-4" />
-              </div>
+      <AccordionTrigger className="hover:no-underline px-3.5 sm:px-5 py-3 sm:py-3.5 border-b border-border/40 transition-colors">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between w-full pr-2 sm:pr-4 gap-2 text-left">
+          <div className="flex items-center gap-2.5 min-w-0">
+            {task.isCtf ? (
+              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-rose-500/30 bg-rose-500/10 text-rose-300 shrink-0">
+                CTF
+              </span>
             ) : (
-              <div className="flex items-center gap-1.5 opacity-80">
-                <Terminal className="w-4 h-4" />
-                <List className="w-4 h-4" />
-              </div>
+              <span className="font-mono text-xs uppercase tracking-wider font-semibold px-2 py-0.5 rounded border border-border/40 bg-muted/40 text-muted-foreground shrink-0">
+                TASK
+              </span>
             )}
-            <span className="ml-1">{task.title}</span>
+            {isPassed && <Check className="size-4 text-emerald-400 shrink-0" />}
+            <span
+              className={`text-sm sm:text-base font-medium truncate ${
+                isPassed ? 'text-emerald-300' : isFailed ? 'text-rose-300' : 'text-foreground'
+              }`}
+            >
+              {task.title}
+            </span>
           </div>
           {task.xp > 0 && (
-            <span className={`text-xs font-bold px-2.5 py-1 rounded-full ${xpStyles}`}>
+            <span className="font-mono tabular-nums text-xs font-bold px-2.5 py-0.5 rounded-full bg-muted/50 border border-border/40 text-muted-foreground shrink-0 self-start sm:self-center">
               +{task.xp} XP
             </span>
           )}
         </div>
       </AccordionTrigger>
-      
-      <AccordionContent className="pt-4 px-5 pb-5">
+
+      <AccordionContent className="pt-3.5 px-3.5 sm:px-5 pb-4">
         <MarkdownRenderer content={task.description || ""} />
 
         <div className="mt-4">
           {task.isCtf && !isPassed && (
-            <div className="flex items-center gap-2 mb-4 bg-black/20 p-1 rounded-md border border-neutral-800">
+            <div className="flex flex-col sm:flex-row sm:items-center gap-2 mb-4 bg-muted/20 p-1.5 rounded-lg border border-border/40">
+              <label htmlFor={`flag-input-${task.id}`} className="sr-only">
+                Enter CTF flag for {task.title}
+              </label>
               <Input
                 id={`flag-input-${task.id}`}
                 placeholder="flag{...}"
                 value={flagInput}
                 onChange={(e) => setFlagInput(e.target.value)}
-                className="bg-transparent border-0 h-10 shadow-none focus-visible:ring-0 text-sm text-neutral-300 flex-1"
+                className="bg-transparent border-0 h-9 shadow-none focus-visible:ring-0 text-xs sm:text-sm text-foreground flex-1 font-mono"
                 onKeyDown={(e) => {
                   if (e.key === 'Enter') handleFlagSubmit();
                 }}
                 data-testid="flag-input"
               />
-              <Button onClick={handleFlagSubmit} className="bg-rose-600/80 hover:bg-rose-600 text-white shadow-md transition-colors h-9 px-4 mr-1">
-                <Flag className="w-3.5 h-3.5 mr-1.5" /> Submit
+              <Button
+                onClick={handleFlagSubmit}
+                size="sm"
+                className="bg-rose-600/90 hover:bg-rose-600 text-white shadow-sm transition-colors h-8 px-3.5 w-full sm:w-auto font-mono text-xs"
+              >
+                Submit
               </Button>
             </div>
           )}
 
-          <div className="flex gap-2">
+          <div className="flex flex-wrap items-center gap-2 pt-1">
             {isPassed ? (
               <>
-                <Button variant="secondary" onClick={() => { updateTaskStatus(task.id, 'pending'); runSetup(task); }} className="bg-white/5 hover:bg-white/10 text-neutral-300 border border-white/10">
-                  <RotateCcw className="mr-2 w-4 h-4" /> Redo
+                <Button
+                  variant="secondary"
+                  size="sm"
+                  onClick={() => {
+                    updateTaskStatus(task.id, 'pending');
+                    runSetup(task);
+                  }}
+                  className="border border-border/40"
+                >
+                  <RotateCcw className="mr-2 size-4" /> Redo
                 </Button>
                 {allTasksPassed && hasNextTopic && isLastTask && (
-                  <Button variant="default" className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-lg" onClick={() => setActiveTopicIndex((i: number) => i + 1)}>
-                    Next Topic <ChevronRight className="ml-2 w-4 h-4" />
+                  <Button
+                    variant="default"
+                    size="sm"
+                    className="bg-emerald-500 hover:bg-emerald-600 text-white shadow-sm"
+                    onClick={() => setActiveTopicIndex((i: number) => i + 1)}
+                  >
+                    Next Topic <ChevronRight className="ml-2 size-4" />
                   </Button>
                 )}
               </>
             ) : (
               !task.isCtf && (
-                <Button variant="default" onClick={() => runTest(task)} className="bg-indigo-600/80 hover:bg-indigo-600 text-white shadow-md transition-colors">
-                  <Play className="mr-2 w-4 h-4" /> Check Solution
+                <Button
+                  variant="default"
+                  size="sm"
+                  onClick={() => runTest(task)}
+                  className="shadow-sm transition-all duration-200"
+                >
+                  <Play className="mr-2 size-4" /> Check Solution
                 </Button>
               )
             )}

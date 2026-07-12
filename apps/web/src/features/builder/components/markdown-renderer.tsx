@@ -27,11 +27,11 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
       <div className="bg-indigo-500/10 px-4 py-1 border-b border-indigo-500/20 flex items-center justify-between">
         <div className="flex items-center gap-2">
           <TerminalIcon className="w-3.5 h-3.5 text-indigo-400" />
-          <span className="text-[11px] font-mono text-indigo-300">{language}</span>
+          <span className="text-xs font-mono text-indigo-300">{language}</span>
         </div>
         <button
           onClick={handleCopy}
-          className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 text-[10px] uppercase tracking-wider bg-indigo-500/20 hover:bg-indigo-500/40 px-2 py-1 rounded-md cursor-pointer"
+          className="opacity-0 group-hover:opacity-100 transition-opacity text-indigo-300 hover:text-indigo-100 flex items-center gap-1.5 font-mono text-xs uppercase tracking-wider bg-indigo-500/20 hover:bg-indigo-500/40 px-2 py-1 rounded-md cursor-pointer"
         >
           {copied ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
           {copied ? "Copied" : "Copy"}
@@ -50,7 +50,7 @@ const CodeBlockComponent = ({ code, language }: { code: string; language: string
         lineNumberStyle={{
           minWidth: '2.5rem',
           paddingRight: '1rem',
-          color: 'rgba(99, 102, 241, 0.4)',
+          color: '#a3a3a3',
           textAlign: 'right'
         }}
       >
@@ -148,7 +148,7 @@ const components = {
   ul: ({ children }: any) => <ul className="list-disc pl-6 mb-4 text-muted-foreground">{children}</ul>,
   ol: ({ children }: any) => <ol className="list-decimal pl-6 mb-4 text-muted-foreground">{children}</ol>,
   li: ({ children }: any) => <li className="mb-1">{children}</li>,
-  blockquote: ({ children }: any) => <blockquote className="border-l-4 border-indigo-500/50 pl-4 py-3 italic text-muted-foreground bg-indigo-500/5 my-4 rounded-r-md [&>*:last-child]:mb-0">{children}</blockquote>,
+  blockquote: ({ children }: any) => <blockquote className="border border-border/40 px-4 py-3 italic text-muted-foreground bg-muted/20 my-4 rounded-lg [&>*:last-child]:mb-0">{children}</blockquote>,
   hr: () => <hr className="border-t border-white/5 my-6" />,
   table: ({ children }: any) => <div className="my-4 w-full overflow-y-auto"><Table>{children}</Table></div>,
   thead: ({ children }: any) => <TableHeader>{children}</TableHeader>,
@@ -172,7 +172,7 @@ const components = {
     const isInline = !className?.includes('language-');
     if (isInline) {
       return (
-        <code className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-[0.9em] border border-indigo-500/20 ${className || ''}`} {...props}>
+        <code className={`bg-indigo-500/10 text-indigo-300 px-1.5 py-1 mx-0.5 rounded-md font-mono text-xs border border-indigo-500/20 ${className || ''}`} {...props}>
           {children}
         </code>
       );
