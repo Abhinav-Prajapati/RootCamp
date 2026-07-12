@@ -69,8 +69,8 @@ export const ModulesList = () => {
     <div className="w-full">
       {/* Controls Bar */}
       {/* Page Header */}
-      <div className="mb-10 text-center">
-        <h1 className="text-3xl font-semibold tracking-tight text-foreground">
+      <div className="mb-12 pb-2 pt-4 text-center">
+        <h1 className="text-3xl mb-5 font-semibold tracking-tight text-foreground">
           All Modules
         </h1>
         <p className="text-sm text-muted-foreground mt-2">
