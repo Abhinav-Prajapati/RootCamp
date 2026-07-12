@@ -18,7 +18,7 @@ export default function ModulesRoute() {
 
       <div className="relative z-[2]">
         <Navbar />
-        <main className="container flex-1 mx-auto px-4 sm:px-0 pt-28 pb-20">
+        <main className="container flex-1 mx-auto px-4 sm:px-6 lg:px-8 pt-28 pb-20">
           <ModulesList />
         </main>
       </div>
