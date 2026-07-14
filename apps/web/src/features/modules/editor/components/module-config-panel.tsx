@@ -66,7 +66,7 @@ export function ModuleConfigPanel({ mod, setMod, exportData, isExporting }: Modu
             htmlFor="mod-title"
             className="text-xs font-semibold text-muted-foreground"
           >
-            Mission Title
+            Module Title
           </Label>
           <Input
             id="mod-title"

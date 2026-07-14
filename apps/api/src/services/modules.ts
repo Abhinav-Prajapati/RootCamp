@@ -103,7 +103,7 @@ export async function createDraftModule(db: Db, userId: string, ability?: AppAbi
   const insertedModule = await ModuleRepository.insertModule(db, {
     id: newId,
     slug: slug,
-    title: 'New Unnamed Mission',
+    title: 'Untitled module',
     difficulty: 'Easy',
     type: 'GUIDED',
     createdBy: userId,

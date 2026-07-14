@@ -170,7 +170,7 @@ export const CourseEditorDashboard = () => {
           <DialogHeader className="mb-2">
             <DialogTitle className="text-xl">Delete Module</DialogTitle>
             <DialogDescription className="text-base pt-2 text-zinc-400">
-              This action cannot be undone. This will permanently delete the mission
+              This action cannot be undone. This will permanently delete the module
               <strong className="text-foreground ml-1">{moduleToDelete?.title}</strong>.
             </DialogDescription>
           </DialogHeader>
