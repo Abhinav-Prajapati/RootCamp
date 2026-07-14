@@ -60,60 +60,9 @@ Do not use these custom MDX React components in the user content unless absolute
    ```
 
 ### Output Structure:
-Your output must strictly follow this structure so the creator can both read it during chat review and copy the final JSON block for 1-click import into the web task editor:
-
-# [Task Title]
-
-## Objective
-[Clear objective of what the user must do]
-
-## Task Content (For the User)
-[Brief and direct markdown content telling the user EXACTLY what actions to perform. Do NOT include theory or background knowledge.]
-
-## Validation & Scripts
-
-**Task Type:** [Evaluation or CTF]
-**Task XP:** [30, 40, or 50]
-
-**1. Setup Script:** 
-```sh
-#!/bin/sh
-# Add commands to prepare the environment in /home/comrade. If none, write "# Not required"
-# Note: Since this script runs as root, make sure to chown/chmod any created files or directories to comrade:comrade
-```
-
-**2. Checkup Script (If Evaluation):**
-```sh
-#!/bin/sh
-# Check if the user completed the task. Must output EXACTLY "done" if successful, or "incomplete" if not. If CTF, write "# Not required"
-```
-
-**3. Cleanup Script:** 
-```sh
-#!/bin/sh
-# Add commands to revert the environment. If none, write "# Not required"
-```
-
-**4. CTF Flag (If CTF):**
-[The exact flag string the user must find. If Evaluation, write "Not required"]
-
-## Solution (If Evaluation)
-```sh
-#!/bin/sh
-# The exact bash/sh script required to solve the task (needed for automated verification of non-CTF Evaluation tasks). If CTF, write "# Not required"
-```
-
-## Hints
-```json
-[
-  "First hint: a gentle nudge without giving away the answer.",
-  "Second hint: mention the specific command or tool needed.",
-  "Third hint: almost the full command syntax if they are still stuck."
-]
-```
+Your output must have final JSON block
 
 ## Task JSON (For One-Click Import)
-Copy the JSON object below and paste it directly into the web Task Editor's **✨ Paste AI JSON** helper modal to auto-populate all scripts, hints, flags, and checkboxes instantly:
 
 ```json
 {
