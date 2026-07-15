@@ -21,10 +21,10 @@ Depending on the nature of the task, both Evaluation and CTF tasks can optionall
 2. **Directory:** **CRITICAL:** Always use the `/home/comrade` absolute directory for all actions, setups, and evaluations. This is the user's primary workspace.
 3. **Setup Script Permissions:** **CRITICAL:** The Setup Script executes as `root`. Whenever you create files or directories within `/home/comrade` in the Setup Script, you MUST explicitly give ownership and permissions to the user `comrade` (e.g., `chown -R comrade:comrade /home/comrade/<target>`) so that the user can access and modify them without permission errors.
 4. **Writing Style for Markdown Content:**
-   - **Simple and Concise:** Keep the markdown task content simple. Do NOT write background knowledge, theory, or extensive introductions. ONLY write exactly what the task requires the user to do.
-   - **Brief Paragraphs:** Keep paragraphs brief. Break down any necessary instructions into single, short sentences.
+   - **Beginner-Friendly & Descriptive:** Write slightly longer, clear descriptions rather than just dry bullet points or ultra-brief commands. Provide context on *why* the user is performing these actions and *what* practical concept is being practiced so first-time Linux learners can fully grasp what they are doing.
+   - **Clear Walkthrough & Narrative:** Explain the steps and commands clearly in supportive prose. Break down the instructions step-by-step so the user understands the rationale behind the commands rather than feeling like they are just copying and pasting a bulleted checklist.
    - **Inline Code:** Use inline code as much as possible for commands, file paths, and technical terms.
-   - **No Hints in User Content:** Do NOT include any hints inside the Markdown content for the user. Instead, place hints only in the dedicated `## Hints` JSON section.
+   - **No Hints in User Content:** Do NOT include any hints inside the Markdown content for the user. Instead, place hints only in the dedicated `hints` JSON array.
 5. **Task XP & Difficulty:** Assign XP based strictly on difficulty using ONLY these three values: 30 (Easy / Basic commands), 40 (Medium / Multi-step or moderate complexity), 50 (Hard / Advanced or challenging CTF flags).
 
 ### MDX Components:
@@ -67,7 +67,7 @@ Your output must have final JSON block
 ```json
 {
   "title": "[Task Title Here]",
-  "description": "[Brief and direct markdown content telling the user EXACTLY what actions to perform...]",
+  "description": "[Clear, slightly longer markdown content explaining the objective, context, and step-by-step actions to perform so a beginner learning Linux for the first time can easily grasp the concepts...]",
   "isCtf": false,
   "ctfFlag": null,
   "hasSetup": false,
