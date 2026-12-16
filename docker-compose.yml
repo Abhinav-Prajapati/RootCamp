@@ -1,0 +1,92 @@
+# Local infrastructure for RootCamp.
+#
+#   docker compose up -d
+#
+# Services
+#   postgres        Postgres 17 on localhost:5432 (user/pass/db: postgres/postgres/main)
+#   neon-proxy      HTTP proxy on localhost:4444 that lets the Neon serverless
+#                   driver (used by the API) talk to the local Postgres
+#   seaweedfs       S3-compatible object storage on localhost:8333
+#   seaweedfs-init  one-shot job: creates the buckets and uploads everything in
+#                   ./docker/seaweedfs/seed/<bucket>/ into <bucket>
+#
+# See docs/local-development.md for the full setup.
+
+services:
+  postgres:
+    image: postgres:17-alpine
+    restart: unless-stopped
+    environment:
+      POSTGRES_USER: postgres
+      POSTGRES_PASSWORD: postgres
+      POSTGRES_DB: main
+    ports:
+      - "5432:5432"
+    volumes:
+      - postgres_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U postgres -d main"]
+      interval: 5s
+      timeout: 5s
+      retries: 10
+
+  neon-proxy:
+    image: ghcr.io/timowilhelm/local-neon-http-proxy:main
+    restart: unless-stopped
+    environment:
+      PG_CONNECTION_STRING: postgres://postgres:postgres@postgres:5432/main
+    ports:
+      - "4444:4444"
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  seaweedfs:
+    image: chrislusf/seaweedfs:3.80
+    restart: unless-stopped
+    # Single-node master + volume + filer + S3 gateway.
+    command: >
+      server
+      -dir=/data
+      -ip.bind=0.0.0.0
+      -master.volumeSizeLimitMB=1024
+      -volume.max=0
+      -s3
+      -s3.port=8333
+      -s3.config=/etc/seaweedfs/s3.json
+    ports:
+      - "8333:8333" # S3 API
+      - "8888:8888" # Filer UI (browse files at http://localhost:8888)
+    volumes:
+      - seaweedfs_data:/data
+      - ./docker/seaweedfs/s3.json:/etc/seaweedfs/s3.json:ro
+
+  seaweedfs-init:
+    image: amazon/aws-cli:2.22.35
+    depends_on:
+      - seaweedfs
+    environment:
+      AWS_ACCESS_KEY_ID: rootcamp
+      AWS_SECRET_ACCESS_KEY: rootcamp-secret
+      AWS_DEFAULT_REGION: us-east-1
+    volumes:
+      - ./docker/seaweedfs/seed:/seed:ro
+    entrypoint: ["/bin/sh", "-c"]
+    command:
+      - |
+        set -e
+        S3="aws --endpoint-url http://seaweedfs:8333 s3"
+        echo "Waiting for SeaweedFS S3..."
+        until $$S3 ls >/dev/null 2>&1; do sleep 2; done
+        for bucket in avatars linux-state; do
+          $$S3 mb "s3://$$bucket" 2>/dev/null || true
+          if [ -d "/seed/$$bucket" ]; then
+            $$S3 sync "/seed/$$bucket" "s3://$$bucket" --exclude ".gitkeep" --exclude "README.md"
+          fi
+        done
+        echo "Buckets:"; $$S3 ls
+        echo "linux-state contents:"; $$S3 ls s3://linux-state/
+
+volumes:
+  postgres_data:
+  seaweedfs_data:

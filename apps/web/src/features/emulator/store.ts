@@ -32,7 +32,9 @@ export const useEmulatorStore = create<EmulatorState>((set, get) => {
       try {
         set({ isStarting: true, downloadProgress: null });
         const supabaseUrl = import.meta.env.VITE_SUPABASE_URL || 'https://ybnullnqfaeathomapln.supabase.co';
-        const url = `${supabaseUrl}/storage/v1/object/public/linux-state/emulator-state-1781173641565.bin.zst`;
+        const url =
+          import.meta.env.VITE_EMULATOR_STATE_URL ||
+          `${supabaseUrl}/storage/v1/object/public/linux-state/emulator-state-1781173641565.bin.zst`;
         const buffer = await fetchAndCacheEmulatorState(url, (progress) => {
           set({ downloadProgress: progress });
         });

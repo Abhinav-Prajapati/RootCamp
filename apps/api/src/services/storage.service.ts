@@ -31,6 +31,8 @@ export function createS3Client(config: StorageConfig): S3Client {
       secretAccessKey: config.SUPABASE_S3_SECRET_KEY,
     },
     forcePathStyle: true,
+    requestChecksumCalculation: 'WHEN_REQUIRED',
+    responseChecksumValidation: 'WHEN_REQUIRED',
   })
 }
 
@@ -41,8 +43,11 @@ export function constructObjectKey(userId: string, filename: string, folder?: st
 }
 
 export function getPublicUrl(endpoint: string, bucket: string, objectKey: string): string {
-  const baseUrl = endpoint.replace(/\/s3$/, '')
-  return `${baseUrl}/object/public/${bucket}/${objectKey}`
+  if (/\/s3\/?$/.test(endpoint)) {
+    const baseUrl = endpoint.replace(/\/s3\/?$/, '')
+    return `${baseUrl}/object/public/${bucket}/${objectKey}`
+  }
+  return `${endpoint.replace(/\/$/, '')}/${bucket}/${objectKey}`
 }
 
 export async function generatePresignedUploadUrl(

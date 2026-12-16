@@ -16,7 +16,19 @@ export function createAuth(env: Bindings, db: Db) {
     throw new Error('[Auth Error] Database instance (Db) is required for createAuth')
   }
 
-  const resend = new Resend(env.RESEND_API_KEY);
+  // Without RESEND_API_KEY (local dev) emails are printed to the console
+  // instead of sent, so verification / reset links can be opened from the log.
+  const resend: Pick<Resend, 'emails'> = env.RESEND_API_KEY
+    ? new Resend(env.RESEND_API_KEY)
+    : {
+        emails: {
+          send: async (payload: { to: string | string[]; subject: string; html?: string }) => {
+            const links = [...(payload.html ?? '').matchAll(/href="([^"]+)"/g)].map((m) => m[1])
+            console.log(`[dev email] to=${payload.to} subject="${payload.subject}"\n  ${links.join('\n  ')}`)
+            return { data: null, error: null }
+          },
+        } as unknown as Resend['emails'],
+      };
 
   return betterAuth({
     secret: env.BETTER_AUTH_SECRET,

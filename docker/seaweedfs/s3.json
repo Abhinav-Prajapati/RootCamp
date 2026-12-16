@@ -1,0 +1,18 @@
+{
+  "identities": [
+    {
+      "name": "rootcamp",
+      "credentials": [
+        {
+          "accessKey": "rootcamp",
+          "secretKey": "rootcamp-secret"
+        }
+      ],
+      "actions": ["Admin", "Read", "List", "Tagging", "Write"]
+    },
+    {
+      "name": "anonymous",
+      "actions": ["Read:avatars", "Read:linux-state"]
+    }
+  ]
+}

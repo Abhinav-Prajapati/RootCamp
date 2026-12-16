@@ -11,6 +11,12 @@ export default defineConfig({
     tailwindcss(),
     react({ include: /\.(mdx|js|jsx|ts|tsx)$/ })
   ],
+  // Must match BETTER_AUTH_TRUSTED_ORIGINS in apps/api/.dev.vars, otherwise
+  // the API's CORS check rejects requests. Fail instead of silently moving ports.
+  server: {
+    port: 5173,
+    strictPort: true,
+  },
   resolve: {
     alias: {
       "@": path.resolve(__dirname, "./src"),

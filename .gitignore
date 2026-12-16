@@ -50,3 +50,5 @@ public/*.img
 **/deps_temp_*/
 
 .dev.vars
+
+corsair-main

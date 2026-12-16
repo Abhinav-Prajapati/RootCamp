@@ -1,4 +1,4 @@
-import { neon } from '@neondatabase/serverless';
+import { neon, neonConfig } from '@neondatabase/serverless';
 import { drizzle } from 'drizzle-orm/neon-http';
 
 import * as authSchema from './auth-schema';
@@ -10,6 +10,19 @@ export * from './modules-schema';
 
 // Helper to create DB connection
 const schema = { ...authSchema, ...modulesSchema };
+const LOCAL_DB_HOST = 'db.localtest.me';
+const LOCAL_NEON_PROXY_PORT = 4444;
+
+const defaultFetchEndpoint = neonConfig.fetchEndpoint;
+
+neonConfig.fetchEndpoint = (host, port, options) => {
+  if (host === LOCAL_DB_HOST) {
+    return `http://${host}:${LOCAL_NEON_PROXY_PORT}/sql`;
+  }
+  return typeof defaultFetchEndpoint === 'function'
+    ? defaultFetchEndpoint(host, port, options)
+    : defaultFetchEndpoint;
+};
 
 export function createDb(databaseUrl: string) {
   const sql = neon(databaseUrl);
